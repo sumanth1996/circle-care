@@ -156,7 +156,17 @@ Mockups: [Sprint 12 design](../../design/sprint-12/README.md).
 - **Correct this (CC-243).** Only Sarah and the person who recorded the dose are offered it. It changes the status and note, keeps the first entry in the history, is audited, and tells the person who recorded it when someone else corrected it (lock-screen title "Update from Circle Care", no medicine name).
 - **Undo (CC-244).** The person who marked a dose can undo it for 10 minutes. The record goes, the history says "undone", and the missed-dose escalation the mark settled is open again and carries on. If an all-clear went out, the same people get one short correction with no medicine name. Maggie's home shows a large Undo for those 10 minutes; with Read aloud on, she hears "If that was a mistake, tap Undo". After 10 minutes only Correct this remains.
 - **Stopped medicines (CC-246).** Stop moves a medicine to a Stopped list with the date and who stopped it; it has no reminders or escalation and isn't on Maggie's screens. Adding a medicine with a stopped one's name asks "This was stopped on Jan 5 by Sarah. Add it again?". Restart is Sarah's direct change, recorded as approved (CC-37).
-- **Demo scenario (CC-248).** Demo mode → Load the Safer Doses scenario adds a stopped Ibuprofen, a blocked double mark and an undo, all labelled "Dummy profile (demo)", with a banner on every screen. History (Activity) shows each one. The as-needed dose and warning in the story wait on CC-241, CC-242 and CC-245.
+- **Demo scenario (CC-248).** Demo mode → Load the Safer Doses scenario adds a stopped Ibuprofen, a blocked double mark and an undo, all labelled "Dummy profile (demo)", with a banner on every screen. History (Activity) shows each one. Part 2 adds an as-needed Acetaminophen (label: 4 hours apart, 3 in 24 hours), three doses and one too-soon warning by James, all marked as dummy data.
+
+### As-needed medicines and dose history (CC-241, CC-242, CC-245, CC-247, Sprint 26 part 2)
+
+!!! warning "Proof-of-concept wording"
+    The label and warning wording below is a draft for this portfolio POC, waiting on a pharmacist's review. Every screen that shows it says so ("Dummy profile (demo): the label and warning wording is a proof-of-concept draft until a pharmacist reviews it.").
+
+- **As needed (CC-241).** Add or Edit a medicine → *When it's taken*: *Scheduled* or *As needed*. As needed has no times and no reminders; instead, two optional fields copied from the pharmacy label: *Hours apart, from the label* and *Most in 24 hours, from the label*. The card reads "As needed. The label says: at least 4 hours apart, no more than 3 in 24 hours." with "Copied from the label by Sarah. If you're not sure, ask Maggie's pharmacist." under it. Blank limits read "Label limits not entered. Circle Care won't warn about timing for this medicine." and nothing is checked. Adding it or changing the limits is recorded and approved like any medicine change (CC-37), with who copied them. Ana and James see the limits and "Only Maggie or Sarah can change the label limits."; a change request from Ana keeps them as they were.
+- **Record dose (CC-242).** Sarah, James and Ana on shift record a dose from the medicine's card; Maggie has a large *I took one* on her home ("Saved. You took one at 2:10 PM.", read aloud when Read aloud is on). The sheet says "Last given at 2:10 PM by Ana" (or "yesterday", or the date). It never suggests a next time. Sooner than the label's hours apart shows "Sooner than the label says" with "The last one was given at 2:10 PM by Ana. The label says at least 4 hours apart."; over the most in the last 24 hours shows "More than the label says". Both offer *Record anyway* or *Go back*; nothing is blocked. Maggie sees the same in large text and "Sarah will see this." Sarah gets an urgent alert (it reaches her in quiet hours) whose lock screen says only "Circle Care needs your attention".
+- **History (CC-245).** *History* on a medicine shows its last 14 days, newest first, grouped by day: taken, taken late, skipped, declined, missed and undone, each with when and who; as-needed doses with when, who and any warning. A dose counts as missed once Sarah would have been alerted, and only from when records began. Sarah also sees the medicine's changes. Ana sees History only on shift, and only for the days she worked; James sees it only while Maggie shares her medicines with him. Nothing runs off a 320 px screen.
+- **Ask at the next visit (CC-247).** A warning in History has *Ask at the next visit*. It adds a question to the next doctor visit or medicine review's shared list (CC-217) that names the date and what happened, not the medicine ("On Dec 29 at 11:05 AM, Maggie had an as-needed medicine sooner than its label says. Is that OK, or should anything change?"). With no visit booked it says "No visit booked yet" and the question waits on Questions for the doctor, joining the next visit when one is booked. Maggie can hide it so only she and Sarah see it, as with any question.
 
 ## Permissions & privacy
 
@@ -183,6 +193,7 @@ From `MATRIX` in `src/data/policy.ts`:
 | Medicine low (CC-121) | Guardian, caregiver | Warning | You have a reminder from Circle Care | Lisinopril: 6 days left. Request a refill from Fog City Pharmacy. |
 | Refill requested | Guardian or caregiver (the other one) | Info | Update from Circle Care | Sarah asked Fog City Pharmacy to refill Lisinopril. |
 | Request decided | Caregiver | Info | You have an update in Circle Care | Sarah approved your request: *title* |
+| As-needed dose against the label (CC-242) | Guardian (urgent, not held in quiet hours) | Warning | Circle Care needs your attention | Maggie recorded Acetaminophen at 2:10 PM: sooner than the label says. The last one was given at 11:00 AM by Ana. The label says at least 4 hours apart. |
 
 No lock-screen text names a medicine. Alerts are de-duplicated by key, so each dose slot escalates once per step per day, also when its escalation runs past midnight (the key carries the day the dose was due).
 
@@ -197,7 +208,8 @@ No lock-screen text names a medicine. Alerts are de-duplicated by key, so each d
 
 | Entity | Fields |
 |---|---|
-| `Medication` | `name`, `strength`, `dose`, `times[]`, `instructions`, `prescriber`, `purpose`, `critical`, `paused`, `pill{color,shape}`, `history[{at,by,change}]` |
+| `Medication` | `name`, `strength`, `dose`, `times[]`, `instructions`, `prescriber`, `purpose`, `critical`, `paused`, `pill{color,shape}`, `history[{at,by,change}]`, `prn{minHours?,max24h?,by,at}` (as needed) |
+| `PrnDose` | `medId`, `by`, `at`, `warnings?` (too-soon, over-max), `askedBy?`, `askedAt?` |
 | `DoseLog` | `medId`, `date`, `time`, `status`, `by`, `at`, `verified`, `reason?` |
 | `CareTask` | `title`, `icon`, `time`, `recurrence`, `assignee` |
 | `TaskLog` | `taskId`, `date`, `by`, `at`, `note?` |
@@ -219,6 +231,8 @@ No lock-screen text names a medicine. Alerts are de-duplicated by key, so each d
 |---|---|
 | E2E | *Missed dose escalates to guardian, caregiver gives it, alert clears* · *CC-45 task note; CC-19 notes open once on shift* · *Guardian approves request; elder sees decision* |
 | Unit | `rules.test.ts` — *escalates a missed dose to the caregiver, then the guardian* (and the elder repeat) · *does not repeat the same alert* · doses that cross midnight (CC-199): escalation, timings, no repeats, nothing from two nights ago, taken after midnight, reminders and quiet hours. `policy.test.ts` — every `meds`, `doses`, `tasks`, `supply` cell for every role, on and off shift. `everyday.test.ts` — 24 tests for CC-120 and CC-121 (counts, days left morning and evening, pills per dose, threshold, one alert per bottle, Calendar entry and reuse, request and new bottle, pause, approvals keep the count, caregiver off shift refused and audited). `sprint26.test.ts` — 15 tests for CC-243, CC-244, CC-246, CC-248 (duplicates, who may correct, two tabs, undo window and escalation, all-clear correction, stopped list, restart, demo scenario) |
+| Unit (Sprint 26 part 2) | `sprint26b.test.ts` — 19 tests for CC-241, CC-242, CC-245, CC-247, CC-248 (no times or reminders, label text, blank limits never warn, limit changes recorded, only Maggie or Sarah change them, last-given text, too soon and over the 24-hour maximum, urgent alert in quiet hours, Ana on shift only, 14-day history kinds, Ana's worked days, James without access, question without the medicine name, waiting list, demo scenario) |
+| E2E (Sprint 26 part 2) | `sprint26b.py` — adding an as-needed medicine, Record dose, Maggie's too-soon warning at the largest text size and Sarah's alert, History for Sarah, Ana and James, Ask at the next visit, the demo scenario's as-needed medicine |
 | E2E (Sprint 26) | `sprint26.py` — undo and the correction note, the 10-minute window, Correct this, James's view, two tabs marking at once, Stopped list and Add it again, the demo scenario |
 | Accessibility | `/app/guardian/meds`, `/app/caregiver`, `/app/elder/next`, `/app/family/doses`, Elder Home with Undo, the Correct this sheet, History with the demo scenario |
 
@@ -231,7 +245,7 @@ No lock-screen text names a medicine. Alerts are de-duplicated by key, so each d
 | No interaction or identity checks | Drug-interaction check and photo pill check — with clinical review ([R3](../roadmap.md)) |
 | Escalation runs only while a browser is open | Server-side scheduler and real delivery |
 | Times are local device time; no time-zone handling | Store times in the elder's time zone |
-| No as-needed (PRN) or tapering schedules | Richer schedule types (CC-241, CC-242, waiting on wording and privacy review) |
+| As-needed label and warning wording is a POC draft | Pharmacist review of the wording; no tapering schedules yet |
 | Two-device sync is two tabs on one device (storage events) | Server-side dose records with a unique slot key, so the first write wins across devices |
 
 ## Related pages

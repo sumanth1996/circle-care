@@ -12,6 +12,7 @@ import "./caregiver.css";
 import { MyNextSteps } from "../../components/visitNotes";
 import { ShiftAboutMe } from "../../components/aboutMe";
 import { DoseMarked, DuplicateNote } from "../../components/saferDoses";
+import { MedHistoryLinks, PrnList } from "../../components/asNeeded";
 
 const stateBadge: Record<DoseSlot["state"], [string, string]> = {
   taken: ["green", "Given"], skipped: ["yellow", "Skipped"], refused: ["yellow", "Declined"],
@@ -140,6 +141,10 @@ export default function CaregiverToday() {
             <h2 className="section-title">Medicines</h2>
             <div className="list">{doses.map(doseRow)}</div>
           </section>
+
+          {/* CC-241, CC-242: as-needed medicines with the label limits (Ana can't change them). CC-245: history. */}
+          <PrnList />
+          <MedHistoryLinks />
 
           {/* CC-120: count pills when a new bottle arrives; low ones first. */}
           <section className="stack" style={{ "--gap": "10px" } as React.CSSProperties}>

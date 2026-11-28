@@ -11,6 +11,7 @@ import { Toggle, useToast } from "./ui";
 import { HealthHint } from "./chat";
 import { fmtDay, fmtShortDay, fmtTime } from "../lib/time";
 import { RecentVisits } from "./visitNotes";
+import { WaitingQuestions } from "./asNeeded";
 import "./sprint17.css";
 
 /**
@@ -70,6 +71,9 @@ export function VisitQuestions() {
         <div><p className="page-kicker">Maggie's visits</p><h1>Questions for the doctor</h1></div>
         {(isGuardian || isElder) && appt && <button className="btn secondary" onClick={() => nav(`${base}/questions/print/${appt.id}`)}><Printer size={18} /> Print</button>}
       </div>
+
+      {/* CC-247: questions waiting until a visit is booked. */}
+      <WaitingQuestions />
 
       {visits.length === 0 ? <p className="muted">No upcoming visits.</p> : (
         <>

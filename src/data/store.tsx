@@ -14,6 +14,7 @@ import { createSaver, saveWhenPageGoes } from "./saver";
 import { runReminders, settleDose, snoozeReminder, heldFor, releaseHeld } from "./calmAlerts";
 import * as help from "./help";
 import * as safer from "./saferDoses";
+import * as prn from "./asNeeded";
 import * as plans from "./comingHome";
 import * as questions from "./visitQuestions";
 import * as visitNotes from "./visitNotes";
@@ -64,6 +65,55 @@ export function logDose(s: State, by: string, medId: string, time: string, statu
 
 export function audit(s: State, actorId: string, action: AuditEvent["action"], resource: string) {
   append(s.audit, { id: uid("a"), at: clock(s).toISOString(), actorId, action, resource });
+}
+
+/** CC-36, CC-37: Sarah or Maggie adds or changes a medicine directly; it's recorded as an approved change. */
+export function saveMedication(s: State, by: string, med: Medication, isNew: boolean) {
+  if (!allowed(s, by, "write", "meds")) return false;
+  const stamp = { at: clock(s).toISOString(), by };
+  // CC-241: an as-needed medicine has no set times, and who copied the label limits is recorded.
+  const limits = (m?: Medication) => (m?.prn ? `${m.prn.minHours ?? "-"}/${m.prn.max24h ?? "-"}` : "");
+  if (med.prn) med = { ...med, times: [] };
+  if (isNew) {
+    if (med.prn) med = { ...med, prn: { ...med.prn, ...stamp } };
+    s.meds.push({ ...med, history: [{ ...stamp, change: med.prn ? "Added as needed" : "Added to schedule" }] });
+    audit(s, by, "created", `medication ${med.name}`);
+  } else {
+    const i = s.meds.findIndex((m) => m.id === med.id);
+    if (i < 0) return false;
+    const before = s.meds[i];
+    const changes: string[] = [];
+    if (before.times.join() !== med.times.join()) changes.push(`times ${before.times.join(", ")} → ${med.times.join(", ")}`);
+    if (before.dose !== med.dose) changes.push(`dose ${before.dose} → ${med.dose}`);
+    if (before.paused !== med.paused) changes.push(med.paused ? "paused" : "resumed");
+    if (before.critical !== med.critical) changes.push(med.critical ? "marked high-priority" : "high-priority removed");
+    if (before.instructions !== med.instructions) changes.push("instructions updated");
+    if (limits(before) !== limits(med)) {
+      changes.push(med.prn ? `label limits: ${prn.limitsText(med)}` : "now at set times");
+      if (med.prn) med = { ...med, prn: { ...med.prn, ...stamp } };
+    } else if (before.prn && med.prn) med = { ...med, prn: { ...med.prn, by: before.prn.by, at: before.prn.at } };
+    s.meds[i] = { ...rebaseSupply(s, before, med), history: [...before.history, { ...stamp, change: changes.join("; ") || "Details updated" }] };
+    audit(s, by, "updated", `medication ${med.name}`);
+  }
+  s.approvals.push({ id: uid("ap"), kind: "med-change", title: isNew ? `Added ${med.name}` : `Updated ${med.name}`, detail: "Changed directly by the guardian.", requestedBy: by, at: clock(s).toISOString(), status: "approved", decidedAt: clock(s).toISOString(), elderSeen: s.persona === "elder" });
+  return true;
+}
+
+/** CC-37: a caregiver or family member asks Sarah to change a medicine. */
+export function requestMedication(s: State, by: string, med: Medication, reason: string) {
+  if (!allowed(s, by, "propose", "meds")) return false;
+  const before = s.meds.find((m) => m.id === med.id);
+  if (!before) return false;
+  // CC-241: only Maggie or Sarah change an as-needed medicine's label limits, so a request keeps them.
+  med = { ...med, prn: before.prn, times: before.prn ? [] : med.times };
+  if (!before.prn) delete med.prn;
+  s.approvals.push({
+    id: uid("ap"), kind: "med-change", title: `Change ${before.name}: ${before.times.join(", ")} → ${med.times.join(", ")}${before.dose !== med.dose ? `, ${med.dose}` : ""}${med.paused !== before.paused ? (med.paused ? ", pause" : ", resume") : ""}`,
+    detail: reason || "No reason given.", requestedBy: by, at: clock(s).toISOString(), status: "pending", payload: { med },
+  });
+  pushAlert(s, { to: ["guardian"], severity: "info", title: "You have a new request in Circle Care", detail: `${nameOf(s, by)} asked to change ${before.name}.`, link: "/app/guardian/approvals" });
+  audit(s, by, "created", `a change request for ${before.name}`);
+  return true;
 }
 
 /** Permission check (CC-19) for actions that live outside the hook: refusals are audited and change nothing. */
@@ -132,6 +182,9 @@ export function evaluate(s: State) {
 
   // Maggie's reminders (CC-39, CC-207): up to the limit Sarah set, with snooze, then they stop.
   runReminders(s);
+
+  // CC-247: questions that waited for a visit join the next one booked.
+  prn.attachWaiting(s);
 
   // Missed-dose escalation (CC-42, CC-43): caregiver first, then guardian. Yesterday's late-evening doses whose
   // escalation was still running at midnight carry on with the same timings, and so does a chain the app slept
@@ -502,6 +555,10 @@ function useStoreState(initial: State) {
       restartMed: (medId: string) => update((s) => { safer.restartMed(s, actor(s), medId); }),
       /** CC-248: the Safer Doses demo scenario, with labelled dummy profiles. */
       loadSaferDoses: () => update((s) => { safer.loadSaferDosesDemo(s); }),
+      /** CC-242: one dose of an as-needed medicine. Never blocked; a warning goes to Sarah. Returns the dose. */
+      recordPrn: (medId: string) => update((s) => { prn.recordPrn(s, actor(s), medId); }),
+      /** CC-247: put an as-needed warning on the next visit's question list, or the waiting list. */
+      askAtVisit: (prnId: string) => update((s) => { prn.askAtVisit(s, actor(s), prnId); }),
       /** CC-207: Maggie snoozes a reminder for 15 minutes. */
       snoozeDose: (medId: string, time: string, date?: string) => update((s) => { snoozeReminder(s, actor(s), medId, time, date); }),
       verifyDose: (medId: string, time: string) => update((s) => {
@@ -509,38 +566,8 @@ function useStoreState(initial: State) {
         const d = s.doses.find((d) => d.medId === medId && d.date === todayOf(s) && d.time === time);
         if (d) d.verified = true;
       }),
-      saveMed: (med: Medication, isNew: boolean) => update((s) => {
-        if (!guard(s, "write", "meds")) return;
-        const by = actor(s);
-        const stamp = { at: clock(s).toISOString(), by };
-        if (isNew) {
-          s.meds.push({ ...med, history: [{ ...stamp, change: "Added to schedule" }] });
-          audit(s, by, "created", `medication ${med.name}`);
-        } else {
-          const i = s.meds.findIndex((m) => m.id === med.id);
-          const before = s.meds[i];
-          const changes: string[] = [];
-          if (before.times.join() !== med.times.join()) changes.push(`times ${before.times.join(", ")} → ${med.times.join(", ")}`);
-          if (before.dose !== med.dose) changes.push(`dose ${before.dose} → ${med.dose}`);
-          if (before.paused !== med.paused) changes.push(med.paused ? "paused" : "resumed");
-          if (before.critical !== med.critical) changes.push(med.critical ? "marked high-priority" : "high-priority removed");
-          if (before.instructions !== med.instructions) changes.push("instructions updated");
-          s.meds[i] = { ...rebaseSupply(s, before, med), history: [...before.history, { ...stamp, change: changes.join("; ") || "Details updated" }] };
-          audit(s, by, "updated", `medication ${med.name}`);
-        }
-        s.approvals.push({ id: uid("ap"), kind: "med-change", title: isNew ? `Added ${med.name}` : `Updated ${med.name}`, detail: "Changed directly by the guardian.", requestedBy: by, at: clock(s).toISOString(), status: "approved", decidedAt: clock(s).toISOString(), elderSeen: s.persona === "elder" });
-      }),
-      requestMedChange: (med: Medication, reason: string) => update((s) => {
-        if (!guard(s, "propose", "meds")) return;
-        const by = actor(s);
-        const before = s.meds.find((m) => m.id === med.id)!;
-        s.approvals.push({
-          id: uid("ap"), kind: "med-change", title: `Change ${before.name}: ${before.times.join(", ")} → ${med.times.join(", ")}${before.dose !== med.dose ? `, ${med.dose}` : ""}${med.paused !== before.paused ? (med.paused ? ", pause" : ", resume") : ""}`,
-          detail: reason || "No reason given.", requestedBy: by, at: clock(s).toISOString(), status: "pending", payload: { med },
-        });
-        pushAlert(s, { to: ["guardian"], severity: "info", title: "You have a new request in Circle Care", detail: `${nameOf(s, by)} asked to change ${before.name}.`, link: "/app/guardian/approvals" });
-        audit(s, by, "created", `a change request for ${before.name}`);
-      }),
+      saveMed: (med: Medication, isNew: boolean) => update((s) => { saveMedication(s, actor(s), med, isNew); }),
+      requestMedChange: (med: Medication, reason: string) => update((s) => { requestMedication(s, actor(s), med, reason); }),
       decide: (id: string, approve: boolean, note?: string) => update((s) => {
         if (!guard(s, "approve", "approvals")) return;
         const a = s.approvals.find((x) => x.id === id);

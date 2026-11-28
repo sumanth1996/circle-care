@@ -5,7 +5,7 @@ Python + Playwright scripts that drive the production build like a person would.
 ```bash
 npm run build && npx vite preview --port 4173 &
 pip install playwright==1.49.1 && python -m playwright install chromium
-python tests/e2e/e2e.py        # 29 scenarios across the website and all three personas
+python tests/e2e/e2e.py        # 30 scenarios across the website (including the Full Circle homepage) and all three personas
 python tests/e2e/everyday.py   # CC-194: family chat and evening recap (7 scenarios)
 python tests/e2e/calm.py       # Sprint 16: reminder count and snooze, reminder setting, all-clear (3 scenarios)
 python tests/e2e/help.py       # Sprint 16: Help board post, claim, done, masked appointment, health hint (5 scenarios)

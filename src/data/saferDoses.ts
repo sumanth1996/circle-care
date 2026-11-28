@@ -234,6 +234,9 @@ export function sameAsIncoming(merged: State, incoming: State) {
 
 export const DEMO_LABEL = "Dummy profile (demo)";
 
+/** CC-248: the scenario's as-needed medicine (CC-241, CC-242). */
+export const PRN_DEMO_MED = "med-demo-acetaminophen";
+
 /**
  * Loads a short dose story on the fictional circle, every record marked demo: a medicine Sarah stopped, a
  * blocked double mark (Ana first, James second) and a dose Maggie undid. History shows each one.
@@ -279,6 +282,29 @@ export function loadSaferDosesDemo(s: State) {
     });
   }
   s.doseHistory.sort((a, b) => a.at.localeCompare(b.at));
+
+  // Sprint 26 part 2 (CC-241, CC-242): an as-needed medicine with its label limits, three doses and one warning.
+  const ago = (h: number) => new Date(now.getTime() - h * 3600000).toISOString();
+  s.meds = s.meds.filter((m) => m.id !== PRN_DEMO_MED);
+  s.prnDoses = (s.prnDoses ?? []).filter((d) => !d.demo);
+  s.alerts = s.alerts.filter((a) => !a.key?.startsWith("prn-warn-prn-demo-"));
+  s.meds.push({
+    id: PRN_DEMO_MED, name: "Acetaminophen", strength: "500 mg", dose: "1 tablet", times: [],
+    instructions: "For pain. Only as needed.", prescriber: "Dr. Okafor (demo)", purpose: "Pain (demo)", critical: false, paused: false,
+    pill: { color: "#FFFFFF", shape: "oval" },
+    history: [{ at: addDays(now, -10).toISOString(), by: GUARDIAN, change: "Added as needed" }],
+    prn: { minHours: 4, max24h: 3, by: GUARDIAN, at: addDays(now, -10).toISOString(), demo: true },
+  });
+  s.prnDoses.push(
+    { id: "prn-demo-1", medId: PRN_DEMO_MED, by: ELDER, at: ago(20), demo: true },
+    { id: "prn-demo-2", medId: PRN_DEMO_MED, by: CAREGIVER, at: ago(5), demo: true },
+    { id: "prn-demo-3", medId: PRN_DEMO_MED, by: FAMILY, at: ago(2), warnings: ["too-soon"], demo: true },
+  );
+  pushAlert(s, {
+    key: "prn-warn-prn-demo-3", to: ["guardian"], severity: "warning", urgent: true, title: "Circle Care needs your attention",
+    detail: `${DEMO_LABEL}: James recorded Acetaminophen sooner than the label says. The last one was given by Ana 3 hours earlier. The label says at least 4 hours apart.`,
+    link: "/app/guardian/meds",
+  }, ago(2));
   s.demoScenario = "safer-doses";
   audit(s, GUARDIAN, "created", "the Safer Doses demo scenario (dummy profiles)");
   return true;

@@ -42,6 +42,11 @@ export interface Medication {
   supply?: MedSupply;
   /** CC-246: stopped for good (not just paused). It sits on the Stopped list with no reminders. A stopped medicine is also paused. */
   stopped?: { at: string; by: string; reason?: string; demo?: boolean };
+  /**
+   * CC-241: taken "as needed" instead of at set times (`times` is empty). The limits are copied from the label by
+   * Maggie or Sarah; either may be blank, and then Circle Care doesn't warn about timing. `by`/`at`: who copied them.
+   */
+  prn?: { minHours?: number; max24h?: number; by: string; at: string; demo?: boolean };
 }
 
 /** CC-120 – CC-121: how much of a medicine is left. */
@@ -100,6 +105,21 @@ export interface DoseEvent {
   by: string;
   at: string;
   reason?: string;
+  demo?: boolean;
+}
+
+/** CC-242: one dose of an as-needed medicine, with what the label check found when it was recorded. */
+export interface PrnDose {
+  id: string;
+  medId: string;
+  by: string;
+  at: string; // when it was given (ISO)
+  /** Sooner than the label's hours apart, and/or more than the label's most in 24 hours. Never blocked. */
+  warnings?: ("too-soon" | "over-max")[];
+  /** CC-247: someone put this warning on the next visit's question list. */
+  askedBy?: string;
+  askedAt?: string;
+  /** CC-248: seeded by the Safer Doses demo scenario. */
   demo?: boolean;
 }
 
@@ -548,6 +568,10 @@ export interface State {
   doses: DoseLog[];
   /** CC-243, CC-244: every blocked double mark, undo and correction, oldest first. */
   doseHistory: DoseEvent[];
+  /** CC-242: doses of as-needed medicines, oldest first. */
+  prnDoses: PrnDose[];
+  /** CC-247: questions for the next visit, waiting because no visit is booked yet. They join the next one booked. */
+  waitingQuestions: VisitQuestion[];
   /** CC-248: a demo scenario the presenter loaded, shown with a "Dummy profile (demo)" banner. */
   demoScenario?: "safer-doses" | "circle-messages" | "shift-patterns";
   tasks: CareTask[];

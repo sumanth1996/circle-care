@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
-import { Plus, Clock, History, AlertCircle, Pause, Play, Ban } from "lucide-react";
+import { Plus, Clock, History, AlertCircle, Pause, Play, Ban, Pill } from "lucide-react";
 import { useStore } from "../../data/store";
 import { nameOf } from "../../data/selectors";
 import { PillArt, Sheet, Toggle, useToast, IconTile, taskIcons, Segmented } from "../../components/ui";
-import { fmtTime, fmtShortDay, uid } from "../../lib/time";
+import { fmtTime, uid } from "../../lib/time";
 import type { Medication, CareTask } from "../../data/types";
 import { SupplyRow } from "../../components/guardianEveryday";
 import { StoppedMeds, TodayDoses } from "../../components/saferDoses";
 import { stoppedLine, stoppedMatch } from "../../data/saferDoses";
+import { MedHistorySheet, PrnLabel, RecordPrnSheet } from "../../components/asNeeded";
+import { POC_NOTE } from "../../data/asNeeded";
 import "./guardian.css";
 
 const blank = (): Medication => ({ id: uid("med"), name: "", strength: "", dose: "1 tablet", times: ["08:00"], instructions: "", prescriber: "", purpose: "", critical: false, paused: false, pill: { color: "#FFFFFF", shape: "round" }, history: [] });
@@ -20,6 +22,8 @@ export default function Medications() {
   const toast = useToast();
   const [edit, setEdit] = useState<{ med: Medication; isNew: boolean } | null>(null);
   const [history, setHistory] = useState<Medication | null>(null);
+  // CC-242: recording a dose of an as-needed medicine.
+  const [record, setRecord] = useState<Medication | null>(null);
   const [taskSheet, setTaskSheet] = useState(false);
   // CC-246: stopping a medicine, and the "Add it again?" check for a stopped one's name.
   const [stop, setStop] = useState<Medication | null>(null);
@@ -58,10 +62,11 @@ export default function Medications() {
                 <p className="muted small">{m.purpose} · {m.dose} · {m.prescriber}</p>
               </div>
             </div>
-            <div className="timechips">{m.times.map((t) => <span key={t} className="timechip"><Clock size={14} /> {fmtTime(t)}</span>)}</div>
+            {m.prn ? <PrnLabel med={m} /> : <div className="timechips">{m.times.map((t) => <span key={t} className="timechip"><Clock size={14} /> {fmtTime(t)}</span>)}</div>}
             <p className="small">{m.instructions}</p>
             <SupplyRow med={m} state={state} />
             <div className="row wrap" style={{ "--gap": "8px" } as React.CSSProperties}>
+              {m.prn && !m.paused && <button className="btn sm" onClick={() => setRecord(m)} aria-label={`Record dose: ${m.name}`}><Pill size={14} /> Record dose</button>}
               <button className="btn sm secondary" onClick={() => setEdit({ med: structuredClone(m), isNew: false })}>Edit</button>
               <button className="btn sm plain" onClick={() => { actions.saveMed({ ...m, paused: !m.paused }, false); toast(m.paused ? `${m.name} resumed` : `${m.name} paused`); }}>{m.paused ? <><Play size={14} /> Resume</> : <><Pause size={14} /> Pause</>}</button>
               <button className="btn sm ghost" onClick={() => setHistory(m)}><History size={15} /> History</button>
@@ -114,13 +119,9 @@ export default function Medications() {
           </form>
         </Sheet>
       )}
-      {history && (
-        <Sheet title={`${history.name} history`} onClose={() => setHistory(null)}>
-          <div className="list">
-            {[...history.history].reverse().map((h, i) => <div key={i} className="list-row" style={{ alignItems: "flex-start" }}><span className="grow"><b>{h.change}</b><span className="list-sub" style={{ display: "block" }}>{nameOf(state, h.by)} · {fmtShortDay(h.at)}, {fmtTime(h.at)}</span></span></div>)}
-          </div>
-        </Sheet>
-      )}
+      {/* CC-245: the last 14 days of doses, then the changes. */}
+      {history && <MedHistorySheet medId={history.id} onClose={() => setHistory(null)} />}
+      {record && <RecordPrnSheet med={record} onClose={() => setRecord(null)} />}
       {taskSheet && <TaskForm onClose={() => setTaskSheet(false)} onSave={(t) => { actions.addTask(t); setTaskSheet(false); toast("Routine added"); }} />}
     </div>
   );
@@ -129,7 +130,13 @@ export default function Medications() {
 function MedForm({ med, isNew, onClose, onSave }: { med: Medication; isNew: boolean; onClose: () => void; onSave: (m: Medication) => void }) {
   const [m, setM] = useState(med);
   const set = <K extends keyof Medication>(k: K, v: Medication[K]) => setM({ ...m, [k]: v });
-  const valid = m.name.trim() && m.strength.trim() && m.dose.trim() && m.times.length > 0 && m.times.every((t) => /^\d{2}:\d{2}$/.test(t));
+  // CC-241: "As needed" has no times: the label's limits instead, either of which may be left blank.
+  const prn = !!m.prn;
+  const whole = (v?: number) => v === undefined || (Number.isInteger(v) && v > 0 && v <= 48);
+  const valid = m.name.trim() && m.strength.trim() && m.dose.trim()
+    && (prn ? whole(m.prn?.minHours) && whole(m.prn?.max24h) : m.times.length > 0 && m.times.every((t) => /^\d{2}:\d{2}$/.test(t)));
+  const num = (v: string) => (v.trim() === "" ? undefined : Number(v));
+  const setLimit = (k: "minHours" | "max24h", v: string) => setM({ ...m, prn: { ...(m.prn ?? { by: "", at: "" }), [k]: num(v) } });
   return (
     <Sheet title={isNew ? "Add a medicine" : `Edit ${med.name}`} onClose={onClose}>
       <form className="stack" onSubmit={(e) => { e.preventDefault(); if (valid) onSave(m); }}>
@@ -139,6 +146,18 @@ function MedForm({ med, isNew, onClose, onSave }: { med: Medication; isNew: bool
           <div className="field"><label htmlFor="m-dose">Dose</label><input id="m-dose" className="input" required value={m.dose} onChange={(e) => set("dose", e.target.value)} /></div>
           <div className="field"><label htmlFor="m-pur">What it's for</label><input id="m-pur" className="input" value={m.purpose} onChange={(e) => set("purpose", e.target.value)} placeholder="e.g. Blood pressure" /></div>
         </div>
+        <Segmented label="When it's taken" value={prn ? "prn" : "scheduled"} onChange={(v) => setM(v === "prn" ? { ...m, prn: m.prn ?? med.prn ?? { by: "", at: "" } } : { ...m, prn: undefined, times: m.times.length ? m.times : med.times.length ? med.times : ["08:00"] })} options={[{ value: "scheduled", label: "Scheduled" }, { value: "prn", label: "As needed" }]} />
+        {prn ? (
+          <div className="stack prn-fields" style={{ "--gap": "8px" } as React.CSSProperties}>
+            <p className="small muted">No reminders. Copy the limits from the pharmacy label, or leave them blank.</p>
+            <div className="grid-2">
+              <div className="field"><label htmlFor="m-min">Hours apart, from the label</label><input id="m-min" className="input" type="number" inputMode="numeric" min={1} max={48} value={m.prn?.minHours ?? ""} onChange={(e) => setLimit("minHours", e.target.value)} placeholder="e.g. 4" /></div>
+              <div className="field"><label htmlFor="m-max">Most in 24 hours, from the label</label><input id="m-max" className="input" type="number" inputMode="numeric" min={1} max={48} value={m.prn?.max24h ?? ""} onChange={(e) => setLimit("max24h", e.target.value)} placeholder="e.g. 3" /></div>
+            </div>
+            {!m.prn?.minHours && !m.prn?.max24h && <p className="small">Label limits not entered. Circle Care won't warn about timing for this medicine.</p>}
+            <p className="tiny muted">{POC_NOTE}</p>
+          </div>
+        ) : (
         <div className="field">
           <span className="label">Times</span>
           <div className="row wrap" style={{ "--gap": "8px" } as React.CSSProperties}>
@@ -151,6 +170,7 @@ function MedForm({ med, isNew, onClose, onSave }: { med: Medication; isNew: bool
             <button type="button" className="btn sm secondary" onClick={() => set("times", [...m.times, "12:00"])}><Plus size={14} /> Time</button>
           </div>
         </div>
+        )}
         <div className="field"><label htmlFor="m-ins">Instructions</label><input id="m-ins" className="input" value={m.instructions} onChange={(e) => set("instructions", e.target.value)} placeholder="e.g. Take with food" /></div>
         <div className="field"><label htmlFor="m-pre">Prescriber</label><input id="m-pre" className="input" value={m.prescriber} onChange={(e) => set("prescriber", e.target.value)} /></div>
         <div className="field">
@@ -167,7 +187,7 @@ function MedForm({ med, isNew, onClose, onSave }: { med: Medication; isNew: bool
           <span className="grow"><b>High priority</b><span className="list-sub" style={{ display: "block" }}>Missed doses escalate twice as fast and are marked critical.</span></span>
           <Toggle checked={m.critical} onChange={(v) => set("critical", v)} label="High priority" />
         </label>
-        <button className="btn lg block" disabled={!valid}>{isNew ? "Add to schedule" : "Save changes"}</button>
+        <button className="btn lg block" disabled={!valid}>{isNew ? (prn ? "Add as needed" : "Add to schedule") : "Save changes"}</button>
         <p className="hint center">The change is logged and Maggie will see it in “Updates about me”.</p>
       </form>
     </Sheet>

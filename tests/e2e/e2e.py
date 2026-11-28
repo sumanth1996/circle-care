@@ -79,6 +79,26 @@ with sync_playwright() as p:
         expect(pg).to_have_url(B + "/features")
     step("Website: mobile menu navigates", site_mobile_menu)
 
+    def site_home_full_circle():
+        # Homepage redesign, Direction A "Full Circle" (Nov 28, 2026)
+        pg.goto(B + "/")
+        expect(pg.get_by_role("heading", level=1)).to_contain_text("Care that comes")
+        expect(pg.get_by_text("Everyone shown is a fictional demo profile.")).to_be_visible()
+        pg.get_by_role("tab", name="Ana").click()
+        expect(pg.get_by_role("tab", name="Ana")).to_have_attribute("aria-selected", "true")
+        expect(pg.get_by_role("tabpanel")).to_contain_text("Know what this")
+        pg.get_by_role("tab", name="Ana").press("ArrowRight")
+        expect(pg.get_by_role("tab", name="Sarah")).to_have_attribute("aria-selected", "true")
+        expect(pg.get_by_role("tabpanel")).to_contain_text("Peace of mind")
+        aa = pg.get_by_role("button", name="Larger text")
+        aa.click()
+        expect(pg.get_by_role("button", name="Standard text")).to_have_attribute("aria-pressed", "true")
+        assert "home-large" in (pg.locator("div.home").get_attribute("class") or "")
+        pg.get_by_role("button", name="Standard text").click()
+        pg.get_by_role("link", name="Join the pilot").last.click()
+        expect(pg).to_have_url(B + "/pilot")
+    step("Website: Full Circle homepage tabs, larger text and pilot link", site_home_full_circle)
+
     def signin_guardian():
         pg.goto(B + "/app"); pg.get_by_role("button", name="Sarah").click()
         pg.get_by_role("button", name="Continue").click()
