@@ -30,6 +30,8 @@ import Medications from "./pages/guardian/Medications";
 import Approvals from "./pages/guardian/Approvals";
 import Circle from "./pages/guardian/Circle";
 import Schedule from "./pages/guardian/Schedule";
+import Rota from "./pages/guardian/Rota";
+import { MyShifts } from "./components/rota";
 import Feed from "./pages/guardian/Feed";
 import FamilyDoses from "./pages/shared/FamilyDoses";
 import Digest from "./pages/guardian/Digest";
@@ -142,6 +144,8 @@ export default function App() {
               <Route path="away" element={<AwayPage />} />
               <Route path="memory-aids" element={<MemoryAidsPage />} />
               <Route path="doses" element={<FamilyDoses />} />
+              {/* CC-266, CC-267: James's rota shifts, if Sarah puts him on one. */}
+              <Route path="shifts" element={<div className="page narrow stack"><div className="page-head"><div><p className="page-kicker">Next two weeks</p><h1>My shifts</h1></div></div><MyShifts empty /></div>} />
             </Route>
             <Route path="/app/guardian" element={<AppShell persona="guardian" />}>
               <Route index element={<GuardianHome />} />
@@ -151,6 +155,7 @@ export default function App() {
               <Route path="approvals" element={<Approvals />} />
               <Route path="circle" element={<Circle />} />
               <Route path="schedule" element={<Schedule />} />
+              <Route path="rota" element={<Rota />} />
               <Route path="feed" element={<Feed />} />
               <Route path="digest" element={<Digest />} />
               <Route path="notes" element={<Notes />} />

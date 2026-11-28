@@ -54,7 +54,7 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
     resource: "circle",
     fields: {
       id: O, name: I, short: I, role: I, relation: I, phone: I, color: O, photo: I,
-      status: O, verification: I, expiresOn: O, favorite: O, invitedAt: O,
+      status: O, verification: I, expiresOn: O, favorite: O, invitedAt: O, demo: O,
     },
   },
   Medication: {
@@ -97,6 +97,39 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
   Shift: {
     resource: "schedule",
     fields: { id: P, caregiverId: P, days: P, start: P, end: P, accepted: O },
+  },
+  // CC-264 – CC-269: the repeating rota. Like Shift, when and who comes says Maggie gets home care, so the
+  // pattern, its shifts and their tasks are health data. Ids are random, so they are operational.
+  Rota: {
+    resource: "schedule",
+    fields: {},
+  },
+  RotaPattern: {
+    resource: "schedule",
+    fields: {
+      id: O, rule: P, days: P, on: P, off: P, anchor: P, from: P, until: P, start: P, end: P, type: P,
+      caregiverId: P, by: P, at: P, endedAt: P, demo: O,
+    },
+  },
+  RotaShift: {
+    resource: "schedule",
+    fields: {
+      id: O, patternId: O, date: P, start: P, end: P, type: P, caregiverId: P, changed: O, changedBy: P, changedAt: P,
+      unavailableBy: P, askedTo: P, askedAt: P, helpId: O, demo: O,
+    },
+  },
+  ShiftTask: {
+    resource: "schedule",
+    fields: { id: O, shiftId: O, title: P, itemId: O, medicines: P, doneBy: P, doneAt: P, movedFrom: P },
+  },
+  TemplateItem: {
+    resource: "schedule",
+    fields: { id: O, type: P, title: P, medicines: P },
+  },
+  // CC-267: a day a caregiver can't work. About the caregiver, not Maggie; the reason is shown only to them.
+  Unavailable: {
+    resource: "schedule",
+    fields: { id: O, by: I, date: I, reason: I, at: O },
   },
   Visit: {
     resource: "schedule",

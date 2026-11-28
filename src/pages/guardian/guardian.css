@@ -32,3 +32,11 @@
 .email { border-radius: var(--r-md); border: 1px solid var(--line); background: #fff; overflow: hidden; }
 .email-head { padding: 14px 18px; background: var(--mist); font-size: 14px; }
 .email-body { padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+
+/* Sprint 28: rota & coverage (CC-264 – CC-269). */
+.rota-day { align-items: flex-start; }
+.rota-date { width: 96px; flex: none; font-weight: 600; padding-top: 6px; }
+.rota-days .shift-chip { background: var(--mist); color: var(--ink); display: inline-flex; flex-direction: column; align-items: flex-start; font-size: 13px; }
+.rota-days .shift-chip.gap { background: repeating-linear-gradient(45deg, #fff8e1, #fff8e1 6px, #fff1c7 6px, #fff1c7 12px); color: #6b4500; }
+.rota-preview { width: 100%; border-collapse: collapse; font-size: 14px; }
+.rota-preview th, .rota-preview td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line, #e5e5ea); vertical-align: top; }

@@ -5,6 +5,7 @@ import { clock, shiftForDay, member, nameOf } from "../../data/selectors";
 import { Sheet, useToast, Avatar } from "../../components/ui";
 import { fmtShortDay, fmtTime, ymd, addDays } from "../../lib/time";
 import type { Shift } from "../../data/types";
+import { MyShifts } from "../../components/rota";
 
 /** CC-55 shift swap requests · accept offered shifts. */
 export default function CaregiverSchedule() {
@@ -21,6 +22,9 @@ export default function CaregiverSchedule() {
   return (
     <div className="page narrow stack">
       <div className="page-head"><div><p className="page-kicker">Next two weeks</p><h1>Your schedule</h1></div></div>
+
+      {/* CC-266 – CC-268: shifts from Sarah's repeating rota, with their tasks. */}
+      <MyShifts />
 
       {offered.map((s) => (
         <div key={s.id} className="panel row wrap" style={{ boxShadow: "0 0 0 2px var(--care), var(--shadow-soft)" }}>

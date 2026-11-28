@@ -21,6 +21,8 @@ export interface Member {
   expiresOn?: string;
   favorite?: boolean;
   invitedAt?: string;
+  /** CC-271: a person added by a demo scenario, shown as "Dummy profile (demo)". */
+  demo?: boolean;
 }
 
 export interface Medication {
@@ -547,7 +549,7 @@ export interface State {
   /** CC-243, CC-244: every blocked double mark, undo and correction, oldest first. */
   doseHistory: DoseEvent[];
   /** CC-248: a demo scenario the presenter loaded, shown with a "Dummy profile (demo)" banner. */
-  demoScenario?: "safer-doses" | "circle-messages";
+  demoScenario?: "safer-doses" | "circle-messages" | "shift-patterns";
   tasks: CareTask[];
   taskLogs: TaskLog[];
   shifts: Shift[];
@@ -583,6 +585,8 @@ export interface State {
   aboutMe: AboutMe;
   /** CC-229: Sarah's away periods, newest last. */
   aways: Away[];
+  /** CC-264 – CC-271: repeating rotas, their shifts and tasks, templates and unavailable days. Made on first use. */
+  rota?: Rota;
   /** CC-129: Maggie's resting and away days, newest last. */
   quietDays: QuietDay[];
   /** CC-138, CC-139: notes from family shown on Maggie's home. */
@@ -744,4 +748,98 @@ export interface AboutMe {
   sarahCanEdit: boolean;
   /** When Maggie last opened the page, so she sees changes made since. */
   elderSeenAt?: string;
+}
+
+/* ---------------- Sprint 28: Shift Patterns & Coverage (CC-264 – CC-271) ---------------- */
+
+export type ShiftType = "morning" | "evening" | "overnight";
+/** Weekly on chosen days, every other week on chosen days, or N days on and M days off. */
+export type RotaRule = "weekly" | "biweekly" | "onoff";
+
+/** CC-264: a repeating rota Sarah sets once. */
+export interface RotaPattern {
+  id: string;
+  rule: RotaRule;
+  /** Weekdays worked for weekly and every-other-week rules, 0 = Sunday. */
+  days: number[];
+  /** Days on and days off, for the N on / M off rule. */
+  on: number;
+  off: number;
+  /** The day the rhythm counts from, YYYY-MM-DD. A split keeps the old one so the rhythm doesn't move (CC-265). */
+  anchor: string;
+  /** First day this pattern makes shifts. */
+  from: string;
+  /** Last day, once ended or split. */
+  until?: string;
+  start: string;
+  end: string;
+  type: ShiftType;
+  caregiverId: string | null;
+  by: string;
+  at: string;
+  endedAt?: string;
+  demo?: boolean;
+}
+
+/** One shift a pattern made. */
+export interface RotaShift {
+  id: string;
+  patternId: string;
+  date: string;
+  start: string;
+  end: string;
+  type: ShiftType;
+  caregiverId: string | null;
+  /** CC-265: changed with "Just this shift", so the pattern never overwrites it. */
+  changed?: boolean;
+  changedBy?: string;
+  changedAt?: string;
+  /** CC-267: the caregiver whose unavailable day left it uncovered. It goes back to them if they unmark it in time. */
+  unavailableBy?: string;
+  /** CC-268: who Sarah asked to cover this gap, and when. */
+  askedTo?: string;
+  askedAt?: string;
+  /** CC-268: the Help board request posted for this gap. */
+  helpId?: string;
+  demo?: boolean;
+}
+
+/** CC-266, CC-269: a task that belongs to a shift, so it goes with the shift to whoever works it. */
+export interface ShiftTask {
+  id: string;
+  shiftId: string;
+  title: string;
+  /** The template item it came from. */
+  itemId?: string;
+  /** CC-269: points to the medicine schedule; holds no medicine names or doses. */
+  medicines?: boolean;
+  doneBy?: string;
+  doneAt?: string;
+  /** CC-266: whose shift it was on before it moved. */
+  movedFrom?: string;
+}
+
+/** CC-269: one task on the morning, evening or overnight list. */
+export interface TemplateItem {
+  id: string;
+  type: ShiftType;
+  title: string;
+  medicines?: boolean;
+}
+
+/** CC-267: a day a caregiver can't work. The reason is only ever shown to them. */
+export interface Unavailable {
+  id: string;
+  by: string;
+  date: string;
+  reason?: string;
+  at: string;
+}
+
+export interface Rota {
+  patterns: RotaPattern[];
+  shifts: RotaShift[];
+  tasks: ShiftTask[];
+  templates: TemplateItem[];
+  unavailable: Unavailable[];
 }

@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { FastForward, Pill, Sun, Clock3, Siren, Lock, RotateCcw, Globe, Check, ShieldAlert, MessageSquareHeart, BarChart3, FileCheck2, Hourglass, HeartPulse, Droplets, PackageOpen, Utensils, Moon, Sunset, ShieldCheck, MessageCircle } from "lucide-react";
+import { FastForward, Pill, Sun, Clock3, Siren, Lock, RotateCcw, Globe, Check, ShieldAlert, MessageSquareHeart, BarChart3, FileCheck2, Hourglass, HeartPulse, Droplets, PackageOpen, Utensils, Moon, Sunset, ShieldCheck, MessageCircle, CalendarRange } from "lucide-react";
 import { useStore } from "../data/store";
 import { member, meId, clock } from "../data/selectors";
 import type { Persona } from "../data/types";
@@ -64,6 +64,8 @@ export default function PersonaSheet({ onClose }: { onClose: () => void }) {
           {/* CC-248: Sprint 26's dose story, on labelled dummy profiles. */}
           <button className="list-row has-icon" onClick={() => run("Safer Doses scenario loaded (dummy profiles)", () => actions.loadSaferDoses())}><ShieldCheck size={22} color="var(--green)" /><span className="grow">Load the Safer Doses scenario</span></button>
           <button className="list-row has-icon" onClick={() => run("Circle Messages scenario loaded (dummy profiles)", () => actions.loadCircleMessages())}><MessageCircle size={22} color="var(--guard)" /><span className="grow">Load the Circle Messages scenario</span></button>
+          {/* CC-271: Sprint 28's rota story, on labelled dummy profiles. */}
+          <button className="list-row has-icon" onClick={() => run("Shift Patterns scenario loaded (dummy profiles)", () => actions.loadShiftPatterns())}><CalendarRange size={22} color="var(--care)" /><span className="grow">Load the Shift Patterns scenario</span></button>
           <button className="list-row has-icon" onClick={() => run("James opened 9 records in a minute", () => actions.simulate("suspicious-access"))}><ShieldAlert size={22} color="var(--orange, #ff9f0a)" /><span className="grow">Simulate suspicious access</span></button>
           <button className="list-row has-icon" onClick={() => { onClose(); window.dispatchEvent(new Event("cc:lock")); }}><Lock size={22} color="var(--blue)" /><span className="grow">Lock the app now</span></button>
           <button className="list-row has-icon" onClick={() => { onClose(); window.dispatchEvent(new Event("cc:nps")); }}><MessageSquareHeart size={22} color="var(--blue)" /><span className="grow">Show the feedback survey</span></button>
