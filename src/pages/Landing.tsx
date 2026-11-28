@@ -1,199 +1,298 @@
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Link } from "react-router-dom";
-import { Pill, Siren, Sun, CalendarClock, ShieldCheck, BarChart3, Lock, Eye, FileCheck2, PauseCircle, Bell, ChevronRight } from "lucide-react";
-import { Photo } from "../components/ui";
-import { Logo } from "../components/Logo";
+import { ShieldCheck, Lock, Eye, Pill, Sun, Volume2, Clock3, Phone, ChevronRight, ClipboardCheck, HeartHandshake, CalendarClock, BellRing } from "lucide-react";
 import { SiteNav, SiteFooter } from "../components/Site";
 import "./landing.css";
+import "./home.css";
+
+/* Homepage, Direction A "Full Circle" (picked Nov 28, 2026).
+   The day is a ring of four moments: I'm OK, doses, the caregiver visit and the evening recap.
+   Everyone shown is a fictional demo profile. */
+
+const RING = [
+  { color: "#FF9F6B" }, // morning I'm OK
+  { color: "#2BB59A" }, // doses
+  { color: "#4F8DFF" }, // caregiver visit
+  { color: "#8B7BF5" }, // evening recap
+];
+
+/** A ring of four arcs. `closed` arcs are full; `partial` (0..1) fills the next one. */
+export function DayRing({ size, stroke, closed = 4, partial = 0, glow = false }: { size: number; stroke: number; closed?: number; partial?: number; glow?: boolean }) {
+  const c = size / 2;
+  const r = c - stroke / 2 - 2;
+  const gap = 11.5;
+  const seg = 90 - gap;
+  const arcs = RING.map((a, i) => {
+    const len = i < closed ? seg : i === closed ? seg * partial : 0;
+    return len > 0 ? (
+      <circle key={i} cx={c} cy={c} r={r} pathLength={360} stroke={a.color} strokeDasharray={`${len} ${360 - len}`} transform={`rotate(${-90 + gap / 2 + i * 90} ${c} ${c})`} />
+    ) : null;
+  });
+  return (
+    <svg className="dr" width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
+      <circle cx={c} cy={c} r={r} fill="none" stroke="#E7E7EE" strokeWidth={stroke} opacity={0.75} />
+      {glow && <g className="dr-glow" fill="none" strokeWidth={stroke} strokeLinecap="round">{arcs}</g>}
+      <g fill="none" strokeWidth={stroke} strokeLinecap="round">{arcs}</g>
+    </svg>
+  );
+}
+
+const TEXT_KEY = "cc-home-large-text";
+
+type Person = "maggie" | "ana" | "sarah";
+const PEOPLE: { id: Person; name: string; role: string }[] = [
+  { id: "maggie", name: "Maggie", role: "Elder" },
+  { id: "ana", name: "Ana", role: "Caregiver" },
+  { id: "sarah", name: "Sarah", role: "Guardian" },
+];
 
 export default function Landing() {
+  const [large, setLarge] = useState(false);
+  const [who, setWho] = useState<Person>("maggie");
+  const tabs = useRef<Record<Person, HTMLButtonElement | null>>({ maggie: null, ana: null, sarah: null });
+
+  useEffect(() => {
+    try { setLarge(localStorage.getItem(TEXT_KEY) === "1"); } catch { /* storage blocked: keep the default */ }
+  }, []);
+  const toggleText = () => {
+    const next = !large;
+    setLarge(next);
+    try { localStorage.setItem(TEXT_KEY, next ? "1" : "0"); } catch { /* not remembered, still applied */ }
+  };
+
+  const onTabKey = (e: KeyboardEvent<HTMLButtonElement>) => {
+    const i = PEOPLE.findIndex((p) => p.id === who);
+    let n = -1;
+    if (e.key === "ArrowRight") n = (i + 1) % PEOPLE.length;
+    if (e.key === "ArrowLeft") n = (i + PEOPLE.length - 1) % PEOPLE.length;
+    if (e.key === "Home") n = 0;
+    if (e.key === "End") n = PEOPLE.length - 1;
+    if (n < 0) return;
+    e.preventDefault();
+    setWho(PEOPLE[n].id);
+    tabs.current[PEOPLE[n].id]?.focus();
+  };
+
   return (
-    <div className="lp">
+    <div className={`lp home${large ? " home-large" : ""}`}>
       <SiteNav />
 
-      <header className="lp-hero">
-        <h1 className="t-hero balance">Care, in one circle.</h1>
-        <p className="lede balance lp-hero-lede">
-          Circle Care keeps an older adult, their caregivers and their legal guardian on the same page — with the elder in charge of who sees what.
-        </p>
-        <div className="row lp-cta" style={{ justifyContent: "center" }}>
-          <Link to="/app" className="btn lg">Try the demo</Link>
-          <Link to="/how-it-works" className="btn lg ghost">See how it works <ChevronRight size={20} /></Link>
-        </div>
+      <div className="home-textbar">
+        <button type="button" className="home-aa" aria-pressed={large} onClick={toggleText}>
+          <span aria-hidden="true">Aa</span> {large ? "Standard text" : "Larger text"}
+        </button>
+      </div>
 
-        <figure className="orbit" aria-label="Maggie at the center of her care circle, with her caregiver and her daughter around her">
-          <div className="orbit-ring" aria-hidden="true" />
-          <div className="orbit-center">
-            <Photo k="elder" w={900} eager />
-          </div>
-          <div className="orbit-node n-care">
-            <Photo k="caregiver" w={400} eager />
-            <span className="orbit-label"><b>Ana</b> Home care aide</span>
-          </div>
-          <div className="orbit-node n-guard">
-            <Photo k="family" w={400} eager />
-            <span className="orbit-label"><b>Sarah</b> Daughter, legal guardian</span>
-          </div>
-          <div className="orbit-node n-fam">
-            <Photo k="laughing" w={400} eager />
-            <span className="orbit-label"><b>James</b> Grandson, weekends</span>
-          </div>
-          <figcaption className="orbit-caption"><b>Maggie, 80.</b> Still lives at home. Still makes her own decisions.</figcaption>
-        </figure>
-      </header>
-
-      <section className="lp-section">
-        <div className="lp-wrap">
-          <h2 className="t-xl center balance">Three people. One plan.</h2>
-          <p className="lede center balance lp-sub">Everyone sees exactly what they need to help — and nothing more.</p>
-          <p className="center" style={{ marginTop: 14 }}><Link to="/who-its-for" className="more-link">Meet the people <ChevronRight size={18} /></Link></p>
-          <div className="people">
-            <article className="person" style={{ "--tone": "var(--elder)", "--tone-soft": "var(--elder-soft)" } as React.CSSProperties}>
-              <Photo k="elderPortrait" w={800} className="person-img" />
-              <div className="person-body">
-                <span className="person-role">For the elder</span>
-                <h3 className="t-md">Three buttons. That's it.</h3>
-                <p className="muted">What's next, SOS and Call my person. Big type, spoken reminders and a privacy screen that's always one tap away.</p>
-              </div>
-            </article>
-            <article className="person" style={{ "--tone": "var(--care)", "--tone-soft": "var(--care-soft)" } as React.CSSProperties}>
-              <Photo k="caregiverTalk" w={800} className="person-img" />
-              <div className="person-body">
-                <span className="person-role">For caregivers</span>
-                <h3 className="t-md">Know what this shift needs.</h3>
-                <p className="muted">Check in, see today's doses and tasks in order, and hand off with a note that writes itself from what you did.</p>
-              </div>
-            </article>
-            <article className="person" style={{ "--tone": "var(--guard)", "--tone-soft": "var(--guard-soft)" } as React.CSSProperties}>
-              <Photo k="family" w={800} className="person-img" />
-              <div className="person-body">
-                <span className="person-role">For the guardian</span>
-                <h3 className="t-md">Peace of mind, at a glance.</h3>
-                <p className="muted">Today's status in seconds, approvals for the decisions that matter, and a weekly digest of how things are going.</p>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section className="lp-section lp-mist">
-        <div className="lp-wrap showcase">
-          <div className="showcase-copy">
-            <h2 className="t-xl balance">Designed for 81, not 21.</h2>
-            <p className="lede">Maggie's home screen shows one thing at a time. Text is large, buttons are big, and reminders can be read aloud — on her phone, never on a server.</p>
-            <ul className="ticks">
-              <li>Text up to 200%, high-contrast mode</li>
-              <li>Hold-to-send SOS with a 10-second cancel</li>
-              <li>A daily “I'm OK” instead of a daily phone call</li>
+      <main>
+        {/* ---------- Hero ---------- */}
+        <section className="home-hero" aria-labelledby="home-title">
+          <span className="aur aur-blue" aria-hidden="true" />
+          <span className="aur aur-peach" aria-hidden="true" />
+          <span className="aur aur-mint" aria-hidden="true" />
+          <div className="home-hero-copy">
+            <span className="home-chip glass"><span className="home-dot" aria-hidden="true" />Now in private pilot</span>
+            <h1 id="home-title" className="home-h1">Care that comes<br /> full circle.</h1>
+            <p className="home-lede">One private circle for an older adult, their caregivers and family. Maggie decides who sees what. Everyone else sees exactly what they need to help.</p>
+            <div className="home-ctas">
+              <Link to="/app" className="hbtn dark">Try the demo</Link>
+              <Link to="/how-it-works" className="hbtn glass">See how it works <ChevronRight size={18} aria-hidden="true" /></Link>
+            </div>
+            <ul className="home-trust">
+              <li><ShieldCheck size={17} aria-hidden="true" />Designed to HIPAA standards</li>
+              <li><Lock size={17} aria-hidden="true" />Elder-controlled sharing</li>
+              <li><Eye size={17} aria-hidden="true" />Every view logged</li>
             </ul>
+            <p className="home-demo-note">Everyone shown is a fictional demo profile.</p>
           </div>
-          <div className="phone" aria-label="Preview of the elder's home screen">
-            <div className="phone-screen">
-              <div className="ph-top"><span>9:41</span><span className="ph-island" /><span className="ph-batt" /></div>
-              <p className="ph-hello">Good morning,<br />Maggie</p>
-              <div className="ph-card ph-next">
-                <div className="ph-pill" />
-                <div>
-                  <p className="ph-k">Up next · 12:30 PM</p>
-                  <p className="ph-v">Vitamin D3</p>
-                  <p className="ph-s">1 softgel with lunch</p>
-                </div>
+
+          <figure className="home-ringfig" aria-label="Maggie's day as a ring of four moments: morning check-in, medication, caregiver visit and evening recap. Three of four are closed.">
+            <div className="home-ring">
+              <DayRing size={520} stroke={30} closed={3} partial={0.62} glow />
+              <div className="home-ring-center glass">
+                <span className="home-k">Maggie's day</span>
+                <span className="home-big">3 of 4</span>
+                <span className="home-s">moments closed</span>
+                <span className="home-next"><span className="home-dot lav" aria-hidden="true" />Evening recap at 7:30 PM</span>
               </div>
-              <div className="ph-card ph-sos">SOS</div>
-              <div className="ph-card ph-call"><span className="ph-av" />Call Sarah</div>
+            </div>
+            <div className="home-toast glass t1"><span className="av" style={{ background: "#127A8C" }} aria-hidden="true">A</span><span><b>Ana checked in</b><small>8:02 AM · verified visit</small></span></div>
+            <div className="home-toast glass t2"><span className="ic mint" aria-hidden="true"><Pill size={19} /></span><span><b>Lunch dose taken</b><small>12:31 PM · confirmed</small></span></div>
+            <div className="home-toast glass t3"><span className="ic peach" aria-hidden="true"><Sun size={19} /></span><span><b>Maggie tapped I'm OK</b><small>8:00 AM</small></span></div>
+            <div className="home-toast glass t4"><span className="av" style={{ background: "#5E5CE6" }} aria-hidden="true">S</span><span><b>Nothing needs Sarah today</b><small>Recap arrives at 7:30 PM</small></span></div>
+          </figure>
+        </section>
+
+        {/* ---------- One circle, three views ---------- */}
+        <section className="home-sec" id="views" aria-labelledby="views-title">
+          <span className="aur aur-lav" aria-hidden="true" />
+          <div className="home-head">
+            <h2 id="views-title" className="home-h2">One circle. Three views.</h2>
+            <p className="home-sub">Each person sees what they need to help, and nothing more.</p>
+            <div className="home-tabs glass" role="tablist" aria-label="Choose a person">
+              {PEOPLE.map((p) => (
+                <button key={p.id} ref={(el) => { tabs.current[p.id] = el; }} type="button" role="tab" id={`tab-${p.id}`} aria-controls={`panel-${p.id}`} aria-selected={who === p.id} tabIndex={who === p.id ? 0 : -1} onClick={() => setWho(p.id)} onKeyDown={onTabKey}>
+                  {p.name} <span>{p.role}</span>
+                </button>
+              ))}
             </div>
           </div>
-        </div>
-      </section>
 
-      <section className="lp-section">
-        <div className="lp-wrap">
-          <h2 className="t-xl center balance">Everything a day of care needs.</h2>
-          <p className="center" style={{ marginTop: 14 }}><Link to="/features" className="more-link">See all features <ChevronRight size={18} /></Link></p>
-          <div className="bento">
-            <article className="tile tile-wide tile-photo">
-              <Photo k="walker" w={1400} className="tile-bg" />
-              <div className="tile-copy on-photo">
-                <h3 className="t-lg">Every dose, confirmed.</h3>
-                <p>Reminders for Maggie, check-offs for Ana, and an alert to Sarah only if a dose goes unconfirmed.</p>
-              </div>
-            </article>
-            <article className="tile" style={{ background: "var(--red-soft)" }}>
-              <Siren size={34} color="var(--red)" />
-              <h3 className="t-md">SOS that keeps asking until someone answers.</h3>
-              <p className="muted">Alerts go down the family's list every two minutes until someone taps “I'm on my way.”</p>
-            </article>
-            <article className="tile" style={{ background: "var(--elder-soft)" }}>
-              <Sun size={34} color="var(--elder)" />
-              <h3 className="t-md">A daily “I'm OK.”</h3>
-              <p className="muted">One tap each morning. If it doesn't come, Sarah knows to call.</p>
-            </article>
-            <article className="tile" style={{ background: "var(--care-soft)" }}>
-              <CalendarClock size={34} color="var(--care)" />
-              <h3 className="t-md">Shifts without gaps.</h3>
-              <p className="muted">Recurring shifts, swaps with approval, verified check-ins, and a heads-up when nobody's covering Wednesday evening.</p>
-            </article>
-            <article className="tile" style={{ background: "var(--guard-soft)" }}>
-              <ShieldCheck size={34} color="var(--guard)" />
-              <h3 className="t-md">Big decisions go to the guardian.</h3>
-              <p className="muted">Medication changes and new members need Sarah's approval — and Maggie sees every decision made about her.</p>
-            </article>
-            <article className="tile tile-wide" style={{ background: "linear-gradient(135deg, #f2f7ff, #f6f2ff)" }}>
-              <div className="row wrap" style={{ alignItems: "flex-start", gap: 28 }}>
-                <BarChart3 size={34} color="var(--blue)" />
-                <div className="grow" style={{ minWidth: 240 }}>
-                  <h3 className="t-lg">The week, in one look.</h3>
-                  <p className="muted" style={{ marginTop: 8 }}>Every Sunday Sarah gets a digest: doses taken, visits completed, check-in streak. The email itself never names a medication.</p>
+          <div className="home-panel glass" role="tabpanel" id={`panel-${who}`} aria-labelledby={`tab-${who}`}>
+            {who === "maggie" && (
+              <>
+                <div className="home-panel-copy">
+                  <span className="home-eyebrow" style={{ color: "#B84F00" }}>For Maggie, 80</span>
+                  <h3 className="home-h3">Three big buttons.<br />Nothing to learn.</h3>
+                  <p>What's next, SOS and Call my person. Large type by default, reminders read aloud, and her privacy screen one tap away.</p>
+                  <ul className="home-points">
+                    <li><span><Volume2 size={18} aria-hidden="true" /></span>Reminders read aloud, on her phone</li>
+                    <li><span><Clock3 size={18} aria-hidden="true" /></span>One thing at a time, never a list</li>
+                    <li><span><Eye size={18} aria-hidden="true" /></span>She sees who looked at her records</li>
+                  </ul>
                 </div>
-                <div className="mini-bars" aria-hidden="true">
-                  {[92, 100, 83, 100, 100, 96, 100].map((v, i) => <span key={i} style={{ height: `${v}%` }} />)}
+                <div className="home-phone" aria-label="Maggie's home screen">
+                  <div className="home-screen warm">
+                    <p className="hp-hello">Good afternoon,<br /><b>Maggie</b></p>
+                    <div className="hp-card hp-next"><span className="hp-k">Up next · 12:30 PM</span><b>Vitamin D3</b><span>1 softgel with lunch</span><span className="hp-pill">Read aloud</span></div>
+                    <div className="hp-sos"><b>SOS</b><span>Press and hold</span></div>
+                    <div className="hp-card hp-call"><span className="av" style={{ background: "#5E5CE6" }} aria-hidden="true">S</span><span><b>Call Sarah</b><small>Your daughter</small></span></div>
+                  </div>
                 </div>
-              </div>
-            </article>
-            <article className="tile">
-              <Pill size={34} color="var(--blue)" />
-              <h3 className="t-md">Hand-offs that write themselves.</h3>
-              <p className="muted">At check-out, Ana's note is drafted from what she checked off. She reviews, adds a line, and sends.</p>
-            </article>
+              </>
+            )}
+            {who === "ana" && (
+              <>
+                <div className="home-panel-copy">
+                  <span className="home-eyebrow" style={{ color: "#127A8C" }}>For Ana, caregiver</span>
+                  <h3 className="home-h3">Know what this<br />shift needs.</h3>
+                  <p>Check in, see today's doses and tasks in order, and hand off with a note that writes itself from what she did.</p>
+                  <ul className="home-points care">
+                    <li><span><CalendarClock size={18} aria-hidden="true" /></span>Verified check-in at the door</li>
+                    <li><span><ClipboardCheck size={18} aria-hidden="true" /></span>Today's plan only, not a medical history</li>
+                    <li><span><HeartHandshake size={18} aria-hidden="true" /></span>Hand-off drafted at check-out</li>
+                  </ul>
+                </div>
+                <div className="home-phone" aria-label="Ana's shift screen">
+                  <div className="home-screen">
+                    <p className="hp-hello">Your shift<br /><b>Maggie · 8 AM to 4 PM</b></p>
+                    <div className="hp-row done"><span className="hp-tick" aria-hidden="true" />Breakfast dose<small>8:30 AM</small></div>
+                    <div className="hp-row done"><span className="hp-tick" aria-hidden="true" />Walk to the mailbox<small>10:00 AM</small></div>
+                    <div className="hp-row"><span className="hp-tick" aria-hidden="true" />Lunch dose<small>12:30 PM</small></div>
+                    <div className="hp-card hp-handoff"><span className="hp-k" style={{ color: "#127A8C" }}>Hand-off · drafted for you</span><span>Lunch dose given at 12:31 PM. We walked to the mailbox.</span></div>
+                  </div>
+                </div>
+              </>
+            )}
+            {who === "sarah" && (
+              <>
+                <div className="home-panel-copy">
+                  <span className="home-eyebrow" style={{ color: "#5E5CE6" }}>For Sarah, daughter and guardian</span>
+                  <h3 className="home-h3">Peace of mind,<br />at a glance.</h3>
+                  <p>Today's status in seconds, approvals for the decisions that matter, and one calm recap each evening.</p>
+                  <ul className="home-points guard">
+                    <li><span><BellRing size={18} aria-hidden="true" /></span>Alerts only when something is missed</li>
+                    <li><span><ShieldCheck size={18} aria-hidden="true" /></span>Big decisions come to her for approval</li>
+                    <li><span><Lock size={18} aria-hidden="true" /></span>She sees what Maggie chooses to share</li>
+                  </ul>
+                </div>
+                <div className="home-phone" aria-label="Sarah's view of the same day">
+                  <div className="home-screen">
+                    <p className="hp-hello">Today<br /><b>Maggie · demo profile</b></p>
+                    <div className="hp-ring"><DayRing size={130} stroke={13} closed={3} partial={0.62} /><b>3 of 4</b></div>
+                    <div className="hp-line"><span style={{ background: "#FF9F6B" }} />I'm OK at 8:00 AM</div>
+                    <div className="hp-line"><span style={{ background: "#2BB59A" }} />Lunch dose confirmed</div>
+                    <div className="hp-line"><span style={{ background: "#4F8DFF" }} />Ana's hand-off sent</div>
+                    <div className="hp-line"><span style={{ background: "#8B7BF5" }} />Recap at 7:30 PM</div>
+                  </div>
+                </div>
+              </>
+            )}
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="lp-section lp-mist">
-        <div className="lp-wrap">
-          <h2 className="t-xl center balance">Her data. Her decision.</h2>
-          <p className="lede center balance lp-sub">Circle Care is designed to the HIPAA standard — and built around the elder, not the app.</p>
-          <p className="center" style={{ marginTop: 14 }}><Link to="/privacy" className="more-link">How we protect Maggie's data <ChevronRight size={18} /></Link></p>
-          <div className="privacy">
-            <div className="lock" aria-label="Example lock-screen notification that contains no health details">
-              <div className="lock-time">9:41</div>
-              <div className="lock-date">Monday, October 19</div>
-              <div className="lock-note">
-                <Logo size={30} />
-                <div><b>Circle Care</b><p>You have a reminder from Circle Care</p></div>
-                <span className="tiny">now</span>
-              </div>
-              <p className="lock-cap">No medication names on the lock screen. Ever.</p>
-            </div>
-            <ul className="principles">
-              <li><Eye /><div><b>See who sees you.</b><p className="muted">Maggie's Privacy Center lists everyone in her circle and every time they looked at her records.</p></div></li>
-              <li><PauseCircle /><div><b>Pause sharing anytime.</b><p className="muted">One switch pauses everything except emergencies.</p></div></li>
-              <li><FileCheck2 /><div><b>Guardians are verified.</b><p className="muted">Power-of-attorney papers are checked before anyone gets guardian access.</p></div></li>
-              <li><Lock /><div><b>Minimum necessary.</b><p className="muted">A caregiver sees today's plan during their shift — not a medical history.</p></div></li>
-              <li><Bell /><div><b>Every access is logged.</b><p className="muted">Who viewed or changed what, and when — kept for six years.</p></div></li>
+        {/* ---------- A day, closed with calm ---------- */}
+        <section className="home-sec" id="day" aria-labelledby="day-title">
+          <span className="aur aur-peach2" aria-hidden="true" />
+          <div className="home-head">
+            <h2 id="day-title" className="home-h2">A day, closed with calm.</h2>
+            <p className="home-sub">Four small moments replace a dozen worried phone calls.</p>
+          </div>
+          <ol className="home-day">
+            {[
+              { t: "8:00 AM", h: "Maggie taps I'm OK.", p: "One tap each morning replaces the check-up call. If it doesn't come, Sarah knows to ring." },
+              { t: "12:30 PM", h: "Every dose, confirmed.", p: "Maggie hears the reminder and Ana checks it off. Sarah hears only if a dose is missed." },
+              { t: "3:00 PM", h: "Hand-offs write themselves.", p: "At check-out, Ana's note is drafted from what she did. She adds a line and sends." },
+              { t: "7:30 PM", h: "The ring closes.", p: "Sarah gets one calm recap. On a quiet day it simply says all is well." },
+            ].map((m, i) => (
+              <li key={m.t} className="glass">
+                <DayRing size={84} stroke={11} closed={i + 1} glow={i === 3} />
+                <span className="home-time" style={{ color: ["#B84F00", "#127A8C", "#2F64C8", "#5E5CE6"][i] }}>{m.t}</span>
+                <h3>{m.h}</h3>
+                <p>{m.p}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="home-sos glass">
+            <span className="home-sos-ic" aria-hidden="true"><Phone size={24} /></span>
+            <div><b>And when something is wrong, SOS keeps asking until someone answers.</b><p>Alerts go down the family's list every two minutes until someone taps I'm on my way.</p></div>
+            <span className="home-sos-tag">Hold to send · 10-second cancel</span>
+          </div>
+        </section>
+
+        {/* ---------- Privacy ---------- */}
+        <section className="home-sec home-split" id="privacy" aria-labelledby="privacy-title">
+          <div className="home-split-copy">
+            <span className="home-eyebrow" style={{ color: "#5E5CE6" }}>Privacy</span>
+            <h2 id="privacy-title" className="home-h2">Maggie holds<br />the key.</h2>
+            <p className="home-sub left">Circle Care is built around the elder, not the app. She decides who is in her circle and what each person can see.</p>
+            <ul className="home-promises">
+              <li><span><Eye size={19} aria-hidden="true" /></span><span><b>See who sees you.</b>Every view of her records is listed in her Privacy Center.</span></li>
+              <li><span><Lock size={19} aria-hidden="true" /></span><span><b>Pause sharing anytime.</b>One switch pauses everything except emergencies.</span></li>
+              <li><span><ShieldCheck size={19} aria-hidden="true" /></span><span><b>Guardians are verified.</b>Power-of-attorney papers are checked before access.</span></li>
             </ul>
+            <Link to="/privacy" className="home-more">How we protect Maggie's data <ChevronRight size={18} aria-hidden="true" /></Link>
           </div>
-        </div>
-      </section>
+          <div className="home-lock" aria-label="Example lock screen: the notification names no medication">
+            <span className="aur aur-lock1" aria-hidden="true" />
+            <span className="aur aur-lock2" aria-hidden="true" />
+            <div className="hl-time"><span>Thursday, November 20</span><b>9:41</b></div>
+            <div className="hl-note glass"><DayRing size={36} stroke={6} /><span><b>Circle Care</b><small>You have a reminder</small></span><small className="hl-now">now</small></div>
+            <div className="hl-note glass"><span><b>Share with Ana</b><small>During her shifts only</small></span><span className="hl-switch" role="img" aria-label="On"><span /></span></div>
+            <p className="hl-cap">No medication names on the lock screen. Ever.</p>
+          </div>
+        </section>
 
-      <section className="lp-closing">
-        <Photo k="coupleOutdoors" w={2000} className="closing-bg" />
-        <div className="closing-copy">
-          <h2 className="t-xl balance">Stay home. Stay connected. Stay in charge.</h2>
-          <Link to="/app" className="btn lg" style={{ marginTop: 28 }}>Try the demo</Link>
-        </div>
-      </section>
+        {/* ---------- Accessibility ---------- */}
+        <section className="home-sec home-split rev" id="a11y" aria-labelledby="a11y-title">
+          <div className="home-sizes glass" aria-label="The same reminder at 100, 150 and 200 percent text size">
+            <div><small>100%</small><span style={{ fontSize: 17 }}>Vitamin D3 at lunch</span></div>
+            <div><small>150%</small><span style={{ fontSize: 25 }}>Vitamin D3 at lunch</span></div>
+            <div><small>200%</small><span style={{ fontSize: 34 }}>Vitamin D3 at lunch</span></div>
+          </div>
+          <div className="home-split-copy">
+            <span className="home-eyebrow" style={{ color: "#B84F00" }}>Accessibility</span>
+            <h2 id="a11y-title" className="home-h2">Built for 80,<br />not 20.</h2>
+            <p className="home-sub left">Large text is the default, not a setting. Reminders are read aloud on her phone, and buttons are sized for unsteady hands.</p>
+            <div className="home-tags"><span className="glass">Text up to 200%</span><span className="glass">Read aloud</span><span className="glass">High contrast</span></div>
+          </div>
+        </section>
+
+        {/* ---------- Closing ---------- */}
+        <section className="home-close" aria-labelledby="close-title">
+          <span className="aur aur-blue" aria-hidden="true" />
+          <span className="aur aur-peach" aria-hidden="true" />
+          <DayRing size={76} stroke={13} glow />
+          <h2 id="close-title" className="home-h2">Start your circle.</h2>
+          <p className="home-sub">Free during the pilot. Demo profiles only, so no real health data goes in.</p>
+          <div className="home-ctas center">
+            <Link to="/app" className="hbtn dark">Try the demo</Link>
+            <Link to="/pilot" className="hbtn glass">Join the pilot</Link>
+          </div>
+        </section>
+      </main>
 
       <SiteFooter />
     </div>
   );
 }
+
