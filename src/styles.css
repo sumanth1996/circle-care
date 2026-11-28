@@ -229,3 +229,18 @@ hr.sep { border: 0; height: 1px; background: var(--line); margin: 4px 0; }
 .dose-dup { color: #8a4b00; display: flex; gap: 4px; align-items: center; margin-top: 2px; }
 .elder-undo { display: flex; align-items: center; gap: 16px; padding: 18px 20px; border-radius: 26px; background: #eef4ff; border: 2px solid #b9cdf5; }
 .elder-undo .btn.lg { min-height: 64px; font-size: 1.1em; gap: 8px; }
+
+/* Sprint 26 part 2: as-needed medicines, label warnings, dose history (CC-241, CC-242, CC-245, CC-247) */
+.prn-label p, .med-history li span, .elder-prn p { overflow-wrap: anywhere; }
+.prn-poc { display: flex; gap: 4px; align-items: flex-start; }
+.prn-poc svg { flex: none; margin-top: 2px; }
+.prn-warning { display: flex; gap: 8px; align-items: center; color: #8a4b00; }
+.prn-warn-line { color: #8a4b00 !important; display: flex !important; gap: 4px; align-items: center; }
+.prn-elder { font-size: 1.15em; }
+.prn-elder .btn.lg { min-height: 64px; }
+.elder-prn { border-radius: 26px; }
+.elder-prn-name { font-size: 1.15em; }
+.elder-prn .btn.lg { min-height: 64px; font-size: 1.1em; }
+.history-day { text-transform: uppercase; letter-spacing: 0.04em; margin-top: 4px; }
+.history-list { list-style: none; padding: 0; margin: 0; }
+.history-missed { color: #8a1c1c; }

@@ -13,6 +13,7 @@ import { ElderCovering } from "../../components/away";
 import { activeAway } from "../../data/away";
 import { ElderMemoryAids, ElderQuietDays, ElderScamTile, ElderScamUpdates, ElderTipCard } from "../../components/confident";
 import { ElderUndoBanner } from "../../components/saferDoses";
+import { ElderPrn } from "../../components/asNeeded";
 import "./elder.css";
 
 /** CC-68: elder home with three big actions — What's next, SOS, Call my person.
@@ -80,6 +81,9 @@ export default function ElderHome() {
 
       {/* CC-244: a large Undo for 10 minutes after Maggie marks a dose. */}
       <ElderUndoBanner />
+
+      {/* CC-242: "I took one" for a medicine taken as needed. */}
+      <ElderPrn />
 
       <ElderCovering />
 
