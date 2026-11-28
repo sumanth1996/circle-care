@@ -2,7 +2,7 @@ import type { State, DoseLog, Checkin, TaskLog, Visit, Handoff, AuditEvent, Dail
 import { chain } from "./audit";
 import { ymd, hm, toMin, minutesOfDay, addDays, uid, at as atTime } from "../lib/time";
 
-export const STATE_VERSION = 20;
+export const STATE_VERSION = 21;
 
 // Fictional people. No real health information is used anywhere in Circle Care's demo.
 export const ELDER = "m-maggie";
@@ -180,6 +180,8 @@ export function seed(now = new Date()): State {
     meds,
     doses,
     doseHistory: [],
+    prnDoses: [],
+    waitingQuestions: [],
     tasks,
     taskLogs,
     shifts,

@@ -64,7 +64,14 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       critical: P, paused: P, "pill.color": P, "pill.shape": P,
       "history.at": P, "history.by": P, "history.change": P,
       "stopped.at": P, "stopped.by": P, "stopped.reason": P, "stopped.demo": O,
+      // CC-241: an as-needed medicine's label limits and who copied them.
+      "prn.minHours": P, "prn.max24h": P, "prn.by": P, "prn.at": P, "prn.demo": O,
     },
+  },
+  // CC-242: one dose of an as-needed medicine, with any label warning. Who gave Maggie a medicine, and when.
+  PrnDose: {
+    resource: "doses",
+    fields: { id: O, medId: P, by: P, at: P, warnings: P, askedBy: P, askedAt: P, demo: O },
   },
   MedSupply: {
     resource: "supply",

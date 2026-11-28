@@ -36,6 +36,11 @@ function materialize(a: Appointment) {
   return a.questions;
 }
 
+/** CC-247: questions that waited for a visit to be booked join its list, after what's already on it. */
+export function appendQuestions(a: Appointment, qs: VisitQuestion[]) {
+  materialize(a).push(...qs.map((q) => ({ ...q })));
+}
+
 /** What one viewer sees, in Sarah's order. Hidden items show only to Maggie and Sarah. */
 export function questionsFor(s: State, viewerId: string, apptId: string): VisitQuestion[] {
   const a = s.appointments.find((x) => x.id === apptId);
