@@ -115,10 +115,10 @@ export default function Landing() {
                 <span className="home-next"><span className="home-dot lav" aria-hidden="true" />Evening recap at 7:30 PM</span>
               </div>
             </div>
-            <div className="toast glass t1"><span className="av" style={{ background: "#127A8C" }} aria-hidden="true">A</span><span><b>Ana checked in</b><small>8:02 AM · verified visit</small></span></div>
-            <div className="toast glass t2"><span className="ic mint" aria-hidden="true"><Pill size={19} /></span><span><b>Lunch dose taken</b><small>12:31 PM · confirmed</small></span></div>
-            <div className="toast glass t3"><span className="ic peach" aria-hidden="true"><Sun size={19} /></span><span><b>Maggie tapped I'm OK</b><small>8:00 AM</small></span></div>
-            <div className="toast glass t4"><span className="av" style={{ background: "#5E5CE6" }} aria-hidden="true">S</span><span><b>Nothing needs Sarah today</b><small>Recap arrives at 7:30 PM</small></span></div>
+            <div className="home-toast glass t1"><span className="av" style={{ background: "#127A8C" }} aria-hidden="true">A</span><span><b>Ana checked in</b><small>8:02 AM · verified visit</small></span></div>
+            <div className="home-toast glass t2"><span className="ic mint" aria-hidden="true"><Pill size={19} /></span><span><b>Lunch dose taken</b><small>12:31 PM · confirmed</small></span></div>
+            <div className="home-toast glass t3"><span className="ic peach" aria-hidden="true"><Sun size={19} /></span><span><b>Maggie tapped I'm OK</b><small>8:00 AM</small></span></div>
+            <div className="home-toast glass t4"><span className="av" style={{ background: "#5E5CE6" }} aria-hidden="true">S</span><span><b>Nothing needs Sarah today</b><small>Recap arrives at 7:30 PM</small></span></div>
           </figure>
         </section>
 

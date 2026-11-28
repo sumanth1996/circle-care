@@ -68,13 +68,13 @@
 .home-s { font-size: 16px; color: var(--ink-2); }
 .home-next { margin-top: 10px; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--ink-2); }
 
-.toast { position: absolute; display: flex; align-items: center; gap: 12px; padding: 10px 16px 10px 10px; border-radius: 22px; max-width: 270px; animation: toast-in 0.8s var(--ease) both; }
-.toast b { display: block; font-size: 15px; font-weight: 600; color: var(--ink); }
-.toast small { font-size: 13px; color: var(--muted); }
-.toast .av, .home .av { width: 38px; height: 38px; border-radius: 50%; color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 15px; flex: none; }
-.toast .ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex: none; }
-.toast .ic.mint { background: #E3F6F1; color: #127A8C; }
-.toast .ic.peach { background: #FFF1E6; color: #B84F00; }
+.home-toast { position: absolute; display: flex; align-items: center; gap: 12px; padding: 10px 16px 10px 10px; border-radius: 22px; max-width: 270px; animation: toast-in 0.8s var(--ease) both; }
+.home-toast b { display: block; font-size: 15px; font-weight: 600; color: var(--ink); }
+.home-toast small { font-size: 13px; color: var(--muted); }
+.home-toast .av, .home .av { width: 38px; height: 38px; border-radius: 50%; color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 15px; flex: none; }
+.home-toast .ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+.home-toast .ic.mint { background: #E3F6F1; color: #127A8C; }
+.home-toast .ic.peach { background: #FFF1E6; color: #B84F00; }
 .t1 { left: 0; top: 10%; animation-delay: 0.5s; }
 .t2 { right: 0; top: 28%; animation-delay: 0.8s; }
 .t3 { left: 2%; bottom: 14%; animation-delay: 1.1s; }
@@ -185,7 +185,7 @@
   .home-ring-center { inset: 20%; }
   .home-s { font-size: 14px; }
   .home-next { font-size: 12px; margin-top: 6px; }
-  .toast { max-width: 240px; }
+  .home-toast { max-width: 240px; }
   .t1, .t3 { display: none; }
   .t2 { right: auto; left: 0; top: auto; bottom: 46px; }
   .t4 { right: 0; bottom: 0; }
