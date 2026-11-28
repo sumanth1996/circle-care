@@ -24,6 +24,8 @@ const LINKS = {
   "State.plans": "ComingHome", "ComingHome.items": "PlanItem", "Appointment.questions": "VisitQuestion", "Appointment.notes": "VisitNotes", "VisitNotes.nextSteps": "NextStep",
   "State.calls": "CallEntry", "CallEntry.nextStep": "CallStep", "State.aboutMe": "AboutMe", "State.aways": "Away", "AboutMe.sections": "AboutSection",
   "State.quietDays": "QuietDay", "State.memoryAids": "MemoryAid", "State.scams": "ScamReport", "State.scamTips": "ScamTips",
+  "State.rota.patterns": "RotaPattern", "State.rota.shifts": "RotaShift", "State.rota.tasks": "ShiftTask",
+  "State.rota.templates": "TemplateItem", "State.rota.unavailable": "Unavailable",
   "State.settings": "Settings",
 };
 
@@ -37,7 +39,7 @@ const SLOW_DB = { timeout: 20_000 };
  * name: a new who or when field with another kind of name (`checkIn`,
  * `expiresOn`) isn't caught by it, so name new ones `…By`/`…At` or add them here.
  */
-const MEMBER_REFS = ["caregiverId", "responderId", "escortId", "actorId", "assignee"];
+const MEMBER_REFS = ["caregiverId", "responderId", "escortId", "actorId", "assignee", "askedTo", "movedFrom"];
 
 /* ---------- The checks ---------- */
 

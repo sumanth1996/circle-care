@@ -173,6 +173,8 @@ Four features were added beyond the original backlog during the build:
 - Smart hand-off summary (`CC-82`)
 - Weekly family digest (`CC-83`)
 
+Sprint 28, *Shift Patterns & Coverage* (`CC-264` – `CC-271`), adds repeating rotas, four weeks of coverage with gaps first, tasks that follow a shift to whoever covers it, days a caregiver can't work, and "Coming today" on Maggie's home. Try it from presenter controls: **Load the Shift Patterns scenario**, then open `/#/app/guardian/rota`. Leo Park in that scenario is a made-up dummy profile.
+
 Sprint 12, *Everyday Care*, ships one pull request per feature. Feature 1 is the refill tracker and low-supply alerts (`CC-120`, `CC-121`). Feature 2 is one-tap daily check-ins for feeling, water and meals (`CC-142`, `CC-143`). Mockups are in [docs/design/sprint-12](docs/design/sprint-12/README.md).
 
 ## Project structure

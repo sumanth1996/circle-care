@@ -3,6 +3,7 @@ import { NavLink, Navigate, Outlet, useLocation, useNavigate, Link } from "react
 import {
   Bell, Home, Pill, CheckCircle2, Users, CalendarDays, Activity, BarChart3, StickyNote, Shield, Settings, MoreHorizontal, IdCard, Siren, Lock, ScanFace, PauseCircle, ChevronDown, HeartPulse, CalendarHeart, MessageCircleHeart, HandHeart, type LucideIcon,
   HousePlus, ListChecks, Phone, Heart, Plane, NotebookPen,
+  CalendarRange,
 } from "lucide-react";
 import { useStore } from "../data/store";
 import { activeSos, alertsFor, alertLink, member, meId, nameOf, pendingApprovals, unreadCount, clock } from "../data/selectors";
@@ -81,6 +82,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
           { to: "/app/guardian/approvals", label: "Approvals", icon: CheckCircle2, badge: pendingApprovals(state).length, tab: true },
           { to: "/app/guardian/meds", label: "Medications", icon: Pill },
           { to: "/app/guardian/schedule", label: "Shift schedule", icon: CalendarDays },
+          // CC-264, CC-268: repeating rotas and four weeks of coverage.
+          { to: "/app/guardian/rota", label: "Rota & coverage", icon: CalendarRange },
           { to: "/app/guardian/circle", label: "Care circle", icon: Users },
           { to: "/app/guardian/feed", label: "Activity", icon: Activity },
           { to: "/app/guardian/digest", label: "Weekly digest", icon: BarChart3 },
@@ -121,6 +124,7 @@ export default function AppShell({ persona }: { persona: Persona }) {
               { to: "/app/family/chat", label: "Chat", icon: MessageCircleHeart, badge: unreadChat(state, meId("family")), tab: true },
               // CC-243: today's doses, with who marked each one.
               { to: "/app/family/doses", label: "Today's doses", icon: Pill },
+              { to: "/app/family/shifts", label: "My shifts", icon: CalendarDays },
               { to: "/app/family/questions", label: "Questions", icon: ListChecks, tab: true },
               { to: "/app/family/card", label: "Emergency card", icon: IdCard, tab: true },
               { to: "/app/family/about-me", label: "What matters to Maggie", icon: Heart },

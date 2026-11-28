@@ -13,6 +13,7 @@ import { ElderCovering } from "../../components/away";
 import { activeAway } from "../../data/away";
 import { ElderMemoryAids, ElderQuietDays, ElderScamTile, ElderScamUpdates, ElderTipCard } from "../../components/confident";
 import { ElderUndoBanner } from "../../components/saferDoses";
+import { ComingTodayTile } from "../../components/rota";
 import { ElderPrn } from "../../components/asNeeded";
 import "./elder.css";
 
@@ -86,6 +87,9 @@ export default function ElderHome() {
       <ElderPrn />
 
       <ElderCovering />
+
+      {/* CC-270: who is coming today. */}
+      <ComingTodayTile />
 
       {/* CC-138, CC-139: notes from family. CC-132: answers to "Is this a scam?". */}
       <ElderMemoryAids />

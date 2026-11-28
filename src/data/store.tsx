@@ -4,7 +4,7 @@ import { seed, STATE_VERSION, ELDER, GUARDIAN, CAREGIVER, FAMILY } from "./demo"
 import { clock, dosesFor, doseThresholds, meId, nameOf, lateCheckins, todayOf, yesterdayOf, activeSos, member, todayVisit, tasksFor, followUpDoses, checkinFollowUps, currentQuiet } from "./selectors";
 import { append } from "./audit";
 import { can, roleOf, type Action, type Resource } from "./policy";
-import { hm, uid, ymd, toMin, minutesOfDay, fmtTime, addDays, greeting } from "../lib/time";
+import { hm, uid, ymd, toMin, minutesOfDay, fmtTime, addDays, greeting, fmtShortDay } from "../lib/time";
 import { readingsFor, detectEvents } from "../lib/health";
 import { lowSupply, autoRefillId, bottleOf, withCurrentSupply, rebaseSupply, hasLoggedToday, mealsGap, dailyShared, inQuietHours, RECAP_NOTIFY_AT, RECAP_LAST_CALL } from "./everyday";
 import { noteSharedSince } from "./everydayActions";
@@ -25,6 +25,9 @@ import * as quiet from "./quietDays";
 import * as aids from "./memoryAids";
 import * as scams from "./scams";
 import * as circle from "./circleMessages";
+import * as rota from "./rota";
+import type { PatternInput, ShiftChange } from "./rota";
+import type { ShiftType } from "./types";
 
 export const STATE_KEY = "circle-care-demo";
 
@@ -173,6 +176,9 @@ export function evaluate(s: State) {
 
   // CC-252: scheduled family chat messages go out when they're due.
   circle.runScheduled(s);
+
+  // CC-264: repeating rotas keep 8 weeks of shifts ahead.
+  rota.topUp(s);
 
   // Maggie's reminders (CC-39, CC-207): up to the limit Sarah set, with snooze, then they stop.
   runReminders(s);
@@ -593,6 +599,8 @@ function useStoreState(initial: State) {
             const sh = s.shifts.find((x) => x.id === p.shiftId);
             if (sh) sh.caregiverId = p.to as string;
           }
+          // CC-265: a swap on a rota shift changes just that shift, and its tasks go with it (CC-266).
+          if (a.kind === "shift-swap" && p.rotaShiftId) rota.applySwap(s, p.rotaShiftId as string, p.to as string);
         }
         pushAlert(s, { to: ["caregiver"], severity: "info", title: "You have an update in Circle Care", detail: `Sarah ${a.status} your request: ${a.title}`, link: "/app/caregiver" });
         audit(s, GUARDIAN, approve ? "approved" : "declined", a.title);
@@ -697,6 +705,29 @@ function useStoreState(initial: State) {
         pushAlert(s, { to: ["guardian"], severity: "info", title: "You have a new request in Circle Care", detail: `${nameOf(s, actor(s))} asked to swap a shift with ${nameOf(s, to)}.`, link: "/app/guardian/approvals" });
         audit(s, actor(s), "created", `a shift-swap request to ${nameOf(s, to)}`);
       }),
+      /** CC-265: ask Sarah to swap one rota shift. */
+      requestRotaSwap: (shiftId: string, to: string, reason: string) => update((s) => {
+        if (!guard(s, "propose", "schedule")) return;
+        const sh = s.rota?.shifts.find((x) => x.id === shiftId);
+        if (!sh || sh.caregiverId !== actor(s)) return;
+        s.approvals.push({ id: uid("ap"), kind: "shift-swap", title: `Swap the ${fmtShortDay(sh.date)} ${sh.start}–${sh.end} shift to ${nameOf(s, to)}`, detail: reason || "No reason given.", requestedBy: actor(s), at: clock(s).toISOString(), status: "pending", payload: { rotaShiftId: shiftId, to } });
+        pushAlert(s, { to: ["guardian"], severity: "info", title: "You have a new request in Circle Care", detail: `${nameOf(s, actor(s))} asked to swap a shift with ${nameOf(s, to)}.`, link: "/app/guardian/approvals" });
+        audit(s, actor(s), "created", `a shift-swap request to ${nameOf(s, to)}`);
+      }),
+      // Sprint 28: Shift Patterns & Coverage (CC-264 – CC-271).
+      createPattern: (input: PatternInput) => update((s) => { rota.createPattern(s, actor(s), input); }),
+      endPattern: (id: string) => update((s) => { rota.endPattern(s, actor(s), id); }),
+      changeRotaShift: (id: string, scope: "one" | "after", ch: ShiftChange) => update((s) => { rota.changeShift(s, actor(s), id, scope, ch); }),
+      doneShiftTask: (id: string, done: boolean) => update((s) => { rota.doneShiftTask(s, actor(s), id, done); }),
+      markUnavailable: (dates: string[], reason?: string) => update((s) => { rota.markUnavailable(s, actor(s), dates, reason); }),
+      unmarkUnavailable: (id: string) => update((s) => { rota.unmarkUnavailable(s, actor(s), id); }),
+      postGap: (shiftId: string, audience?: string[]) => update((s) => { rota.postGap(s, actor(s), shiftId, audience); }),
+      askToCover: (shiftId: string, to: string) => update((s) => { rota.askToCover(s, actor(s), shiftId, to); }),
+      answerCover: (shiftId: string, yes: boolean) => update((s) => { rota.answerCover(s, actor(s), shiftId, yes); }),
+      addTemplateItem: (type: ShiftType, title: string, medicines?: boolean) => update((s) => { rota.addTemplateItem(s, actor(s), type, title, medicines); }),
+      removeTemplateItem: (id: string) => update((s) => { rota.removeTemplateItem(s, actor(s), id); }),
+      moveTemplateItem: (id: string, dir: -1 | 1) => update((s) => { rota.moveTemplateItem(s, actor(s), id, dir); }),
+      loadShiftPatterns: () => update((s) => { rota.loadShiftPatternsDemo(s); }),
       addNote: (text: string, visibility: "everyone" | "guardian") => update((s) => {
         if (!guard(s, "write", visibility === "guardian" ? "notes.private" : "notes")) return;
         s.notes.push({ id: uid("n"), by: actor(s), at: clock(s).toISOString(), text, visibility });
