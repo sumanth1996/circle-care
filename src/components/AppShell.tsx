@@ -3,7 +3,7 @@ import { NavLink, Navigate, Outlet, useLocation, useNavigate, Link } from "react
 import {
   Bell, Home, Pill, CheckCircle2, Users, CalendarDays, Activity, BarChart3, StickyNote, Shield, Settings, MoreHorizontal, IdCard, Siren, Lock, ScanFace, PauseCircle, ChevronDown, HeartPulse, CalendarHeart, MessageCircleHeart, HandHeart, type LucideIcon,
   HousePlus, ListChecks, Phone, Heart, Plane, NotebookPen,
-  CalendarRange, Coffee, ClipboardCheck,
+  CalendarRange, Coffee, ClipboardCheck, LifeBuoy, Scale,
 } from "lucide-react";
 import { useStore } from "../data/store";
 import { activeSos, alertsFor, alertLink, member, meId, nameOf, pendingApprovals, unreadCount, clock } from "../data/selectors";
@@ -16,6 +16,8 @@ import { fmtTime } from "../lib/time";
 import { inChat, unreadChat } from "../data/everyday";
 import { coverView } from "../data/away";
 import { myCover } from "../data/breaks";
+import { showsPlanB } from "../data/planB";
+import { canSeeDecisions } from "../data/decisions";
 import { DemoBanner, DoseConflictToasts } from "./saferDoses";
 import "./shell.css";
 
@@ -99,6 +101,10 @@ export default function AppShell({ persona }: { persona: Persona }) {
           { to: "/app/guardian/away", label: "Away mode", icon: Plane },
           // CC-279: a regular weekly break, covered by family.
           { to: "/app/guardian/breaks", label: "Weekly break", icon: Coffee },
+          // CC-300: one family member who takes over if Sarah can't be reached.
+          { to: "/app/guardian/plan-b", label: "Plan B", icon: LifeBuoy },
+          // CC-297: bigger choices, with Maggie's view first.
+          { to: "/app/guardian/family-decisions", label: "Family decisions", icon: Scale },
           // CC-282 – CC-284: each care task's steps and training.
           { to: "/app/guardian/tasks", label: "Care tasks", icon: ClipboardCheck },
           { to: "/app/guardian/notes", label: "Notes & documents", icon: StickyNote },
@@ -122,6 +128,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
             { to: "/app/caregiver/about-me", label: "What matters to Maggie", icon: Heart },
             { to: "/app/caregiver/calls", label: "Call log", icon: Phone },
             { to: "/app/caregiver/memory-aids", label: "Memory aids", icon: NotebookPen },
+            // CC-297: only once Maggie adds Ana, and only during her shifts.
+            ...(canSeeDecisions(state, meId("caregiver")) ? [{ to: "/app/caregiver/family-decisions", label: "Family decisions", icon: Scale }] : []),
           ]
         : persona === "family"
           ? [
@@ -139,6 +147,10 @@ export default function AppShell({ persona }: { persona: Persona }) {
               ...(coverView(state, meId("family")) ? [{ to: "/app/family/away", label: "Covering for Sarah", icon: Plane }] : []),
               // CC-280: a break they cover, now or one they've taken.
               ...((() => { const c = myCover(state, meId("family")); return c.active || c.claimed.length || c.last; })() ? [{ to: "/app/family/breaks", label: "Sarah's break", icon: Coffee }] : []),
+              // CC-300: when Sarah asks James to be her Plan B.
+              ...(showsPlanB(state, meId("family")) ? [{ to: "/app/family/plan-b", label: "Plan B", icon: LifeBuoy }] : []),
+              // CC-297: once Maggie adds James to family decisions.
+              ...(canSeeDecisions(state, meId("family")) ? [{ to: "/app/family/family-decisions", label: "Family decisions", icon: Scale }] : []),
             ]
           : [];
 

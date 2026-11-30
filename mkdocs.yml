@@ -98,6 +98,8 @@ nav:
       - Confident at home: wiki/features/confident-at-home.md
       - Shift patterns & coverage: wiki/features/shift-patterns.md
       - Covered breaks & training: wiki/features/breaks-and-training.md
+      - Plan B: wiki/features/plan-b.md
+      - Family decisions: wiki/features/family-decisions.md
   - Architecture & Security:
       - System overview: wiki/architecture/system-overview.md
       - Data model: wiki/architecture/data-model.md

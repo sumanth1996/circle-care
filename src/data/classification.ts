@@ -95,7 +95,7 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
   },
   CareTask: {
     resource: "tasks",
-    fields: { id: P, title: P, icon: P, time: P, recurrence: P, assignee: P, date: P, apptId: P, callId: P },
+    fields: { id: P, title: P, icon: P, time: P, recurrence: P, assignee: P, date: P, apptId: P, callId: P, decisionId: P },
   },
   // CC-283: who asked to be shown how to do one of Maggie's care tasks says who cares for her, and how.
   TrainingFlag: {
@@ -211,7 +211,7 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
     resource: null,
     fields: {
       id: O, key: P, at: P, to: O, title: O, detail: P, severity: O, read: O, link: O,
-      urgent: O, held: O, items: P, awayId: O, coverLink: O, movedToSarah: P, breakId: O,
+      urgent: O, held: O, items: P, awayId: O, coverLink: O, movedToSarah: P, breakId: O, planBId: O,
     },
   },
   // CC-206: how a missed dose was settled (who marked it, when, and why), shown on the earlier alert.
@@ -300,6 +300,37 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       "summary.alerts": O, "summary.tasksDone": O, "summary.sos": O, "summary.open": O,
     },
   },
+  // CC-300: Sarah's Plan B. Like Away, who covers for Sarah is about Sarah and James, not Maggie's health: personal,
+  // because it says who stands in for her. The yes times are just times.
+  PlanB: {
+    resource: "away",
+    fields: {
+      id: O, backupId: I, by: I, at: O, backupYesAt: O, maggieYesAt: O, status: O, readyAt: O, endedAt: O, endedBy: I,
+    },
+  },
+  // CC-301, CC-302: one take-over. Which alerts set it off are ids only, and the summary is just counts.
+  PlanBRun: {
+    resource: "away",
+    fields: {
+      id: O, planId: O, backupId: I, trigger: O, alertIds: O, askedAt: O, status: O, answeredAt: O, startedAt: O,
+      endedAt: O, endedBy: I, failSeenAt: O, keepAskedAt: O, keptAt: O, keptBy: I, summarySeenAt: O,
+      "summary.alerts": O, "summary.tasksDone": O, "summary.sos": O, "summary.open": O,
+    },
+  },
+  // CC-297 – CC-299: a family decision is about Maggie's life and care (where she lives, her treatment), so the
+  // question, Maggie's view, each pick, the record and its follow-ups are health information, with who and when.
+  FamilyDecision: {
+    resource: "decisions",
+    fields: {
+      id: O, question: P, by: P, at: P, status: O, "maggie.answer": P, "maggie.at": P, othersToldAt: P,
+      "decided.optionId": P, "decided.at": P, "decided.by": P, "decided.why": P, "decided.maggieView": P,
+      "decided.withoutMaggie": P, reopenedAt: P,
+    },
+  },
+  DecisionOption: { resource: "decisions", fields: { id: O, text: P } },
+  DecisionPick: { resource: "decisions", fields: { by: P, optionId: P, at: P } },
+  DecisionFollowUp: { resource: "decisions", fields: { taskId: P, owner: P, date: P, text: P, by: P, at: P } },
+  DecisionChange: { resource: "decisions", fields: { at: P, by: P, change: P } },
   // CC-129: Maggie's resting or away days. Personal, not health: no reason is asked or kept, but it says when she
   // may not be home.
   QuietDay: {
@@ -357,7 +388,7 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       "vitals.thresholds.spo2Low": P, "vitals.thresholds.spo2Drop": P,
       "vitals.shareWithGuardian": O, refillAlertDays: O,
       "dailyLog.shareWithGuardian": O, "dailyLog.waterGoal": O, "dailyLog.sharedSince": O,
-      recapNotify: O, elderChatOnHome: O, elderShowsRead: O, elderChatReading: O, helpFrom: O, adminTo: O,
+      recapNotify: O, elderChatOnHome: O, elderShowsRead: O, elderChatReading: O, helpFrom: O, adminTo: O, decisionsTo: O,
       "emergencyCard.allergies": P, "emergencyCard.conditions": P, "emergencyCard.directives": P,
       "emergencyCard.bloodType": P, "emergencyCard.approvedByElder": O, "emergencyCard.approvedAt": P,
     },

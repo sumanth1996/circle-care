@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useEffect } from "react";
-import { Phone, Volume2, Shield, Type, Bell, IdCard, Sun, CheckCircle2, MessageCircleHeart, HandHeart, ListChecks, Heart, PhoneCall } from "lucide-react";
+import { Phone, Volume2, Shield, Type, Bell, IdCard, Sun, CheckCircle2, MessageCircleHeart, HandHeart, ListChecks, Heart, PhoneCall, Scale } from "lucide-react";
 import { useStore } from "../../data/store";
 import { DailyCheckins } from "../../components/everyday";
 import { ElderChatTile } from "../../components/chat";
@@ -11,6 +11,11 @@ import { elderHelpLines } from "../../data/help";
 import { MyNextSteps } from "../../components/visitNotes";
 import { ElderCovering } from "../../components/away";
 import { activeAway } from "../../data/away";
+import { activeRun } from "../../data/planB";
+import { ElderPlanB } from "../../components/planB";
+import { ElderDecisionPrompt } from "../../components/decisions";
+import { decisionsFor } from "../../data/decisions";
+import { ELDER } from "../../data/demo";
 import { ElderMemoryAids, ElderQuietDays, ElderScamTile, ElderScamUpdates, ElderTipCard } from "../../components/confident";
 import { ElderUndoBanner } from "../../components/saferDoses";
 import { ComingTodayTile } from "../../components/rota";
@@ -26,7 +31,8 @@ export default function ElderHome() {
   const now = clock(state);
   const n = nextUp(state);
   // CC-231: while Sarah is away, the person covering is who Maggie calls first.
-  const cover = activeAway(state)?.backupId;
+  // CC-301: so is Plan B, while they've taken over.
+  const cover = activeAway(state)?.backupId ?? activeRun(state)?.backupId;
   const favAll = state.members.filter((m) => m.status === "active" && (m.favorite || m.id === cover));
   const favorites = [...favAll.filter((m) => m.id === cover), ...favAll.filter((m) => m.id !== cover)];
   const first = favorites[0];
@@ -87,6 +93,8 @@ export default function ElderHome() {
       <ElderPrn />
 
       <ElderCovering />
+      <ElderPlanB />
+      <ElderDecisionPrompt />
 
       {/* CC-270: who is coming today. */}
       <ComingTodayTile />
@@ -143,6 +151,7 @@ export default function ElderHome() {
       <nav className="elder-links" aria-label="More">
         <Link to="/app/elder/chat"><MessageCircleHeart size={20} /> Family</Link>
         <Link to="/app/elder/decisions"><Bell size={20} /> Updates about me {newDecisions > 0 && <span className="new" aria-label={`${newDecisions} new`} />}</Link>
+        {decisionsFor(state, ELDER).length > 0 && <Link to="/app/elder/family-decisions"><Scale size={20} /> Family decisions</Link>}
         <Link to="/app/elder/questions"><ListChecks size={20} /> Questions for the doctor</Link>
         <Link to="/app/elder/about-me"><Heart size={20} /> What matters to me</Link>
         <Link to="/app/elder/calls"><PhoneCall size={20} /> Calls about my care</Link>

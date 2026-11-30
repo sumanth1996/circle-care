@@ -6,6 +6,7 @@ import { alertsFor, alertLink, clock } from "../../data/selectors";
 import { relative } from "../../lib/time";
 import { resolutionText } from "../../data/calmAlerts";
 import { Empty } from "../../components/ui";
+import { AreYouBack } from "../../components/planB";
 
 /** Notification center. Titles are the PHI-free lock-screen text (CC-31); details show only in the app.
  *  CC-206: a settled missed-dose alert says how it was settled. CC-208: a morning summary lists what waited overnight. */
@@ -19,6 +20,8 @@ export default function Alerts() {
   return (
     <div className="page narrow stack">
       <div className="page-head"><div><p className="page-kicker">Notifications</p><h1>Alerts</h1></div></div>
+      {/* CC-302 criterion 4: opening alerts while Plan B is on asks, and never ends Plan B by itself. */}
+      <AreYouBack />
       {list.length === 0 ? <Empty><Bell size={32} style={{ margin: "0 auto 8px" }} />You're all caught up.</Empty> : (
         <div className="list">
           {list.map((a) => {

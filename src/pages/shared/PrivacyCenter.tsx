@@ -11,6 +11,8 @@ import Consent from "../elder/Consent";
 import { verifyChain, RETENTION_YEARS } from "../../data/audit";
 import { helpCandidates, helpFromPeople } from "../../data/help";
 import { PrivacyAboutAndAdmin } from "../../components/aboutMe";
+import { PrivacyPlanB } from "../../components/planB";
+import { PrivacyDecisions } from "../../components/decisions";
 import { encryptWithPassphrase, decryptWithPassphrase } from "../../lib/secureStorage";
 
 const access: Record<Member["role"], string> = {
@@ -128,6 +130,10 @@ export default function PrivacyCenter() {
 
       {/* CC-219, CC-226: What matters to me, one entry per section, and insurance and admin details. */}
       <PrivacyAboutAndAdmin />
+
+      {/* CC-297, CC-300: family decisions, and Plan B, which Maggie can say no to later. */}
+      <PrivacyDecisions />
+      <PrivacyPlanB />
 
       <section className="stack" style={{ "--gap": "10px" } as React.CSSProperties}>
         <h2 className="section-title">Who can see {isElder ? "your" : "her"} information</h2>

@@ -51,6 +51,8 @@ import { AboutMePage } from "./components/aboutMe";
 import { VisitNotesPage } from "./components/visitNotes";
 import { AwayPage } from "./components/away";
 import { BreaksPage } from "./components/breaks";
+import { PlanBPage } from "./components/planB";
+import { FamilyDecisionsPage } from "./components/decisions";
 import { TaskPage, CareTasksPage } from "./components/training";
 import { ElderScamPage, MemoryAidsPage, ScamReportPage } from "./components/confident";
 import ElderAsk from "./pages/elder/ElderAsk";
@@ -114,6 +116,7 @@ export default function App() {
               <Route path="visit-notes/:id" element={<VisitNotesPage />} />
               <Route path="calls" element={<CallLogPage />} />
               <Route path="about-me" element={<AboutMePage />} />
+              <Route path="family-decisions" element={<FamilyDecisionsPage />} />
               <Route path="questions/print/:id" element={<QuestionsPrint />} />
             </Route>
             <Route path="/app/caregiver" element={<AppShell persona="caregiver" />}>
@@ -132,6 +135,7 @@ export default function App() {
               <Route path="about-me" element={<AboutMePage />} />
               <Route path="tasks/:id" element={<TaskPage />} />
               <Route path="memory-aids" element={<MemoryAidsPage />} />
+              <Route path="family-decisions" element={<FamilyDecisionsPage />} />
             </Route>
             {/* CC-209, CC-210: James (family). The Help board is his home. */}
             <Route path="/app/family" element={<AppShell persona="family" />}>
@@ -147,6 +151,8 @@ export default function App() {
               <Route path="breaks" element={<BreaksPage />} />
               <Route path="tasks/:id" element={<TaskPage />} />
               <Route path="away" element={<AwayPage />} />
+              <Route path="plan-b" element={<PlanBPage />} />
+              <Route path="family-decisions" element={<FamilyDecisionsPage />} />
               <Route path="memory-aids" element={<MemoryAidsPage />} />
               <Route path="doses" element={<FamilyDoses />} />
               {/* CC-266, CC-267: James's rota shifts, if Sarah puts him on one. */}
@@ -180,6 +186,8 @@ export default function App() {
               <Route path="tasks" element={<CareTasksPage />} />
               <Route path="tasks/:id" element={<TaskPage />} />
               <Route path="away" element={<AwayPage />} />
+              <Route path="plan-b" element={<PlanBPage />} />
+              <Route path="family-decisions" element={<FamilyDecisionsPage />} />
               <Route path="memory-aids" element={<MemoryAidsPage />} />
               <Route path="scams/:id" element={<ScamReportPage />} />
               <Route path="questions/print/:id" element={<QuestionsPrint />} />
@@ -187,6 +195,7 @@ export default function App() {
             <Route path="/app/sos" element={<SosRedirect />} />
             <Route path="/app/chat" element={<SosRedirect to="chat" />} />
             <Route path="/app/help" element={<SosRedirect to="help" />} />
+            <Route path="/app/family-decisions" element={<SosRedirect to="family-decisions" />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
           </AccountProvider>
@@ -198,7 +207,7 @@ export default function App() {
 
 import { useStore } from "./data/store";
 /** Alert links like /app/sos, /app/chat and /app/help open the same page for whoever is signed in. */
-function SosRedirect({ to = "sos" }: { to?: "sos" | "chat" | "help" }) {
+function SosRedirect({ to = "sos" }: { to?: "sos" | "chat" | "help" | "family-decisions" }) {
   const { state } = useStore();
   const p = state.persona ?? "guardian";
   // James's Help board is his home page.

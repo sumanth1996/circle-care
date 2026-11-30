@@ -1,0 +1,17 @@
+/* Sprint 34: Plan B (CC-300 – CC-302) and family decisions (CC-297 – CC-299). Same glass surfaces as the rest of the app. */
+.planb-keep { padding: 10px 12px; border-radius: 14px; background: rgba(0, 122, 255, 0.06); }
+.planb-back { margin-bottom: 4px; }
+.decision-maggie { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 14px; background: rgba(52, 199, 89, 0.1); }
+.decision-maggie.waiting { background: rgba(255, 159, 10, 0.12); }
+.decision-picks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.decision-picks li { padding: 8px 12px; border-radius: 12px; background: rgba(0, 122, 255, 0.05); }
+.decision-record { padding: 12px 14px; border-radius: 14px; background: rgba(0, 122, 255, 0.05); }
+.decision-facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0; }
+.decision-facts dt { color: var(--muted); font-size: 0.9em; }
+.decision-facts dd { margin: 0; }
+.decision-decide { padding-top: 6px; border-top: 1px solid rgba(60, 60, 67, 0.12); }
+.decision-follow { padding: 10px 12px; border-radius: 14px; background: rgba(0, 122, 255, 0.04); }
+.decision-options-edit { border: 0; padding: 0; margin: 0; }
+.elder-decision .covering-line { margin: 0; font-size: 1.25em; font-weight: 600; line-height: 1.35; }
+.elder-decision .btn.lg { width: 100%; justify-content: center; }
+@media (max-width: 520px) { .decision-facts { grid-template-columns: 1fr; } }

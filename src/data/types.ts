@@ -143,6 +143,8 @@ export interface CareTask {
   shownHow?: ShownHow[];
   /** CC-282: the steps the care team showed, added by Sarah. Health information. */
   howTo?: HowTo;
+  /** CC-299: the family decision whose follow-up this is. */
+  decisionId?: string;
 }
 
 /* ---------------- Sprint 32: Breaks & Training (CC-279 – CC-284) ---------------- */
@@ -391,6 +393,8 @@ export interface Alert {
   movedToSarah?: string;
   /** CC-280: sent to whoever covered Sarah's weekly break (the break week's id). */
   breakId?: string;
+  /** CC-301: sent to Sarah's Plan B while they took over (the Plan B run's id). */
+  planBId?: string;
 }
 
 /** CC-229 – CC-231: Sarah's away dates and who covers. */
@@ -616,6 +620,8 @@ export interface Settings {
   helpFrom: string[];
   /** CC-226: the people Maggie lets see insurance and admin details (call outcomes, contacts, reference numbers). Sarah always does. */
   adminTo: string[];
+  /** CC-297: family members and caregivers Maggie adds to family decisions. Maggie and Sarah always see them. */
+  decisionsTo?: string[];
   emergencyCard: {
     allergies: string;
     conditions: string;
@@ -686,6 +692,12 @@ export interface State {
   breaks?: WeeklyBreak[];
   /** CC-279 – CC-281: each week's break and its request. */
   breakWeeks?: BreakWeek[];
+  /** CC-300: Sarah's Plan B, newest last. Made on first use. */
+  planB?: PlanB[];
+  /** CC-301, CC-302: each time Plan B was asked to take over, newest last. */
+  planBRuns?: PlanBRun[];
+  /** CC-297 – CC-299: family decisions, newest last. */
+  decisions?: FamilyDecision[];
   /** CC-129: Maggie's resting and away days, newest last. */
   quietDays: QuietDay[];
   /** CC-138, CC-139: notes from family shown on Maggie's home. */
@@ -941,4 +953,85 @@ export interface Rota {
   tasks: ShiftTask[];
   templates: TemplateItem[];
   unavailable: Unavailable[];
+}
+
+/* ---------------- Sprint 34: Plan B & Family Decisions (CC-297 – CC-302) ---------------- */
+
+/** CC-300: the family member who takes over if Sarah can't be reached. Both they and Maggie say yes first. */
+export interface PlanB {
+  id: string;
+  backupId: string;
+  by: string;
+  at: string;
+  /** When the backup said yes. */
+  backupYesAt?: string;
+  /** CC-300 criterion 2: when Maggie said yes. Plan B is listed only once both have. */
+  maggieYesAt?: string;
+  /** asked: waiting for a yes. ready: both said yes. ended: removed, or someone said no. */
+  status: "asked" | "ready" | "ended";
+  readyAt?: string;
+  endedAt?: string;
+  /** Who ended it: Sarah removed it, or Maggie or the backup said no. */
+  endedBy?: string;
+}
+
+/** CC-301, CC-302: one time Plan B was asked to take over, and how it went. */
+export interface PlanBRun {
+  id: string;
+  planId: string;
+  backupId: string;
+  /** quiet: two urgent alerts sat unopened. sarah: Sarah tapped "I can't right now". */
+  trigger: "quiet" | "sarah";
+  /** CC-301 criterion 1: the alerts to Sarah that sat unopened. */
+  alertIds?: string[];
+  askedAt: string;
+  /** asked: waiting for the backup. on: they took over. declined, lapsed, cancelled: it didn't start. ended: handed back. */
+  status: "asked" | "on" | "declined" | "lapsed" | "cancelled" | "ended";
+  answeredAt?: string;
+  startedAt?: string;
+  endedAt?: string;
+  /** Who handed back: Sarah, or the plan ended. */
+  endedBy?: string;
+  /** CC-301 criterion 5: Sarah has seen "James couldn't take over". */
+  failSeenAt?: string;
+  /** CC-302 criterion 3: the 72-hour note went out, and who answered it. */
+  keepAskedAt?: string;
+  keptAt?: string;
+  keptBy?: string;
+  /** CC-302 criterion 2: what the backup did, in counts. */
+  summary?: { alerts: number; tasksDone: number; sos: number; open: number };
+  summarySeenAt?: string;
+}
+
+/** CC-297: one of the 2 or 3 choices in a family decision. */
+export interface DecisionOption { id: string; text: string }
+
+/** CC-298: one person's pick. Shown with their name; never counted up. */
+export interface DecisionPick { by: string; optionId: string; at: string }
+
+/** CC-299: a follow-up that became its owner's care task. */
+export interface DecisionFollowUp { taskId: string; owner: string; date: string; text: string; by: string; at: string }
+
+/** CC-297 – CC-299: what changed on a decision, and who changed it. */
+export interface DecisionChange { at: string; by: string; change: string }
+
+/** CC-297 – CC-299: a family decision about Maggie, with her view first. A family note, not a legal or medical record. */
+export interface FamilyDecision {
+  id: string;
+  question: string;
+  options: DecisionOption[];
+  by: string;
+  at: string;
+  status: "open" | "decided";
+  /** CC-298: Maggie's view: an option's id, "not-sure" or "in-person". */
+  maggie?: { answer: string; at: string };
+  picks: DecisionPick[];
+  /** CC-297: the others are told once Maggie has answered, or after 3 days. */
+  othersToldAt?: string;
+  /** CC-299: what was decided, when, Maggie's view at the time and a short why. */
+  decided?: { optionId: string; at: string; by: string; why: string; maggieView: string; withoutMaggie?: boolean };
+  followUps?: DecisionFollowUp[];
+  /** CC-299 criterion 3: Maggie reopened it. */
+  reopenedAt?: string;
+  history: DecisionChange[];
 }

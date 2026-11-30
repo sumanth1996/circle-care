@@ -28,6 +28,8 @@ import * as circle from "./circleMessages";
 import * as rota from "./rota";
 import * as breaks from "./breaks";
 import * as training from "./training";
+import * as planB from "./planB";
+import * as decisions from "./decisions";
 import type { PatternInput, ShiftChange } from "./rota";
 import type { ShiftType } from "./types";
 
@@ -40,7 +42,8 @@ export function pushAlert(s: State, input: Omit<Alert, "id" | "at" | "read">, at
   if (input.key && s.alerts.some((x) => x.key === input.key)) return;
   // CC-229: while Sarah is away, what her backup's role can see goes to them instead.
   // CC-280: the same while someone covers her weekly break (away mode wins if both are on).
-  const a = breaks.routeForBreak(s, away.routeForCover(s, input));
+  // CC-301: and while her Plan B has taken over, when neither of those covers her.
+  const a = planB.routeForPlanB(s, breaks.routeForBreak(s, away.routeForCover(s, input)));
   // CC-208: in Sarah's quiet hours a non-urgent alert waits for the morning summary instead of a push.
   const held = heldFor(s, a);
   s.alerts.push({ ...a, ...(held.length ? { held } : {}), id: uid("al"), at: at ?? clock(s).toISOString(), read: [] });
@@ -143,6 +146,8 @@ export function applySettings(s: State, who: string, patch: Partial<Settings>) {
   if (patch.helpFrom !== undefined) { audit(s, who, "denied", "change who sees Maggie's help requests"); return; }
   // CC-226: who sees insurance and admin details is hers to choose, through setAdminTo.
   if (patch.adminTo !== undefined) { audit(s, who, "denied", "change who sees Maggie's insurance and admin details"); return; }
+  // CC-297: who sees family decisions is hers to choose, through setDecisionsTo.
+  if (patch.decisionsTo !== undefined) { audit(s, who, "denied", "change who sees family decisions"); return; }
   const elderOnly = Object.keys(patch).every((k) => ELDER_SETTINGS.includes(k as keyof Settings));
   if (!(elderOnly && who === ELDER) && !allowed(s, who, "write", "settings")) return;
   const wasPaused = s.settings.sharingPaused;
@@ -180,6 +185,13 @@ export function evaluate(s: State) {
   // CC-279 – CC-281: Sarah's weekly break: requests go out a week ahead, a nudge the day before if nobody has it,
   // and cover starts and ends on time.
   breaks.runBreaks(s);
+
+  // CC-301, CC-302: Plan B is asked when two urgent alerts sit unopened, a request with no answer lapses, and the
+  // 72-hour note goes out.
+  planB.runPlanB(s);
+
+  // CC-298: after 3 days without Maggie's view, the others she added see a family decision.
+  decisions.runDecisions(s);
 
   // CC-252: scheduled family chat messages go out when they're due.
   circle.runScheduled(s);
@@ -838,6 +850,23 @@ function useStoreState(initial: State) {
       askOtherBackup: () => update((s) => { away.maggieAsksChange(s, actor(s)); }),
       imBack: () => update((s) => { away.imBack(s, actor(s)); }),
       seenAwaySummary: () => update((s) => { away.seenSummary(s, actor(s)); }),
+      // Sprint 34: Plan B & Family Decisions (CC-297 to CC-302)
+      setPlanB: (backupId: string) => update((s) => { planB.setPlanB(s, actor(s), backupId); }),
+      answerPlanB: (yes: boolean) => update((s) => { planB.answerPlanB(s, actor(s), yes); }),
+      leavePlanB: () => update((s) => { planB.leavePlanB(s, actor(s)); }),
+      removePlanB: () => update((s) => { planB.removePlanB(s, actor(s)); }),
+      sarahCant: () => update((s) => { planB.sarahCant(s, actor(s)); }),
+      answerTakeOver: (yes: boolean) => update((s) => { planB.answerTakeOver(s, actor(s), yes); }),
+      imBackPlanB: () => update((s) => { planB.imBackPlanB(s, actor(s)); }),
+      keepPlanB: (keep: boolean) => update((s) => { planB.keepPlanB(s, actor(s), keep); }),
+      seenPlanBFail: (runId: string) => update((s) => { planB.seenPlanBFail(s, actor(s), runId); }),
+      seenPlanBSummary: (runId: string) => update((s) => { planB.seenPlanBSummary(s, actor(s), runId); }),
+      setDecisionsTo: (ids: string[]) => update((s) => { decisions.setDecisionsTo(s, actor(s), ids); }),
+      postDecision: (input: decisions.DecisionInput) => update((s) => { decisions.postDecision(s, actor(s), input); }),
+      answerDecision: (id: string, answer: string) => update((s) => { decisions.answerDecision(s, actor(s), id, answer); }),
+      pickDecision: (id: string, optionId: string) => update((s) => { decisions.pickOption(s, actor(s), id, optionId); }),
+      decideFamily: (id: string, input: decisions.DecideInput) => update((s) => { decisions.decide(s, actor(s), id, input); }),
+      reopenDecision: (id: string) => update((s) => { decisions.reopenDecision(s, actor(s), id); }),
       setQuiet: (kind: "resting" | "away", until?: string) => update((s) => { quiet.setQuiet(s, actor(s), kind, until); }),
       endQuiet: () => update((s) => { quiet.endQuiet(s, actor(s)); }),
       addAid: (input: aids.AidInput) => update((s) => { aids.addAid(s, actor(s), input); }),
