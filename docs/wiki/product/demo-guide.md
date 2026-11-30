@@ -49,7 +49,7 @@ A step-by-step script for a five-minute live demo of the Circle Care prototype, 
 8. Point at **Needs your attention**: unread hand-off, pending approvals, uncovered shifts.
 
 <figure markdown="span">
-  ![Guardian home showing "3 things need you", tiles for check-in, medicines, tasks, who is with Elder, health, next appointment and alerts, and a Needs your attention list](../assets/screens/guardian-home.webp){ loading=lazy }
+  ![Guardian home showing "4 things need you", tiles for check-in, medicines, tasks, who is with Elder, health, next appointment and alerts, and a Needs your attention list](../assets/screens/guardian-home.webp){ loading=lazy }
   <figcaption>Guardian's dashboard: everything that matters today on one screen.</figcaption>
 </figure>
 

@@ -239,7 +239,7 @@ export function seed(now = new Date()): State {
     health: { heightCm: 163, birthYear: 1946, device: "Elder's watch", overrides: [] },
     audit,
     alerts: [
-      { id: uid("al"), at: iso(ymd(addDays(now, -1)), "17:30"), to: ["guardian"], title: "You have a new request in Circle Care", detail: "Family member asked to add Respite caregiver as a respite caregiver for 2 weeks.", severity: "info", read: [], link: "/app/guardian/approvals" },
+      { id: uid("al"), at: iso(ymd(addDays(now, -1)), "17:30"), to: ["guardian"], title: "You have a new request in Circle Care", detail: "Family member asked to add Respite caregiver for 2 weeks.", severity: "info", read: [], link: "/app/guardian/approvals" },
       { id: uid("al"), at: iso(today, "08:20"), to: ["guardian"], title: "You have a new request in Circle Care", detail: "Caregiver asked to move evening Metformin to 6:30 PM.", severity: "info", read: [], link: "/app/guardian/approvals" },
     ],
     reminders: [],

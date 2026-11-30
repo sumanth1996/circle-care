@@ -42,7 +42,7 @@
 5. **Evening recap** (CC-191), from 6 PM: a headline (*"A calm day for Elder."*, *"1 dose needs a look."*, *"1 dose is due now."*, *"Elder didn't check in today."*, *"Elder's check-in is still to come."*, *"One refill to sort out."* or *"2 refills to sort out."*) and five cells. **Medicines** gives doses given so far, names each dose not confirmed, skipped or refused with its time and any dose due now, or gives the next dose on a calm day. **Check-in** gives the time, *Not yet* while the window is open or *Missed* after it, and routines done. **Visits** lists today's caregiver visits. **Her day** shows Elder's feeling, water and meals only while she shares them, otherwise **Private**. **Tomorrow** shows the first appointment and its prep note, else the first caregiver visit, else *Nothing booked*. Under it: a refill line for each low medicine (with its Calendar date, or *Not on the Calendar yet*), **Review medicines** on a day with a dose that needs a look, a dose due now or a refill, **See the week** (weekly digest) and a chat chip when there are new messages.
 
 <figure markdown="span">
-  ![Guardian home with headline 3 things need you, seven status tiles and a Needs your attention list](../assets/screens/guardian-home.webp){ loading=lazy }
+  ![Guardian home with headline 4 things need you, seven status tiles and a Needs your attention list](../assets/screens/guardian-home.webp){ loading=lazy }
   <figcaption>Home on a desktop: status tiles and a short attention list.</figcaption>
 </figure>
 
@@ -59,7 +59,7 @@
 8. **Decided** lists past decisions with the date and note, and a badge **Elder notified** or **Elder saw it** once she taps *OK, got it*.
 
 <figure markdown="span">
-  ![Approvals page with two pending requests, Move evening Metformin to 6:30 PM and Add Respite caregiver as respite caregiver, each with Approve and Decline, and a Decided section](../assets/screens/guardian-approvals.webp){ loading=lazy }
+  ![Approvals page with two pending requests, Move evening Metformin to 6:30 PM and Add Respite caregiver for 2 weeks, each with Approve and Decline, and a Decided section](../assets/screens/guardian-approvals.webp){ loading=lazy }
   <figcaption>Two pending requests from the demo seed, and one decided request Elder hasn't opened yet.</figcaption>
 </figure>
 

@@ -164,7 +164,7 @@ export default function Landing() {
             {who === "caregiver" && (
               <>
                 <div className="home-panel-copy">
-                  <span className="home-eyebrow" style={{ color: "#127A8C" }}>For Caregiver, caregiver</span>
+                  <span className="home-eyebrow" style={{ color: "#127A8C" }}>For Caregiver, home care aide</span>
                   <h3 className="home-h3">Know what this<br />shift needs.</h3>
                   <p>Check in, see today's doses and tasks in order, and hand off with a note that writes itself from what she did.</p>
                   <ul className="home-points care">
@@ -187,7 +187,7 @@ export default function Landing() {
             {who === "guardian" && (
               <>
                 <div className="home-panel-copy">
-                  <span className="home-eyebrow" style={{ color: "#5E5CE6" }}>For Guardian, daughter and guardian</span>
+                  <span className="home-eyebrow" style={{ color: "#5E5CE6" }}>For Guardian, her daughter</span>
                   <h3 className="home-h3">Peace of mind,<br />at a glance.</h3>
                   <p>Today's status in seconds, approvals for the decisions that matter, and one calm recap each evening.</p>
                   <ul className="home-points guard">
