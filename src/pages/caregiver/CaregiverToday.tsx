@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { MapPin, LogIn, LogOut, Check, X, BadgeCheck, Sun, AlertTriangle, ClipboardCheck, Pencil, Lock, MessageSquarePlus } from "lucide-react";
+import { MapPin, LogIn, LogOut, Check, X, BadgeCheck, Sun, AlertTriangle, ClipboardCheck, Pencil, Lock, MessageSquarePlus, BookOpen } from "lucide-react";
 import { useStore } from "../../data/store";
 import { clock, todayOf, dosesFor, lastNightDoses, tasksFor, todayVisit, member, nameOf, checkinToday, isOpen, type DoseSlot } from "../../data/selectors";
 import { Avatar, PillArt, Sheet, IconTile, taskIcons, useToast, Segmented } from "../../components/ui";
@@ -170,6 +170,8 @@ export default function CaregiverToday() {
                     <span className="list-sub">{fmtTime(task.time)}{log ? ` · done by ${nameOf(state, log.by)} at ${fmtTime(log.at)}` : overdue ? " · overdue" : ""}</span>
                     {log?.note && <span className="small" style={{ display: "block", marginTop: 2 }}>“{log.note}”</span>}
                   </span>
+                  {/* CC-282, CC-283: the task's steps, and asking to be shown how. */}
+                  <Link className="btn sm ghost" to={`/app/caregiver/tasks/${task.id}`} aria-label={`How to do ${task.title}`}><BookOpen size={16} /></Link>
                   <button type="button" className="btn sm ghost" aria-label={`Add a note to ${task.title}`} onClick={(e) => { e.preventDefault(); setTaskNote(log?.note ?? ""); setNoteFor({ id: task.id, title: task.title }); }}><MessageSquarePlus size={16} /></button>
                   <input type="checkbox" className="check" checked={!!log} onChange={(e) => e.target.checked ? actions.completeTask(task.id) : actions.undoTask(task.id)} aria-label={`${task.title} done`} />
                 </label>

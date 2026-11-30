@@ -3,7 +3,7 @@ import { NavLink, Navigate, Outlet, useLocation, useNavigate, Link } from "react
 import {
   Bell, Home, Pill, CheckCircle2, Users, CalendarDays, Activity, BarChart3, StickyNote, Shield, Settings, MoreHorizontal, IdCard, Siren, Lock, ScanFace, PauseCircle, ChevronDown, HeartPulse, CalendarHeart, MessageCircleHeart, HandHeart, type LucideIcon,
   HousePlus, ListChecks, Phone, Heart, Plane, NotebookPen,
-  CalendarRange,
+  CalendarRange, Coffee, ClipboardCheck,
 } from "lucide-react";
 import { useStore } from "../data/store";
 import { activeSos, alertsFor, alertLink, member, meId, nameOf, pendingApprovals, unreadCount, clock } from "../data/selectors";
@@ -15,6 +15,7 @@ import { PrivacyShield, WelcomeTour, NpsCard } from "./Extras";
 import { fmtTime } from "../lib/time";
 import { inChat, unreadChat } from "../data/everyday";
 import { coverView } from "../data/away";
+import { myCover } from "../data/breaks";
 import { DemoBanner, DoseConflictToasts } from "./saferDoses";
 import "./shell.css";
 
@@ -96,6 +97,10 @@ export default function AppShell({ persona }: { persona: Persona }) {
           { to: "/app/guardian/memory-aids", label: "Memory aids", icon: NotebookPen },
           // CC-229: Sarah's away dates and who covers.
           { to: "/app/guardian/away", label: "Away mode", icon: Plane },
+          // CC-279: a regular weekly break, covered by family.
+          { to: "/app/guardian/breaks", label: "Weekly break", icon: Coffee },
+          // CC-282 – CC-284: each care task's steps and training.
+          { to: "/app/guardian/tasks", label: "Care tasks", icon: ClipboardCheck },
           { to: "/app/guardian/notes", label: "Notes & documents", icon: StickyNote },
           { to: "/app/guardian/card", label: "Emergency card", icon: IdCard },
           { to: "/app/guardian/privacy", label: "Privacy Center", icon: Shield },
@@ -132,6 +137,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
               { to: "/app/family/memory-aids", label: "Memory aids", icon: NotebookPen },
               // CC-229: when Sarah asks someone to cover for her.
               ...(coverView(state, meId("family")) ? [{ to: "/app/family/away", label: "Covering for Sarah", icon: Plane }] : []),
+              // CC-280: a break they cover, now or one they've taken.
+              ...((() => { const c = myCover(state, meId("family")); return c.active || c.claimed.length || c.last; })() ? [{ to: "/app/family/breaks", label: "Sarah's break", icon: Coffee }] : []),
             ]
           : [];
 

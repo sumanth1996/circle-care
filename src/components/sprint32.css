@@ -1,0 +1,14 @@
+/* Sprint 32: Breaks & Training (CC-279 – CC-284). Same glass surfaces as away mode (sprint20.css). */
+.break-week.on { box-shadow: 0 0 0 2px var(--blue), var(--shadow-soft); }
+.break-week.warn { box-shadow: 0 0 0 2px #ff9f0a, var(--shadow-soft); }
+.cal-break { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; background: rgba(0, 122, 255, 0.06); }
+.chip-break { background: rgba(0, 122, 255, 0.12); color: var(--blue); }
+.task-howto { padding: 12px 14px; border-radius: 14px; background: rgba(0, 122, 255, 0.05); white-space: pre-wrap; margin: 0; }
+.task-disclaimer { margin: 0; padding: 10px 12px; border-radius: 14px; background: rgba(255, 159, 10, 0.12); }
+.task-link { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; word-break: break-all; }
+.task-shown { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.task-shown li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 14px; background: rgba(52, 199, 89, 0.08); }
+.task-flagged { margin: 0; padding: 10px 12px; border-radius: 14px; background: rgba(52, 199, 89, 0.1); }
+.task-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.task-rows a { display: flex; align-items: center; gap: 10px; padding: 12px 14px; color: inherit; text-decoration: none; }
+.q-asked { display: block; color: var(--muted); }

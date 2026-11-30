@@ -26,6 +26,8 @@ import * as aids from "./memoryAids";
 import * as scams from "./scams";
 import * as circle from "./circleMessages";
 import * as rota from "./rota";
+import * as breaks from "./breaks";
+import * as training from "./training";
 import type { PatternInput, ShiftChange } from "./rota";
 import type { ShiftType } from "./types";
 
@@ -37,7 +39,8 @@ type Updater = (draft: State) => void;
 export function pushAlert(s: State, input: Omit<Alert, "id" | "at" | "read">, at?: string) {
   if (input.key && s.alerts.some((x) => x.key === input.key)) return;
   // CC-229: while Sarah is away, what her backup's role can see goes to them instead.
-  const a = away.routeForCover(s, input);
+  // CC-280: the same while someone covers her weekly break (away mode wins if both are on).
+  const a = breaks.routeForBreak(s, away.routeForCover(s, input));
   // CC-208: in Sarah's quiet hours a non-urgent alert waits for the morning summary instead of a push.
   const held = heldFor(s, a);
   s.alerts.push({ ...a, ...(held.length ? { held } : {}), id: uid("al"), at: at ?? clock(s).toISOString(), read: [] });
@@ -173,6 +176,10 @@ export function evaluate(s: State) {
 
   // CC-229, CC-230: away mode starts, reminds Sarah if nobody has agreed to cover, and hands back at the end.
   away.runAway(s);
+
+  // CC-279 – CC-281: Sarah's weekly break: requests go out a week ahead, a nudge the day before if nobody has it,
+  // and cover starts and ends on time.
+  breaks.runBreaks(s);
 
   // CC-252: scheduled family chat messages go out when they're due.
   circle.runScheduled(s);
@@ -728,6 +735,20 @@ function useStoreState(initial: State) {
       removeTemplateItem: (id: string) => update((s) => { rota.removeTemplateItem(s, actor(s), id); }),
       moveTemplateItem: (id: string, dir: -1 | 1) => update((s) => { rota.moveTemplateItem(s, actor(s), id, dir); }),
       loadShiftPatterns: () => update((s) => { rota.loadShiftPatternsDemo(s); }),
+      // Sprint 32: Breaks & Training (CC-279 to CC-284)
+      setBreak: (input: breaks.BreakInput) => update((s) => { breaks.setBreak(s, actor(s), input); }),
+      deleteBreak: () => update((s) => { breaks.deleteBreak(s, actor(s)); }),
+      keepBreakWeek: (weekId: string) => update((s) => { breaks.keepWeek(s, actor(s), weekId); }),
+      moveBreakWeek: (weekId: string, input: breaks.MoveInput) => update((s) => { breaks.moveWeek(s, actor(s), weekId, input); }),
+      skipBreakWeek: (weekId: string) => update((s) => { breaks.skipWeek(s, actor(s), weekId); }),
+      seenBreakSummary: (weekId: string) => update((s) => { breaks.seenBreakSummary(s, actor(s), weekId); }),
+      flagTraining: (taskId: string) => update((s) => { training.flagTraining(s, actor(s), taskId); }),
+      unflagTraining: (taskId: string) => update((s) => { training.unflagTraining(s, actor(s), taskId); }),
+      recordShown: (taskId: string, personId: string, date: string) => update((s) => { training.recordShown(s, actor(s), taskId, personId, date); }),
+      removeShown: (taskId: string, personId: string) => update((s) => { training.removeShown(s, actor(s), taskId, personId); }),
+      saveHowTo: (taskId: string, input: { text: string; link?: string }) => update((s) => { training.saveHowTo(s, actor(s), taskId, input); }),
+      removeHowTo: (taskId: string) => update((s) => { training.removeHowTo(s, actor(s), taskId); }),
+      shareTraining: (apptId: string, qid: string, shared: boolean) => update((s) => { questions.shareTraining(s, actor(s), apptId, qid, shared); }),
       addNote: (text: string, visibility: "everyone" | "guardian") => update((s) => {
         if (!guard(s, "write", visibility === "guardian" ? "notes.private" : "notes")) return;
         s.notes.push({ id: uid("n"), by: actor(s), at: clock(s).toISOString(), text, visibility });

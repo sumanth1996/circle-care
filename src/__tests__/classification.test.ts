@@ -26,6 +26,8 @@ const LINKS = {
   "State.quietDays": "QuietDay", "State.memoryAids": "MemoryAid", "State.scams": "ScamReport", "State.scamTips": "ScamTips",
   "State.rota.patterns": "RotaPattern", "State.rota.shifts": "RotaShift", "State.rota.tasks": "ShiftTask",
   "State.rota.templates": "TemplateItem", "State.rota.unavailable": "Unavailable",
+  "State.breaks": "WeeklyBreak", "State.breakWeeks": "BreakWeek",
+  "CareTask.trainingFlags": "TrainingFlag", "CareTask.shownHow": "ShownHow", "CareTask.howTo": "HowTo",
   "State.settings": "Settings",
 };
 

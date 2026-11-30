@@ -36,16 +36,46 @@ function materialize(a: Appointment) {
   return a.questions;
 }
 
-/** CC-247: questions that waited for a visit to be booked join its list, after what's already on it. */
+/** CC-247: questions that waited for a visit to be booked join its list, after what's already on it. A training
+ *  question (CC-283) joins one already there for the same task, so each task is asked about once. */
 export function appendQuestions(a: Appointment, qs: VisitQuestion[]) {
-  materialize(a).push(...qs.map((q) => ({ ...q })));
+  for (const q of qs) {
+    if (q.taskId) addTraining(a, q);
+    else materialize(a).push({ ...q });
+  }
+}
+
+/** CC-283: a training question goes on a visit's list, or joins the one already there for the same task. */
+export function addTraining(a: Appointment, q: VisitQuestion): VisitQuestion {
+  const list = materialize(a);
+  const same = list.find((x) => !!q.taskId && x.taskId === q.taskId);
+  if (same) {
+    same.askedBy = [...new Set([...(same.askedBy ?? []), ...(q.askedBy ?? [])])];
+    return same;
+  }
+  const copy = { ...q, askedBy: [...(q.askedBy ?? [])] };
+  list.push(copy);
+  return copy;
+}
+
+/** A training question (CC-283) Maggie hasn't shared. Only Maggie, Sarah and the people who asked see it. */
+export const narrowed = (q: VisitQuestion) => !!q.taskId && !q.shared;
+
+/**
+ * Whether one person sees one item. Maggie and Sarah see everything. A hidden item (CC-217) is theirs only; a
+ * training question (CC-283) also shows to the people who asked for it, until Maggie shares it with everyone.
+ */
+export function visibleTo(q: VisitQuestion, viewerId: string) {
+  if (full(viewerId)) return true;
+  if (q.hidden) return false;
+  return !narrowed(q) || (q.askedBy ?? []).includes(viewerId);
 }
 
 /** What one viewer sees, in Sarah's order. Hidden items show only to Maggie and Sarah. */
 export function questionsFor(s: State, viewerId: string, apptId: string): VisitQuestion[] {
   const a = s.appointments.find((x) => x.id === apptId);
   if (!a || !canSeeQuestions(s, viewerId)) return [];
-  return listOf(a).filter((q) => !q.hidden || full(viewerId));
+  return listOf(a).filter((q) => visibleTo(q, viewerId));
 }
 
 function writable(s: State, by: string, apptId: string) {
@@ -104,8 +134,20 @@ export function removeQuestion(s: State, by: string, apptId: string, qid: string
   return true;
 }
 
-/** CC-217: the printout, in Sarah's order. Hidden items stay off unless Sarah or Maggie adds them back. */
+/** CC-217: the printout, in Sarah's order. Hidden items stay off unless Sarah or Maggie adds them back, and so do
+ *  training questions Maggie hasn't shared (CC-283). */
 export function printList(s: State, viewerId: string, apptId: string, includeHidden = false) {
   if (!full(viewerId)) return [];
-  return questionsFor(s, viewerId, apptId).filter((q) => includeHidden || !q.hidden);
+  return questionsFor(s, viewerId, apptId).filter((q) => includeHidden || (!q.hidden && !narrowed(q)));
+}
+
+/** CC-283: Maggie shares a training question with everyone on the list, or narrows it again. Only she can. */
+export function shareTraining(s: State, by: string, apptId: string, qid: string, shared: boolean) {
+  if (by !== ELDER) { audit(s, by, "denied", "share a training question"); return false; }
+  const a = writable(s, by, apptId);
+  const q = a ? materialize(a).find((x) => x.id === qid && !!x.taskId) : undefined;
+  if (!q) return false;
+  q.shared = shared;
+  audit(s, by, "updated", shared ? "a training question (shared)" : "a training question (narrowed)");
+  return true;
 }

@@ -26,7 +26,7 @@ Legend: R read · W write · P propose (needs approval) · A approve · I invite
 |---|---|---|---|---|---|---|---|
 | `meds` | Medication list | R W | R W | R P | R P | — | — |
 | `doses` | Dose confirmations | R W | R W | R W | R W | — | — |
-| `tasks` | Care tasks | R W | R W | R W P | R W P | — | — |
+| `tasks` | Care tasks, their steps and who was shown how ¹⁵ | R W | R W | R W P | R W P | — | — |
 | `notes` | Care notes (everyone) | R W | R W | R W | R W | — | — |
 | `notes.private` | Guardian-only notes | — | R W | W | W | — | — |
 | `docs` | Care documents | R | R W | R W | R W | — | — |
@@ -52,7 +52,7 @@ Legend: R read · W write · P propose (needs approval) · A approve · I invite
 | `calls.admin` | Call outcome and person spoken to | R | R | R ⁸ | R ⁸ | — | — |
 | `calls.ref` | Reveal a call's reference number in full | R | R | — | — | — | — |
 | `aboutMe` | What matters to me sections (CC-219) | R W ⁹ | R W ⁹ | R ⁹ | R ⁹ | — | — |
-| `away` | Sarah's away dates and who covers (CC-229 to CC-231) | R | R W | R ¹⁰ | — | — | — |
+| `away` | Sarah's away dates, her weekly break and who covers (CC-229 to CC-231, CC-279 to CC-281) | R | R W | R ¹⁰ ¹⁴ | — | — | — |
 | `quietDays` | Maggie's resting and away days (CC-129) | R W ¹¹ | R | R | — | — | — |
 | `memoryAids` | Notes on Maggie's home (CC-138, CC-139) | R ¹² | R W ¹² | R W ¹² | R | — | — |
 | `scams` | "Is this a scam?" reports (CC-132, CC-133) | R W | R S ¹³ | — | — | — | — |
@@ -72,6 +72,8 @@ Legend: R read · W write · P propose (needs approval) · A approve · I invite
 ¹³ Sprint 28 rota (CC-264 – CC-271) uses `schedule` too. Only Sarah sets, changes or ends a repeating rota, changes a shift, edits the task lists, posts a gap to the Help board or asks someone to cover (`createPattern()`, `changeShift()`, `askToCover()` in `src/data/rota.ts`); every refusal is audited. Propose here also covers a caregiver or family member marking days they can't work (`markUnavailable()`); the reason is shown only to them and never goes in an alert or the access log. Only the person on a shift finishes its tasks, on the day; only the person asked answers a request to cover.
 ¹² Only the writer or Sarah changes or removes a note, and only Maggie turns one off (`setAidOn()` in `src/data/memoryAids.ts`). A note that looks like a PIN, door code or password is refused (`looksLikeCode()`). Hidden from family and caregivers while sharing is paused.
 ¹³ Respond means tick the shared checklist and mark the report resolved, with or without a note for Maggie (`checkScam()`, `resolveScam()` in `src/data/scams.ts`). The note and photo Maggie adds never reach family or caregivers and are never written to the access log; the photo is deleted 30 days after the report is resolved. Circle Care never contacts a bank or agency itself.
+¹⁴ Sprint 32 weekly break (CC-279 – CC-281). Only Sarah sets, changes, moves, skips or deletes her weekly break, and only family can be asked to cover it (`setBreak()`, `moveWeek()`, `skipWeek()` in `src/data/breaks.ts`); every refusal is audited. Each week becomes a help request for the people she asked, 7 days ahead. While the person who claimed it is covering, the alerts Sarah would get that their own role can already read go to them instead, and SOS, urgent and critical alerts reach both of them (`routeForBreak()`); away mode, when on, wins. Like away mode, a break adds no read rights.
+¹⁵ Sprint 32 training (CC-282 – CC-284). The steps on a task, its "Shown how" record and its training requests are read only by people who can read `tasks` at that moment, so a paid caregiver sees them only on shift (`taskView()` in `src/data/training.ts`). Only Sarah adds or removes steps (one https link at most) and records who was shown how; anyone else is refused and audited. Anyone but Maggie who can see a task can ask for training; the question goes on the next visit's list, seen by Maggie, Sarah and the people who asked until Maggie shares it (`visibleTo()` in `src/data/visitQuestions.ts`).
 ² Only once Maggie or Sarah adds that caregiver (`state.chat.pros`); switching them off, removing them from the circle or their time limit ending takes them out at once. Pausing sharing also takes family and caregivers out of the chat, like every other non-emergency resource.
 
 ## Rules explained

@@ -67,7 +67,8 @@ const COVERABLE: { prefix: string; resource: Resource; link: (p: Persona) => str
   { prefix: "call-overdue-", resource: "calls", link: (p) => `/app/${p}/calls` },
 ];
 
-function coverRule(a: Pick<Alert, "key" | "link">) {
+/** Which coverable kind an alert is, if any. Also used for Sarah's weekly break (CC-280). */
+export function coverRule(a: Pick<Alert, "key" | "link">) {
   if (!a.key && a.link === "/app/sos") return COVERABLE.find((c) => c.prefix === "sos-");
   return a.key ? COVERABLE.find((c) => a.key!.startsWith(c.prefix)) : undefined;
 }
