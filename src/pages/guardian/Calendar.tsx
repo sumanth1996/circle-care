@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import { ChevronLeft, ChevronRight, Plus, Stethoscope, FlaskConical, Pill, ClipboardList, MapPin, Car, Info, CheckCircle2, XCircle, CalendarDays, ListChecks, type LucideIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, Stethoscope, FlaskConical, Pill, ClipboardList, MapPin, Car, Info, CheckCircle2, XCircle, CalendarDays, ListChecks, Coffee, type LucideIcon } from "lucide-react";
 import { useStore, useCan } from "../../data/store";
 import { clock, nameOf, todayOf } from "../../data/selectors";
 import { Avatar, Sheet, useToast } from "../../components/ui";
@@ -8,6 +8,9 @@ import type { Appointment, AppointmentKind } from "../../data/types";
 import { addDays, fmtDay, fmtTime, fromMin, pad, toMin, ymd } from "../../lib/time";
 import "./calendar.css";
 import { hasPassed } from "../../data/visitNotes";
+import { BREAK_TITLE, breaksOn } from "../../data/breaks";
+import { GUARDIAN } from "../../data/demo";
+import "../../components/sprint32.css";
 
 // Categorical colors in fixed order (dataviz validator: all checks pass on light; contrast WARN
 // is relieved by an icon + text label on every chip and in the legend).
@@ -103,7 +106,9 @@ export default function Calendar() {
                   const list = (byDay.get(key) ?? []).filter((a) => a.status !== "cancelled");
                   const out = d.getMonth() !== first.getMonth();
                   const past = key < today;
-                  const label = `${fmtDay(key)}${list.length ? `, ${list.length} appointment${list.length > 1 ? "s" : ""}: ${list.map((a) => `${KINDS[a.kind].label} ${fmtTime(a.time)}`).join(", ")}` : ", no appointments"}`;
+                  // CC-279: Sarah's break shows on the calendar with no reason, only the time.
+                  const brk = breaksOn(state, GUARDIAN, key);
+                  const label = `${fmtDay(key)}${list.length ? `, ${list.length} appointment${list.length > 1 ? "s" : ""}: ${list.map((a) => `${KINDS[a.kind].label} ${fmtTime(a.time)}`).join(", ")}` : ", no appointments"}${brk.map((b) => `, ${BREAK_TITLE} ${fmtTime(b.week.start)} to ${fmtTime(b.week.end)}`).join("")}`;
                   return (
                     <button
                       key={key}
@@ -124,6 +129,11 @@ export default function Calendar() {
                           );
                         })}
                         {list.length > 3 && <span className="cal-more">+{list.length - 3} more</span>}
+                        {brk.map((b) => (
+                          <span key={b.week.id} className="cal-chip chip-break">
+                            <span className="cal-chip-top"><Coffee size={12} aria-hidden="true" /><span className="cal-chip-t">{fmtTime(b.week.start).replace(":00", "").replace(" ", "").toLowerCase()}</span></span><span className="cal-chip-n">{BREAK_TITLE}</span>
+                          </span>
+                        ))}
                       </span>
                       <span className="cal-dots" aria-hidden="true">{list.map((a) => <i key={a.id} style={{ background: KINDS[a.kind].color }} />)}</span>
                     </button>
@@ -137,6 +147,12 @@ export default function Calendar() {
         <aside className="cal-day panel" aria-live="polite" aria-label="Selected day">
           <p className="page-kicker">{selected < today ? `${-daysBetween(today, selected)} days ago` : whenText(daysBetween(today, selected))}</p>
           <h2 className="t-md">{fmtDay(selected)}</h2>
+          {breaksOn(state, GUARDIAN, selected).map((b) => (
+            <Link key={b.week.id} to="/app/guardian/breaks" className="cal-break small" style={{ color: "inherit", textDecoration: "none", marginBottom: 10 }}>
+              <Coffee size={18} color="var(--blue)" aria-hidden="true" />
+              <span className="grow"><b>{BREAK_TITLE}</b>, {fmtTime(b.week.start)} to {fmtTime(b.week.end)}<span className="tiny" style={{ display: "block" }}>{b.cover ? `${nameOf(state, b.cover)} has it` : "No one has it yet"}</span></span>
+            </Link>
+          ))}
           {dayAppts.length === 0 && (
             <div className="cal-empty"><CalendarDays size={28} color="var(--muted)" /><p className="muted">No appointments.</p>{canEdit && <button className="btn sm secondary" onClick={() => setEditing({ date: selected, time: "10:00", durationMin: 30, kind: "doctor", medIds: [] })}><Plus size={16} /> Add one</button>}</div>
           )}

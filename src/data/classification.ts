@@ -97,6 +97,21 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
     resource: "tasks",
     fields: { id: P, title: P, icon: P, time: P, recurrence: P, assignee: P, date: P, apptId: P, callId: P },
   },
+  // CC-283: who asked to be shown how to do one of Maggie's care tasks says who cares for her, and how.
+  TrainingFlag: {
+    resource: "tasks",
+    fields: { by: P, at: P },
+  },
+  // CC-284: who was shown how to do a care task, and when.
+  ShownHow: {
+    resource: "tasks",
+    fields: { personId: P, date: P, by: P, at: P, updatedAt: P },
+  },
+  // CC-282: the steps the care team showed are health information, and the link can name a treatment.
+  HowTo: {
+    resource: "tasks",
+    fields: { text: P, link: P, by: P, at: P, updatedAt: P },
+  },
   TaskLog: {
     resource: "tasks",
     fields: { taskId: P, date: P, by: P, at: P, note: P },
@@ -196,7 +211,7 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
     resource: null,
     fields: {
       id: O, key: P, at: P, to: O, title: O, detail: P, severity: O, read: O, link: O,
-      urgent: O, held: O, items: P, awayId: O, coverLink: O, movedToSarah: P,
+      urgent: O, held: O, items: P, awayId: O, coverLink: O, movedToSarah: P, breakId: O,
     },
   },
   // CC-206: how a missed dose was settled (who marked it, when, and why), shown on the earlier alert.
@@ -216,7 +231,7 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
     fields: {
       id: O, kind: P, note: P, date: P, time: P, appointmentId: P, audience: P, by: P, at: P, status: O,
       claimedBy: P, claimedAt: P, doneBy: P, closedAt: P, rev: O, remindedUnclaimed: O, askedDone: O, notYet: O,
-      anyTime: O, planItemId: P, title: P,
+      anyTime: O, planItemId: P, title: P, breakWeekId: O, until: P,
     },
   },
   HelpChange: {
@@ -270,6 +285,21 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       "summaryFor.alerts": O, "summaryFor.tasksDone": O, "summaryFor.sos": O, "summaryFor.open": O,
     },
   },
+  // CC-279: Sarah's weekly break. Like Away, when Sarah is off is personal, not health. The optional note goes on the
+  // help request, whose note is PHI, so it is PHI here too, and with it who wrote it and when.
+  WeeklyBreak: {
+    resource: "away",
+    fields: { id: O, day: I, start: I, end: I, askIds: I, note: P, by: P, at: P, updatedAt: P, endedAt: P },
+  },
+  // CC-279 – CC-281: one week's break and who covered it. The summary is just counts.
+  BreakWeek: {
+    resource: "away",
+    fields: {
+      id: O, breakId: O, slot: I, date: I, start: I, end: I, helpId: O, status: O, nudged: O, kept: O, moved: O,
+      startedAt: O, endedAt: O, coverId: I, summarySeenAt: O,
+      "summary.alerts": O, "summary.tasksDone": O, "summary.sos": O, "summary.open": O,
+    },
+  },
   // CC-129: Maggie's resting or away days. Personal, not health: no reason is asked or kept, but it says when she
   // may not be home.
   QuietDay: {
@@ -302,7 +332,8 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
   // CC-217: questions and observations for a visit describe Maggie's health.
   VisitQuestion: {
     resource: "questions",
-    fields: { id: O, by: P, at: P, text: P, hidden: O },
+    // CC-283: a training question names a care task ("t-bath") and who asked to be shown how.
+    fields: { id: O, by: P, at: P, text: P, hidden: O, taskId: P, askedBy: P, shared: O },
   },
   Appointment: {
     resource: "appointments",

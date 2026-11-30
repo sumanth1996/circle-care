@@ -137,6 +137,65 @@ export interface CareTask {
   apptId?: string;
   /** CC-227: the call log entry whose next step this is. */
   callId?: string;
+  /** CC-283: people who asked to be shown how to do this task, still open. */
+  trainingFlags?: TrainingFlag[];
+  /** CC-284: who was shown how, and when. Only Sarah records it. */
+  shownHow?: ShownHow[];
+  /** CC-282: the steps the care team showed, added by Sarah. Health information. */
+  howTo?: HowTo;
+}
+
+/* ---------------- Sprint 32: Breaks & Training (CC-279 – CC-284) ---------------- */
+
+/** CC-283: one person's "I'd like training on this". */
+export interface TrainingFlag { by: string; at: string }
+/** CC-284: "Shown how: Ana, Dec 3". */
+export interface ShownHow { personId: string; date: string; by: string; at: string; updatedAt?: string }
+/** CC-282: written steps and at most one https link. */
+export interface HowTo { text: string; link?: string; by: string; at: string; updatedAt?: string }
+
+/** CC-279: Sarah's regular weekly break. Only her own time off: no reason, nothing about Maggie's health. */
+export interface WeeklyBreak {
+  id: string;
+  /** 0 = Sunday. */
+  day: number;
+  start: string; // HH:MM
+  end: string; // HH:MM, the same day
+  /** The family members Sarah asks to cover. Paid caregivers can't (the CC-229 rule). */
+  askIds: string[];
+  /** Optional, shown on the request. */
+  note?: string;
+  by: string;
+  at: string;
+  updatedAt?: string;
+  /** Deleted: no more weeks are asked for, and open requests closed. */
+  endedAt?: string;
+}
+
+/** CC-279 – CC-281: one week's break and its help request. Whoever claims the request covers it. */
+export interface BreakWeek {
+  id: string;
+  breakId: string;
+  /** The week's day from the weekly rule. Moving this week keeps it, so the rule doesn't ask again. */
+  slot: string; // YYYY-MM-DD
+  date: string;
+  start: string;
+  end: string;
+  helpId: string;
+  /** asked: the request is out (claimed or not). skipped: Sarah skipped this week. cancelled: closed by an edit or delete. */
+  status: "asked" | "skipped" | "cancelled";
+  /** CC-281: the day-before note went to Sarah. */
+  nudged?: boolean;
+  /** CC-281: Sarah tapped Keep. */
+  kept?: boolean;
+  /** CC-281: Sarah moved this week. */
+  moved?: boolean;
+  /** CC-280: cover started and ended, and who covered. */
+  startedAt?: string;
+  endedAt?: string;
+  coverId?: string;
+  summary?: { alerts: number; tasksDone: number; sos: number; open: number };
+  summarySeenAt?: string;
 }
 export interface TaskLog {
   taskId: string;
@@ -330,6 +389,8 @@ export interface Alert {
   coverLink?: string;
   /** CC-230: still open at hand-back, so it moved to Sarah at this time. */
   movedToSarah?: string;
+  /** CC-280: sent to whoever covered Sarah's weekly break (the break week's id). */
+  breakId?: string;
 }
 
 /** CC-229 – CC-231: Sarah's away dates and who covers. */
@@ -450,6 +511,10 @@ export interface HelpRequest {
   /** CC-213: the Coming Home plan item this request was made from; its title is the request's name. */
   planItemId?: string;
   title?: string;
+  /** CC-279: made from Sarah's weekly break (the break week's id). Shown as "Sarah's break" with its start and end. */
+  breakWeekId?: string;
+  /** CC-279: when the help ends, for a break. */
+  until?: string;
 }
 
 /* ---------------- Sprint 17: Coming Home, visit questions (CC-213, CC-214, CC-217) ---------------- */
@@ -490,6 +555,12 @@ export interface VisitQuestion {
   text: string;
   /** Maggie hid it: only Maggie and Sarah see it, and it's left off printouts unless Sarah adds it back. */
   hidden?: boolean;
+  /** CC-283: a training question from flags on this care task. */
+  taskId?: string;
+  /** CC-283: who asked to be shown how. With Maggie and Sarah, only they see it until Maggie shares it. */
+  askedBy?: string[];
+  /** CC-283: Maggie shared it with everyone on the list. */
+  shared?: boolean;
 }
 
 export interface Settings {
@@ -611,6 +682,10 @@ export interface State {
   aways: Away[];
   /** CC-264 – CC-271: repeating rotas, their shifts and tasks, templates and unavailable days. Made on first use. */
   rota?: Rota;
+  /** CC-279: Sarah's weekly breaks, newest last. Made on first use. */
+  breaks?: WeeklyBreak[];
+  /** CC-279 – CC-281: each week's break and its request. */
+  breakWeeks?: BreakWeek[];
   /** CC-129: Maggie's resting and away days, newest last. */
   quietDays: QuietDay[];
   /** CC-138, CC-139: notes from family shown on Maggie's home. */

@@ -38,7 +38,8 @@ export const ELDER_HELP_KINDS: { key: HelpKind; label: string }[] = [
 ];
 
 const dueOf = (r: HelpRequest) => atTime(r.date, r.anyTime ? "23:59" : r.time);
-const when = (r: HelpRequest) => (r.anyTime ? fmtShortDay(r.date) : `${fmtShortDay(r.date)} at ${fmtTime(r.time)}`);
+// CC-279: Sarah's break has an end time too: "Thu, Mar 26, 2:00 PM to 5:00 PM".
+const when = (r: HelpRequest) => (r.anyTime ? fmtShortDay(r.date) : r.until ? `${fmtShortDay(r.date)}, ${fmtTime(r.time)} to ${fmtTime(r.until)}` : `${fmtShortDay(r.date)} at ${fmtTime(r.time)}`);
 /** The safe name of a request, for alerts and the circle: never an appointment's reason, clinic or the free text.
  *  A Coming Home item (CC-213) goes by its item name, which has no reason for the hospital stay. */
 export const helpLabel = (r: HelpRequest) => (r.title ? r.title : !r.appointmentId ? KIND_NOUN[r.kind] : r.kind === "ride" ? "Ride to an appointment" : `${KIND_NOUN[r.kind]} for an appointment`);
@@ -303,8 +304,8 @@ export function runHelp(s: State) {
       r.remindedUnclaimed = true;
       tellSarah(s, r, `unclaimed-${r.id}`, `No one has picked up ${helpLabel(r).toLowerCase()}, ${when(r)}. Post it again or do it yourself.`);
     }
-    // CC-210: an hour after its time, the person who has it is asked once.
-    if (r.status === "claimed" && r.claimedBy && !r.askedDone && now >= due + ASK_DONE_AFTER_MIN * 60000) {
+    // CC-210: an hour after its time, the person who has it is asked once. Sarah's break (CC-279) ends by itself.
+    if (r.status === "claimed" && r.claimedBy && !r.askedDone && !r.breakWeekId && now >= due + ASK_DONE_AFTER_MIN * 60000) {
       r.askedDone = true;
       const to = personasFor(s, r, [r.claimedBy]);
       if (to.length) pushAlert(s, { key: `help-ask-${r.id}-${r.rev}`, to, severity: "info", title: "Update from Circle Care", detail: `Did this happen? ${helpLabel(r)}, ${when(r)}.`, link: "/app/help" });

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ArrowLeft, HandHeart, Plus, Car, ShoppingBasket, Coffee, Home, Sparkles, Check, EyeOff, CalendarClock, PauseCircle, History, MapPin, Smartphone, Heart } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useStore } from "../data/store";
 import { clock, meId, member, nameOf, todayOf } from "../data/selectors";
 import { can } from "../data/policy";
@@ -13,6 +13,7 @@ import { HealthHint } from "./chat";
 import { addDays, fmtShortDay, fmtTime, hm, toMin, fromMin, ymd } from "../lib/time";
 import "./help.css";
 import { CoverCard } from "./away";
+import { BreakCoverCard } from "./breaks";
 import { MyNextSteps } from "./visitNotes";
 
 const KIND_ICON: Record<HelpKind, typeof Car> = { ride: Car, groceries: ShoppingBasket, company: Coffee, visit: Home, phone: Smartphone, other: Sparkles };
@@ -68,6 +69,7 @@ export function HelpBoard() {
 
       {/* CC-218: James's next steps from visit notes sit at the top of his board. */}
       {state.persona === "family" && <CoverCard />}
+      {state.persona === "family" && <BreakCoverCard />}
       {state.persona === "family" && <MyNextSteps />}
 
       {paused ? (
@@ -87,7 +89,15 @@ export function HelpBoard() {
           <section className="stack" style={{ "--gap": "10px" } as CSSProperties} aria-labelledby="help-open">
             <h2 id="help-open" className="help-h">Open</h2>
             {open.length === 0 && <p className="muted small help-empty">Nothing open right now.</p>}
-            {open.map((r) => (
+            {open.map((r) => r.breakWeekId ? (
+              // CC-279: Sarah's own break. She keeps, moves or skips it on her Weekly break page.
+              <HelpCard key={r.id} r={r}>
+                <div className="row wrap" style={{ "--gap": "8px" } as CSSProperties}>
+                  {canRespond && !isGuardian && <button className="btn" onClick={() => claim(r)}>I'll cover it</button>}
+                  {isGuardian && <Link className="btn secondary" to="/app/guardian/breaks">Weekly break</Link>}
+                </div>
+              </HelpCard>
+            ) : (
               <HelpCard key={r.id} r={r}>
                 {r.remindedUnclaimed && isGuardian && <p className="small help-warn">No one has picked this up yet.</p>}
                 <div className="row wrap" style={{ "--gap": "8px" } as CSSProperties}>
@@ -118,9 +128,11 @@ export function HelpBoard() {
                     </div>
                   ) : (
                     <div className="row wrap" style={{ "--gap": "8px" } as CSSProperties}>
-                      {mine && <button className="btn" onClick={() => { actions.finishHelp(r.id); toast("Marked done. Thank you"); }}><Check size={18} /> Mark done</button>}
+                      {/* A break ends by itself at its end time (CC-280), so there's nothing to mark done. */}
+                      {mine && !r.breakWeekId && <button className="btn" onClick={() => { actions.finishHelp(r.id); toast("Marked done. Thank you"); }}><Check size={18} /> Mark done</button>}
                       {mine && <button className="btn secondary" onClick={() => setRelease(r)}>Can't anymore</button>}
-                      {isGuardian && <button className="btn plain" onClick={() => setCancel(r)}>Cancel request</button>}
+                      {isGuardian && !r.breakWeekId && <button className="btn plain" onClick={() => setCancel(r)}>Cancel request</button>}
+                      {isGuardian && r.breakWeekId && <Link className="btn secondary" to="/app/guardian/breaks">Weekly break</Link>}
                     </div>
                   )}
                 </HelpCard>

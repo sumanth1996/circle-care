@@ -50,6 +50,8 @@ import { CallLogPage } from "./components/callLog";
 import { AboutMePage } from "./components/aboutMe";
 import { VisitNotesPage } from "./components/visitNotes";
 import { AwayPage } from "./components/away";
+import { BreaksPage } from "./components/breaks";
+import { TaskPage, CareTasksPage } from "./components/training";
 import { ElderScamPage, MemoryAidsPage, ScamReportPage } from "./components/confident";
 import ElderAsk from "./pages/elder/ElderAsk";
 import ComingHome from "./pages/guardian/ComingHome";
@@ -128,6 +130,7 @@ export default function App() {
               <Route path="visit-notes/:id" element={<VisitNotesPage />} />
               <Route path="calls" element={<CallLogPage />} />
               <Route path="about-me" element={<AboutMePage />} />
+              <Route path="tasks/:id" element={<TaskPage />} />
               <Route path="memory-aids" element={<MemoryAidsPage />} />
             </Route>
             {/* CC-209, CC-210: James (family). The Help board is his home. */}
@@ -141,6 +144,8 @@ export default function App() {
               <Route path="visit-notes/:id" element={<VisitNotesPage />} />
               <Route path="calls" element={<CallLogPage />} />
               <Route path="about-me" element={<AboutMePage />} />
+              <Route path="breaks" element={<BreaksPage />} />
+              <Route path="tasks/:id" element={<TaskPage />} />
               <Route path="away" element={<AwayPage />} />
               <Route path="memory-aids" element={<MemoryAidsPage />} />
               <Route path="doses" element={<FamilyDoses />} />
@@ -171,6 +176,9 @@ export default function App() {
               <Route path="visit-notes/:id" element={<VisitNotesPage />} />
               <Route path="calls" element={<CallLogPage />} />
               <Route path="about-me" element={<AboutMePage />} />
+              <Route path="breaks" element={<BreaksPage />} />
+              <Route path="tasks" element={<CareTasksPage />} />
+              <Route path="tasks/:id" element={<TaskPage />} />
               <Route path="away" element={<AwayPage />} />
               <Route path="memory-aids" element={<MemoryAidsPage />} />
               <Route path="scams/:id" element={<ScamReportPage />} />

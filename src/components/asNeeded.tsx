@@ -14,6 +14,7 @@ import {
   isPrn, waitingFor,
 } from "../data/asNeeded";
 import { DEMO_LABEL } from "../data/saferDoses";
+import { askedByLine } from "../data/training";
 import type { Medication } from "../data/types";
 import { PillArt, Sheet, useSpeech, useToast } from "./ui";
 import { fmtShortDay, fmtTime } from "../lib/time";
@@ -255,7 +256,7 @@ export function WaitingQuestions() {
       <b>No visit booked yet</b>
       <p className="small muted">These wait here and join the next doctor visit's list when one is booked.</p>
       <ul className="stack" style={gap("6px")}>
-        {list.map((q) => <li key={q.id} className="small">{q.text} <span className="muted">· {nameOf(state, q.by)}</span></li>)}
+        {list.map((q) => <li key={q.id} className="small">{q.text} <span className="muted">· {q.taskId ? askedByLine(state, q) : nameOf(state, q.by)}</span></li>)}
       </ul>
     </section>
   );

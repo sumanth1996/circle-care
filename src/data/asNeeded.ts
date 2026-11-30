@@ -271,5 +271,5 @@ export function attachWaiting(s: State) {
   s.waitingQuestions = [];
 }
 
-/** Who sees the waiting list: the same people who see visit questions. */
-export const waitingFor = (s: State, viewer: string) => (questions.canSeeQuestions(s, viewer) ? s.waitingQuestions ?? [] : []);
+/** Who sees the waiting list: the same people who see visit questions, and only the items each may see (CC-283). */
+export const waitingFor = (s: State, viewer: string) => (questions.canSeeQuestions(s, viewer) ? (s.waitingQuestions ?? []).filter((q) => questions.visibleTo(q, viewer)) : []);
