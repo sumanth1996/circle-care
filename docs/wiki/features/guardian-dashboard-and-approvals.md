@@ -80,7 +80,7 @@
 13. **The email Guardian receives** previews the PHI-free email: *"Elder's weekly update is ready. This week: 85% of scheduled items completed, 6 visits, and a 4-day check-in streak. Open Circle Care to see the details."* — *"To protect Elder's privacy, this email never includes medicine names, conditions or notes."*
 
 <figure markdown="span">
-  ![Elder's week with 85 percent of doses taken, 6 caregiver visits, a 4-day streak, a daily chart and a Worth knowing list](../assets/screens/guardian-weekly-digest.webp){ loading=lazy }
+  ![Elder's week with 85 percent of doses taken, 6 caregiver visits, a 4-day streak, a bar for each day's doses (orange below 90 percent) and a Worth knowing list](../assets/screens/guardian-weekly-digest.webp){ loading=lazy }
   <figcaption>Weekly digest. In this capture a notification banner overlaps the date range and the daily bar chart rendered as a narrow column; the numbers are correct.</figcaption>
 </figure>
 

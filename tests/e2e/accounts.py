@@ -404,6 +404,7 @@ with sync_playwright() as p:
 
     # CC-313: the reason has to survive My account's own redirect to sign-in. An expired session takes
     # the same path as sign out everywhere; the server's 401 is what fires this event in real use.
+    # Runs last and doesn't sign in again: the lockout step has paused sign-in for this account.
     def expired_session():
         pg.goto(B + "/app/account")
         expect(pg.get_by_role("heading", name="Test Guardian", level=1)).to_be_visible()
@@ -411,10 +412,8 @@ with sync_playwright() as p:
         pg.evaluate("window.dispatchEvent(new Event('cc:session-expired'))")
         expect(pg).to_have_url(re.compile(r"/app/login\?expired=1$"))
         expect(pg.get_by_text("For your security we signed you out. Please sign in again.")).to_be_visible()
-        sign_in(pg, guardian["email"], guardian["pw"])
-        # An ordinary sign-out afterwards opens sign-in with no message: the old reason was forgotten.
-        pg.get_by_role("button", name="Sign out", exact=True).click()
-        expect(pg).to_have_url(B + "/")
+        # Opening sign-in another way afterwards shows no message: the reason isn't stuck to the page.
+        pg.goto(B + "/")
         pg.goto(B + "/app/login")
         expect(pg.get_by_role("button", name="Sign in")).to_be_visible()
         expect(pg.get_by_text("For your security we signed you out")).to_have_count(0)
