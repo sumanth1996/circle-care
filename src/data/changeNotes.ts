@@ -88,7 +88,8 @@ export function setChangeNotesTo(s: State, by: string, ids: string[]) {
     added.length ? `Maggie started sharing change notes with ${who(added)}.` : "",
     removed.length ? `Maggie stopped sharing change notes with ${who(removed)}.` : "",
   ].filter(Boolean);
-  pushAlert(s, { key: `changes-list-${iso(s)}`, to: ["guardian"], severity: "info", title: "Update from Circle Care", detail: lines.join(" "), link: "/app/guardian/privacy" });
+  // Each change gets its own key, so two changes in the same instant both reach Sarah.
+  pushAlert(s, { key: uid(`changes-list-${iso(s)}`), to: ["guardian"], severity: "info", title: "Update from Circle Care", detail: lines.join(" "), link: "/app/guardian/privacy" });
   return true;
 }
 

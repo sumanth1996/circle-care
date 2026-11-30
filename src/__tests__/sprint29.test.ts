@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import { seed, GUARDIAN, ELDER, FAMILY, CAREGIVER } from "../data/demo";
 import { evaluate } from "../data/store";
 import { clock, todayOf, todayVisit } from "../data/selectors";
@@ -22,6 +22,7 @@ const later = (s: State, days: number, time = "12:00") => { s.clockOffsetMin += 
 const noon = () => { const s = seed(); at(s, "12:00"); evaluate(s); return s; };
 const day = (s: State, n: number) => ymd(addDays(clock(s), -n));
 const lastAudit = (s: State) => s.audit[s.audit.length - 1];
+afterEach(() => { vi.useRealTimers(); });
 /** Ana checks in today, so she's on shift. */
 const onShift = (s: State) => {
   const v = s.visits.find((x) => x.caregiverId === CAREGIVER && x.date === todayOf(s));
@@ -98,6 +99,9 @@ describe("Maggie decides who sees change notes (CC-258)", () => {
 
   it("Given Maggie changes the choice, When it's saved, Then it's audited and Sarah is told what changed", () => {
     const s = onShift(noon());
+    // Two changes in the same instant must each tell Sarah (CI runs fast enough to hit this).
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date());
     setChangeNotesTo(s, ELDER, [GUARDIAN, CAREGIVER, FAMILY]);
     expect(lastAudit(s)).toMatchObject({ actorId: ELDER, action: "updated", resource: "who sees change notes" });
     const told = s.alerts.find((a) => a.key?.startsWith("changes-list-"));
