@@ -173,6 +173,8 @@ Four features were added beyond the original backlog during the build:
 - Smart hand-off summary (`CC-82`)
 - Weekly family digest (`CC-83`)
 
+Sprint 34, *Plan B & Family Decisions* (`CC-297` – `CC-302`), lets Sarah pick a family member as her Plan B, with their yes and Maggie's. If Sarah taps "I can't right now", or two urgent alerts sit unopened for 30 minutes, Plan B is asked to take over her alerts until she taps I'm back, then she gets one summary. Family decisions let Sarah ask the family a question with 2 or 3 options: Maggie is asked first, the people she adds pick by name, and Sarah records the decision with follow-up tasks; Maggie can reopen it. Try it at `/#/app/guardian/plan-b` and `/#/app/guardian/family-decisions`.
+
 Sprint 32, *Covered Breaks & Training* (`CC-279` – `CC-284`), lets Sarah set a weekly break that family can take from the Help board, sends them her alerts while it runs and gives her one summary after, and reminds her the evening before if nobody has taken it. Care tasks get steps Sarah adds, a way to ask to be shown how (it goes on the next doctor visit's questions) and a record of who was shown. Try it at `/#/app/guardian/breaks` and `/#/app/guardian/tasks`.
 
 Sprint 28, *Shift Patterns & Coverage* (`CC-264` – `CC-271`), adds repeating rotas, four weeks of coverage with gaps first, tasks that follow a shift to whoever covers it, days a caregiver can't work, and "Coming today" on Maggie's home. Try it from presenter controls: **Load the Shift Patterns scenario**, then open `/#/app/guardian/rota`. Leo Park in that scenario is a made-up dummy profile.

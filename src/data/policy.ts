@@ -11,7 +11,7 @@ export type Resource =
   | "handoffs" | "vitals" | "appointments" | "circle" | "schedule" | "history" | "digest" | "audit" | "settings" | "emergencyCard" | "sos" | "data"
   | "supply" | "wellbeing" | "chat" | "help" | "plan" | "questions" | "visitNotes"
   | "calls" | "calls.admin" | "calls.ref" | "aboutMe" | "away"
-  | "quietDays" | "memoryAids" | "scams" | "tips";
+  | "quietDays" | "memoryAids" | "scams" | "tips" | "decisions";
 export type Action = "read" | "write" | "propose" | "approve" | "invite" | "revoke" | "export" | "delete" | "review" | "respond";
 
 /** A rule is a role, or "pro@shift": a professional caregiver currently checked in. */
@@ -71,6 +71,9 @@ export const MATRIX: Record<Resource, Partial<Record<Action, Rule[]>>> = {
   scams:           { read: ["elder", "guardian"], write: ["elder"], respond: ["guardian"] },
   // CC-134: Maggie's own progress through the tips.
   tips:            { read: ["elder"], write: ["elder"] },
+  // Sprint 34 — Family decisions (CC-297 – CC-299). Sarah posts and decides; Maggie and the people she adds give
+  // their view. Family and caregivers see decisions only once Maggie adds them (see can()).
+  decisions:       { read: ["elder", "guardian", "family", "pro@shift"], write: ["guardian"], respond: ["elder", "guardian", "family", "pro@shift"] },
 };
 
 /** Even when sharing is paused, these stay available to family and caregivers. */
@@ -104,6 +107,8 @@ export function can(s: State, actorId: string, action: Action, resource: Resourc
   if (resource === "chat" && role === "pro" && !s.chat.pros.includes(actorId)) return false;
   // CC-226: insurance and admin details reach family and caregivers only when Maggie picks them.
   if (resource === "calls.admin" && (role === "family" || role === "pro") && !(s.settings.adminTo ?? []).includes(actorId)) return false;
+  // CC-297: family decisions reach family and caregivers only when Maggie adds them.
+  if (resource === "decisions" && (role === "family" || role === "pro") && !(s.settings.decisionsTo ?? []).includes(actorId)) return false;
   return true;
 }
 

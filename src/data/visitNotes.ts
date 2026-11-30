@@ -7,6 +7,7 @@ import { at as atTime, fmtShortDay, uid, ymd, addDays } from "../lib/time";
 import { ELDER, GUARDIAN } from "./demo";
 import { activeAway } from "./away";
 import { breakTaskCovered } from "./breaks";
+import { planBTaskCovered } from "./planB";
 
 // Sprint 18: after-visit notes and next steps (CC-218). Whoever went to the visit writes down the answers to the
 // circle's questions, anything else the doctor said and the next steps. Each next step becomes a one-off care
@@ -163,8 +164,9 @@ export function nextStepsFor(s: State, personId: string) {
   const away = activeAway(s);
   const covering = away?.backupId === personId ? away : undefined;
   // CC-280: during Sarah's weekly break, the same goes for her one-off tasks due while it runs.
+  // CC-301: and while Plan B has taken over, for her one-off tasks due by today.
   const coverable = (t: CareTask) =>
-    t.assignee === GUARDIAN && ((!!covering && t.date! <= covering.end) || breakTaskCovered(s, personId, t)) &&
+    t.assignee === GUARDIAN && ((!!covering && t.date! <= covering.end) || breakTaskCovered(s, personId, t) || planBTaskCovered(s, personId, t)) &&
     (t.apptId ? canReadNotes(s, personId) : t.callId ? can(s, personId, "read", "calls") : true);
   return s.tasks
     .filter((t) => t.recurrence === "once" && t.date && (t.assignee === assignee || coverable(t)))
@@ -181,8 +183,8 @@ export function finishNextStep(s: State, by: string, taskId: string) {
   const t = s.tasks.find((x) => x.id === taskId && x.recurrence === "once");
   if (!t || !allowed(s, by, "write", "tasks")) return false;
   const owner = t.assignee === "elder" ? ELDER : t.assignee;
-  // CC-229, CC-280: the away backup, or whoever covers Sarah's break, finishes Sarah's steps.
-  const cover = owner === GUARDIAN && (activeAway(s)?.backupId === by || breakTaskCovered(s, by, t));
+  // CC-229, CC-280, CC-301: the away backup, whoever covers Sarah's break, or Plan B finishes Sarah's steps.
+  const cover = owner === GUARDIAN && (activeAway(s)?.backupId === by || breakTaskCovered(s, by, t) || planBTaskCovered(s, by, t));
   if (by !== owner && by !== GUARDIAN && by !== ELDER && !cover) { audit(s, by, "denied", "finish someone else's next step"); return false; }
   if (s.taskLogs.some((l) => l.taskId === t.id)) return false;
   s.taskLogs.push({ taskId: t.id, date: todayOf(s), by, at: clock(s).toISOString() });

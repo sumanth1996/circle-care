@@ -27,6 +27,8 @@ const LINKS = {
   "State.rota.patterns": "RotaPattern", "State.rota.shifts": "RotaShift", "State.rota.tasks": "ShiftTask",
   "State.rota.templates": "TemplateItem", "State.rota.unavailable": "Unavailable",
   "State.breaks": "WeeklyBreak", "State.breakWeeks": "BreakWeek",
+  "State.planB": "PlanB", "State.planBRuns": "PlanBRun", "State.decisions": "FamilyDecision",
+  "FamilyDecision.options": "DecisionOption", "FamilyDecision.picks": "DecisionPick", "FamilyDecision.followUps": "DecisionFollowUp", "FamilyDecision.history": "DecisionChange",
   "CareTask.trainingFlags": "TrainingFlag", "CareTask.shownHow": "ShownHow", "CareTask.howTo": "HowTo",
   "State.settings": "Settings",
 };

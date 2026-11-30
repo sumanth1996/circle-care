@@ -14,6 +14,7 @@ import { addDays, fmtShortDay, fmtTime, hm, toMin, fromMin, ymd } from "../lib/t
 import "./help.css";
 import { CoverCard } from "./away";
 import { BreakCoverCard } from "./breaks";
+import { PlanBCard } from "./planB";
 import { MyNextSteps } from "./visitNotes";
 
 const KIND_ICON: Record<HelpKind, typeof Car> = { ride: Car, groceries: ShoppingBasket, company: Coffee, visit: Home, phone: Smartphone, other: Sparkles };
@@ -70,6 +71,7 @@ export function HelpBoard() {
       {/* CC-218: James's next steps from visit notes sit at the top of his board. */}
       {state.persona === "family" && <CoverCard />}
       {state.persona === "family" && <BreakCoverCard />}
+      {state.persona === "family" && <PlanBCard />}
       {state.persona === "family" && <MyNextSteps />}
 
       {paused ? (
