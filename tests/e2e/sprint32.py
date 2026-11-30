@@ -121,7 +121,7 @@ with sync_playwright() as p:
         expect(pg.get_by_text("Added by Sarah", exact=False)).to_be_visible()
         expect(pg.get_by_text("Lock the shower chair brakes", exact=False)).to_be_visible()
         expect(pg.get_by_text("Sarah added these steps. Circle Care doesn't check them.", exact=False)).to_be_visible()
-        link = pg.get_by_role("link", name=re.compile("example.org/shower-video"))
+        link = pg.get_by_role("link", name="example.org/shower-video")
         expect(link).to_have_attribute("target", "_blank")
         expect(link).to_have_attribute("rel", re.compile(r"\bnoopener\b"))
         axe("A care task with Sarah's steps")

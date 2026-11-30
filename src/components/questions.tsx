@@ -133,7 +133,11 @@ export function QuestionsPrint() {
   const [withHidden, setWithHidden] = useState(false);
   const appt = state.appointments.find((a) => a.id === id);
   const items = printList(state, me, id, withHidden);
-  const anyHidden = questionsFor(state, me, id).some((q) => q.hidden || narrowed(q));
+  const all = questionsFor(state, me, id);
+  const hid = all.some((q) => q.hidden);
+  const training = all.some((q) => !q.hidden && narrowed(q));
+  // The label names only what's there: Maggie's hidden items, training questions she hasn't shared, or both.
+  const includeLabel = hid && training ? "Include hidden items and training questions" : training ? "Include training questions" : me === ELDER ? "Include items you hid" : "Include items Maggie hid";
   if (!appt || (me !== GUARDIAN && me !== ELDER)) return <div className="page narrow"><p className="muted">Nothing to print.</p></div>;
   return (
     <div className="page narrow stack q-print" style={{ "--gap": "16px" } as CSSProperties}>
@@ -142,8 +146,8 @@ export function QuestionsPrint() {
         <button className="btn" onClick={() => window.print()}><Printer size={18} /> Print</button>
       </div>
       {/* CC-217, CC-283: hidden items and training questions Maggie hasn't shared stay off unless Sarah or Maggie add them. */}
-      {anyHidden && (
-        <div className="row no-print"><span className="grow small">Include hidden items and training questions</span><Toggle checked={withHidden} onChange={setWithHidden} label="Include hidden items and training questions" /></div>
+      {(hid || training) && (
+        <div className="row no-print"><span className="grow small">{includeLabel}</span><Toggle checked={withHidden} onChange={setWithHidden} label={includeLabel} /></div>
       )}
       <article className="q-sheet" aria-label="Printable question list">
         <h1>Questions for {appt.title}</h1>

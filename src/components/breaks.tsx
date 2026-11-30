@@ -269,7 +269,7 @@ function CoverBreaks() {
         </section>
       ) : v.claimed.length === 0 && !v.last ? (
         <section className="panel stack" style={{ "--gap": "8px" } as CSSProperties}>
-          <p className="muted" style={{ margin: 0 }}>You aren't covering a break. When Sarah asks, it shows on your <Link to={`/app/${state.persona}`}>Help board</Link>.</p>
+          <p className="muted" style={{ margin: 0 }}>You aren't covering a break. When Sarah asks, it shows on your <Link to={`/app/${state.persona}`} style={{ textDecoration: "underline" }}>Help board</Link>.</p>
         </section>
       ) : null}
       {v.claimed.length > 0 && (

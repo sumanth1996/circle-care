@@ -26,7 +26,7 @@
 2. Pick the **Visit**. Until someone changes the list, the appointment's prep note shows as the first item, like *"Bring the glucose log."*
 3. Type in **Add a question or something you noticed** and tap **Add**. A medicine, diagnosis or dose brings the health-detail hint with **Add anyway**.
 4. Maggie can **Hide** an item: *"Only Maggie and Sarah see this."* Sarah uses **Move up** and **Move down**. The author or Sarah can remove an item.
-5. **Print** opens one page with Sarah's order. Items Maggie hid are left off unless Sarah turns on **Include items Maggie hid**.
+5. **Print** opens one page with Sarah's order. Items Maggie hid are left off unless Sarah turns on **Include items Maggie hid**. Training questions Maggie hasn't shared (F-24) are left off too, unless Sarah or Maggie turns on **Include training questions**; when both kinds are there, one switch covers them.
 
 ## Functional details & business rules
 
