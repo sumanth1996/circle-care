@@ -1,6 +1,6 @@
-// Sprint 29 "Noticed a Change" screens (CC-257 – CC-263): the hand-off step, James's note after his own visit, the
-// last hand-off's change at the top for the next caregiver, Sarah's plain counts on Health, "Ask at the visit",
-// Settled, Maggie's choice of who sees them in her Privacy Center, and her own "Notes about me" page.
+// Sprint 29 "Noticed a Change" screens (CC-257 – CC-263): the hand-off step, Family member's note after his own visit, the
+// last hand-off's change at the top for the next caregiver, Guardian's plain counts on Health, "Ask at the visit",
+// Settled, Elder's choice of who sees them in her Privacy Center, and her own "Notes about me" page.
 
 import { useEffect, useState, type CSSProperties } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -22,7 +22,7 @@ import { HealthHint } from "./chat";
 import { fmtShortDay, fmtTime } from "../lib/time";
 import "./sprint29.css";
 
-/** CC-258: "Sarah, James and Ana during shifts": who reads a change note right now, besides Maggie. */
+/** CC-258: "Guardian, Family member and Caregiver during shifts": who reads a change note right now, besides Elder. */
 export function whoSeesChanges(s: State) {
   return names(changePeople(s).map((id) => {
     const m = s.members.find((x) => x.id === id);
@@ -37,14 +37,14 @@ export const toInput = (d: ChangeDraft): ChangeInput => (d.mode === "nothing" ? 
 
 /**
  * CC-257: "Nothing new" or "Noticed a change", then the areas and a short note. The areas are everyday words, never a
- * diagnosis (criterion 5). Used at the hand-off and after James's own visit, so both note a change the same way.
+ * diagnosis (criterion 5). Used at the hand-off and after Family member's own visit, so both note a change the same way.
  */
 export function ChangeStep({ value, onChange, id }: { value: ChangeDraft; onChange: (d: ChangeDraft) => void; id: string }) {
   const { state } = useStore();
   const toggle = (a: ChangeArea) => onChange({ ...value, areas: value.areas.includes(a) ? value.areas.filter((x) => x !== a) : [...value.areas, a] });
   return (
     <div className="stack change-step" style={{ "--gap": "10px" } as CSSProperties}>
-      <Segmented label="Did you notice a change in Maggie?" value={value.mode} onChange={(mode) => onChange({ ...value, mode })} options={[{ value: "nothing", label: "Nothing new" }, { value: "change", label: "Noticed a change" }]} />
+      <Segmented label="Did you notice a change in Elder?" value={value.mode} onChange={(mode) => onChange({ ...value, mode })} options={[{ value: "nothing", label: "Nothing new" }, { value: "change", label: "Noticed a change" }]} />
       {value.mode === "change" && (
         <>
           <div className="change-areas" role="group" aria-labelledby={`${id}-areas`}>
@@ -62,7 +62,7 @@ export function ChangeStep({ value, onChange, id }: { value: ChangeDraft; onChan
           </div>
         </>
       )}
-      <p className="tiny">Maggie chooses who sees these. Right now: {whoSeesChanges(state) || "only Maggie"}. Nobody gets an alert.</p>
+      <p className="tiny">Elder chooses who sees these. Right now: {whoSeesChanges(state) || "only Elder"}. Nobody gets an alert.</p>
     </div>
   );
 }
@@ -80,7 +80,7 @@ export function useChangeHint() {
   };
   const sheet = hint && (
     <HealthHint text={hint.text} spotted={hint.spotted} canNote={false} onNote={() => undefined} onSend={() => { const g = hint.go; setHint(null); g(); }} onEdit={() => setHint(null)}
-      sendLabel="Save anyway" intro="Change notes are read by the people Maggie picks. A medicine or condition is safer on Maggie's record, where her sharing choices decide who sees it." noNoteText="Edit the note to leave the health detail out, or save it anyway." />
+      sendLabel="Save anyway" intro="Change notes are read by the people Elder picks. A medicine or condition is safer on Elder's record, where her sharing choices decide who sees it." noNoteText="Edit the note to leave the health detail out, or save it anyway." />
   );
   return { check, sheet };
 }
@@ -102,7 +102,7 @@ export function HandoffChange({ handoffId, visitId }: { handoffId: string; visit
   );
 }
 
-/** CC-257 criterion 6: James, after his own visit, says Nothing new or notes a change, the same way as at a hand-off. */
+/** CC-257 criterion 6: Family member, after his own visit, says Nothing new or notes a change, the same way as at a hand-off. */
 export function FamilyVisitChanges() {
   const { state, me } = useStore();
   const visits = visitsToNote(state, me);
@@ -127,7 +127,7 @@ function VisitChange({ r }: { r: HelpRequest }) {
   return (
     <section className="panel stack" style={{ "--gap": "10px" } as CSSProperties} aria-labelledby={`${id}-h`}>
       <div className="row"><NotebookPen size={22} color="var(--blue)" style={{ flex: "none" }} /><h2 id={`${id}-h`} className="t-sm grow" style={{ margin: 0 }}>After your visit on {day}</h2></div>
-      <p className="small muted" style={{ margin: 0 }}>Did you notice a change in Maggie? It helps Sarah see small changes early.</p>
+      <p className="small muted" style={{ margin: 0 }}>Did you notice a change in Elder? It helps Guardian see small changes early.</p>
       <ChangeStep id={id} value={draft} onChange={(d) => { setDraft(d); setError(""); }} />
       {error && <p className="small help-warn" role="alert">{error}</p>}
       <button type="button" className="btn" style={{ alignSelf: "flex-start" }} onClick={save}>Save</button>
@@ -136,7 +136,7 @@ function VisitChange({ r }: { r: HelpRequest }) {
   );
 }
 
-/** A person's own notes from the last 2 weeks, with Settled (CC-261: only Sarah or the writer). */
+/** A person's own notes from the last 2 weeks, with Settled (CC-261: only Guardian or the writer). */
 export function MyChangeNotes() {
   const { state, me } = useStore();
   const { from } = rangeOf(state, 14);
@@ -146,12 +146,12 @@ export function MyChangeNotes() {
     <section className="panel stack" style={{ "--gap": "10px" } as CSSProperties} aria-labelledby="my-changes-h">
       <h2 id="my-changes-h" className="t-sm" style={{ margin: 0 }}>Your change notes</h2>
       <ul className="change-notes">{mine.map((n) => <NoteRow key={n.id} n={n} />)}</ul>
-      <p className="tiny">Mark one settled when it's no longer a change. Maggie chooses who sees these: {whoSeesChanges(state) || "only Maggie"}.</p>
+      <p className="tiny">Mark one settled when it's no longer a change. Elder chooses who sees these: {whoSeesChanges(state) || "only Elder"}.</p>
     </section>
   );
 }
 
-/** One note: when, who, what, the note, and Settled for Sarah or the writer. */
+/** One note: when, who, what, the note, and Settled for Guardian or the writer. */
 function NoteRow({ n }: { n: ChangeNote }) {
   const { state, actions, me } = useStore();
   const toast = useToast();
@@ -182,8 +182,8 @@ function NoteRow({ n }: { n: ChangeNote }) {
 }
 
 /**
- * CC-259 – CC-261: "Changes noticed" on Sarah's Health page. Plain counts per area and who noted them, this week or
- * the last 2 weeks. No scores, trend words, arrows or alarm colours, and nothing here alerts anyone. Sarah can take a
+ * CC-259 – CC-261: "Changes noticed" on Guardian's Health page. Plain counts per area and who noted them, this week or
+ * the last 2 weeks. No scores, trend words, arrows or alarm colours, and nothing here alerts anyone. Guardian can take a
  * count to the next visit and mark notes settled.
  */
 export function ChangesNoticed() {
@@ -191,10 +191,10 @@ export function ChangesNoticed() {
   const toast = useToast();
   const [days, setDays] = useState<ChangeRange>(7);
   const counts = changeCounts(state, me, days);
-  const isSarah = me === GUARDIAN;
+  const isGuardian = me === GUARDIAN;
   if (!counts) {
-    // Criterion 4. Anyone else Maggie hasn't added sees nothing at all (CC-258 criterion 2).
-    if (!isSarah) return null;
+    // Criterion 4. Anyone else Elder hasn't added sees nothing at all (CC-258 criterion 2).
+    if (!isGuardian) return null;
     return (
       <section className="panel stack changes-noticed" style={{ "--gap": "8px" } as CSSProperties} aria-labelledby="changes-h">
         <h2 id="changes-h" className="section-title" style={{ margin: 0 }}>Changes noticed</h2>
@@ -230,7 +230,7 @@ export function ChangesNoticed() {
           })}
         </ul>
       )}
-      {canAsk && counts.length > 0 && <p className="tiny" style={{ margin: 0 }}>Ask at the visit puts the count on the shared question list. Everyone who sees Maggie's visit questions sees it, and Maggie can hide it.</p>}
+      {canAsk && counts.length > 0 && <p className="tiny" style={{ margin: 0 }}>Ask at the visit puts the count on the shared question list. Everyone who sees Elder's visit questions sees it, and Elder can hide it.</p>}
       {notes.length > 0 && (
         <details className="change-details">
           <summary>See the notes ({notes.length})</summary>
@@ -249,7 +249,7 @@ export function ChangesNoticed() {
   );
 }
 
-/** CC-258: Maggie picks who sees change notes about her, in her Privacy Center. Everyone else sees who she picked. */
+/** CC-258: Elder picks who sees change notes about her, in her Privacy Center. Everyone else sees who she picked. */
 export function PrivacyChanges() {
   const { state, actions } = useStore();
   const toast = useToast();
@@ -260,8 +260,8 @@ export function PrivacyChanges() {
       <div className="row">
         <Eye size={30} color="var(--blue)" style={{ flex: "none" }} />
         <div className="grow">
-          <b id="pc-changes">{isElder ? "Changes people notice about me" : "Changes people notice about Maggie"}</b>
-          <p className="muted small">When a caregiver or family member notices a change in {isElder ? "your" : "her"} eating, sleep, getting around, mood or memory. Only the people {isElder ? "you pick" : "Maggie picks"} see them, and caregivers only during their shifts. Pausing sharing pauses these too, for Sarah as well.</p>
+          <b id="pc-changes">{isElder ? "Changes people notice about me" : "Changes people notice about Elder"}</b>
+          <p className="muted small">When a caregiver or family member notices a change in {isElder ? "your" : "her"} eating, sleep, getting around, mood or memory. Only the people {isElder ? "you pick" : "Elder picks"} see them, and caregivers only during their shifts. Pausing sharing pauses these too, for Guardian as well.</p>
         </div>
       </div>
       <div className="stack" style={{ "--gap": "8px" } as CSSProperties} role="group" aria-labelledby="pc-changes-who">
@@ -278,14 +278,14 @@ export function PrivacyChanges() {
             </div>
           );
         })}
-        <p className="tiny">{isElder ? "Sarah is told when you change this." : "Only Maggie can change this. You're told when she does."}</p>
+        <p className="tiny">{isElder ? "Guardian is told when you change this." : "Only Elder can change this. You're told when she does."}</p>
       </div>
       {isElder && <Link to="/app/elder/change-notes" className="btn secondary" style={{ alignSelf: "flex-start" }}>Notes about me</Link>}
     </section>
   );
 }
 
-/** CC-258 criterion 3: Maggie reads every note about her, in large text, and can have it read aloud. */
+/** CC-258 criterion 3: Elder reads every note about her, in large text, and can have it read aloud. */
 export function ElderChangeNotesPage() {
   const { state, actions } = useStore();
   const nav = useNavigate();

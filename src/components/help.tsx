@@ -22,8 +22,8 @@ const KIND_ICON: Record<HelpKind, typeof Car> = { ride: Car, groceries: Shopping
 const STATUS_LABEL: Record<HelpRequest["status"], string> = { open: "Open", claimed: "Taken", done: "Done", cancelled: "Cancelled" };
 
 /**
- * CC-209, CC-210: the Help board. Sarah posts small asks for the people she picks; they claim and finish them.
- * The same board shows for Sarah, James, Ana and Maggie, each seeing only what the sharing rules allow.
+ * CC-209, CC-210: the Help board. Guardian posts small asks for the people she picks; they claim and finish them.
+ * The same board shows for Guardian, Family member, Caregiver and Elder, each seeing only what the sharing rules allow.
  */
 export function HelpBoard() {
   const { state, actions } = useStore();
@@ -55,7 +55,7 @@ export function HelpBoard() {
     const r = state.help.find((x) => x.id === id);
     claiming.current = null;
     if (!r) return;
-    if (r.status === "claimed" && r.claimedBy === me) toast("You have this. Sarah has been told.");
+    if (r.status === "claimed" && r.claimedBy === me) toast("You have this. Guardian has been told.");
     else if (r.status === "claimed" && r.claimedBy) toast(`${nameOf(state, r.claimedBy)} already has this`);
   }, [state, me, toast]);
 
@@ -65,23 +65,23 @@ export function HelpBoard() {
     <div className="page narrow stack help-board" style={{ "--gap": "18px" } as CSSProperties}>
       {isElder && <button className="btn ghost" style={{ alignSelf: "flex-start", fontSize: "inherit", paddingLeft: 0 }} onClick={() => nav("/app/elder/privacy")}><ArrowLeft /> Privacy Center</button>}
       <div className="page-head">
-        <div><p className="page-kicker">Maggie's circle</p><h1>Help board</h1></div>
+        <div><p className="page-kicker">Elder's circle</p><h1>Help board</h1></div>
         {isGuardian && <button className="btn" onClick={() => setCompose(true)}><Plus size={18} /> New request</button>}
       </div>
 
-      {/* CC-218: James's next steps from visit notes sit at the top of his board. */}
+      {/* CC-218: Family member's next steps from visit notes sit at the top of his board. */}
       {state.persona === "family" && <CoverCard />}
       {state.persona === "family" && <BreakCoverCard />}
       {state.persona === "family" && <PlanBCard />}
       {state.persona === "family" && <MyNextSteps />}
-      {/* CC-257: after his own visit, James notes a change or Nothing new, if Maggie lets him see change notes. */}
+      {/* CC-257: after his own visit, Family member notes a change or Nothing new, if Elder lets him see change notes. */}
       {state.persona === "family" && <FamilyVisitChanges />}
       {state.persona === "family" && <MyChangeNotes />}
 
       {paused ? (
         <section className="panel stack help-paused" style={{ "--gap": "8px" } as CSSProperties}>
           <PauseCircle size={28} color="var(--elder)" />
-          <b>Maggie has paused sharing</b>
+          <b>Elder has paused sharing</b>
           <p className="muted small">Help requests are hidden until she turns sharing back on. SOS and the emergency card still work.</p>
         </section>
       ) : (
@@ -96,7 +96,7 @@ export function HelpBoard() {
             <h2 id="help-open" className="help-h">Open</h2>
             {open.length === 0 && <p className="muted small help-empty">Nothing open right now.</p>}
             {open.map((r) => r.breakWeekId ? (
-              // CC-279: Sarah's own break. She keeps, moves or skips it on her Weekly break page.
+              // CC-279: Guardian's own break. She keeps, moves or skips it on her Weekly break page.
               <HelpCard key={r.id} r={r}>
                 <div className="row wrap" style={{ "--gap": "8px" } as CSSProperties}>
                   {canRespond && !isGuardian && <button className="btn" onClick={() => claim(r)}>I'll cover it</button>}
@@ -180,7 +180,7 @@ export function HelpBoard() {
 
           {history.length > 0 && (
             <details className="panel help-history">
-              <summary><History size={18} /> History <span className="tiny">Only {isElder ? "you and Sarah" : "you and Maggie"} can see this</span></summary>
+              <summary><History size={18} /> History <span className="tiny">Only {isElder ? "you and Guardian" : "you and Elder"} can see this</span></summary>
               <ul>
                 {history.map((r) => (
                   <li key={r.id}>
@@ -198,7 +198,7 @@ export function HelpBoard() {
       {cancel && (
         <Sheet title="Cancel this request?" onClose={() => setCancel(null)}>
           <div className="stack">
-            <p>It leaves everyone's Help board.{cancel.claimedBy ? ` ${nameOf(state, cancel.claimedBy)} will be told.` : ""} It stays in the history you and Maggie can see.</p>
+            <p>It leaves everyone's Help board.{cancel.claimedBy ? ` ${nameOf(state, cancel.claimedBy)} will be told.` : ""} It stays in the history you and Elder can see.</p>
             <button className="btn lg block danger" onClick={() => { actions.cancelHelp(cancel.id); setCancel(null); toast("Request cancelled"); }}>Cancel request</button>
             <button className="btn lg block plain" onClick={() => setCancel(null)}>Keep it</button>
           </div>
@@ -207,7 +207,7 @@ export function HelpBoard() {
       {release && (
         <Sheet title="Can't do this anymore?" onClose={() => setRelease(null)}>
           <div className="stack">
-            <p>It opens again for the circle, and Sarah is told.</p>
+            <p>It opens again for the circle, and Guardian is told.</p>
             <button className="btn lg block" onClick={() => { actions.releaseHelp(release.id); setRelease(null); toast("It's open again"); }}>Yes, open it again</button>
             <button className="btn lg block plain" onClick={() => setRelease(null)}>I can still do it</button>
           </div>
@@ -235,7 +235,7 @@ function HelpCard({ r, children }: { r: HelpRequest; children?: React.ReactNode 
       {v.note && <p className="help-note">{v.note}</p>}
       {v.place && <p className="small help-place"><MapPin size={15} /> {v.place}</p>}
       {r.appointmentId && !v.masked && (me === GUARDIAN || me === ELDER) && <p className="tiny"><EyeOff size={13} style={{ verticalAlign: "-2px" }} /> Shows as an appointment only. The doctor and the reason stay hidden from the circle.</p>}
-      {me === GUARDIAN && <p className="tiny">Who can see it: {audience}, and Maggie</p>}
+      {me === GUARDIAN && <p className="tiny">Who can see it: {audience}, and Elder</p>}
       {children}
     </article>
   );
@@ -243,7 +243,7 @@ function HelpCard({ r, children }: { r: HelpRequest; children?: React.ReactNode 
 
 type Who = "all" | "family" | "pick";
 
-/** CC-209: Sarah's new request. The note gets the same health-detail check as the family chat before it's posted. */
+/** CC-209: Guardian's new request. The note gets the same health-detail check as the family chat before it's posted. */
 function NewHelp({ onClose, onPosted }: { onClose: () => void; onPosted: () => void }) {
   const { state, actions } = useStore();
   const now = clock(state);
@@ -278,7 +278,7 @@ function NewHelp({ onClose, onPosted }: { onClose: () => void; onPosted: () => v
   if (hint) {
     return (
       <HealthHint text={note.trim()} spotted={hint} canNote={false} onNote={() => undefined} onSend={post} onEdit={() => setHint(null)}
-        sendLabel="Post anyway" intro="Help requests go to the people you pick. Health details are safer on Maggie's record, where her sharing choices decide who sees them."
+        sendLabel="Post anyway" intro="Help requests go to the people you pick. Health details are safer on Elder's record, where her sharing choices decide who sees them."
         noNoteText="Edit the request to leave the health detail out, or post it anyway." />
     );
   }
@@ -317,7 +317,7 @@ function NewHelp({ onClose, onPosted }: { onClose: () => void; onPosted: () => v
               ))}
             </div>
           )}
-          <p className="tiny">{audience.length ? `${audience.map((id) => member(state, id)?.short).join(", ")} will see it, and Maggie.` : "Pick at least one person."}</p>
+          <p className="tiny">{audience.length ? `${audience.map((id) => member(state, id)?.short).join(", ")} will see it, and Elder.` : "Pick at least one person."}</p>
         </div>
         <button className="btn lg block" disabled={!ok}><HandHeart size={20} /> Post</button>
         <p className="tiny center">Each person gets “New help request in Circle Care”. The lock screen never shows the details.</p>
@@ -327,8 +327,8 @@ function NewHelp({ onClose, onPosted }: { onClose: () => void; onPosted: () => v
 }
 
 /**
- * CC-212: Who did what this week, for Sarah and Maggie. Everyone who helped, A to Z, with what they did and how
- * many. Nobody is ranked and nothing is counted as missed. Maggie's version has a Thank button that sends a short
+ * CC-212: Who did what this week, for Guardian and Elder. Everyone who helped, A to Z, with what they did and how
+ * many. Nobody is ranked and nothing is counted as missed. Elder's version has a Thank button that sends a short
  * note in the family chat; someone who has left the circle still shows, without one.
  */
 function WhoDidWhat() {

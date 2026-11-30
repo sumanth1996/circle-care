@@ -4,7 +4,7 @@ import { ArrowLeft, CheckCircle2, LifeBuoy, Phone, UserRoundCheck, Volume2 } fro
 import { useStore } from "../data/store";
 import { meId, member, nameOf } from "../data/selectors";
 import {
-  PAID_PROBLEM, activeRun, backupPlanB, currentPlanB, liveRun, planBCandidates, planBProblem, planBSummary, sarahPlanB,
+  PAID_PROBLEM, activeRun, backupPlanB, currentPlanB, liveRun, planBCandidates, planBProblem, planBSummary, guardianPlanB,
   unseenFail, unseenPlanBSummary,
 } from "../data/planB";
 import { activeAway, summaryLines } from "../data/away";
@@ -16,7 +16,7 @@ import { fmtShortDay, fmtTime } from "../lib/time";
 import "./sprint20.css";
 import "./sprint34.css";
 
-/** CC-300 – CC-302: Sarah's Plan B page, and the backup's view of it. */
+/** CC-300 – CC-302: Guardian's Plan B page, and the backup's view of it. */
 export function PlanBPage() {
   const { state } = useStore();
   const nav = useNavigate();
@@ -24,7 +24,7 @@ export function PlanBPage() {
   return (
     <div className="page narrow stack planb-page" style={{ "--gap": "18px" } as CSSProperties}>
       <button className="btn ghost notes-back" onClick={() => nav(-1)}><ArrowLeft /> Back</button>
-      {me === GUARDIAN ? <SarahPlanB /> : <BackupPlanB />}
+      {me === GUARDIAN ? <GuardianPlanB /> : <BackupPlanB />}
     </div>
   );
 }
@@ -33,18 +33,18 @@ function AlertRow({ a }: { a: Alert }) {
   return (
     <li className="away-alert">
       <span className="tiny">{fmtShortDay(a.at)} {fmtTime(new Date(a.at))}</span>
-      <span>{a.detail.replace(/^Plan B: covering for Sarah\. /, "")}</span>
-      {a.movedToSarah && <span className="badge">Sarah's now</span>}
+      <span>{a.detail.replace(/^Plan B: covering for Guardian\. /, "")}</span>
+      {a.movedToGuardian && <span className="badge">Guardian's now</span>}
     </li>
   );
 }
 
 const whenText = (at?: string) => (at ? `${fmtShortDay(at)}, ${fmtTime(new Date(at))}` : "");
 
-function SarahPlanB() {
+function GuardianPlanB() {
   const { state, actions } = useStore();
   const toast = useToast();
-  const { plan, run, alerts } = sarahPlanB(state);
+  const { plan, run, alerts } = guardianPlanB(state);
   const family = planBCandidates(state);
   const paid = state.members.filter((m) => m.role === "pro" && m.status === "active");
   const [editing, setEditing] = useState(!plan);
@@ -57,7 +57,7 @@ function SarahPlanB() {
     if (problem || !pick) return;
     actions.setPlanB(pick);
     setEditing(false);
-    toast(`Asked ${nameOf(state, pick)} and Maggie`);
+    toast(`Asked ${nameOf(state, pick)} and Elder`);
   };
 
   return (
@@ -73,12 +73,12 @@ function SarahPlanB() {
           <div className="row">
             <Avatar m={member(state, plan.backupId)!} size={44} />
             <div className="grow">
-              <b>{run?.status === "on" ? `${who} has taken over your alerts` : run ? `Asked ${who} to take over` : plan.status === "ready" ? `${who} is your Plan B` : `Waiting for ${who} and Maggie to say yes`}</b>
+              <b>{run?.status === "on" ? `${who} has taken over your alerts` : run ? `Asked ${who} to take over` : plan.status === "ready" ? `${who} is your Plan B` : `Waiting for ${who} and Elder to say yes`}</b>
               <p className="muted small" style={{ margin: 0 }}>
                 {run?.status === "on" ? `Since ${whenText(run.startedAt)}. Tap I'm back when you're free.`
                   : run ? `Waiting for ${who} to answer, up to 30 minutes.`
-                  : plan.status === "ready" ? `${who} and Maggie both said yes.`
-                  : `${plan.backupYesAt ? `${who} said yes` : `${who} hasn't answered`}. ${plan.maggieYesAt ? "Maggie said yes." : "Maggie hasn't answered."}`}
+                  : plan.status === "ready" ? `${who} and Elder both said yes.`
+                  : `${plan.backupYesAt ? `${who} said yes` : `${who} hasn't answered`}. ${plan.elderYesAt ? "Elder said yes." : "Elder hasn't answered."}`}
               </p>
             </div>
             {run?.status === "on" ? <span className="badge green">Covering now</span> : plan.status === "ready" ? <span className="badge">Ready</span> : <span className="badge orange">Waiting</span>}
@@ -86,7 +86,7 @@ function SarahPlanB() {
           {run?.status === "on" && run.keepAskedAt && !run.keptAt && <KeepQuestion who="guardian" />}
           <div className="row wrap" style={{ "--gap": "8px" } as CSSProperties}>
             {run && <button className="btn" onClick={() => { actions.imBackPlanB(); toast(run.status === "on" ? "Welcome back. Your alerts come to you again" : `${who} doesn't need to take over`); }}>I'm back</button>}
-            {!run && plan.status === "ready" && !covered && <button className="btn" onClick={() => { actions.sarahCant(); toast(`Asked ${who} to take over`); }}>I can't right now</button>}
+            {!run && plan.status === "ready" && !covered && <button className="btn" onClick={() => { actions.guardianCant(); toast(`Asked ${who} to take over`); }}>I can't right now</button>}
             {!run && !editing && <button className="btn secondary" onClick={() => setEditing(true)}>Change</button>}
             {!run && <button className="btn plain" onClick={() => { actions.removePlanB(); setEditing(true); toast("Plan B removed"); }}>Remove Plan B</button>}
           </div>
@@ -108,7 +108,7 @@ function SarahPlanB() {
             ))}
           </fieldset>
           {problem && <p className="small away-note" role="alert">{problem}</p>}
-          <p className="tiny">{pick && !problem ? `${nameOf(state, pick)} and Maggie are each asked first. Plan B is listed once both say yes.` : PAID_PROBLEM}</p>
+          <p className="tiny">{pick && !problem ? `${nameOf(state, pick)} and Elder are each asked first. Plan B is listed once both say yes.` : PAID_PROBLEM}</p>
           <div className="row" style={{ "--gap": "8px" } as CSSProperties}>
             <button className="btn" disabled={!pick || !!problem}>{pick && !problem ? `Ask ${nameOf(state, pick)}` : "Ask them"}</button>
             {plan && <button type="button" className="btn ghost" onClick={() => setEditing(false)}>Cancel</button>}
@@ -135,7 +135,7 @@ function KeepQuestion({ who }: { who: "guardian" | "backup" }) {
       <b className="small">It's been 3 days. Keep Plan B on?</b>
       <div className="row wrap" style={{ "--gap": "8px" } as CSSProperties}>
         <button className="btn sm" onClick={() => { actions.keepPlanB(true); toast("Plan B stays on"); }}>Keep it on</button>
-        {who === "backup" && <button className="btn secondary sm" onClick={() => { actions.keepPlanB(false); toast("Sarah's alerts go to her again"); }}>Hand back to Sarah</button>}
+        {who === "backup" && <button className="btn secondary sm" onClick={() => { actions.keepPlanB(false); toast("Guardian's alerts go to her again"); }}>Hand back to Guardian</button>}
       </div>
     </div>
   );
@@ -146,54 +146,54 @@ function BackupPlanB() {
   const toast = useToast();
   const me = meId(state.persona);
   const { plan, run, last, alerts } = backupPlanB(state, me);
-  const head = <div className="page-head"><div><p className="page-kicker">Plan B</p><h1>Sarah's Plan B</h1></div></div>;
+  const head = <div className="page-head"><div><p className="page-kicker">Plan B</p><h1>Guardian's Plan B</h1></div></div>;
   if (!plan && !run && !last) {
-    return <>{head}<section className="panel"><p className="muted" style={{ margin: 0 }}>Sarah hasn't asked you to be her Plan B.</p></section></>;
+    return <>{head}<section className="panel"><p className="muted" style={{ margin: 0 }}>Guardian hasn't asked you to be her Plan B.</p></section></>;
   }
   const lastSum = last && planBSummary(state, last);
   return (
     <>
       {head}
       {run?.status === "asked" && (
-        <section className="panel stack away-status warn" style={{ "--gap": "10px" } as CSSProperties} aria-label="Take over from Sarah">
-          <b>{run.trigger === "sarah" ? "Sarah can't answer right now. Can you take over?" : "Sarah isn't answering. Can you take over?"}</b>
+        <section className="panel stack away-status warn" style={{ "--gap": "10px" } as CSSProperties} aria-label="Take over from Guardian">
+          <b>{run.trigger === "guardian" ? "Guardian can't answer right now. Can you take over?" : "Guardian isn't answering. Can you take over?"}</b>
           <p className="small" style={{ margin: 0 }}>You'd get the alerts she would, for what you can already see, until she's back. An SOS reaches you both.</p>
           <div className="row" style={{ "--gap": "8px" } as CSSProperties}>
-            <button className="btn" onClick={() => { actions.answerTakeOver(true); toast("Thanks. Sarah and Maggie have been told"); }}>Yes, I'll take over</button>
-            <button className="btn secondary" onClick={() => { actions.answerTakeOver(false); toast("Sarah has been told"); }}>I can't right now</button>
+            <button className="btn" onClick={() => { actions.answerTakeOver(true); toast("Thanks. Guardian and Elder have been told"); }}>Yes, I'll take over</button>
+            <button className="btn secondary" onClick={() => { actions.answerTakeOver(false); toast("Guardian has been told"); }}>I can't right now</button>
           </div>
         </section>
       )}
       {run?.status === "on" && (
-        <section className="panel stack away-status on" style={{ "--gap": "10px" } as CSSProperties} aria-label="Taking over from Sarah">
-          <b>You've taken over for Sarah</b>
+        <section className="panel stack away-status on" style={{ "--gap": "10px" } as CSSProperties} aria-label="Taking over from Guardian">
+          <b>You've taken over for Guardian</b>
           <p className="small" style={{ margin: 0 }}>Since {whenText(run.startedAt)}. Her alerts that you can see come to you until she taps I'm back.</p>
           {run.keepAskedAt && !run.keptAt && <KeepQuestion who="backup" />}
         </section>
       )}
       {plan && !run && (
-        <section className="panel stack" style={{ "--gap": "10px" } as CSSProperties} aria-label="Sarah's request">
+        <section className="panel stack" style={{ "--gap": "10px" } as CSSProperties} aria-label="Guardian's request">
           {plan.status === "asked" && !plan.backupYesAt ? (
             <>
-              <b>Sarah asked you to be her Plan B</b>
-              <p className="small" style={{ margin: 0 }}>If Sarah can't be reached, you'd be asked to take over her alerts until she's back. Nothing changes in what you can see. Maggie is asked too.</p>
+              <b>Guardian asked you to be her Plan B</b>
+              <p className="small" style={{ margin: 0 }}>If Guardian can't be reached, you'd be asked to take over her alerts until she's back. Nothing changes in what you can see. Elder is asked too.</p>
               <div className="row" style={{ "--gap": "8px" } as CSSProperties}>
-                <button className="btn" onClick={() => { actions.answerPlanB(true); toast("Thanks. Sarah will hear once Maggie says yes too"); }}>Yes, I'll be Plan B</button>
-                <button className="btn secondary" onClick={() => { actions.answerPlanB(false); toast("Sarah has been told"); }}>I can't</button>
+                <button className="btn" onClick={() => { actions.answerPlanB(true); toast("Thanks. Guardian will hear once Elder says yes too"); }}>Yes, I'll be Plan B</button>
+                <button className="btn secondary" onClick={() => { actions.answerPlanB(false); toast("Guardian has been told"); }}>I can't</button>
               </div>
             </>
           ) : (
             <>
-              <b>{plan.status === "ready" ? "You're Sarah's Plan B" : "You said yes. Waiting for Maggie."}</b>
-              <p className="small" style={{ margin: 0 }}>If Sarah can't be reached, you'll be asked to take over. Nothing changes in what you can see until then.</p>
-              <button className="btn plain" style={{ alignSelf: "flex-start" }} onClick={() => { actions.leavePlanB(); toast("Sarah has been told"); }}>Stop being Plan B</button>
+              <b>{plan.status === "ready" ? "You're Guardian's Plan B" : "You said yes. Waiting for Elder."}</b>
+              <p className="small" style={{ margin: 0 }}>If Guardian can't be reached, you'll be asked to take over. Nothing changes in what you can see until then.</p>
+              <button className="btn plain" style={{ alignSelf: "flex-start" }} onClick={() => { actions.leavePlanB(); toast("Guardian has been told"); }}>Stop being Plan B</button>
             </>
           )}
         </section>
       )}
       {!run && last && lastSum && (
         <section className="panel stack away-thanks" style={{ "--gap": "6px" } as CSSProperties} aria-label="Last time you took over">
-          <b>Thank you for taking over. Sarah is back.</b>
+          <b>Thank you for taking over. Guardian is back.</b>
           <ul className="away-sum">{summaryLines(lastSum).map((l) => <li key={l}>{l}</li>)}</ul>
         </section>
       )}
@@ -207,7 +207,7 @@ function BackupPlanB() {
   );
 }
 
-/** CC-301 criterion 5: "James couldn't take over", until Sarah has seen it. */
+/** CC-301 criterion 5: "Family member couldn't take over", until Guardian has seen it. */
 function PlanBFailNote() {
   const { state, actions } = useStore();
   const r = unseenFail(state);
@@ -221,7 +221,7 @@ function PlanBFailNote() {
   );
 }
 
-/** CC-302 criterion 2: one short summary after Plan B hands back, within what Sarah can already see. */
+/** CC-302 criterion 2: one short summary after Plan B hands back, within what Guardian can already see. */
 function PlanBSummaryCard() {
   const { state, actions } = useStore();
   const r = unseenPlanBSummary(state);
@@ -233,7 +233,7 @@ function SummaryCard({ run, onSeen }: { run: PlanBRun; onSeen: () => void }) {
   const { state } = useStore();
   const who = nameOf(state, run.backupId);
   const sum = planBSummary(state, run);
-  const open = state.alerts.filter((x) => x.planBId === run.id && x.movedToSarah);
+  const open = state.alerts.filter((x) => x.planBId === run.id && x.movedToGuardian);
   return (
     <section className="panel stack away-summary" style={{ "--gap": "10px" } as CSSProperties} aria-label="While Plan B covered">
       <div className="row"><UserRoundCheck size={22} color="var(--green)" aria-hidden="true" /><h2 className="notes-h grow" style={{ margin: 0 }}>While {who} covered</h2></div>
@@ -249,7 +249,7 @@ function SummaryCard({ run, onSeen }: { run: PlanBRun; onSeen: () => void }) {
   );
 }
 
-/** On Sarah's home: Plan B has taken over, is being asked, couldn't, or has just handed back. */
+/** On Guardian's home: Plan B has taken over, is being asked, couldn't, or has just handed back. */
 export function PlanBHome() {
   const { state, actions } = useStore();
   const toast = useToast();
@@ -267,14 +267,14 @@ export function PlanBHome() {
   return <><PlanBFailNote /><PlanBSummaryCard /></>;
 }
 
-/** On a family member's home: Sarah's request to be Plan B, a take-over to answer, or that they've taken over. */
+/** On a family member's home: Guardian's request to be Plan B, a take-over to answer, or that they've taken over. */
 export function PlanBCard() {
   const { state } = useStore();
   const me = meId(state.persona);
   const { plan, run } = backupPlanB(state, me);
   const asked = plan?.status === "asked" && !plan.backupYesAt;
   if (!run && !asked) return null;
-  const title = run?.status === "on" ? "You've taken over for Sarah" : run ? "Sarah needs you to take over" : "Sarah asked you to be her Plan B";
+  const title = run?.status === "on" ? "You've taken over for Guardian" : run ? "Guardian needs you to take over" : "Guardian asked you to be her Plan B";
   return (
     <Link to={`/app/${state.persona}/plan-b`} className={`panel away-banner row ${run?.status === "on" ? "on" : "warn"}`} aria-label={title}>
       <LifeBuoy size={22} color="var(--blue)" aria-hidden="true" />
@@ -284,7 +284,7 @@ export function PlanBCard() {
 }
 
 /**
- * CC-302 criterion 4: Sarah opens her alerts while Plan B is asked or on. The app asks "Are you back?" and never
+ * CC-302 criterion 4: Guardian opens her alerts while Plan B is asked or on. The app asks "Are you back?" and never
  * ends Plan B by itself.
  */
 export function AreYouBack() {
@@ -306,7 +306,7 @@ export function AreYouBack() {
   );
 }
 
-/** CC-300, CC-301: on Maggie's home, Sarah's question about Plan B, then who's looking after things. */
+/** CC-300, CC-301: on Elder's home, Guardian's question about Plan B, then who's looking after things. */
 export function ElderPlanB() {
   const { state, actions } = useStore();
   const { speak, supported } = useSpeech();
@@ -316,7 +316,7 @@ export function ElderPlanB() {
   const read = supported && state.settings.readAloud;
   if (run) {
     const who = member(state, run.backupId);
-    const line = `${who?.short ?? "Someone"} is looking after things for now, until Sarah is back.`;
+    const line = `${who?.short ?? "Someone"} is looking after things for now, until Guardian is back.`;
     return (
       <section className="elder-covering panel" aria-label="Who is looking after things">
         <div className="row">
@@ -328,25 +328,25 @@ export function ElderPlanB() {
       </section>
     );
   }
-  if (!plan || plan.status !== "asked" || plan.maggieYesAt) return null;
+  if (!plan || plan.status !== "asked" || plan.elderYesAt) return null;
   const who = member(state, plan.backupId);
-  const line = `Sarah would like ${who?.short ?? "someone"} to take over if she can't be reached. Is that OK with you?`;
+  const line = `Guardian would like ${who?.short ?? "someone"} to take over if she can't be reached. Is that OK with you?`;
   return (
-    <section className="elder-covering panel" aria-label="Sarah's Plan B">
+    <section className="elder-covering panel" aria-label="Guardian's Plan B">
       <div className="row">
         {who && <Avatar m={who} size={56} />}
         <p className="grow covering-line">{line}</p>
         {read && <button className="btn secondary" style={{ width: 48, height: 48, padding: 0 }} aria-label="Read this to me" onClick={() => speak(line)}><Volume2 size={24} /></button>}
       </div>
       <div className="row wrap" style={{ "--gap": "10px" } as CSSProperties}>
-        <button className="btn lg grow" onClick={() => { actions.answerPlanB(true); toast("Thank you. Sarah will know"); if (read) speak("Thank you. Sarah will know."); }}>Yes, that's OK</button>
-        <button className="btn secondary lg" onClick={() => { actions.answerPlanB(false); toast("Sarah has been told"); }}>No</button>
+        <button className="btn lg grow" onClick={() => { actions.answerPlanB(true); toast("Thank you. Guardian will know"); if (read) speak("Thank you. Guardian will know."); }}>Yes, that's OK</button>
+        <button className="btn secondary lg" onClick={() => { actions.answerPlanB(false); toast("Guardian has been told"); }}>No</button>
       </div>
     </section>
   );
 }
 
-/** CC-300 criterion 4: in the Privacy Center, Maggie can say no to Plan B later. Sarah sees the state. */
+/** CC-300 criterion 4: in the Privacy Center, Elder can say no to Plan B later. Guardian sees the state. */
 export function PrivacyPlanB() {
   const { state, actions } = useStore();
   const toast = useToast();
@@ -354,15 +354,15 @@ export function PrivacyPlanB() {
   const isElder = state.persona === "elder";
   if (!plan) return null;
   const who = nameOf(state, plan.backupId);
-  const said = !!plan.maggieYesAt;
+  const said = !!plan.elderYesAt;
   return (
     <section className="panel stack" style={{ "--gap": "12px" } as CSSProperties} aria-labelledby="pc-planb">
       <div className="row">
         <LifeBuoy size={30} color="var(--blue)" style={{ flex: "none" }} />
-        <div className="grow"><b id="pc-planb">Plan B</b><p className="muted small">If Sarah can't be reached, {who} is asked to take over her alerts. {who} sees nothing new. {said ? `${isElder ? "You" : "Maggie"} said yes.` : `${isElder ? "You haven't" : "Maggie hasn't"} said yes yet.`}</p></div>
+        <div className="grow"><b id="pc-planb">Plan B</b><p className="muted small">If Guardian can't be reached, {who} is asked to take over her alerts. {who} sees nothing new. {said ? `${isElder ? "You" : "Elder"} said yes.` : `${isElder ? "You haven't" : "Elder hasn't"} said yes yet.`}</p></div>
         {isElder
-          ? <button className="btn secondary sm" onClick={() => { actions.leavePlanB(); toast("Sarah has been told"); }}>{said ? "I'd rather not" : "No"}</button>
-          : <span className={`badge ${said ? "green" : "orange"}`}>{said ? "Maggie said yes" : "Waiting"}</span>}
+          ? <button className="btn secondary sm" onClick={() => { actions.leavePlanB(); toast("Guardian has been told"); }}>{said ? "I'd rather not" : "No"}</button>
+          : <span className={`badge ${said ? "green" : "orange"}`}>{said ? "Elder said yes" : "Waiting"}</span>}
       </div>
     </section>
   );

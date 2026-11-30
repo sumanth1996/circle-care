@@ -4,12 +4,12 @@ Runs against the production build, like e2e.py:
     npm run build && npx vite preview --port 4173 &
     python tests/e2e/sprint32.py
 
-Everyone here is a fictional demo profile. Sarah adds the steps the care team showed her to "Help with shower"
-(a plain http link is refused first). Ana, on shift, and James each ask to be shown how; the question lands on the
-next doctor visit's list with both names, and Maggie shares it with everyone on the list. Sarah records that Ana
-was shown, and James sees the record but can't change it. Sarah sets a weekly break on Wednesdays with James to
-ask; James takes it from his Help board. On Wednesday afternoon James gets Sarah's alerts while she's off, and
-Sarah gets one short summary after. The next week nobody takes it, so Sarah hears the evening before, moves it
+Everyone here is a fictional demo profile. Guardian adds the steps the care team showed her to "Help with shower"
+(a plain http link is refused first). Caregiver, on shift, and Family member each ask to be shown how; the question lands on the
+next doctor visit's list with both names, and Elder shares it with everyone on the list. Guardian records that Caregiver
+was shown, and Family member sees the record but can't change it. Guardian sets a weekly break on Wednesdays with Family member to
+ask; Family member takes it from his Help board. On Wednesday afternoon Family member gets Guardian's alerts while she's off, and
+Guardian gets one short summary after. The next week nobody takes it, so Guardian hears the evening before, moves it
 and then skips it. Each screen gets an axe pass.
 
 Exits with 1 if any scenario fails or the page throws, so CI can gate on it.
@@ -26,13 +26,13 @@ B = os.environ.get("E2E_BASE", "http://127.0.0.1:4173") + "/#"
 AXE = os.path.join(os.path.dirname(__file__), "..", "..", "node_modules", "axe-core", "axe.min.js")
 WCAG = "{runOnly: {type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa']}}"
 PT = datetime.timezone(datetime.timedelta(hours=-8))
-# Monday Dec 28 2026, 10:00 AM Pacific: Ana is on her weekly shift (8 AM to 2 PM). The diabetes follow-up is
+# Monday Dec 28 2026, 10:00 AM Pacific: Caregiver is on her weekly shift (8 AM to 2 PM). The diabetes follow-up is
 # Wednesday at 11, so it's the next doctor visit.
 MONDAY = datetime.datetime(2026, 12, 28, 10, 0, tzinfo=PT)
-# Wednesday Dec 30: Sarah's break runs 2 PM to 5 PM.
+# Wednesday Dec 30: Guardian's break runs 2 PM to 5 PM.
 DURING = datetime.datetime(2026, 12, 30, 14, 30, tzinfo=PT)
 AFTER = datetime.datetime(2026, 12, 30, 17, 10, tzinfo=PT)
-# Tuesday Jan 5, 6:10 PM: nobody has taken Wednesday's break, so Sarah hears about it.
+# Tuesday Jan 5, 6:10 PM: nobody has taken Wednesday's break, so Guardian hears about it.
 EVE = datetime.datetime(2027, 1, 5, 18, 10, tzinfo=PT)
 TASK = "Help with shower"
 QUESTION = f"Can someone show us how to do this? Task: {TASK}"
@@ -118,75 +118,75 @@ with sync_playwright() as p:
         expect(form.get_by_role("alert")).to_have_text("Links need to start with https://")
         form.get_by_label("Link", exact=True).fill("https://example.org/shower-video")
         form.get_by_role("button", name="Save steps").click()
-        expect(pg.get_by_text("Added by Sarah", exact=False)).to_be_visible()
+        expect(pg.get_by_text("Added by Guardian", exact=False)).to_be_visible()
         expect(pg.get_by_text("Lock the shower chair brakes", exact=False)).to_be_visible()
-        expect(pg.get_by_text("Sarah added these steps. Circle Care doesn't check them.", exact=False)).to_be_visible()
+        expect(pg.get_by_text("Guardian added these steps. Circle Care doesn't check them.", exact=False)).to_be_visible()
         link = pg.get_by_role("link", name="example.org/shower-video")
         expect(link).to_have_attribute("target", "_blank")
         expect(link).to_have_attribute("rel", re.compile(r"\bnoopener\b"))
-        axe("A care task with Sarah's steps")
+        axe("A care task with Guardian's steps")
         pg.screenshot(path=f"{OUT}/s32-task-steps.png", full_page=True)
 
-    step("CC-282 Sarah adds steps to a care task; only an https link is taken, and it opens outside the app", add_steps)
+    step("CC-282 Guardian adds steps to a care task; only an https link is taken, and it opens outside the app", add_steps)
 
     # ---------------- CC-283 ----------------
 
-    def ana_asks():
+    def caregiver_asks():
         signin("caregiver")
         pg.get_by_role("link", name=f"How to do {TASK}").click()
         expect(pg.get_by_role("heading", name=TASK)).to_be_visible()
         expect(pg.get_by_text("Lock the shower chair brakes", exact=False)).to_be_visible()
         pg.get_by_role("button", name="I'd like training on this").click()
         expect(pg.get_by_role("status").filter(has_text="You asked to be shown how")).to_be_visible()
-        axe("Ana's view of the task after asking for training")
+        axe("Caregiver's view of the task after asking for training")
 
-    step("CC-283 Ana, on shift, opens the task from her day and asks to be shown how", ana_asks)
+    step("CC-283 Caregiver, on shift, opens the task from her day and asks to be shown how", caregiver_asks)
 
-    def james_asks():
+    def family_asks():
         signin("family")
         go("/app/family/tasks/t-bath")
         pg.get_by_role("button", name="I'd like training on this").click()
         expect(pg.get_by_role("status").filter(has_text="You asked to be shown how")).to_be_visible()
         go("/app/family/questions")
         item = follow_up_list()
-        expect(item).to_contain_text("Asked by Ana and James")
-        expect(item).to_contain_text("Only Maggie, Sarah and who asked see this")
-        axe("James's question list with the training question")
+        expect(item).to_contain_text("Asked by Caregiver and Family member")
+        expect(item).to_contain_text("Only Elder, Guardian and who asked see this")
+        axe("Family member's question list with the training question")
 
-    step("CC-283 James asks too; one question on the next doctor visit names both of them", james_asks)
+    step("CC-283 Family member asks too; one question on the next doctor visit names both of them", family_asks)
 
-    def maggie_shares():
+    def elder_shares():
         signin("elder")
         go("/app/elder/questions")
         item = follow_up_list()
-        expect(item).to_contain_text("Asked by Ana and James")
+        expect(item).to_contain_text("Asked by Caregiver and Family member")
         item.get_by_role("button", name="Share").click()
-        expect(item).to_contain_text("Maggie shared this with everyone on the list")
-        axe("Maggie's question list after sharing")
+        expect(item).to_contain_text("Elder shared this with everyone on the list")
+        axe("Elder's question list after sharing")
 
-    step("CC-283 Maggie shares the training question with everyone on the list", maggie_shares)
+    step("CC-283 Elder shares the training question with everyone on the list", elder_shares)
 
     # ---------------- CC-284 ----------------
 
     def record_shown():
         signin("guardian")
         go("/app/guardian/tasks/t-bath")
-        expect(pg.get_by_text("Asked to be shown: Ana, James")).to_be_visible()
+        expect(pg.get_by_text("Asked to be shown: Caregiver, Family member")).to_be_visible()
         pg.get_by_role("button", name="Record who was shown").click()
         form = pg.get_by_role("form", name="Record who was shown how")
-        form.get_by_label("Who was shown").select_option(label="Ana")
+        form.get_by_label("Who was shown").select_option(label="Caregiver")
         axe("Recording who was shown how")
         form.get_by_role("button", name="Save record").click()
-        expect(pg.get_by_role("list", name="Shown how")).to_contain_text("Shown how: Ana, Mon, Dec 28")
-        expect(pg.get_by_text("Asked to be shown: James")).to_be_visible()
+        expect(pg.get_by_role("list", name="Shown how")).to_contain_text("Shown how: Caregiver, Mon, Dec 28")
+        expect(pg.get_by_text("Asked to be shown: Family member")).to_be_visible()
         signin("family")
         go("/app/family/tasks/t-bath")
-        expect(pg.get_by_role("list", name="Shown how")).to_contain_text("Shown how: Ana, Mon, Dec 28")
-        expect(pg.get_by_text("Only Sarah records who was shown how.")).to_be_visible()
+        expect(pg.get_by_role("list", name="Shown how")).to_contain_text("Shown how: Caregiver, Mon, Dec 28")
+        expect(pg.get_by_text("Only Guardian records who was shown how.")).to_be_visible()
         expect(pg.get_by_role("button", name="Record who was shown")).to_have_count(0)
-        axe("James's view of the training record")
+        axe("Family member's view of the training record")
 
-    step("CC-284 Sarah records that Ana was shown how; James can read the record, not change it", record_shown)
+    step("CC-284 Guardian records that Caregiver was shown how; Family member can read the record, not change it", record_shown)
 
     # ---------------- CC-279 ----------------
 
@@ -196,8 +196,8 @@ with sync_playwright() as p:
         expect(pg.get_by_role("heading", name="Your weekly break")).to_be_visible()
         form = pg.get_by_role("form", name="Weekly break")
         form.get_by_label("Day", exact=True).select_option(label="Wednesday")
-        expect(form.get_by_label("Ask James")).to_be_checked()
-        expect(form.get_by_label("Ask Ana")).to_have_count(0)  # a paid caregiver isn't offered
+        expect(form.get_by_label("Ask Family member")).to_be_checked()
+        expect(form.get_by_label("Ask Caregiver")).to_have_count(0)  # a paid caregiver isn't offered
         form.get_by_label("Break starts").fill("17:00")
         form.get_by_label("Break ends").fill("14:00")
         form.get_by_role("button", name="Save break").click()
@@ -210,64 +210,64 @@ with sync_playwright() as p:
         expect(pg.get_by_role("region", name="Your break", exact=True)).to_contain_text("Wednesdays, 2:00 PM to 5:00 PM")
         row = week_row("Wed, Dec 30, 2:00 PM to 5:00 PM")
         expect(row).to_contain_text("No one has it yet")
-        axe("Sarah's weekly break")
+        axe("Guardian's weekly break")
         go("/app/guardian/calendar")
-        expect(pg.locator("[role=gridcell][aria-label*=\"Sarah's break 2:00 PM to 5:00 PM\"]")).to_have_count(1)
+        expect(pg.locator("[role=gridcell][aria-label*=\"Guardian's break 2:00 PM to 5:00 PM\"]")).to_have_count(1)
 
-    step("CC-279 Sarah sets a weekly break, asks James only, and it shows on her calendar with the time alone", set_break)
+    step("CC-279 Guardian sets a weekly break, asks Family member only, and it shows on her calendar with the time alone", set_break)
 
-    def james_takes_it():
+    def family_takes_it():
         signin("family")
-        card = pg.get_by_role("article", name="Sarah's break")
+        card = pg.get_by_role("article", name="Guardian's break")
         expect(card).to_contain_text("I'll have my phone on.")
-        axe("James's Help board with Sarah's break")
+        axe("Family member's Help board with Guardian's break")
         card.get_by_role("button", name="I'll cover it").click()
-        banner = pg.get_by_role("link", name="Sarah's break you've taken")
+        banner = pg.get_by_role("link", name="Guardian's break you've taken")
         expect(banner).to_contain_text("Wed, Dec 30, 2:00 PM to 5:00 PM")
         banner.click()
         pg.wait_for_url("**/app/family/breaks")
         expect(pg.get_by_role("heading", name="Breaks you've taken")).to_be_visible()
-        axe("James's breaks")
+        axe("Family member's breaks")
         signin("guardian")
         go("/app/guardian/breaks")
-        expect(week_row("Wed, Dec 30, 2:00 PM to 5:00 PM")).to_contain_text("James has it")
+        expect(week_row("Wed, Dec 30, 2:00 PM to 5:00 PM")).to_contain_text("Family member has it")
 
-    step("CC-279 James takes the break from his Help board, and Sarah sees he has it", james_takes_it)
+    step("CC-279 Family member takes the break from his Help board, and Guardian sees he has it", family_takes_it)
 
     # ---------------- CC-280 ----------------
 
     def covering():
         pg.clock.set_system_time(DURING)
         signin("guardian")
-        expect(pg.get_by_role("region", name="Your break", exact=True)).to_contain_text("James is covering your break until 5:00 PM")
-        axe("Sarah's home while James covers her break")
+        expect(pg.get_by_role("region", name="Your break", exact=True)).to_contain_text("Family member is covering your break until 5:00 PM")
+        axe("Guardian's home while Family member covers her break")
         demo("Simulate a missed dose")
         signin("family")
-        expect(pg.get_by_role("link", name="Covering Sarah's break")).to_contain_text("until 5:00 PM")
+        expect(pg.get_by_role("link", name="Covering Guardian's break")).to_contain_text("until 5:00 PM")
         go("/app/family/breaks")
-        expect(pg.get_by_role("region", name="Covering now")).to_contain_text("You're covering Sarah's break until 5:00 PM")
+        expect(pg.get_by_role("region", name="Covering now")).to_contain_text("You're covering Guardian's break until 5:00 PM")
         expect(pg.get_by_role("heading", name="Alerts while you cover")).to_be_visible(timeout=10000)
         expect(pg.locator(".away-alert").filter(has_text="overdue").first).to_be_visible()
-        axe("James's breaks while he covers")
+        axe("Family member's breaks while he covers")
         pg.screenshot(path=f"{OUT}/s32-covering.png", full_page=True)
 
-    step("CC-280 While Sarah's break runs, her alerts that James can see go to him too", covering)
+    step("CC-280 While Guardian's break runs, her alerts that Family member can see go to him too", covering)
 
     def summary():
         pg.clock.set_system_time(AFTER)
         signin("guardian")
         sum_ = pg.get_by_role("region", name="While you were on your break")
-        expect(sum_).to_contain_text("James covered Wed, Dec 30, 2:00 PM to 5:00 PM.")
-        expect(sum_).to_contain_text(re.compile(r"\d+ alerts? went to James"))
-        axe("Sarah's summary after her break")
+        expect(sum_).to_contain_text("Family member covered Wed, Dec 30, 2:00 PM to 5:00 PM.")
+        expect(sum_).to_contain_text(re.compile(r"\d+ alerts? went to Family member"))
+        axe("Guardian's summary after her break")
         sum_.get_by_role("button", name="Got it").click()
         expect(pg.get_by_role("region", name="While you were on your break")).to_have_count(0)
         signin("family")
         go("/app/family/breaks")
-        expect(pg.get_by_role("region", name="Your last break cover")).to_contain_text("Thank you for covering Sarah's break, Wed, Dec 30.")
-        axe("James's thank-you after the break")
+        expect(pg.get_by_role("region", name="Your last break cover")).to_contain_text("Thank you for covering Guardian's break, Wed, Dec 30.")
+        axe("Family member's thank-you after the break")
 
-    step("CC-280 When the break ends Sarah gets one short summary, and James is thanked", summary)
+    step("CC-280 When the break ends Guardian gets one short summary, and Family member is thanked", summary)
 
     # ---------------- CC-281 ----------------
 
@@ -279,7 +279,7 @@ with sync_playwright() as p:
         go("/app/guardian/breaks")
         row = week_row("Wed, Jan 6, 2:00 PM to 5:00 PM")
         expect(row.get_by_role("status")).to_have_text("No one has picked this up. Keep it, move it or skip this week.")
-        axe("Sarah's break with no one to cover it")
+        axe("Guardian's break with no one to cover it")
         row.get_by_role("button", name="Move", exact=True).click()
         move = row.get_by_role("form", name="Move this week's break")
         move.get_by_label("New day").fill("2027-01-06")
@@ -292,9 +292,9 @@ with sync_playwright() as p:
         moved.get_by_role("button", name="Skip this week").click()
         expect(moved).to_have_count(0)
         expect(pg.get_by_role("region", name="Your break", exact=True)).to_contain_text("Wednesdays, 2:00 PM to 5:00 PM")
-        axe("Sarah's break after skipping a week")
+        axe("Guardian's break after skipping a week")
 
-    step("CC-281 The evening before an untaken break Sarah hears about it, moves that week, then skips it", nobody_took_it)
+    step("CC-281 The evening before an untaken break Guardian hears about it, moves that week, then skips it", nobody_took_it)
 
     b.close()
 

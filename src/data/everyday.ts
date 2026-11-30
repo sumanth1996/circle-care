@@ -124,12 +124,12 @@ export const MEALS: { key: Meal; label: string }[] = [
 ];
 export const feelingOf = (k?: Feeling) => FEELINGS.find((f) => f.key === k);
 
-/** The day's log, or an empty one when Maggie hasn't added anything. */
+/** The day's log, or an empty one when Elder hasn't added anything. */
 export function dailyLogFor(s: State, date = todayOf(s)): DailyLog {
   return s.dailyLogs.find((l) => l.date === date) ?? { date, water: 0, meals: [], updatedAt: "" };
 }
 
-/** True when Maggie has added anything today. */
+/** True when Elder has added anything today. */
 export const hasLoggedToday = (s: State) => {
   const l = dailyLogFor(s);
   return !!l.feeling || l.water > 0 || l.meals.length > 0;
@@ -140,27 +140,27 @@ export function dailyWeek(s: State, endDate = todayOf(s)) {
   return Array.from({ length: 7 }, (_, i) => dailyLogFor(s, ymd(addDays(new Date(`${endDate}T12:00:00`), i - 6))));
 }
 
-/** Can Sarah see the check-ins right now? Maggie decides (CC-143); the permission matrix is the one answer. */
+/** Can Guardian see the check-ins right now? Elder decides (CC-143); the permission matrix is the one answer. */
 export const dailyShared = (s: State) => can(s, GUARDIAN, "read", "wellbeing");
 
-/** What Sarah may see of one day: nothing while not shared, and nothing from a day Maggie logged privately. */
+/** What Guardian may see of one day: nothing while not shared, and nothing from a day Elder logged privately. */
 export function sharedLogFor(s: State, date = todayOf(s)): DailyLog | undefined {
   if (!dailyShared(s)) return undefined;
   const l = dailyLogFor(s, date);
   return l.private ? NOT_SHARED(date) : l;
 }
 
-/** A day Sarah may not see: no counts at all, only the mark that it isn't shared. (Review F2-12.) */
+/** A day Guardian may not see: no counts at all, only the mark that it isn't shared. (Review F2-12.) */
 const NOT_SHARED = (date: string): DailyLog => ({ date, water: 0, meals: [], updatedAt: "", private: true });
 
 /** The guardian's seven days: private days read as blank. */
 export const sharedWeek = (s: State, endDate = todayOf(s)) => dailyWeek(s, endDate).map((l) => (l.private ? NOT_SHARED(l.date) : l));
 
 /**
- * CC-143: no meals logged yesterday or the day before, on days Sarah can see, from someone who does use
+ * CC-143: no meals logged yesterday or the day before, on days Guardian can see, from someone who does use
  * the meal check-ins (at least one meal in the five days before). Only from 9 AM, never overnight.
  * A private day counts as unknown, so it never triggers the note. (Review F2-3.)
- * So does any day Sarah couldn't see because sharing was off or paused for part of it. (Review F2-11.)
+ * So does any day Guardian couldn't see because sharing was off or paused for part of it. (Review F2-11.)
  */
 export function mealsGap(s: State) {
   const now = clock(s);
@@ -176,7 +176,7 @@ export function mealsGap(s: State) {
 /** Older "I'm OK" check-ins carried a face; map it onto the same six feelings so the trend reads one way. */
 const LEGACY_FACE: Record<string, Feeling> = { "\u{1F60A}": "great", "\u{1F642}": "good", "\u{1F60C}": "calm", "\u{1F610}": "okay", "\u{1F615}": "uneasy", "\u{1F622}": "low" };
 
-/** CC-143: Sarah's feeling for a day: the face Maggie tapped, else an older check-in face, only while shared. */
+/** CC-143: Guardian's feeling for a day: the face Elder tapped, else an older check-in face, only while shared. */
 export function sharedFeeling(s: State, date: string): { state: "shared"; feeling: (typeof FEELINGS)[number] } | { state: "none" | "private" } {
   if (!dailyShared(s) || dailyLogFor(s, date).private) return { state: "private" };
   const l = dailyLogFor(s, date);
@@ -279,7 +279,7 @@ const EVERYDAY_SENSES: RegExp[] = [
   /\bcancer\s+season\b/g,
   // school and driving tests ("family history test results" still warns)
   /\b(?:school|math|maths|science|spelling|sat|driving|driver's|drivers|class|english|spanish|french|chemistry|physics|biology)\s+test\s+results?\b/g,
-  // only this exact message ("Lily's covid test results from school" and "her TB test result for school" still warn)
+  // only this exact message ("Granddaughter's covid test results from school" and "her TB test result for school" still warn)
   /^\s*test\s+results?\s+from\s+\w+'s\s+school\s+(?:are|is)\s+in\s*[.!]?\s*$/g,
   // a garden bug or an idiom
   /\bpill\s+bugs?\b/g,
@@ -299,14 +299,14 @@ const EVERYDAY_SENSES: RegExp[] = [
  *  message or goes into a dish, and the message names no person and no medicine, so "crush the tablet and stir in
  *  5 ml of water", "add 5 ml of oil to her tea at night" and "add 5 ml of water to the antibiotic powder" still warn. */
 const COOKING_ML = /\b(?:add|adding|stir\s+in|mix\s+in|pour|pour\s+in|whisk\s+in|heat)\s+\d+\s?ml\s+of\s+(?:olive\s+|coconut\s+|vegetable\s+|whole\s+|skim\s+|almond\s+|oat\s+|warm\s+|cold\s+|hot\s+)?(?:milk|water|cream|oil|stock|broth|wine|juice|vinegar|sauce|batter|coffee|tea|beer|rum|vodka)\b(?=\s*(?:[.!]?\s*$|to\s+the\s+(?:recipe|bowl|pan|pot|soup|sauce|batter|dough|mix|mixture|stew|curry|dressing)\b))/g;
-const PERSON_OR_MEDICINE = /\b(?:her|his|their|him|them|she|he|mom'?s?|dad'?s?|grandma'?s?|grandpa'?s?|maggie'?s?|tablets?|crush\w*|pills?|capsules?|meds?|medicines?|doses?|antibiotics?|syrups?|drops|powder|liquid|solution|suspension|give|gives|gave|giving|bedtime|night)\b/;
+const PERSON_OR_MEDICINE = /\b(?:her|his|their|him|them|she|he|mom'?s?|dad'?s?|grandma'?s?|grandpa'?s?|elder'?s?|tablets?|crush\w*|pills?|capsules?|meds?|medicines?|doses?|antibiotics?|syrups?|drops|powder|liquid|solution|suspension|give|gives|gave|giving|bedtime|night)\b/;
 
 /** The star sign, matched on the original capitals: "Mom is a Cancer, birthday in July". Lower-case "a cancer"
  *  and "a cancer sign" still warn, and so does "a cancer survivor". */
 const ZODIAC_CANCER = /\b(?:[Mm]om|[Dd]ad|[Ss]he|[Hh]e|I|[Gg]randma|[Gg]randpa|[Mm]aggie|[Ll]ily)(?:'s|'m|\s+is|\s+am)\s+a\s+Cancer\b(?!\s+(?:survivor|patient))(?=[^.?!]*\b(?:birthday|born|zodiac|star\s+sign|horoscope)\b)/g;
 
 /**
- * CC-164: the chat is for everyday family life. When a message names one of Maggie's medicines
+ * CC-164: the chat is for everyday family life. When a message names one of Elder's medicines
  * (with or without its strength), a diagnosis or a dose, suggest Notes, which keep health details
  * on her record under her sharing choices. Returns what was spotted (shown as chips), or an empty list.
  * CC-192: everyday senses of health words (see EVERYDAY_SENSES) no longer warn.
@@ -345,7 +345,7 @@ export function inQuietHours(q: Settings["quietHours"], min: number) {
   return a <= b ? min >= a && min < b : min >= a || min < b;
 }
 
-/** The recap card shows on Sarah's Home from 6 PM. Its one update is decided at 7 PM; if the app first runs later
+/** The recap card shows on Guardian's Home from 6 PM. Its one update is decided at 7 PM; if the app first runs later
  *  that evening it still goes out, until 11 PM, but never when quiet hours covered 7 PM or cover the moment it would go. */
 export const RECAP_CARD_FROM = "18:00";
 export const RECAP_NOTIFY_AT = "19:00";
@@ -355,7 +355,7 @@ export const recapOpen = (s: State) => minutesOfDay(clock(s)) >= toMin(RECAP_CAR
 export type RecapDose = { name: string; time: string };
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-/** One calm summary of Maggie's day for Sarah. Health details stay in the app, never on the lock screen. */
+/** One calm summary of Elder's day for Guardian. Health details stay in the app, never on the lock screen. */
 export function recap(s: State) {
   const now = clock(s);
   const today = todayOf(s);
@@ -373,7 +373,7 @@ export function recap(s: State) {
   const visits = s.visits.filter((v) => v.date === today && v.checkIn);
   const ci = checkinToday(s);
   const ciMissed = checkinMissed(s);
-  // Maggie's own feeling, water and meals: only while she shares them, and never on a day she kept private.
+  // Elder's own feeling, water and meals: only while she shares them, and never on a day she kept private.
   const log = sharedLogFor(s);
   const tomorrow = ymd(addDays(now, 1));
   const appt = s.appointments.filter((a) => a.date === tomorrow && a.status === "scheduled").sort((a, b) => a.time.localeCompare(b.time))[0];
@@ -386,11 +386,11 @@ export function recap(s: State) {
   return {
     calm,
     headline: calm
-      ? "A calm day for Maggie."
+      ? "A calm day for Elder."
       : needLook ? `${plural(needLook, "dose needs", "doses need")} a look.`
       : due.length ? `${plural(due.length, "dose is", "doses are")} due now.`
-      : ciMissed ? "Maggie didn't check in today."
-      : !ci && !low.length ? "Maggie's check-in is still to come."
+      : ciMissed ? "Elder didn't check in today."
+      : !ci && !low.length ? "Elder's check-in is still to come."
       : low.length === 1 ? "One refill to sort out." : `${low.length} refills to sort out.`,
     doses: { taken, total: doses.length, unconfirmed, skipped, refused, due, next: next?.time, any: all.length > 0 },
     tasks: { done: tasks.filter((t) => t.done).length, total: tasks.length },

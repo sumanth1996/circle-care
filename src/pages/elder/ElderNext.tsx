@@ -31,7 +31,7 @@ export default function ElderNext() {
     if (n.kind !== "dose") return;
     // The day the dose was due, so a dose from last night settles its own reminders and alerts (CC-199).
     actions.recordDose(n.slot.med.id, n.slot.time, status, why, n.slot.date);
-    const msg = status === "taken" ? "Great — marked as taken" : status === "skipped" ? "OK — marked as skipped" : "Got it. Sarah will see your note";
+    const msg = status === "taken" ? "Great — marked as taken" : status === "skipped" ? "OK — marked as skipped" : "Got it. Guardian will see your note";
     toast(msg);
     // CC-244: her home shows a large Undo for 10 minutes; say so when Read aloud is on.
     if (state.settings.readAloud) speak(`${msg}. If that was a mistake, tap Undo.`);
@@ -95,7 +95,7 @@ export default function ElderNext() {
               </div>
             ) : (
               <div className="stack">
-                <p style={{ fontWeight: 600 }}>That's your choice. Would you like to tell Sarah why? (optional)</p>
+                <p style={{ fontWeight: 600 }}>That's your choice. Would you like to tell Guardian why? (optional)</p>
                 <textarea className="input" style={{ fontSize: "inherit" }} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="For example: it upsets my stomach" />
                 <div className="big-actions">
                   <button className="btn" onClick={() => record("refused", reason || undefined)}>Send</button>

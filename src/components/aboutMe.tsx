@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, Heart, Lock, Mic, Pencil, UserCog, Users } from "lucide-react";
 import { useStore } from "../data/store";
 import { meId, member, nameOf } from "../data/selectors";
-import { aboutView, aboutCandidates, changesForMaggie, sectionTitle, shiftSections, ABOUT_MAX } from "../data/aboutMe";
+import { aboutView, aboutCandidates, changesForElder, sectionTitle, shiftSections, ABOUT_MAX } from "../data/aboutMe";
 import { adminCandidates, adminPeople } from "../data/callLog";
 import { ELDER, GUARDIAN } from "../data/demo";
 import type { AboutKey, AboutSection } from "../data/types";
@@ -12,8 +12,8 @@ import { fmtShortDay, fmtTime } from "../lib/time";
 import "./sprint19.css";
 
 /**
- * CC-219: Maggie's What matters to me page. Four sections in her own words. Each is private until she picks who
- * sees it. Sarah can help write it unless Maggie turns that off, and Maggie sees what Sarah changed.
+ * CC-219: Elder's What matters to me page. Four sections in her own words. Each is private until she picks who
+ * sees it. Guardian can help write it unless Elder turns that off, and Elder sees what Guardian changed.
  */
 export function AboutMePage() {
   const { state, actions } = useStore();
@@ -24,9 +24,9 @@ export function AboutMePage() {
   const view = aboutView(state, me);
   const [editing, setEditing] = useState<AboutKey | null>(null);
   const [draft, setDraft] = useState("");
-  // Criterion 5: what Sarah changed, captured as the page opens, then marked seen.
+  // Criterion 5: what Guardian changed, captured as the page opens, then marked seen.
   const changes = useRef<AboutSection[] | null>(null);
-  if (changes.current === null) changes.current = isElder ? changesForMaggie(state).map((x) => ({ ...x })) : [];
+  if (changes.current === null) changes.current = isElder ? changesForElder(state).map((x) => ({ ...x })) : [];
 
   useEffect(() => {
     actions.logView("What matters to me");
@@ -38,14 +38,14 @@ export function AboutMePage() {
     const had = view.find((x) => x.key === key)?.section;
     actions.saveAboutSection(key, draft);
     setEditing(null);
-    toast(!draft.trim() ? "Section removed" : had ? "Saved" : isElder ? "Saved. Only you see it until you choose who can" : "Saved. Only you and Maggie see it until she chooses who else can");
+    toast(!draft.trim() ? "Section removed" : had ? "Saved" : isElder ? "Saved. Only you see it until you choose who can" : "Saved. Only you and Elder see it until she chooses who else can");
   };
 
   return (
     <div className={`page narrow stack about-me ${isElder ? "elder-about" : ""}`} style={{ "--gap": "18px" } as CSSProperties}>
       <button className="btn ghost notes-back" onClick={() => nav(-1)}><ArrowLeft /> Back</button>
-      <div className="page-head"><div><p className="page-kicker">{isElder ? "About me" : "About Maggie"}</p><h1>What matters to {isElder ? "me" : "Maggie"}</h1></div></div>
-      <p className="muted small">{isElder ? "Write how you like things done, so new caregivers treat you the way you want. You choose who sees each part." : "In Maggie's words. You see the parts she shares with you."}</p>
+      <div className="page-head"><div><p className="page-kicker">{isElder ? "About me" : "About Elder"}</p><h1>What matters to {isElder ? "me" : "Elder"}</h1></div></div>
+      <p className="muted small">{isElder ? "Write how you like things done, so new caregivers treat you the way you want. You choose who sees each part." : "In Elder's words. You see the parts she shares with you."}</p>
 
       {isElder && changes.current.length > 0 && (
         <section className="panel stack about-changes" style={{ "--gap": "10px" } as CSSProperties} aria-label="Changes since you last looked">
@@ -64,7 +64,7 @@ export function AboutMePage() {
         <section className="panel stack" style={{ "--gap": "8px" } as CSSProperties}>
           <Lock size={24} color="var(--muted)" />
           <b>Nothing shared with you yet</b>
-          <p className="muted small">Maggie chooses who sees each part of this page.</p>
+          <p className="muted small">Elder chooses who sees each part of this page.</p>
         </section>
       )}
 
@@ -100,11 +100,11 @@ export function AboutMePage() {
       {isElder && (
         <section className="panel row" style={{ "--gap": "12px" } as CSSProperties}>
           <UserCog size={26} color="var(--blue)" style={{ flex: "none" }} aria-hidden="true" />
-          <div className="grow"><b>Sarah can help write this</b><p className="muted small">{state.aboutMe.sarahCanEdit ? "She can add parts and change the parts you share with her. You'll see what she changed." : "She can read the parts you share with her, but not change them."}</p></div>
-          <Toggle checked={state.aboutMe.sarahCanEdit} onChange={(v) => { actions.setSarahEditing(v); toast(v ? "Sarah can help write it" : "Sarah can only read it"); }} label="Sarah can help write this" />
+          <div className="grow"><b>Guardian can help write this</b><p className="muted small">{state.aboutMe.guardianCanEdit ? "She can add parts and change the parts you share with her. You'll see what she changed." : "She can read the parts you share with her, but not change them."}</p></div>
+          <Toggle checked={state.aboutMe.guardianCanEdit} onChange={(v) => { actions.setGuardianEditing(v); toast(v ? "Guardian can help write it" : "Guardian can only read it"); }} label="Guardian can help write this" />
         </section>
       )}
-      {me === GUARDIAN && !state.aboutMe.sarahCanEdit && <p className="tiny">Maggie has turned off editing, so you can read the parts she shares with you but not change them.</p>}
+      {me === GUARDIAN && !state.aboutMe.guardianCanEdit && <p className="tiny">Elder has turned off editing, so you can read the parts she shares with you but not change them.</p>}
     </div>
   );
 }
@@ -114,10 +114,10 @@ function SharedLine({ sec }: { sec: AboutSection }) {
   const { state } = useStore();
   const me = meId(state.persona);
   const names = sec.sharedWith.map((id) => (id === me ? "you" : member(state, id)?.short ?? nameOf(state, id)));
-  return <p className="tiny"><Users size={12} aria-hidden="true" /> {names.length ? `Shared with ${names.join(", ")}` : "Only Maggie sees this"}</p>;
+  return <p className="tiny"><Users size={12} aria-hidden="true" /> {names.length ? `Shared with ${names.join(", ")}` : "Only Elder sees this"}</p>;
 }
 
-/** Criterion 4: Maggie picks who sees one section. Used on the page and in her Privacy Center. */
+/** Criterion 4: Elder picks who sees one section. Used on the page and in her Privacy Center. */
 export function SectionSharing({ sec, compact }: { sec: AboutSection; compact?: boolean }) {
   const { state, actions } = useStore();
   const toast = useToast();
@@ -142,15 +142,15 @@ export function SectionSharing({ sec, compact }: { sec: AboutSection; compact?: 
   );
 }
 
-/** CC-219 criterion 3: the parts Ana may see, on her shift screen, "How to help me" first. Nothing off shift. */
+/** CC-219 criterion 3: the parts Caregiver may see, on her shift screen, "How to help me" first. Nothing off shift. */
 export function ShiftAboutMe() {
   const { state } = useStore();
   const me = meId(state.persona);
   const secs = shiftSections(state, me);
   if (secs.length === 0) return null;
   return (
-    <section className="panel stack shift-about" style={{ "--gap": "10px" } as CSSProperties} aria-label="What matters to Maggie">
-      <div className="row"><Heart size={20} color="var(--care)" aria-hidden="true" /><h2 className="notes-h grow" style={{ margin: 0 }}>What matters to Maggie</h2><Link to={`/app/${state.persona}/about-me`} className="link small">Open</Link></div>
+    <section className="panel stack shift-about" style={{ "--gap": "10px" } as CSSProperties} aria-label="What matters to Elder">
+      <div className="row"><Heart size={20} color="var(--care)" aria-hidden="true" /><h2 className="notes-h grow" style={{ margin: 0 }}>What matters to Elder</h2><Link to={`/app/${state.persona}/about-me`} className="link small">Open</Link></div>
       {secs.map((x) => (
         <div key={x.key} className="stack" style={{ "--gap": "2px" } as CSSProperties}>
           <b className="small">{sectionTitle(x.key)}</b>
@@ -174,7 +174,7 @@ export function PrivacyAboutAndAdmin() {
       <section className="panel stack" style={{ "--gap": "12px" } as CSSProperties} aria-labelledby="pc-about">
         <div className="row">
           <Heart size={30} color="var(--care)" style={{ flex: "none" }} aria-hidden="true" />
-          <div className="grow"><b id="pc-about">What matters to {isElder ? "me" : "Maggie"}</b><p className="muted small">Each part is seen only by the people {isElder ? "you pick" : "Maggie picks"}. Caregivers see a part only during their shifts.</p></div>
+          <div className="grow"><b id="pc-about">What matters to {isElder ? "me" : "Elder"}</b><p className="muted small">Each part is seen only by the people {isElder ? "you pick" : "Elder picks"}. Caregivers see a part only during their shifts.</p></div>
           <button className="btn sm secondary" onClick={() => nav(`${base}/about-me`)}>Open</button>
         </div>
         {state.aboutMe.sections.length === 0 && <p className="tiny">Nothing written yet.</p>}
@@ -189,7 +189,7 @@ export function PrivacyAboutAndAdmin() {
       <section className="panel stack" style={{ "--gap": "12px" } as CSSProperties} aria-labelledby="pc-admin">
         <div className="row">
           <Lock size={30} color="var(--blue)" style={{ flex: "none" }} aria-hidden="true" />
-          <div className="grow"><b id="pc-admin">Insurance and admin details</b><p className="muted small">What was said on calls with {isElder ? "your" : "Maggie's"} insurer, pharmacy or agencies, who was spoken to, and reference numbers. Everyone else in the call log sees only who was called, when, and the next step.</p></div>
+          <div className="grow"><b id="pc-admin">Insurance and admin details</b><p className="muted small">What was said on calls with {isElder ? "your" : "Elder's"} insurer, pharmacy or agencies, who was spoken to, and reference numbers. Everyone else in the call log sees only who was called, when, and the next step.</p></div>
           <button className="btn sm secondary" onClick={() => nav(`${base}/calls`)}>Calls</button>
         </div>
         <div className="stack" style={{ "--gap": "8px" } as CSSProperties} role="group" aria-label="Who sees insurance and admin details">
@@ -205,7 +205,7 @@ export function PrivacyAboutAndAdmin() {
               </div>
             );
           })}
-          <p className="tiny">{isElder ? "Sarah always sees them. Only you and Sarah can show a full reference number." : "Only Maggie can change this. You always see them."}</p>
+          <p className="tiny">{isElder ? "Guardian always sees them. Only you and Guardian can show a full reference number." : "Only Elder can change this. You always see them."}</p>
         </div>
       </section>
     </>

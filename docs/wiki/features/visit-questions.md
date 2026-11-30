@@ -4,8 +4,8 @@
 
 | | |
 |---|---|
-| **Feature ID / area** | F-17 · A shared list of questions for Maggie's next doctor visit |
-| **Personas** | Sarah (orders and prints), Maggie (adds, hides), James and Ana on shift (add) |
+| **Feature ID / area** | F-17 · A shared list of questions for Elder's next doctor visit |
+| **Personas** | Guardian (orders and prints), Elder (adds, hides), Family member and Caregiver on shift (add) |
 | **Status** | <span class="cc-badge cc-badge--built">Built in prototype</span> |
 | **Related stories** | CC-217 shared question list for a visit |
 | **Last updated** | 2026-11-16 (Sprint 17) |
@@ -14,7 +14,7 @@
 
 ## Overview
 
-**What.** Each upcoming visit has a list: **Questions for the doctor**. Anyone who can see Maggie's visits adds a question or something they noticed, and everyone sees who added what. Sarah sets the order and prints one page in large type to take in.
+**What.** Each upcoming visit has a list: **Questions for the doctor**. Anyone who can see Elder's visits adds a question or something they noticed, and everyone sees who added what. Guardian sets the order and prints one page in large type to take in.
 
 **Why.** Things noticed during the week are forgotten by the appointment. A shared list collects them in one place.
 
@@ -22,20 +22,20 @@
 
 ## User journey
 
-1. Open **Visit questions** (guardian sidebar, caregiver **More**, family **Questions**, Maggie's home link **Questions for the doctor**), or **Questions (n)** under an appointment in the calendar.
+1. Open **Visit questions** (guardian sidebar, caregiver **More**, family **Questions**, Elder's home link **Questions for the doctor**), or **Questions (n)** under an appointment in the calendar.
 2. Pick the **Visit**. Until someone changes the list, the appointment's prep note shows as the first item, like *"Bring the glucose log."*
 3. Type in **Add a question or something you noticed** and tap **Add**. A medicine, diagnosis or dose brings the health-detail hint with **Add anyway**.
-4. Maggie can **Hide** an item: *"Only Maggie and Sarah see this."* Sarah uses **Move up** and **Move down**. The author or Sarah can remove an item.
-5. **Print** opens one page with Sarah's order. Items Maggie hid are left off unless Sarah turns on **Include items Maggie hid**. Training questions Maggie hasn't shared (F-24) are left off too, unless Sarah or Maggie turns on **Include training questions**; when both kinds are there, one switch covers them.
+4. Elder can **Hide** an item: *"Only Elder and Guardian see this."* Guardian uses **Move up** and **Move down**. The author or Guardian can remove an item.
+5. **Print** opens one page with Guardian's order. Items Elder hid are left off unless Guardian turns on **Include items Elder hid**. Training questions Elder hasn't shared (F-24) are left off too, unless Guardian or Elder turns on **Include training questions**; when both kinds are there, one switch covers them.
 
 ## Functional details & business rules
 
 | Rule | Value |
 |---|---|
 | Question length | 280 characters |
-| Who sees the list | Needs both questions and appointments read. Ana only while on shift |
-| Hidden items | Seen only by Maggie and Sarah, and can't be removed by others |
-| Print | Sarah and Maggie |
+| Who sees the list | Needs both questions and appointments read. Caregiver only while on shift |
+| Hidden items | Seen only by Elder and Guardian, and can't be removed by others |
+| Print | Guardian and Elder |
 
 ## Permissions & privacy
 
@@ -49,8 +49,8 @@
 
 | Suite | Covers |
 |---|---|
-| Unit — `sprint17.test.ts` | Prep note first, add with author, hide for Maggie and Sarah only, Sarah's order, remove rules, print with and without hidden items, Ana on shift only, audit |
-| E2E — `sprint17.py` | *Sarah adds a question past the health hint, James adds one, Maggie hides it, James no longer sees it, Sarah prints with and without it* |
+| Unit — `sprint17.test.ts` | Prep note first, add with author, hide for Elder and Guardian only, Guardian's order, remove rules, print with and without hidden items, Caregiver on shift only, audit |
+| E2E — `sprint17.py` | *Guardian adds a question past the health hint, Family member adds one, Elder hides it, Family member no longer sees it, Guardian prints with and without it* |
 
 ## Related pages
 

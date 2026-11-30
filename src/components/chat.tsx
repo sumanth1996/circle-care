@@ -13,10 +13,10 @@ import { voiceSupport } from "../lib/voice";
 import "./chat.css";
 
 // CC-164 – CC-165: the circle's private family chat, as designed in Figma
-// ("Circle Care · Sprint 12 · Family chat"). Sarah's and Ana's view is a regular chat;
-// Maggie's (`large`) has 22pt bubbles, one big microphone and a "You said" check before sending.
+// ("Circle Care · Sprint 12 · Family chat"). Guardian's and Caregiver's view is a regular chat;
+// Elder's (`large`) has 22pt bubbles, one big microphone and a "You said" check before sending.
 
-/** "Maggie, Sarah and James" */
+/** "Elder, Guardian and Family member" */
 const listNames = (names: string[]) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
 
 /* ---------------- Speech to text (on the device) ---------------- */
@@ -42,7 +42,7 @@ const BLOCKED = ["not-allowed", "service-not-allowed", "audio-capture", "languag
 export const NOT_ON_DEVICE = "This device can't turn speech into text by itself, so you can type your message.";
 
 /**
- * CC-165: Maggie talks, the words appear in a "You said" card, and nothing is sent until she taps Send.
+ * CC-165: Elder talks, the words appear in a "You said" card, and nothing is sent until she taps Send.
  * Where the device has no speech recognition, or she chooses to, she types instead. Only words that
  * came from speech, unedited, are marked "By voice".
  * CC-222: voice is used only when the browser can recognise speech on the device itself
@@ -142,7 +142,7 @@ function VoiceReply({ initial = "", typing = false, onSend, onClose }: { initial
 
 /* ---------------- The health-detail check (CC-164) ---------------- */
 
-export function HealthHint({ text, spotted, canNote, onNote, onSend, onEdit, sendLabel = "Send anyway", noNoteText = "You can add notes only while you're on shift, so edit the message or send it anyway.", intro = "Notes keep health details on Maggie's record, where her sharing choices decide who sees them." }: { text: string; spotted: string[]; canNote: boolean; onNote: () => void; onSend: () => void; onEdit: () => void; sendLabel?: string; noNoteText?: string; intro?: string }) {
+export function HealthHint({ text, spotted, canNote, onNote, onSend, onEdit, sendLabel = "Send anyway", noNoteText = "You can add notes only while you're on shift, so edit the message or send it anyway.", intro = "Notes keep health details on Elder's record, where her sharing choices decide who sees them." }: { text: string; spotted: string[]; canNote: boolean; onNote: () => void; onSend: () => void; onEdit: () => void; sendLabel?: string; noNoteText?: string; intro?: string }) {
   return (
     <Sheet title="This looks like a health detail" onClose={onEdit}>
       <div className="hint big-targets stack" style={{ "--gap": "14px" } as CSSProperties}>
@@ -160,7 +160,7 @@ export function HealthHint({ text, spotted, canNote, onNote, onSend, onEdit, sen
           <button type="button" className="btn secondary lg" onClick={onSend}>{sendLabel}</button>
           <button type="button" className="btn plain" onClick={onEdit}>Edit</button>
         </div>
-        {canNote && <p className="tiny">A note can be read by Maggie, Sarah, James and caregivers while they're on shift.</p>}
+        {canNote && <p className="tiny">A note can be read by Elder, Guardian, Family member and caregivers while they're on shift.</p>}
         <p className="tiny center">Only you see this check. Nothing is sent until you choose.</p>
       </div>
     </Sheet>
@@ -169,7 +169,7 @@ export function HealthHint({ text, spotted, canNote, onNote, onSend, onEdit, sen
 
 /* ---------------- The chat ---------------- */
 
-/** Names of the other people who have read up to this message. Maggie is left out when she isn't sharing that (CC-250). */
+/** Names of the other people who have read up to this message. Elder is left out when she isn't sharing that (CC-250). */
 const readBy = (state: State, m: ChatMessage) => readByNames(state, m);
 
 export function ChatView({ large = false }: { large?: boolean }) {
@@ -219,8 +219,8 @@ export function ChatView({ large = false }: { large?: boolean }) {
     return (
       <div className="page narrow center" style={{ paddingTop: 56 }}>
         <Users size={44} color="var(--muted)" style={{ margin: "0 auto" }} />
-        <h1 className="t-lg" style={{ marginTop: 12 }}>The family chat is for Maggie's family</h1>
-        <p className="lede">Paid caregivers join when Maggie or Sarah adds them. Your hand-offs and notes work as usual.</p>
+        <h1 className="t-lg" style={{ marginTop: 12 }}>The family chat is for Elder's family</h1>
+        <p className="lede">Paid caregivers join when Elder or Guardian adds them. Your hand-offs and notes work as usual.</p>
       </div>
     );
   }
@@ -339,7 +339,7 @@ export function ChatView({ large = false }: { large?: boolean }) {
   );
 }
 
-/** Who is in the chat. Maggie and Sarah can switch a paid caregiver on or off (CC-165). */
+/** Who is in the chat. Elder and Guardian can switch a paid caregiver on or off (CC-165). */
 function ChatPeople({ state, large, onClose }: { state: State; large: boolean; onClose: () => void }) {
   const { actions } = useStore();
   const me = meId(state.persona);
@@ -370,7 +370,7 @@ function ChatPeople({ state, large, onClose }: { state: State; large: boolean; o
   );
 }
 
-/** CC-165: the chat tile on Maggie's home. Hidden when she turns it off; the chat stays under Family. */
+/** CC-165: the chat tile on Elder's home. Hidden when she turns it off; the chat stays under Family. */
 export function ElderChatTile() {
   const { state } = useStore();
   const elder = state.elderId;

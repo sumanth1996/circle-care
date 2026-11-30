@@ -21,11 +21,11 @@ const keyed = (s: State, prefix: string) => s.alerts.filter((a) => a.key?.starts
 const shift = (s: State, on: boolean) => {
   const now = clock(s).toISOString();
   s.visits = s.visits.filter((v) => !(v.caregiverId === CAREGIVER && v.date === todayOf(s)));
-  s.visits.push({ id: uid("v"), shiftId: "s-ana", caregiverId: CAREGIVER, date: todayOf(s), checkIn: now, ...(on ? {} : { checkOut: now }) });
+  s.visits.push({ id: uid("v"), shiftId: "s-caregiver", caregiverId: CAREGIVER, date: todayOf(s), checkIn: now, ...(on ? {} : { checkOut: now }) });
 };
 
-describe("Maggie asks for a hand herself (CC-211)", () => {
-  it("goes to the people she allowed, shows as a day without a time, and Sarah is told", () => {
+describe("Elder asks for a hand herself (CC-211)", () => {
+  it("goes to the people she allowed, shows as a day without a time, and Guardian is told", () => {
     const s = noon();
     expect(helpFromPeople(s)).toEqual([FAMILY]);
     const r = askHelp(s, ELDER, { kind: "groceries", date: inDays(s, 1) })!;
@@ -35,7 +35,7 @@ describe("Maggie asks for a hand herself (CC-211)", () => {
     const [a] = keyed(s, `help-new-${r.id}`);
     expect(a.to).toEqual(["family"]);
     expect(a.title).toBe("New help request in Circle Care");
-    expect(a.detail).toMatch(/^Maggie asked for help: Groceries, \w+, \w+ \d+\.$/);
+    expect(a.detail).toMatch(/^Elder asked for help: Groceries, \w+, \w+ \d+\.$/);
     expect(keyed(s, `help-asked-${r.id}`)[0]).toMatchObject({ to: ["guardian"], title: "Update from Circle Care" });
     expect(canSeeHelp(s, CAREGIVER, r)).toBe(false);
     expect(helpView(s, FAMILY, r).when).not.toMatch(/AM|PM/);
@@ -48,10 +48,10 @@ describe("Maggie asks for a hand herself (CC-211)", () => {
     expect(claimHelp(s, FAMILY, r.id, r.rev)).toEqual({ ok: true });
     const [line] = elderHelpLines(s);
     expect(line.claimed).toBe(true);
-    expect(line.text).toMatch(/^James is bringing groceries \w+$/);
+    expect(line.text).toMatch(/^Family member is bringing groceries \w+$/);
   });
 
-  it("\"Something else\" needs words, and only Maggie can ask this way", () => {
+  it("\"Something else\" needs words, and only Elder can ask this way", () => {
     const s = noon();
     expect(askHelp(s, ELDER, { kind: "other", date: inDays(s, 1), note: "  " })).toBeNull();
     expect(askHelp(s, ELDER, { kind: "other", date: inDays(s, 1), note: "Change the smoke alarm battery" })).toBeTruthy();
@@ -68,7 +68,7 @@ describe("Maggie asks for a hand herself (CC-211)", () => {
     expect(s.help).toEqual([]);
   });
 
-  it("only Maggie chooses who sees her requests; a general settings change can't, and both are audited", () => {
+  it("only Elder chooses who sees her requests; a general settings change can't, and both are audited", () => {
     const s = noon();
     expect(setHelpFrom(s, ELDER, [FAMILY, CAREGIVER, "m-stranger"])).toBe(true);
     expect(s.settings.helpFrom).toEqual([FAMILY, CAREGIVER]);
@@ -96,38 +96,38 @@ describe("Who did what this week (CC-212)", () => {
     finishHelp(s, FAMILY, r.id);
     const rows = whoDidWhat(s, GUARDIAN);
     expect(rows.map((x) => x.name)).toEqual([...rows.map((x) => x.name)].sort((a, b) => a.localeCompare(b)));
-    const james = rows.find((x) => x.id === FAMILY)!;
-    expect(james.help).toBe(1);
-    expect(whoDidLine(james)).toMatch(/^1 help request/);
+    const family = rows.find((x) => x.id === FAMILY)!;
+    expect(family.help).toBe(1);
+    expect(whoDidLine(family)).toMatch(/^1 help request/);
     expect(rows.some((x) => x.id === ELDER)).toBe(false);
-    const ana = rows.find((x) => x.id === CAREGIVER);
-    if (ana) expect(ana.tasks + ana.visits).toBeGreaterThan(0);
+    const caregiver = rows.find((x) => x.id === CAREGIVER);
+    if (caregiver) expect(caregiver.tasks + caregiver.visits).toBeGreaterThan(0);
     for (const row of rows) expect(whoDidLine(row)).not.toMatch(/missed|late|most|least|rank/i);
   });
 
-  it("only Sarah and Maggie see it", () => {
+  it("only Guardian and Elder see it", () => {
     const s = noon();
     expect(whoDidWhat(s, FAMILY)).toEqual([]);
     expect(whoDidWhat(s, CAREGIVER)).toEqual([]);
   });
 
-  it("Maggie's Thank sends a short note in the family chat; not for someone who has left", () => {
+  it("Elder's Thank sends a short note in the family chat; not for someone who has left", () => {
     const s = noon();
     const before = s.chat.messages.length;
     expect(thankFor(s, ELDER, FAMILY)).toBe(true);
     expect(s.chat.messages.length).toBe(before + 1);
-    expect(s.chat.messages.at(-1)).toMatchObject({ by: ELDER, text: "Thank you, James, for all your help this week." });
+    expect(s.chat.messages.at(-1)).toMatchObject({ by: ELDER, text: "Thank you, Family member, for all your help this week." });
     expect(thankFor(s, GUARDIAN, FAMILY)).toBe(false);
-    s.taskLogs.push({ taskId: "t-walk", date: todayOf(s), by: "m-ruth", at: clock(s).toISOString() });
-    const ruth = whoDidWhat(s, ELDER).find((x) => x.id === "m-ruth")!;
-    expect(ruth.left).toBe(true);
-    expect(ruth.tasks).toBe(1);
-    expect(thankFor(s, ELDER, "m-ruth")).toBe(false);
+    s.taskLogs.push({ taskId: "t-walk", date: todayOf(s), by: "m-respite", at: clock(s).toISOString() });
+    const respite = whoDidWhat(s, ELDER).find((x) => x.id === "m-respite")!;
+    expect(respite.left).toBe(true);
+    expect(respite.tasks).toBe(1);
+    expect(thankFor(s, ELDER, "m-respite")).toBe(false);
   });
 });
 
 describe("Coming Home plan (CC-213)", () => {
-  it("starts with four items and never asks why Maggie was in hospital", () => {
+  it("starts with four items and never asks why Elder was in hospital", () => {
     const s = noon();
     const p = startPlan(s, GUARDIAN, inDays(s, 3))!;
     expect(p.items.map((i) => i.title)).toEqual(["Pick up medicines", "Book a follow-up visit", "Get the home ready", "Stay the first night"]);
@@ -151,9 +151,9 @@ describe("Coming Home plan (CC-213)", () => {
     expect(a).toMatchObject({ to: ["family"], title: "New help request in Circle Care" });
     expect(a.detail).not.toMatch(/hospital/i);
     expect(can(s, FAMILY, "read", "plan")).toBe(false);
-    expect(itemState(s, p, meds).label).toBe("Given to James, waiting for a yes");
+    expect(itemState(s, p, meds).label).toBe("Given to Family member, waiting for a yes");
     claimHelp(s, FAMILY, r.id, r.rev);
-    expect(itemState(s, p, meds).label).toBe("James has this");
+    expect(itemState(s, p, meds).label).toBe("Family member has this");
   });
 
   it("giving it to someone else cancels the earlier request; renaming carries over", () => {
@@ -176,7 +176,7 @@ describe("Coming Home plan (CC-213)", () => {
     expect(removeItem(s, GUARDIAN, p.id, extra.id)).toBe(true);
   });
 
-  it("a day before, Sarah is told once if anything has nobody yet", () => {
+  it("a day before, Guardian is told once if anything has nobody yet", () => {
     const s = noon();
     const p = startPlan(s, GUARDIAN, inDays(s, 2))!;
     for (const it of p.items.slice(0, 3)) assignItem(s, GUARDIAN, p.id, it.id, FAMILY);
@@ -185,7 +185,7 @@ describe("Coming Home plan (CC-213)", () => {
     nextDay(s);
     const open = keyed(s, `plan-open-${p.id}`);
     expect(open).toHaveLength(1);
-    expect(open[0]).toMatchObject({ to: ["guardian"], title: "Update from Circle Care", detail: "1 item in Maggie's coming-home plan has no one yet." });
+    expect(open[0]).toMatchObject({ to: ["guardian"], title: "Update from Circle Care", detail: "1 item in Elder's coming-home plan has no one yet." });
     nextDay(s);
     expect(keyed(s, `plan-open-${p.id}`)).toHaveLength(1);
   });
@@ -205,7 +205,7 @@ describe("Coming Home plan (CC-213)", () => {
 describe("first follow-up visit is booked (CC-214)", () => {
   const plan = (s: State, days = 1) => { s.appointments = s.appointments.filter((a) => a.kind !== "doctor"); return startPlan(s, GUARDIAN, inDays(s, days))!; };
 
-  it("reminds Sarah each day at 9 AM, only Sarah, with a plain title, until one is booked", () => {
+  it("reminds Guardian each day at 9 AM, only Guardian, with a plain title, until one is booked", () => {
     const s = noon();
     const p = plan(s);
     at(s, "08:30"); s.clockOffsetMin += 24 * 60; evaluate(s);
@@ -217,14 +217,14 @@ describe("first follow-up visit is booked (CC-214)", () => {
     expect(itemState(s, p, p.items[1]).label).toBe("Not booked yet");
     evaluate(s);
     expect(keyed(s, `plan-follow-${p.id}-${today}`)).toHaveLength(1);
-    s.appointments.push({ id: uid("appt"), date: inDays(s, 3), time: "10:00", durationMin: 45, kind: "doctor", title: "Follow-up", provider: "Dr. Brooks", location: "Clinic", medIds: [], status: "scheduled", createdBy: GUARDIAN });
+    s.appointments.push({ id: uid("appt"), date: inDays(s, 3), time: "10:00", durationMin: 45, kind: "doctor", title: "Follow-up", provider: "Primary care doctor", location: "Clinic", medIds: [], status: "scheduled", createdBy: GUARDIAN });
     expect(followUpBooked(s, p)).toBeTruthy();
     expect(itemState(s, p, p.items[1]).label).toMatch(/^Booked: /);
     nextDay(s, "09:30");
     expect(keyed(s, `plan-follow-${p.id}-${todayOf(s)}`)).toHaveLength(0);
   });
 
-  it("never in Sarah's quiet hours", () => {
+  it("never in Guardian's quiet hours", () => {
     const s = noon();
     s.settings.quietHours = { on: true, start: "21:00", end: "10:00" };
     const p = plan(s);
@@ -234,7 +234,7 @@ describe("first follow-up visit is booked (CC-214)", () => {
     expect(keyed(s, `plan-follow-${p.id}`)).toHaveLength(1);
   });
 
-  it("Sarah can widen the window; once it passes, reminders stop and it stays Not booked yet", () => {
+  it("Guardian can widen the window; once it passes, reminders stop and it stays Not booked yet", () => {
     const s = noon();
     const p = plan(s, 0);
     expect(setFollowUpDays(s, GUARDIAN, p.id, 14)).toBe(true);
@@ -262,7 +262,7 @@ describe("shared question list for the next doctor visit (CC-217)", () => {
     expect(lastAudit(s)).toMatchObject({ actorId: ELDER, action: "created", resource: "a question for a visit" });
   });
 
-  it("Maggie hides an item: only she and Sarah see it, and it's left off the printout unless added back", () => {
+  it("Elder hides an item: only she and Guardian see it, and it's left off the printout unless added back", () => {
     const s = noon();
     const a = visit(s);
     const q = addQuestion(s, ELDER, a.id, "Something private")!;
@@ -276,7 +276,7 @@ describe("shared question list for the next doctor visit (CC-217)", () => {
     expect(removeQuestion(s, FAMILY, a.id, q.id)).toBe(false);
   });
 
-  it("Sarah sets the order; only the author or Sarah removes an item", () => {
+  it("Guardian sets the order; only the author or Guardian removes an item", () => {
     const s = noon();
     const a = visit(s);
     const q = addQuestion(s, FAMILY, a.id, "Second")!;
@@ -287,7 +287,7 @@ describe("shared question list for the next doctor visit (CC-217)", () => {
     expect(removeQuestion(s, FAMILY, a.id, q.id)).toBe(true);
   });
 
-  it("Ana off shift, or anyone without appointment access, can't see or add", () => {
+  it("Caregiver off shift, or anyone without appointment access, can't see or add", () => {
     const s = noon();
     shift(s, false);
     const a = visit(s);

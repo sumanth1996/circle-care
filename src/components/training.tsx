@@ -16,11 +16,11 @@ import { HealthHint } from "./chat";
 import { fmtShortDay, fmtTime } from "../lib/time";
 import "./sprint32.css";
 
-const WHO: Record<string, string> = { caregiver: "Caregiver", elder: "Maggie" };
+const WHO: Record<string, string> = { caregiver: "Caregiver", elder: "Elder" };
 const OFTEN: Record<CareTask["recurrence"], string> = { daily: "Every day", weekdays: "Weekdays", weekends: "Weekends", once: "Once" };
 const whoDoes = (s: Parameters<typeof nameOf>[0], t: CareTask) => WHO[t.assignee] ?? nameOf(s, t.assignee);
 
-/** CC-282: a page per care task, with the steps Sarah added, who was shown how (CC-284), and asking for training (CC-283). */
+/** CC-282: a page per care task, with the steps Guardian added, who was shown how (CC-284), and asking for training (CC-283). */
 export function TaskPage() {
   const { state, actions } = useStore();
   const nav = useNavigate();
@@ -39,7 +39,7 @@ export function TaskPage() {
         <section className="panel stack" style={{ "--gap": "8px" } as CSSProperties}>
           <Clock size={26} color="var(--muted)" />
           <b>{offShift ? "Available while you're on shift" : "This task isn't available"}</b>
-          <p className="muted small">{offShift ? "Care tasks and their steps show once you check in for a visit." : "It may have been removed, or Maggie's sharing choices keep it private right now."}</p>
+          <p className="muted small">{offShift ? "Care tasks and their steps show once you check in for a visit." : "It may have been removed, or Elder's sharing choices keep it private right now."}</p>
         </section>
       </div>
     );
@@ -60,7 +60,7 @@ export function TaskPage() {
   );
 }
 
-/** CC-282: "How to do it. Added by Sarah", the disclaimer, and one link that opens outside the app. */
+/** CC-282: "How to do it. Added by Guardian", the disclaimer, and one link that opens outside the app. */
 function HowToSection({ task }: { task: CareTask }) {
   const { state, actions } = useStore();
   const toast = useToast();
@@ -88,7 +88,7 @@ function HowToSection({ task }: { task: CareTask }) {
           <p className="small task-disclaimer">{howToDisclaimer(nameOf(state, h.by))}</p>
           {isGuardian && <button className="btn plain sm" style={{ alignSelf: "flex-start" }} onClick={() => setRemove(true)}><Trash2 size={16} /> Remove steps</button>}
         </>
-      ) : <p className="muted small" style={{ margin: 0 }}>{isGuardian ? "Add the steps the care team showed you, so everyone who does this task does it the same way." : "No steps yet. Sarah can add the ones the care team showed her."}</p>}
+      ) : <p className="muted small" style={{ margin: 0 }}>{isGuardian ? "Add the steps the care team showed you, so everyone who does this task does it the same way." : "No steps yet. Guardian can add the ones the care team showed her."}</p>}
       {remove && (
         <Sheet title="Remove these steps?" onClose={() => setRemove(false)}>
           <div className="stack">
@@ -121,7 +121,7 @@ function HowToForm({ task, onDone }: { task: CareTask; onDone: (saved: boolean) 
   return (
     <form className="stack" style={{ "--gap": "10px" } as CSSProperties} aria-label="Steps for this task" onSubmit={(e) => { e.preventDefault(); submit(); }}>
       <label className="field"><span>Steps</span>
-        <textarea className="input" rows={5} maxLength={HOWTO_MAX} aria-label="Steps" value={text} onChange={(e) => setText(e.target.value)} placeholder="For example: 1. Lock the wheelchair brakes. 2. Stand facing Maggie…" />
+        <textarea className="input" rows={5} maxLength={HOWTO_MAX} aria-label="Steps" value={text} onChange={(e) => setText(e.target.value)} placeholder="For example: 1. Lock the wheelchair brakes. 2. Stand facing Elder…" />
       </label>
       <label className="field"><span>Link (optional)</span>
         <input className="input" type="url" inputMode="url" aria-label="Link" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://" />
@@ -137,7 +137,7 @@ function HowToForm({ task, onDone }: { task: CareTask; onDone: (saved: boolean) 
   );
 }
 
-/** CC-283, CC-284: ask to be shown how, and Sarah's record of who was shown. Others can read it, not change it. */
+/** CC-283, CC-284: ask to be shown how, and Guardian's record of who was shown. Others can read it, not change it. */
 function TrainingSection({ task }: { task: CareTask }) {
   const { state, actions } = useStore();
   const toast = useToast();
@@ -175,13 +175,13 @@ function TrainingSection({ task }: { task: CareTask }) {
 
       {canFlag(state, me) && me !== GUARDIAN && (v.flagged ? (
         <div className="stack" style={{ "--gap": "8px" } as CSSProperties}>
-          <p className="small task-flagged" role="status">You asked to be shown how. It's on the questions for the next doctor visit, seen by Maggie, Sarah and you.</p>
+          <p className="small task-flagged" role="status">You asked to be shown how. It's on the questions for the next doctor visit, seen by Elder, Guardian and you.</p>
           <button className="btn plain sm" style={{ alignSelf: "flex-start" }} onClick={() => { actions.unflagTraining(task.id); toast("Taken back"); }}>Take it back</button>
         </div>
       ) : (
         <div className="stack" style={{ "--gap": "6px" } as CSSProperties}>
           <button className="btn secondary" style={{ alignSelf: "flex-start" }} onClick={flag}><GraduationCap size={18} /> I'd like training on this</button>
-          <p className="tiny" style={{ margin: 0 }}>“Can someone show us how to do this?” goes on the next doctor visit's questions. Only Maggie, Sarah and you see it unless Maggie shares it.</p>
+          <p className="tiny" style={{ margin: 0 }}>“Can someone show us how to do this?” goes on the next doctor visit's questions. Only Elder, Guardian and you see it unless Elder shares it.</p>
         </div>
       ))}
 
@@ -208,12 +208,12 @@ function TrainingSection({ task }: { task: CareTask }) {
           </div>
         </form>
       )}
-      {!isGuardian && <p className="tiny" style={{ margin: 0 }}>Only Sarah records who was shown how.</p>}
+      {!isGuardian && <p className="tiny" style={{ margin: 0 }}>Only Guardian records who was shown how.</p>}
     </section>
   );
 }
 
-/** Sarah's list of every care task, each opening its page. */
+/** Guardian's list of every care task, each opening its page. */
 export function CareTasksPage() {
   const { state } = useStore();
   const nav = useNavigate();
@@ -225,7 +225,7 @@ export function CareTasksPage() {
   return (
     <div className="page narrow stack" style={{ "--gap": "18px" } as CSSProperties}>
       <button className="btn ghost notes-back" onClick={() => nav(-1)}><ArrowLeft /> Back</button>
-      <div className="page-head"><div><p className="page-kicker">Maggie's care</p><h1>Care tasks</h1></div></div>
+      <div className="page-head"><div><p className="page-kicker">Elder's care</p><h1>Care tasks</h1></div></div>
       <p className="muted small">Open a task to add the steps the care team showed you, record who was shown how, and see who asked for training.</p>
       <ul className="task-rows" aria-label="Care tasks">
         {tasks.map((t) => {

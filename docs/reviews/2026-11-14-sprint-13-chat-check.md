@@ -58,7 +58,7 @@ All 19 round 1 examples were verified to warn, and all 40 everyday messages stay
 
 | # | Finding | Fix | Regression test |
 |---|---|---|---|
-| 8 | "Test results for school" let medical tests through ("Her TB test result for school is positive") | Only the exact message "test results from Lily's school are in" is let through | mixed set (4 cases) |
+| 8 | "Test results for school" let medical tests through ("Her TB test result for school is positive") | Only the exact message "test results from Granddaughter's school are in" is let through | mixed set (4 cases) |
 | 9 | "Key stroke", "back stroke" and "in 2 strokes" let real stroke messages through | Those removed; counted strokes only in "paint it with 2 strokes" | mixed set (4 cases) |
 | 10 | A cooking verb let medicine in liquid through ("Crush the tablet and stir in 5 ml of water") | The cooking amount is let through only when the message names no person and no medicine | mixed set (2 cases) |
 | 11 | (minor) "remission", "biopsy" and "prescribed reading lenses" sent with no warning | Added as health words; reading lenses, specs and spectacles warn | mixed set (2 cases) |
@@ -69,7 +69,7 @@ All round 2 examples were verified to warn, and the everyday cases stay silent. 
 
 | # | Finding | Fix | Regression test |
 |---|---|---|---|
-| 12 | The school phrase was checked only at the start ("Test results from Lily's school are in: positive for covid") | Anchored at both ends, so anything after it is still checked | mixed set (2 cases) |
+| 12 | The school phrase was checked only at the start ("Test results from Granddaughter's school are in: positive for covid") | Anchored at both ends, so anything after it is still checked | mixed set (2 cases) |
 | 13 | Cooking amounts still let some medicine through ("Add 5 ml of water to the antibiotic powder") | The amount must end the message or go into a dish, and medicine words such as syrup, drops, powder and give block it | mixed set (3 cases) |
 
 Not blocking, for later: "Add 250 ml of milk for Grandma's soup" warns, which fits the design. Covid, strep, antibiotic and scan are not health words yet; that gap was already on main.

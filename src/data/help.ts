@@ -11,7 +11,7 @@ import { sendChat } from "./everydayActions";
 // server deciding which of two claims came first.
 
 export const HELP_NOTE_MAX = 280;
-/** CC-209: Sarah is told when a request is still unclaimed this long before it's due. */
+/** CC-209: Guardian is told when a request is still unclaimed this long before it's due. */
 export const UNCLAIMED_NOTICE_H = 24;
 /** CC-210: the person who has it is asked "Did this happen?" this long after its time. */
 export const ASK_DONE_AFTER_MIN = 60;
@@ -28,7 +28,7 @@ export const HELP_KINDS: { key: HelpKind; label: string }[] = [
 ];
 const KIND_NOUN: Record<HelpKind, string> = { ride: "Ride", groceries: "Groceries", company: "Company", visit: "Visit", phone: "Phone help", other: "Help" };
 
-/** CC-211: the choices on Maggie's "I could use a hand" screen, as she'd say them. "Something else" is typed or dictated. */
+/** CC-211: the choices on Elder's "I could use a hand" screen, as she'd say them. "Something else" is typed or dictated. */
 export const ELDER_HELP_KINDS: { key: HelpKind; label: string }[] = [
   { key: "groceries", label: "Groceries" },
   { key: "ride", label: "A ride" },
@@ -38,20 +38,20 @@ export const ELDER_HELP_KINDS: { key: HelpKind; label: string }[] = [
 ];
 
 const dueOf = (r: HelpRequest) => atTime(r.date, r.anyTime ? "23:59" : r.time);
-// CC-279: Sarah's break has an end time too: "Thu, Mar 26, 2:00 PM to 5:00 PM".
+// CC-279: Guardian's break has an end time too: "Thu, Mar 26, 2:00 PM to 5:00 PM".
 const when = (r: HelpRequest) => (r.anyTime ? fmtShortDay(r.date) : r.until ? `${fmtShortDay(r.date)}, ${fmtTime(r.time)} to ${fmtTime(r.until)}` : `${fmtShortDay(r.date)} at ${fmtTime(r.time)}`);
 /** The safe name of a request, for alerts and the circle: never an appointment's reason, clinic or the free text.
  *  A Coming Home item (CC-213) goes by its item name, which has no reason for the hospital stay. */
 export const helpLabel = (r: HelpRequest) => (r.title ? r.title : !r.appointmentId ? KIND_NOUN[r.kind] : r.kind === "ride" ? "Ride to an appointment" : `${KIND_NOUN[r.kind]} for an appointment`);
 
-/** Who may see one request: the people Sarah (or Maggie) picked, plus Maggie and Sarah, while the sharing rules allow it. */
+/** Who may see one request: the people Guardian (or Elder) picked, plus Elder and Guardian, while the sharing rules allow it. */
 export function canSeeHelp(s: State, viewerId: string, r: HelpRequest) {
   if (!can(s, viewerId, "read", "help")) return false;
   return viewerId === ELDER || viewerId === GUARDIAN || r.audience.includes(viewerId);
 }
 
-/** People Sarah can pick: everyone active in the circle whose role may read help requests, except Maggie and Sarah.
- *  Maggie's "Pause sharing" doesn't shrink the list: a request posted while paused waits on the board and reaches
+/** People Guardian can pick: everyone active in the circle whose role may read help requests, except Elder and Guardian.
+ *  Elder's "Pause sharing" doesn't shrink the list: a request posted while paused waits on the board and reaches
  *  them once sharing is back on (no alert goes out while paused). */
 export function helpCandidates(s: State) {
   const unpaused: State = { ...s, settings: { ...s.settings, sharingPaused: false } };
@@ -70,7 +70,7 @@ export function helpBoard(s: State, viewerId: string) {
   return (s.help ?? []).filter((r) => canSeeHelp(s, viewerId, r) && onBoard(s, r)).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 }
 
-/** CC-209: every request ever posted, for Maggie and Sarah only. */
+/** CC-209: every request ever posted, for Elder and Guardian only. */
 export function helpHistory(s: State, viewerId: string) {
   if (viewerId !== ELDER && viewerId !== GUARDIAN) return [];
   if (!can(s, viewerId, "read", "help")) return [];
@@ -79,7 +79,7 @@ export function helpHistory(s: State, viewerId: string) {
 
 /**
  * What one viewer sees of a request (CC-209). A request tied to an appointment shows as an appointment only:
- * the doctor and the reason stay with Maggie and Sarah. Someone without appointment access sees only
+ * the doctor and the reason stay with Elder and Guardian. Someone without appointment access sees only
  * "Appointment" and the time, with no note. The person who has the request, with appointment access, also
  * sees where to go, so they can do it.
  */
@@ -110,7 +110,7 @@ function note(s: State, r: HelpRequest, by: string, change: string) {
 
 export type HelpInput = { kind: HelpKind; note: string; date: string; time: string; appointmentId?: string; audience: string[] };
 
-/** CC-209: Sarah posts a request; each person she picked gets "New help request in Circle Care". */
+/** CC-209: Guardian posts a request; each person she picked gets "New help request in Circle Care". */
 export function postHelp(s: State, by: string, input: HelpInput): HelpRequest | null {
   if (!allowed(s, by, "write", "help")) return null;
   if (!HELP_KINDS.some((k) => k.key === input.kind)) return null;
@@ -135,17 +135,17 @@ function announce(s: State, r: HelpRequest, key: string) {
   if (to.length) pushAlert(s, { key: `help-${key}`, to, severity: "info", title: "New help request in Circle Care", detail: `${nameOf(s, r.by)} asked for help: ${helpLabel(r)}, ${when(r)}.`, link: "/app/help" });
 }
 
-/* ---------------- CC-211: Maggie asks for a hand herself ---------------- */
+/* ---------------- CC-211: Elder asks for a hand herself ---------------- */
 
-/** The people Maggie lets see the help she asks for, still in the circle and still allowed to see help requests. */
+/** The people Elder lets see the help she asks for, still in the circle and still allowed to see help requests. */
 export function helpFromPeople(s: State) {
   const ok = new Set(helpCandidates(s).map((m) => m.id));
   return (s.settings.helpFrom ?? []).filter((id) => ok.has(id));
 }
 
-/** CC-211: Maggie chooses who sees her requests (Privacy Center). Only she can; the change is audited. */
+/** CC-211: Elder chooses who sees her requests (Privacy Center). Only she can; the change is audited. */
 export function setHelpFrom(s: State, by: string, ids: string[]) {
-  if (by !== ELDER || !allowed(s, by, "propose", "help")) { if (by !== ELDER) audit(s, by, "denied", "change who sees Maggie's help requests"); return false; }
+  if (by !== ELDER || !allowed(s, by, "propose", "help")) { if (by !== ELDER) audit(s, by, "denied", "change who sees Elder's help requests"); return false; }
   const ok = new Set(helpCandidates(s).map((m) => m.id));
   s.settings = { ...s.settings, helpFrom: [...new Set(ids)].filter((id) => ok.has(id)) };
   audit(s, by, "updated", "who sees the help she asks for");
@@ -155,7 +155,7 @@ export function setHelpFrom(s: State, by: string, ids: string[]) {
 export type AskInput = { kind: HelpKind; date: string; note?: string };
 
 /**
- * CC-211: Maggie picks what and which day, and taps Send. It goes to the people she allowed, and Sarah is told.
+ * CC-211: Elder picks what and which day, and taps Send. It goes to the people she allowed, and Guardian is told.
  * There is no time: it shows as the day only. Spoken "Something else" arrives as text; no audio is kept.
  */
 export function askHelp(s: State, by: string, input: AskInput): HelpRequest | null {
@@ -172,7 +172,7 @@ export function askHelp(s: State, by: string, input: AskInput): HelpRequest | nu
   s.help = [...(s.help ?? []), r];
   audit(s, by, "created", "a help request");
   announce(s, r, `new-${r.id}`);
-  tellSarah(s, r, `asked-${r.id}`, `Maggie asked for help: ${helpLabel(r)}, ${when(r)}.`);
+  tellGuardian(s, r, `asked-${r.id}`, `Elder asked for help: ${helpLabel(r)}, ${when(r)}.`);
   return r;
 }
 
@@ -181,7 +181,7 @@ const DOING: Record<HelpKind, string> = {
   visit: "is coming to visit", phone: "is helping with your phone", other: "is helping you",
 };
 
-/** CC-211: what Maggie's home says about the help she asked for, like "James is bringing groceries Tuesday". */
+/** CC-211: what Elder's home says about the help she asked for, like "Family member is bringing groceries Tuesday". */
 export function elderHelpLines(s: State) {
   const today = ymd(clock(s));
   return (s.help ?? [])
@@ -197,7 +197,7 @@ export function elderHelpLines(s: State) {
     });
 }
 
-/** CC-209: still unclaimed a day before; Sarah sends it again to the same people. */
+/** CC-209: still unclaimed a day before; Guardian sends it again to the same people. */
 export function repostHelp(s: State, by: string, id: string) {
   const r = (s.help ?? []).find((x) => x.id === id);
   if (!r || r.status !== "open" || !allowed(s, by, "write", "help")) return false;
@@ -208,7 +208,7 @@ export function repostHelp(s: State, by: string, id: string) {
   return true;
 }
 
-/** CC-209: Sarah cancels; it leaves every board and whoever had it is told. */
+/** CC-209: Guardian cancels; it leaves every board and whoever had it is told. */
 export function cancelHelp(s: State, by: string, id: string) {
   const r = (s.help ?? []).find((x) => x.id === id);
   if (!r || (r.status !== "open" && r.status !== "claimed") || !allowed(s, by, "write", "help")) return false;
@@ -244,15 +244,15 @@ export function claimHelp(s: State, by: string, id: string, seenRev: number): Cl
   r.rev += 1;
   note(s, r, by, "Claimed");
   audit(s, by, "updated", "a help request (claimed)");
-  if (by !== GUARDIAN) tellSarah(s, r, `claim-${r.id}-${r.rev}`, `${nameOf(s, by)} has this: ${helpLabel(r)}, ${when(r)}.`);
+  if (by !== GUARDIAN) tellGuardian(s, r, `claim-${r.id}-${r.rev}`, `${nameOf(s, by)} has this: ${helpLabel(r)}, ${when(r)}.`);
   return { ok: true };
 }
 
-function tellSarah(s: State, _r: HelpRequest, key: string, detail: string) {
+function tellGuardian(s: State, _r: HelpRequest, key: string, detail: string) {
   if (can(s, GUARDIAN, "read", "help")) pushAlert(s, { key: `help-${key}`, to: ["guardian"], severity: "info", title: "Update from Circle Care", detail, link: "/app/help" });
 }
 
-/** CC-210: "Can't anymore". The request reopens and Sarah is told. */
+/** CC-210: "Can't anymore". The request reopens and Guardian is told. */
 export function releaseHelp(s: State, by: string, id: string) {
   const r = (s.help ?? []).find((x) => x.id === id);
   if (!r || r.status !== "claimed" || r.claimedBy !== by) return false;
@@ -264,7 +264,7 @@ export function releaseHelp(s: State, by: string, id: string) {
   r.rev += 1;
   note(s, r, by, "Can't do it anymore");
   audit(s, by, "updated", "a help request (reopened)");
-  if (by !== GUARDIAN) tellSarah(s, r, `release-${r.id}-${r.rev}`, `${nameOf(s, by)} can't do this anymore, so it's open again: ${helpLabel(r)}, ${when(r)}.`);
+  if (by !== GUARDIAN) tellGuardian(s, r, `release-${r.id}-${r.rev}`, `${nameOf(s, by)} can't do this anymore, so it's open again: ${helpLabel(r)}, ${when(r)}.`);
   return true;
 }
 
@@ -278,7 +278,7 @@ export function finishHelp(s: State, by: string, id: string) {
   r.rev += 1;
   note(s, r, by, "Done");
   audit(s, by, "updated", "a help request (done)");
-  if (by !== GUARDIAN) tellSarah(s, r, `done-${r.id}`, `${nameOf(s, by)} finished: ${helpLabel(r)}, ${when(r)}.`);
+  if (by !== GUARDIAN) tellGuardian(s, r, `done-${r.id}`, `${nameOf(s, by)} finished: ${helpLabel(r)}, ${when(r)}.`);
   return true;
 }
 
@@ -302,9 +302,9 @@ export function runHelp(s: State) {
     // CC-209: posted more than a day ahead and still unclaimed a day before.
     if (r.status === "open" && !r.remindedUnclaimed && now >= due - UNCLAIMED_NOTICE_H * 3600000 && now < due && new Date(r.at).getTime() <= due - UNCLAIMED_NOTICE_H * 3600000) {
       r.remindedUnclaimed = true;
-      tellSarah(s, r, `unclaimed-${r.id}`, `No one has picked up ${helpLabel(r).toLowerCase()}, ${when(r)}. Post it again or do it yourself.`);
+      tellGuardian(s, r, `unclaimed-${r.id}`, `No one has picked up ${helpLabel(r).toLowerCase()}, ${when(r)}. Post it again or do it yourself.`);
     }
-    // CC-210: an hour after its time, the person who has it is asked once. Sarah's break (CC-279) ends by itself.
+    // CC-210: an hour after its time, the person who has it is asked once. Guardian's break (CC-279) ends by itself.
     if (r.status === "claimed" && r.claimedBy && !r.askedDone && !r.breakWeekId && now >= due + ASK_DONE_AFTER_MIN * 60000) {
       r.askedDone = true;
       const to = personasFor(s, r, [r.claimedBy]);
@@ -331,9 +331,9 @@ export type WhoDid = { id: string; name: string; help: number; tasks: number; vi
 
 /**
  * CC-212: everyone who helped in the last 7 days, A to Z, with what they did and how many: help requests
- * finished, care tasks done (by anyone but Maggie) and caregiver visits finished. Nobody is ranked and nothing
+ * finished, care tasks done (by anyone but Elder) and caregiver visits finished. Nobody is ranked and nothing
  * is counted as missed. Someone who has left the circle still shows for what they did, without a Thank button.
- * Sarah and Maggie see it.
+ * Guardian and Elder see it.
  */
 export function whoDidWhat(s: State, viewerId: string): WhoDid[] {
   if (viewerId !== ELDER && viewerId !== GUARDIAN) return [];
@@ -361,7 +361,7 @@ export function whoDidLine(r: WhoDid) {
   return [part(r.help, "help request", "help requests"), part(r.tasks, "care task", "care tasks"), part(r.visits, "visit", "visits")].filter(Boolean).join(", ");
 }
 
-/** CC-212: Maggie's Thank button sends a short note in the family chat. Not for someone who has left. */
+/** CC-212: Elder's Thank button sends a short note in the family chat. Not for someone who has left. */
 export function thankFor(s: State, by: string, personId: string) {
   if (by !== ELDER) { audit(s, by, "denied", "send a thank-you"); return false; }
   const m = s.members.find((x) => x.id === personId && x.status === "active");

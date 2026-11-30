@@ -39,7 +39,7 @@ export function requestRefill(s: State, by: string, medId: string) {
 
 export type DailyPatch = { feeling?: Feeling | null; water?: number; waterBy?: number; meal?: Meal };
 
-/** CC-142: Maggie's one-tap check-ins save as she taps. Tapping the same face again clears it. Skipping sends nothing. */
+/** CC-142: Elder's one-tap check-ins save as she taps. Tapping the same face again clears it. Skipping sends nothing. */
 export function logDaily(s: State, by: string, patch: DailyPatch) {
   if (!allowed(s, by, "write", "wellbeing")) return;
   const today = todayOf(s);
@@ -59,7 +59,7 @@ export function logDaily(s: State, by: string, patch: DailyPatch) {
   s.dailyLogs = [...s.dailyLogs.filter((l) => l.date !== today), next];
 }
 
-/** CC-143: only Maggie decides whether Sarah sees her feeling, water and meals. */
+/** CC-143: only Elder decides whether Guardian sees her feeling, water and meals. */
 export function setDailySharing(s: State, by: string, on: boolean) {
   if (by !== ELDER) { audit(s, by, "denied", "change check-in sharing"); return; }
   if (s.settings.dailyLog.shareWithGuardian === on) return;
@@ -69,13 +69,13 @@ export function setDailySharing(s: State, by: string, on: boolean) {
   audit(s, ELDER, "updated", on ? "check-in sharing (on)" : "check-in sharing (off)");
   pushAlert(s, {
     to: ["guardian"], severity: "info", title: "Update from Circle Care",
-    detail: !on ? "Maggie stopped sharing her feeling, water and meal check-ins. Her “I'm OK” check-in works as before."
-      : s.settings.sharingPaused ? "Maggie will share her daily check-ins with you once she resumes sharing."
-      : "Maggie is sharing her daily check-ins with you again. Days she logged privately stay private.",
+    detail: !on ? "Elder stopped sharing her feeling, water and meal check-ins. Her “I'm OK” check-in works as before."
+      : s.settings.sharingPaused ? "Elder will share her daily check-ins with you once she resumes sharing."
+      : "Elder is sharing her daily check-ins with you again. Days she logged privately stay private.",
   });
 }
 
-/** CC-143: remember when Sarah gained access, so days she couldn't see never count against Maggie. */
+/** CC-143: remember when Guardian gained access, so days she couldn't see never count against Elder. */
 export function noteSharedSince(s: State, wasShared: boolean) {
   if (!wasShared && dailyShared(s)) s.settings.dailyLog = { ...s.settings.dailyLog, sharedSince: clock(s).toISOString() };
 }
@@ -85,7 +85,7 @@ export function noteSharedSince(s: State, wasShared: boolean) {
 /**
  * CC-164: one message to the family chat. Empty messages and ones over 1000 characters are refused,
  * never cut. The lock screen only says "New message in Circle Care"; the words show inside the app.
- * In production messages are encrypted in transit and at rest, like the rest of Maggie's record.
+ * In production messages are encrypted in transit and at rest, like the rest of Elder's record.
  */
 export function sendChat(s: State, by: string, text: string, via?: "voice") {
   const t = text.trim();
@@ -105,7 +105,7 @@ export function readChat(s: State, by: string) {
   s.chat.readAt[by] = clock(s).toISOString();
 }
 
-/** CC-165: paid caregivers join only when Maggie or Sarah adds them. Switching off ends access at once. */
+/** CC-165: paid caregivers join only when Elder or Guardian adds them. Switching off ends access at once. */
 export function setChatPro(s: State, by: string, memberId: string, on: boolean) {
   if (!allowed(s, by, "invite", "chat")) return;
   const m = s.members.find((x) => x.id === memberId && x.role === "pro" && x.status === "active");

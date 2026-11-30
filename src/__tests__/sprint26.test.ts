@@ -42,11 +42,11 @@ describe("one record per dose (CC-243)", () => {
     const dup = s.doseHistory.find((e) => e.kind === "duplicate")!;
     expect(dup).toMatchObject({ by: FAMILY, firstBy: ELDER, doseId: first.id, status: "skipped" });
     expect(s.audit.at(-1)).toMatchObject({ actorId: FAMILY, action: "denied" });
-    expect(s.audit.at(-1)!.resource).toContain("already recorded by Maggie");
+    expect(s.audit.at(-1)!.resource).toContain("already recorded by Elder");
     expect(verifyChain(s.audit).ok).toBe(true);
   });
 
-  it("offers 'Correct this' only to Sarah and the person who recorded it", () => {
+  it("offers 'Correct this' only to Guardian and the person who recorded it", () => {
     const s = noon();
     const { time } = dueAgo(s, "med-metformin", 5);
     logDose(s, ELDER, "med-metformin", time, "taken");
@@ -143,7 +143,7 @@ describe("undo a dose marked by mistake (CC-244)", () => {
     expect(slot(s, "med-metformin", time)).toHaveLength(0);
     expect(s.doseHistory.at(-1)).toMatchObject({ kind: "undone", by: ELDER, status: "taken", doseId: d.id, markedAt: d.at });
     expect(byKey(s, `dose-cg-${todayOf(s)}-${key}`)[0].resolved).toBeUndefined();
-    // The dose is open again and its escalation carries on: Sarah is alerted at 60 minutes.
+    // The dose is open again and its escalation carries on: Guardian is alerted at 60 minutes.
     expect(dosesFor(s).find((x) => x.key === key)?.log).toBeUndefined();
     later(s, 20);
     expect(byKey(s, `dose-g-${todayOf(s)}-${key}`)).toHaveLength(1);
@@ -169,7 +169,7 @@ describe("undo a dose marked by mistake (CC-244)", () => {
 
   it("after an all-clear, the same people get one short note with no medicine name", () => {
     const s = noon();
-    const { time, key } = dueAgo(s, "med-metformin", 70); // caregiver and Sarah alerted
+    const { time, key } = dueAgo(s, "med-metformin", 70); // caregiver and Guardian alerted
     evaluate(s);
     logDose(s, ELDER, "med-metformin", time, "taken");
     const clear = byKey(s, `dose-clear-${todayOf(s)}-${key}`)[0];
@@ -187,7 +187,7 @@ describe("undo a dose marked by mistake (CC-244)", () => {
     expect(byKey(s, `dose-clear-${todayOf(s)}-${key}`).filter((a) => !a.key!.includes("-undone-"))).toHaveLength(1);
   });
 
-  it("puts the slot back in Maggie's 'next up'", () => {
+  it("puts the slot back in Elder's 'next up'", () => {
     const s = noon();
     const { time, key } = dueAgo(s, "med-metformin", 5);
     logDose(s, ELDER, "med-metformin", time, "taken");
@@ -207,12 +207,12 @@ describe("stopped medicines on their own list (CC-246)", () => {
     const m = s.meds.find((x) => x.id === "med-metformin")!;
     expect(m.stopped).toMatchObject({ by: GUARDIAN, reason: "Doctor stopped it" });
     expect(m.paused).toBe(true);
-    expect(stoppedLine(s, m)).toMatch(/^Stopped on [A-Z][a-z]{2} \d{1,2} by Sarah$/);
+    expect(stoppedLine(s, m)).toMatch(/^Stopped on [A-Z][a-z]{2} \d{1,2} by Guardian$/);
     expect(s.reminders.some((r) => r.key.startsWith("med-metformin@"))).toBe(false);
     later(s, 60);
     expect(dosesFor(s).some((d) => d.key === key)).toBe(false);
     expect(byKey(s, `dose-g-${todayOf(s)}-${key}`)).toHaveLength(0);
-    // Not on Maggie's home screen.
+    // Not on Elder's home screen.
     const n = nextUp(s);
     expect(n.kind === "dose" && n.slot.med.id).not.toBe("med-metformin");
   });
@@ -227,7 +227,7 @@ describe("stopped medicines on their own list (CC-246)", () => {
   it("restarting goes through the normal approval and puts reminders back", () => {
     const s = noon();
     stopMed(s, GUARDIAN, "med-metformin");
-    expect(restartMed(s, FAMILY, "med-metformin")).toBe(false); // James can't change medicines
+    expect(restartMed(s, FAMILY, "med-metformin")).toBe(false); // Family member can't change medicines
     expect(restartMed(s, GUARDIAN, "med-metformin")).toBe(true);
     const m = s.meds.find((x) => x.id === "med-metformin")!;
     expect(m.stopped).toBeUndefined();

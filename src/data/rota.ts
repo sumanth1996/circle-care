@@ -7,16 +7,16 @@ import { addDays, fmtShortDay, fmtTime, toMin, uid, ymd } from "../lib/time";
 import { GUARDIAN, CAREGIVER } from "./demo";
 
 // Sprint 28: Shift Patterns & Coverage (CC-264 – CC-271).
-// Sarah sets a repeating rota once (CC-264). The app keeps 8 weeks of shifts made from it, topping up whenever the
+// Guardian sets a repeating rota once (CC-264). The app keeps 8 weeks of shifts made from it, topping up whenever the
 // rules run. A shift can change on its own or split the pattern from that date (CC-265). Tasks belong to the shift,
 // not the person, so they go with it to whoever covers (CC-266). Caregivers mark days they can't work, with a reason
 // only they see (CC-267). Coverage shows four weeks, gaps first (CC-268). Each shift type has a task list (CC-269).
-// Maggie's home says who is coming today (CC-270). A demo scenario shows all of it on dummy profiles (CC-271).
+// Elder's home says who is coming today (CC-270). A demo scenario shows all of it on dummy profiles (CC-271).
 // This sits beside the weekly shifts from CC-54 (state.shifts), which keep working as before.
 
 /** CC-264: shifts are made this many days ahead. */
 export const AHEAD_DAYS = 56;
-/** CC-264: the preview before Sarah confirms. */
+/** CC-264: the preview before Guardian confirms. */
 export const PREVIEW_DAYS = 42;
 /** CC-268: the coverage view. */
 export const COVERAGE_DAYS = 28;
@@ -25,7 +25,7 @@ export const SOON_DAYS = 14;
 export const REASON_MAX = 140;
 export const DEMO_LABEL = "Dummy profile (demo)";
 /** CC-271: the second caregiver in the demo scenario. Made up. */
-export const DEMO_CAREGIVER = "m-leo-demo";
+export const DEMO_CAREGIVER = "m-evening-demo";
 
 export const TYPE_LABEL: Record<ShiftType, string> = { morning: "Morning", evening: "Evening", overnight: "Overnight" };
 export const SHIFT_TYPES: ShiftType[] = ["morning", "evening", "overnight"];
@@ -41,7 +41,7 @@ export const DEFAULT_TEMPLATES: TemplateItem[] = [
   { id: "tpl-e2", type: "evening", title: "Evening medicines (see the medicine schedule)", medicines: true },
   { id: "tpl-e3", type: "evening", title: "Lay out clothes for tomorrow" },
   { id: "tpl-o1", type: "overnight", title: "Check the doors are locked" },
-  { id: "tpl-o2", type: "overnight", title: "Look in on Maggie at 2 AM" },
+  { id: "tpl-o2", type: "overnight", title: "Look in on Elder at 2 AM" },
 ];
 
 export const emptyRota = (): Rota => ({ patterns: [], shifts: [], tasks: [], templates: DEFAULT_TEMPLATES.map((t) => ({ ...t })), unavailable: [] });
@@ -128,7 +128,7 @@ const asPattern = (s: State, input: PatternInput, by: string): RotaPattern => ({
   caregiverId: input.caregiverId, by, at: clock(s).toISOString(),
 });
 
-/** CC-264 criterion 2: the next 6 weeks of dates, before Sarah confirms. Nothing is saved. */
+/** CC-264 criterion 2: the next 6 weeks of dates, before Guardian confirms. Nothing is saved. */
 export function previewPattern(s: State, input: PatternInput): string[] {
   if (patternProblem(s, input)) return [];
   return patternDates(asPattern(s, input, GUARDIAN), input.from, PREVIEW_DAYS);
@@ -141,21 +141,21 @@ export function patternLine(p: Pick<RotaPattern, "rule" | "days" | "on" | "off" 
   return `${when} · ${fmtTime(p.start)} to ${fmtTime(p.end)}`;
 }
 
-function sarahOnly(s: State, by: string, what: string) {
+function guardianOnly(s: State, by: string, what: string) {
   if (by !== GUARDIAN) { audit(s, by, "denied", what); return false; }
   return allowed(s, by, "write", "schedule");
 }
 
-/** CC-264: Sarah saves a pattern. Shifts are made 8 weeks ahead straight away. */
+/** CC-264: Guardian saves a pattern. Shifts are made 8 weeks ahead straight away. */
 export function createPattern(s: State, by: string, input: PatternInput): RotaPattern | null {
-  if (!sarahOnly(s, by, "set a repeating rota")) return null;
+  if (!guardianOnly(s, by, "set a repeating rota")) return null;
   if (patternProblem(s, input)) return null;
   const r = rotaOf(s);
   const p = asPattern(s, input, by);
   r.patterns.push(p);
   topUp(s);
   audit(s, by, "created", `a repeating rota (${TYPE_LABEL[p.type].toLowerCase()} shifts)`);
-  if (p.caregiverId) tellPerson(s, p.caregiverId, `rota-new-${p.id}`, `Sarah added you to a repeating rota: ${patternLine(p)}.`);
+  if (p.caregiverId) tellPerson(s, p.caregiverId, `rota-new-${p.id}`, `Guardian added you to a repeating rota: ${patternLine(p)}.`);
   return p;
 }
 
@@ -183,7 +183,7 @@ export function topUp(s: State) {
 
 /** CC-264 criterion 4: ending removes the shifts after today that the pattern made; today and the past stay. */
 export function endPattern(s: State, by: string, id: string) {
-  if (!sarahOnly(s, by, "end a repeating rota")) return false;
+  if (!guardianOnly(s, by, "end a repeating rota")) return false;
   const r = rotaOf(s);
   const p = r.patterns.find((x) => x.id === id);
   if (!p || p.endedAt) return false;
@@ -244,7 +244,7 @@ const who = (s: State, id: string | null | undefined) => (id ? nameOf(s, id) : "
  * their own keep their change. Tasks go with the shift whenever the person changes (CC-266).
  */
 export function changeShift(s: State, by: string, shiftId: string, scope: "one" | "after", ch: ShiftChange) {
-  if (!sarahOnly(s, by, "change a shift")) return false;
+  if (!guardianOnly(s, by, "change a shift")) return false;
   const r = rotaOf(s);
   const sh = r.shifts.find((x) => x.id === shiftId);
   if (!sh || changeProblem(s, ch)) return false;
@@ -347,7 +347,7 @@ export function doneShiftTask(s: State, by: string, taskId: string, done: boolea
   return true;
 }
 
-/** "Moved from Ana's shift" for the person now on it. */
+/** "Moved from Caregiver's shift" for the person now on it. */
 export const movedLine = (s: State, t: ShiftTask) => (t.movedFrom ? `Moved from ${member(s, t.movedFrom)?.short ?? "someone"}'s shift` : undefined);
 
 /* ---------------- CC-267: days a caregiver can't work ---------------- */
@@ -359,7 +359,7 @@ const canMark = (s: State, by: string) => {
 
 /**
  * CC-267: a caregiver marks days they can't work, with an optional reason only they see. Their shifts on those days
- * become uncovered and Sarah is told once per day, without the reason.
+ * become uncovered and Guardian is told once per day, without the reason.
  */
 export function markUnavailable(s: State, by: string, dates: string[], reason?: string) {
   if (!canMark(s, by)) { audit(s, by, "denied", "mark days they can't work"); return false; }
@@ -439,9 +439,9 @@ export function dayLine(s: State, day: CoverageDay) {
   return `${head}: ${day.gaps ? `${day.gaps} ${day.gaps === 1 ? "gap" : "gaps"}. ` : ""}${parts.join(". ")}.`;
 }
 
-/** CC-268 criterion 2: post a gap to the Help board for the people Sarah picks (everyone who can see it by default). */
+/** CC-268 criterion 2: post a gap to the Help board for the people Guardian picks (everyone who can see it by default). */
 export function postGap(s: State, by: string, shiftId: string, audience?: string[]) {
-  if (!sarahOnly(s, by, "post a gap to the Help board")) return null;
+  if (!guardianOnly(s, by, "post a gap to the Help board")) return null;
   const sh = rotaOf(s).shifts.find((x) => x.id === shiftId);
   if (!sh || sh.caregiverId || sh.date < todayOf(s)) return null;
   const req = postHelp(s, by, {
@@ -454,13 +454,13 @@ export function postGap(s: State, by: string, shiftId: string, audience?: string
 
 /** CC-268 criterion 2: ask one caregiver to cover a gap. They're told and can say yes or no. */
 export function askToCover(s: State, by: string, shiftId: string, to: string) {
-  if (!sarahOnly(s, by, "ask someone to cover a shift")) return false;
+  if (!guardianOnly(s, by, "ask someone to cover a shift")) return false;
   const sh = rotaOf(s).shifts.find((x) => x.id === shiftId);
   if (!sh || sh.caregiverId || sh.date < todayOf(s)) return false;
   if (!shiftPeople(s).some((m) => m.id === to) || sh.unavailableBy === to) return false;
   sh.askedTo = to;
   sh.askedAt = clock(s).toISOString();
-  tellPerson(s, to, `rota-ask-${sh.id}-${to}`, `Sarah asked if you can cover the ${TYPE_LABEL[sh.type].toLowerCase()} shift on ${fmtShortDay(sh.date)}, ${fmtTime(sh.start)} to ${fmtTime(sh.end)}.`);
+  tellPerson(s, to, `rota-ask-${sh.id}-${to}`, `Guardian asked if you can cover the ${TYPE_LABEL[sh.type].toLowerCase()} shift on ${fmtShortDay(sh.date)}, ${fmtTime(sh.start)} to ${fmtTime(sh.end)}.`);
   audit(s, by, "created", `a request to ${nameOf(s, to)} to cover a shift`);
   return true;
 }
@@ -468,7 +468,7 @@ export function askToCover(s: State, by: string, shiftId: string, to: string) {
 /** Shifts someone has been asked to cover and hasn't answered. */
 export const askedOf = (s: State, who: string) => (s.rota?.shifts ?? []).filter((x) => x.askedTo === who && !x.caregiverId && x.date >= todayOf(s)).sort((a, b) => a.date.localeCompare(b.date));
 
-/** The person asked says yes (the shift and its tasks move to them) or no. Sarah hears either way. */
+/** The person asked says yes (the shift and its tasks move to them) or no. Guardian hears either way. */
 export function answerCover(s: State, by: string, shiftId: string, yes: boolean) {
   const sh = rotaOf(s).shifts.find((x) => x.id === shiftId);
   if (!sh || sh.askedTo !== by) { audit(s, by, "denied", "answer a request to cover a shift"); return false; }
@@ -514,7 +514,7 @@ function refreshFuture(s: State, type: ShiftType) {
 
 /** CC-269 criteria 1 and 4: add a task to a list. A medicine task names no medicine or dose. */
 export function addTemplateItem(s: State, by: string, type: ShiftType, title: string, medicines = false) {
-  if (!sarahOnly(s, by, "change a shift task list")) return null;
+  if (!guardianOnly(s, by, "change a shift task list")) return null;
   const text = medicines ? `${TYPE_LABEL[type]} medicines (see the medicine schedule)` : title.trim().slice(0, 80);
   if (!SHIFT_TYPES.includes(type) || !text) return null;
   const item: TemplateItem = { id: uid("tpl"), type, title: text, ...(medicines ? { medicines: true } : {}) };
@@ -525,7 +525,7 @@ export function addTemplateItem(s: State, by: string, type: ShiftType, title: st
 }
 
 export function removeTemplateItem(s: State, by: string, id: string) {
-  if (!sarahOnly(s, by, "change a shift task list")) return false;
+  if (!guardianOnly(s, by, "change a shift task list")) return false;
   const r = rotaOf(s);
   const item = r.templates.find((t) => t.id === id);
   if (!item) return false;
@@ -537,7 +537,7 @@ export function removeTemplateItem(s: State, by: string, id: string) {
 
 /** Move a task up (-1) or down (+1) within its list. */
 export function moveTemplateItem(s: State, by: string, id: string, dir: -1 | 1) {
-  if (!sarahOnly(s, by, "change a shift task list")) return false;
+  if (!guardianOnly(s, by, "change a shift task list")) return false;
   const r = rotaOf(s);
   const item = r.templates.find((t) => t.id === id);
   if (!item) return false;
@@ -562,7 +562,7 @@ const endsAfter = (start: string, end: string, nowMin: number) => toMin(end) <= 
 
 /**
  * CC-270: the next shift today that hasn't ended, from the rota, or else from the weekly schedule (CC-54).
- * An uncovered shift says Sarah is arranging someone; never a blank.
+ * An uncovered shift says Guardian is arranging someone; never a blank.
  */
 export function comingToday(s: State): ComingToday | null {
   const today = todayOf(s);
@@ -592,15 +592,15 @@ export function spokenTime(t: string) {
 
 /** CC-270 criterion 2: what the tile says aloud. */
 export function comingTodaySay(c: ComingToday) {
-  if (c.kind === "arranging") return `Sarah is arranging someone for ${c.here ? `now until ${spokenTime(c.end)}` : spokenTime(c.start)}.`;
+  if (c.kind === "arranging") return `Guardian is arranging someone for ${c.here ? `now until ${spokenTime(c.end)}` : spokenTime(c.start)}.`;
   return c.here ? `${c.person.short} is with you until ${spokenTime(c.end)}.` : `${c.person.short} is coming at ${spokenTime(c.start)}.`;
 }
 
 /* ---------------- CC-271: the demo scenario ---------------- */
 
 /**
- * CC-271: a rota on dummy profiles. Ana works weekday mornings; Leo, a second made-up caregiver, works evenings two
- * days on and one off. Leo's first evening was given to Ana as a one-off change, so its tasks moved with it, and Leo
+ * CC-271: a rota on dummy profiles. Caregiver works weekday mornings; the evening caregiver, a second made-up caregiver, works evenings two
+ * days on and one off. Evening caregiver's first evening was given to Caregiver as a one-off change, so its tasks moved with it, and the evening caregiver
  * can't work a later evening, which leaves exactly one gap in the next four weeks.
  */
 export function loadShiftPatternsDemo(s: State) {
@@ -610,24 +610,24 @@ export function loadShiftPatternsDemo(s: State) {
   removeShifts(s, (x) => demoPatterns.has(x.patternId));
   r.unavailable = r.unavailable.filter((u) => u.by !== DEMO_CAREGIVER);
   if (!s.members.some((m) => m.id === DEMO_CAREGIVER)) {
-    s.members.push({ id: DEMO_CAREGIVER, name: "Leo Park", short: "Leo", role: "pro", relation: "Home care aide", phone: "+1 (415) 555-0163", color: "#BF5AF2", status: "active", demo: true });
+    s.members.push({ id: DEMO_CAREGIVER, name: "Evening caregiver", short: "Evening caregiver", role: "pro", relation: "Home care aide", phone: "+1 (415) 555-0163", color: "#BF5AF2", status: "active", demo: true });
   } else {
-    const leo = s.members.find((m) => m.id === DEMO_CAREGIVER)!;
-    leo.status = "active";
+    const evening = s.members.find((m) => m.id === DEMO_CAREGIVER)!;
+    evening.status = "active";
   }
   const today = todayOf(s);
   const tomorrow = plusDays(today, 1);
   const now = clock(s).toISOString();
-  const ana: RotaPattern = { id: uid("rp"), rule: "weekly", days: [1, 2, 3, 4, 5], on: 0, off: 0, anchor: tomorrow, from: tomorrow, start: "08:00", end: "12:00", type: "morning", caregiverId: CAREGIVER, by: GUARDIAN, at: now, demo: true };
-  const leo: RotaPattern = { id: uid("rp"), rule: "onoff", days: [], on: 2, off: 1, anchor: tomorrow, from: tomorrow, start: "17:00", end: "20:00", type: "evening", caregiverId: DEMO_CAREGIVER, by: GUARDIAN, at: now, demo: true };
-  r.patterns.push(ana, leo);
+  const caregiver: RotaPattern = { id: uid("rp"), rule: "weekly", days: [1, 2, 3, 4, 5], on: 0, off: 0, anchor: tomorrow, from: tomorrow, start: "08:00", end: "12:00", type: "morning", caregiverId: CAREGIVER, by: GUARDIAN, at: now, demo: true };
+  const evening: RotaPattern = { id: uid("rp"), rule: "onoff", days: [], on: 2, off: 1, anchor: tomorrow, from: tomorrow, start: "17:00", end: "20:00", type: "evening", caregiverId: DEMO_CAREGIVER, by: GUARDIAN, at: now, demo: true };
+  r.patterns.push(caregiver, evening);
   topUp(s);
-  const evenings = r.shifts.filter((x) => x.patternId === leo.id).sort((a, b) => a.date.localeCompare(b.date));
-  // One-off change: Leo's first evening goes to Ana, and its tasks go with it.
+  const evenings = r.shifts.filter((x) => x.patternId === evening.id).sort((a, b) => a.date.localeCompare(b.date));
+  // One-off change: Evening caregiver's first evening goes to Caregiver, and its tasks go with it.
   const first = evenings[0];
   reassign(s, first, CAREGIVER, GUARDIAN);
   first.changed = true; first.changedBy = GUARDIAN; first.changedAt = now;
-  // One gap: Leo can't work his third evening (within the next 14 days).
+  // One gap: The evening caregiver can't work his third evening (within the next 14 days).
   const gap = evenings[2];
   r.unavailable.push({ id: uid("un"), by: DEMO_CAREGIVER, date: gap.date, reason: "Family event", at: now });
   reassign(s, gap, null, DEMO_CAREGIVER);
@@ -640,5 +640,5 @@ export function loadShiftPatternsDemo(s: State) {
 /** CC-271 criterion 1: in the demo scenario every person carries the label. */
 export const personTag = (s: State, m?: Member) => (m && (m.demo || s.demoScenario === "shift-patterns") ? DEMO_LABEL : undefined);
 
-/** For Sarah's away mode and the weekly schedule: is anyone uncovered on a rota shift today? */
+/** For Guardian's away mode and the weekly schedule: is anyone uncovered on a rota shift today? */
 export const rotaGapsSoon = (s: State) => coverage(s, SOON_DAYS).reduce((n, d) => n + d.gaps, 0);

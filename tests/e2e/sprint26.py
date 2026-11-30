@@ -4,11 +4,11 @@ Runs against the production build, like e2e.py:
     npm run build && npx vite preview --port 4173 &
     python tests/e2e/sprint26.py
 
-Everyone here is a fictional demo profile. Maggie marks a missed Lisinopril dose, gets a large Undo for 10 minutes,
-undoes it, and Sarah gets one short note with no medicine name. After 10 minutes Undo is gone and Sarah uses
-"Correct this"; the first entry stays in the history. James sees who recorded each dose and gets no "Correct this".
-Maggie and James mark the same dose from two tabs at once: one record is kept, Maggie's, and James sees who got
-there first. Sarah stops Metformin: it moves to the Stopped list with the date and her name, it's off Maggie's
+Everyone here is a fictional demo profile. Elder marks a missed Lisinopril dose, gets a large Undo for 10 minutes,
+undoes it, and Guardian gets one short note with no medicine name. After 10 minutes Undo is gone and Guardian uses
+"Correct this"; the first entry stays in the history. Family member sees who recorded each dose and gets no "Correct this".
+Elder and Family member mark the same dose from two tabs at once: one record is kept, Elder's, and Family member sees who got
+there first. Guardian stops Metformin: it moves to the Stopped list with the date and her name, it's off Elder's
 screens, adding a medicine with its name asks "Add it again?", and Restart brings it back. The Safer Doses demo
 scenario labels everything "Dummy profile (demo)" and History shows the blocked duplicate, the undo and the
 stopped medicine. Each screen gets an axe pass.
@@ -128,9 +128,9 @@ with sync_playwright() as p:
         expect(note).to_be_visible()
         expect(note).not_to_contain_text("Lisinopril")
         go("/app/guardian/feed")
-        expect(pg.get_by_text(re.compile(r"Lisinopril .*Maggie undid a \"taken\" mark made by mistake"))).to_be_visible()
+        expect(pg.get_by_text(re.compile(r"Lisinopril .*Elder undid a \"taken\" mark made by mistake"))).to_be_visible()
 
-    step("CC-244 Maggie undoes a mistaken mark; Sarah gets one short note with no medicine name", undo_mark)
+    step("CC-244 Elder undoes a mistaken mark; Guardian gets one short note with no medicine name", undo_mark)
 
     def undo_window():
         signin("elder")
@@ -151,8 +151,8 @@ with sync_playwright() as p:
         signin("guardian")
         go("/app/guardian/meds")
         row = lis_row()
-        expect(row).to_contain_text(re.compile(rf"Taken at {TIME} by Maggie"))
-        expect(row.get_by_role("button", name=re.compile("^Undo"))).to_have_count(0)  # Sarah didn't mark it
+        expect(row).to_contain_text(re.compile(rf"Taken at {TIME} by Elder"))
+        expect(row.get_by_role("button", name=re.compile("^Undo"))).to_have_count(0)  # Guardian didn't mark it
         axe("Medicines with today's doses")
         row.get_by_role("button", name=re.compile(r"^Correct this: Lisinopril")).click()
         dlg = pg.get_by_role("dialog", name=re.compile(r"^Correct Lisinopril"))
@@ -161,23 +161,23 @@ with sync_playwright() as p:
         dlg.get_by_label("Note (optional)").fill("She was asleep")
         axe("The Correct this sheet")
         dlg.get_by_role("button", name="Save correction").click()
-        expect(row).to_contain_text(re.compile(rf"Declined at {TIME} by Maggie — “She was asleep” · corrected by Sarah"))
+        expect(row).to_contain_text(re.compile(rf"Declined at {TIME} by Elder — “She was asleep” · corrected by Guardian"))
         go("/app/guardian/feed")
-        expect(pg.get_by_text(re.compile(r"Sarah corrected Maggie's entry from taken to declined"))).to_be_visible()
+        expect(pg.get_by_text(re.compile(r"Guardian corrected Elder's entry from taken to declined"))).to_be_visible()
 
-    step("CC-243 Sarah uses 'Correct this'; the first entry stays in history", correct_this)
+    step("CC-243 Guardian uses 'Correct this'; the first entry stays in history", correct_this)
 
-    def james_view():
+    def family_view():
         signin("family")
         go("/app/family/doses")
         expect(pg.get_by_role("heading", name="Today's doses", exact=True).first).to_be_visible()
         row = lis_row()
-        expect(row).to_contain_text(re.compile(rf"Declined at {TIME} by Maggie"))
+        expect(row).to_contain_text(re.compile(rf"Declined at {TIME} by Elder"))
         expect(row.get_by_role("button")).to_have_count(0)  # no Taken, no Correct this
-        axe("James's Today's doses")
+        axe("Family member's Today's doses")
         pg.screenshot(path=f"{OUT}/s26-family-doses.png", full_page=True)
 
-    step("CC-243 James sees who recorded the dose and isn't offered 'Correct this'", james_view)
+    step("CC-243 Family member sees who recorded the dose and isn't offered 'Correct this'", family_view)
 
     def two_tabs():
         signin("guardian")
@@ -186,7 +186,7 @@ with sync_playwright() as p:
         go("/app/elder/next")
         expect(pg.get_by_role("heading", name="Lisinopril")).to_be_visible()
         q = ctx.new_page(); watch(q)
-        # James's tab runs a minute behind on purpose: Maggie's tap is the first one.
+        # Family member's tab runs a minute behind on purpose: Elder's tap is the first one.
         q.clock.set_system_time(datetime.datetime.fromtimestamp(pg.evaluate("Date.now()") / 1000 + 60, tz=PT))
         signin("family", q)
         go("/app/family/doses", q)
@@ -197,20 +197,20 @@ with sync_playwright() as p:
         try:
             taken.click(timeout=1500)
         except Exception:
-            raced = False  # Maggie's mark reached James's tab first, so his button was already gone
+            raced = False  # Elder's mark reached Family member's tab first, so his button was already gone
         row = lis_row(q)
-        expect(row).to_contain_text(re.compile(rf"Taken at {TIME} by Maggie"), timeout=5000)
+        expect(row).to_contain_text(re.compile(rf"Taken at {TIME} by Elder"), timeout=5000)
         expect(row.get_by_role("button", name=re.compile(r"^Taken: Lisinopril"))).to_have_count(0)
         if raced:
-            expect(row).to_contain_text(re.compile(rf"Your tap at {TIME} wasn't saved: Maggie recorded it first\."), timeout=5000)
-        print(f"      (two tabs: {'James tapped before he saw Maggie' if raced else 'James saw Maggie first'})")
-        # One record on both tabs, and it's Maggie's: her Undo is still there.
+            expect(row).to_contain_text(re.compile(rf"Your tap at {TIME} wasn't saved: Elder recorded it first\."), timeout=5000)
+        print(f"      (two tabs: {'Family member tapped before he saw Elder' if raced else 'Family member saw Elder first'})")
+        # One record on both tabs, and it's Elder's: her Undo is still there.
         pg.wait_for_url("**/app/elder", timeout=5000)
         expect(pg.get_by_role("region", name="Undo your last dose")).to_contain_text("You marked Lisinopril as taken.", timeout=5000)
-        expect(lis_row(q)).to_contain_text(re.compile(rf"Taken at {TIME} by Maggie"))
+        expect(lis_row(q)).to_contain_text(re.compile(rf"Taken at {TIME} by Elder"))
         q.close()
 
-    step("CC-243 Maggie and James mark the same dose from two tabs: one record, James sees who was first", two_tabs)
+    step("CC-243 Elder and Family member mark the same dose from two tabs: one record, Family member sees who was first", two_tabs)
 
     # ---------------- CC-246 ----------------
 
@@ -224,7 +224,7 @@ with sync_playwright() as p:
         dlg.get_by_role("button", name="Stop Metformin").click()
         stopped = pg.get_by_role("region", name="Stopped medicines")
         expect(stopped).to_contain_text("Metformin 500 mg")
-        expect(stopped).to_contain_text("Stopped on Dec 29 by Sarah · Doctor stopped it")
+        expect(stopped).to_contain_text("Stopped on Dec 29 by Guardian · Doctor stopped it")
         expect(stopped).to_contain_text("No reminders.")
         expect(pg.locator("article").filter(has=pg.get_by_role("heading", name="Metformin 500 mg"))).to_have_count(0)
         axe("Medicines with a Stopped list")
@@ -234,10 +234,10 @@ with sync_playwright() as p:
         pg.get_by_label("Strength").fill("500 mg")
         pg.get_by_role("button", name="Add to schedule").click()
         again = pg.get_by_role("dialog", name="Add it again?")
-        expect(again).to_contain_text("This was stopped on Dec 29 by Sarah. Add it again?")
+        expect(again).to_contain_text("This was stopped on Dec 29 by Guardian. Add it again?")
         again.get_by_role("button", name="Don't add").click()
         expect(stopped.get_by_text("Metformin 500 mg")).to_have_count(1)
-        # Off Maggie's screens.
+        # Off Elder's screens.
         signin("elder")
         go("/app/elder/next")
         expect(pg.get_by_text("Metformin")).to_have_count(0)
@@ -251,7 +251,7 @@ with sync_playwright() as p:
         go("/app/guardian/feed")
         expect(pg.get_by_text("Approved: Restarted Metformin").first).to_be_visible()
 
-    step("CC-246 Sarah stops Metformin: Stopped list, 'Add it again?', off Maggie's screens, Restart", stopped_list)
+    step("CC-246 Guardian stops Metformin: Stopped list, 'Add it again?', off Elder's screens, Restart", stopped_list)
 
     # ---------------- CC-248 ----------------
 
@@ -261,7 +261,7 @@ with sync_playwright() as p:
         expect(pg.get_by_role("note").filter(has_text="Dummy profile (demo)").first).to_be_visible()
         go("/app/guardian/feed")
         expect(pg.get_by_role("note").filter(has_text="Dummy profile (demo)").first).to_be_visible()
-        for text in [r"tried to mark it again\. Not saved, because \w+ already recorded it", r"Maggie undid a \"taken\" mark", r"Ibuprofen stopped"]:
+        for text in [r"tried to mark it again\. Not saved, because \w+ already recorded it", r"Elder undid a \"taken\" mark", r"Ibuprofen stopped"]:
             expect(pg.get_by_text(re.compile(text + r".*Dummy profile \(demo\)"))).to_be_visible()
         axe("History with the Safer Doses scenario")
         pg.screenshot(path=f"{OUT}/s26-scenario-history.png", full_page=True)

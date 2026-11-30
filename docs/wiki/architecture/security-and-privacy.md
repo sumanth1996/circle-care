@@ -35,7 +35,7 @@ This page explains the security and privacy controls that are **real code in the
 4. Documents are encrypted the same way in IndexedDB `circle-care-files`.
 5. If Web Crypto or IndexedDB is unavailable, the prototype falls back to plain `localStorage` (demo convenience only).
 
-The e2e test *CC-26 data at rest in the browser is encrypted* checks that the stored value starts with `enc:v1:` and does not contain "Maggie".
+The e2e test *CC-26 data at rest in the browser is encrypted* checks that the stored value starts with `enc:v1:` and does not contain "Elder".
 
 !!! info "Threat-model note"
     Browser-side encryption protects data from casual inspection of storage, backups and other origins. It does **not** protect against malicious code running in the page itself, which is why the CSP and a minimal dependency footprint matter.
@@ -99,7 +99,7 @@ R read · W write · P propose · A approve · I invite · X revoke · E export 
 | `sos` | R W | R S | R S | R S | R S |
 | `data` | E D | E D | — | — | — |
 
-\* only while Maggie shares readings. The full table with explanations and open design questions is the [Permission matrix](../../security/permission-matrix.md) (it predates the `handoffs`, `vitals` and `appointments` rows above, which are taken from the current code).
+\* only while Elder shares readings. The full table with explanations and open design questions is the [Permission matrix](../../security/permission-matrix.md) (it predates the `handoffs`, `vitals` and `appointments` rows above, which are taken from the current code).
 
 ## Content Security Policy
 
@@ -119,7 +119,7 @@ plus `<meta name="referrer" content="no-referrer">`. A `<meta>` CSP cannot set `
 ## Privacy shield and session lock
 
 - **Privacy shield** (`PrivacyShield` in `Extras.tsx`): when the page becomes hidden (`visibilitychange`, `pagehide`), a blank cover with the logo replaces the screen so the app-switcher snapshot shows no health data.
-- **Session lock** (`AppShell`): after `sessionLockMin` minutes without pointer, key, scroll or touch activity (default 15 for caregiver and guardian; elder off by default, 5 or 15 by choice) a lock screen covers the app: *"We lock the app after 15 minutes without activity so others can't see Maggie's information."*
+- **Session lock** (`AppShell`): after `sessionLockMin` minutes without pointer, key, scroll or touch activity (default 15 for caregiver and guardian; elder off by default, 5 or 15 by choice) a lock screen covers the app: *"We lock the app after 15 minutes without activity so others can't see Elder's information."*
 
 ## Export encryption
 

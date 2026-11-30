@@ -3,14 +3,14 @@ import { chain } from "./audit";
 import { ymd, hm, toMin, minutesOfDay, addDays, uid, at as atTime } from "../lib/time";
 import { emptyRota } from "./rota";
 
-export const STATE_VERSION = 21;
+export const STATE_VERSION = 22;
 
 // Fictional people. No real health information is used anywhere in Circle Care's demo.
-export const ELDER = "m-maggie";
-export const GUARDIAN = "m-sarah";
-export const CAREGIVER = "m-ana";
-export const FAMILY = "m-james";
-export const RESPITE = "m-ruth";
+export const ELDER = "m-elder";
+export const GUARDIAN = "m-guardian";
+export const CAREGIVER = "m-caregiver";
+export const FAMILY = "m-family";
+export const RESPITE = "m-respite";
 
 export function seed(now = new Date()): State {
   const today = ymd(now);
@@ -23,28 +23,28 @@ export function seed(now = new Date()): State {
   const meds: State["meds"] = [
     {
       id: "med-lisinopril", name: "Lisinopril", strength: "10 mg", dose: "1 tablet", times: ["08:00"],
-      instructions: "Take with a full glass of water.", prescriber: "Dr. Hannah Brooks", purpose: "Blood pressure",
+      instructions: "Take with a full glass of water.", prescriber: "Primary care doctor", purpose: "Blood pressure",
       critical: true, paused: false, pill: { color: "#F7C6A3", shape: "round" },
       supply: { count: 12, countedAt: counted, perDose: 1, pharmacy: "Fog City Pharmacy" },
       history: [{ at: iso(ymd(addDays(now, -40)), "10:12"), by: GUARDIAN, change: "Added to schedule" }],
     },
     {
       id: "med-metformin", name: "Metformin", strength: "500 mg", dose: "1 tablet", times: ["08:00", "18:00"],
-      instructions: "Take with food.", prescriber: "Dr. Hannah Brooks", purpose: "Blood sugar",
+      instructions: "Take with food.", prescriber: "Primary care doctor", purpose: "Blood sugar",
       critical: false, paused: false, pill: { color: "#FFFFFF", shape: "oval" },
       supply: { count: 50, countedAt: counted, perDose: 1, pharmacy: "Fog City Pharmacy" },
       history: [{ at: iso(ymd(addDays(now, -40)), "10:14"), by: GUARDIAN, change: "Added to schedule" }],
     },
     {
       id: "med-vitd", name: "Vitamin D3", strength: "1,000 IU", dose: "1 softgel", times: ["12:30"],
-      instructions: "Take with lunch.", prescriber: "Dr. Hannah Brooks", purpose: "Bone health",
+      instructions: "Take with lunch.", prescriber: "Primary care doctor", purpose: "Bone health",
       critical: false, paused: false, pill: { color: "#FFD966", shape: "capsule" },
       supply: { count: 57, countedAt: counted, perDose: 1, pharmacy: "Fog City Pharmacy" },
-      history: [{ at: iso(ymd(addDays(now, -3)), "16:05"), by: GUARDIAN, change: "Added to schedule (approved request from Ana)" }],
+      history: [{ at: iso(ymd(addDays(now, -3)), "16:05"), by: GUARDIAN, change: "Added to schedule (approved request from Caregiver)" }],
     },
     {
       id: "med-atorvastatin", name: "Atorvastatin", strength: "20 mg", dose: "1 tablet", times: ["21:00"],
-      instructions: "Take at bedtime.", prescriber: "Dr. Hannah Brooks", purpose: "Cholesterol",
+      instructions: "Take at bedtime.", prescriber: "Primary care doctor", purpose: "Cholesterol",
       critical: false, paused: false, pill: { color: "#D9E7FF", shape: "oval" },
       supply: { count: 6, countedAt: counted, perDose: 1, pharmacy: "Fog City Pharmacy" },
       history: [{ at: iso(ymd(addDays(now, -40)), "10:15"), by: GUARDIAN, change: "Added to schedule" }],
@@ -83,7 +83,7 @@ export function seed(now = new Date()): State {
   }
   if (nowMin > toMin("08:40")) checkins.push({ date: today, at: iso(today, "08:40"), mood: "😊" });
 
-  // CC-142: a week of Maggie's optional feeling, water and meal check-ins. Four days ago she logged no feeling.
+  // CC-142: a week of Elder's optional feeling, water and meal check-ins. Four days ago she logged no feeling.
   const feelings: Feeling[] = ["good", "great", "calm", "good", "okay", "uneasy", "good", "calm"];
   const dailyLogs: DailyLog[] = [];
   for (let d = 7; d >= 1; d--) {
@@ -97,10 +97,10 @@ export function seed(now = new Date()): State {
     dailyLogs.push({ date: today, feeling: "good", feelingAt: iso(today, "08:45"), water: Math.min(5, Math.max(1, Math.floor((nowMin - 480) / 110))), meals, updatedAt: iso(today, hm(now)) });
   }
 
-  // CC-164: the family chat. Ana (paid caregiver) isn't in it until Maggie or Sarah adds her.
+  // CC-164: the family chat. Caregiver (paid caregiver) isn't in it until Elder or Guardian adds her.
   const chatMessages: ChatMessage[] = [
     { id: "msg-1", by: FAMILY, at: iso(ymd(addDays(now, -2)), "18:10"), text: "Found the photos from Ocean Beach on Sunday. Adding them to the family album tonight." },
-    { id: "msg-2", by: ELDER, at: iso(ymd(addDays(now, -2)), "18:32"), text: "Thank you James. The one with the kite is my favorite.", via: "voice" },
+    { id: "msg-2", by: ELDER, at: iso(ymd(addDays(now, -2)), "18:32"), text: "Thank you Family member. The one with the kite is my favorite.", via: "voice" },
     { id: "msg-3", by: GUARDIAN, at: iso(ymd(addDays(now, -1)), "12:05"), text: "I'm bringing dinner on Saturday. Mom, would you like the noodle soup from Clement Street?" },
     { id: "msg-4", by: ELDER, at: iso(ymd(addDays(now, -1)), "12:40"), text: "Yes please. And the sesame bread.", via: "voice" },
     { id: "msg-5", by: FAMILY, at: iso(today, "07:45"), text: "The Giants have a day game at Oracle Park next Sunday. Grandma, want to come with me?" },
@@ -112,7 +112,7 @@ export function seed(now = new Date()): State {
     { id: "t-walk", title: "Morning walk, 15 minutes", icon: "footprints", time: "10:30", recurrence: "daily", assignee: "caregiver" },
     { id: "t-lunch", title: "Lunch", icon: "utensils", time: "12:30", recurrence: "daily", assignee: "caregiver" },
     { id: "t-water", title: "Drink a glass of water", icon: "glass-water", time: "15:00", recurrence: "daily", assignee: "elder" },
-    { id: "t-call", title: "Evening call with Sarah", icon: "phone", time: "19:00", recurrence: "daily", assignee: "elder" },
+    { id: "t-call", title: "Evening call with Guardian", icon: "phone", time: "19:00", recurrence: "daily", assignee: "elder" },
   ];
   const taskLogs: TaskLog[] = [];
   for (let d = 6; d >= 0; d--) {
@@ -125,8 +125,8 @@ export function seed(now = new Date()): State {
   }
 
   const shifts: State["shifts"] = [
-    { id: "s-ana", caregiverId: CAREGIVER, days: [1, 2, 3, 4, 5, 6], start: "08:00", end: "14:00", accepted: true },
-    { id: "s-james", caregiverId: FAMILY, days: [0], start: "10:00", end: "16:00", accepted: true },
+    { id: "s-caregiver", caregiverId: CAREGIVER, days: [1, 2, 3, 4, 5, 6], start: "08:00", end: "14:00", accepted: true },
+    { id: "s-family", caregiverId: FAMILY, days: [0], start: "10:00", end: "16:00", accepted: true },
     { id: "s-evening", caregiverId: null, days: [1, 3, 5], start: "17:00", end: "20:00", accepted: false },
   ];
 
@@ -143,7 +143,7 @@ export function seed(now = new Date()): State {
     handoffs.push({
       id: uid("ho"), visitId: id, by: shift.caregiverId, at: iso(ymd(date), shift.end.replace(/:00$/, ":04")),
       mood: "Cheerful", meals: "Ate most of breakfast and lunch", concerns: d === 1 ? "Slightly stiff knee after the walk; kept it short." : "None",
-      notes: d === 1 ? "Maggie asked about Sunday's family lunch. Reminder card left on the fridge." : "Good day overall.",
+      notes: d === 1 ? "Elder asked about Sunday's family lunch. Reminder card left on the fridge." : "Good day overall.",
       summary: "All doses given. All tasks done.",
       acknowledgedBy: d === 1 ? undefined : shift.caregiverId, acknowledgedAt: d === 1 ? undefined : iso(ymd(addDays(date, 1)), "08:03"),
     });
@@ -172,11 +172,11 @@ export function seed(now = new Date()): State {
     clockOffsetMin: 0,
     elderId: ELDER,
     members: [
-      { id: ELDER, name: "Margaret Lee", short: "Maggie", role: "elder", relation: "You", phone: "+1 (415) 555-0141", color: "#FF9F0A", photo: "elder", status: "active" },
-      { id: GUARDIAN, name: "Sarah Lee", short: "Sarah", role: "guardian", relation: "Daughter · Healthcare power of attorney", phone: "+1 (415) 555-0177", color: "#5E5CE6", photo: "family", status: "active", verification: "verified", favorite: true },
-      { id: CAREGIVER, name: "Ana Rivera", short: "Ana", role: "pro", relation: "Home care aide", phone: "+1 (415) 555-0102", color: "#30B0C7", status: "active", favorite: true },
-      { id: FAMILY, name: "James Lee", short: "James", role: "family", relation: "Grandson", phone: "+1 (415) 555-0119", color: "#34C759", status: "active", favorite: true },
-      { id: RESPITE, name: "Ruth Okafor", short: "Ruth", role: "pro", relation: "Respite caregiver", phone: "+1 (415) 555-0188", color: "#FF6482", status: "pending", expiresOn: ymd(addDays(now, 14)), invitedAt: iso(ymd(addDays(now, -1)), "17:30") },
+      { id: ELDER, name: "Elder", short: "Elder", role: "elder", relation: "You", phone: "+1 (415) 555-0141", color: "#FF9F0A", photo: "elder", status: "active" },
+      { id: GUARDIAN, name: "Legal guardian", short: "Guardian", role: "guardian", relation: "Daughter · Healthcare power of attorney", phone: "+1 (415) 555-0177", color: "#5E5CE6", photo: "family", status: "active", verification: "verified", favorite: true },
+      { id: CAREGIVER, name: "Caregiver", short: "Caregiver", role: "pro", relation: "Home care aide", phone: "+1 (415) 555-0102", color: "#30B0C7", status: "active", favorite: true },
+      { id: FAMILY, name: "Family member", short: "Family member", role: "family", relation: "Grandson", phone: "+1 (415) 555-0119", color: "#34C759", status: "active", favorite: true },
+      { id: RESPITE, name: "Respite caregiver", short: "Respite caregiver", role: "pro", relation: "Time-limited cover", phone: "+1 (415) 555-0188", color: "#FF6482", status: "pending", expiresOn: ymd(addDays(now, 14)), invitedAt: iso(ymd(addDays(now, -1)), "17:30") },
     ],
     meds,
     doses,
@@ -189,7 +189,7 @@ export function seed(now = new Date()): State {
     visits,
     handoffs,
     sos: [
-      { id: "sos-past", startedAt: iso(ymd(addDays(now, -6)), "16:20"), status: "resolved", step: 0, responderId: GUARDIAN, acknowledgedAt: iso(ymd(addDays(now, -6)), "16:21"), resolvedAt: iso(ymd(addDays(now, -6)), "16:40"), outcome: "Maggie felt dizzy after standing up. Sarah came over; she was fine after resting.", via: "app" },
+      { id: "sos-past", startedAt: iso(ymd(addDays(now, -6)), "16:20"), status: "resolved", step: 0, responderId: GUARDIAN, acknowledgedAt: iso(ymd(addDays(now, -6)), "16:21"), resolvedAt: iso(ymd(addDays(now, -6)), "16:40"), outcome: "Elder felt dizzy after standing up. Guardian came over; she was fine after resting.", via: "app" },
     ],
     checkins,
     dailyLogs,
@@ -197,13 +197,13 @@ export function seed(now = new Date()): State {
     approvals: [
       {
         id: "ap-metformin", kind: "med-change", title: "Move evening Metformin to 6:30 PM",
-        detail: "Maggie has been eating dinner closer to 6:30. Metformin should be taken with food.",
+        detail: "Elder has been eating dinner closer to 6:30. Metformin should be taken with food.",
         requestedBy: CAREGIVER, at: iso(today, "08:20"), status: "pending",
         payload: { medId: "med-metformin", from: "18:00", to: "18:30" },
       },
       {
-        id: "ap-ruth", kind: "member", title: "Add Ruth Okafor as respite caregiver for 2 weeks",
-        detail: "Covers Ana's vacation. Access ends automatically after 14 days.",
+        id: "ap-respite", kind: "member", title: "Add Respite caregiver for 2 weeks",
+        detail: "Covers Caregiver's vacation. Access ends automatically after 14 days.",
         requestedBy: FAMILY, at: iso(ymd(addDays(now, -1)), "17:30"), status: "pending",
         payload: { memberId: RESPITE },
       },
@@ -211,12 +211,12 @@ export function seed(now = new Date()): State {
         id: "ap-vitd", kind: "med-change", title: "Add Vitamin D3 with lunch",
         detail: "Recommended at the last check-up.", requestedBy: CAREGIVER,
         at: iso(ymd(addDays(now, -3)), "11:00"), status: "approved", decidedAt: iso(ymd(addDays(now, -3)), "16:05"),
-        note: "Approved after talking with Dr. Brooks.", elderSeen: false,
+        note: "Approved after talking with Primary care doctor.", elderSeen: false,
       },
     ],
     notes: [
       { id: uid("n"), by: GUARDIAN, at: iso(ymd(addDays(now, -2)), "19:40"), text: "Mom's eye appointment is moved to next Thursday at 10 AM. I'll drive her.", visibility: "everyone" },
-      { id: uid("n"), by: CAREGIVER, at: iso(ymd(addDays(now, -1)), "13:50"), text: "We tried the new walking route around Stow Lake in Golden Gate Park. Maggie loved the ducks!", visibility: "everyone" },
+      { id: uid("n"), by: CAREGIVER, at: iso(ymd(addDays(now, -1)), "13:50"), text: "We tried the new walking route around Stow Lake in Golden Gate Park. Elder loved the ducks!", visibility: "everyone" },
     ],
     docs: [
       { id: uid("d"), name: "Care plan — spring update.pdf", kind: "Care plan", by: GUARDIAN, at: iso(ymd(addDays(now, -30)), "11:00"), size: "212 KB" },
@@ -230,17 +230,17 @@ export function seed(now = new Date()): State {
     aboutMe: aboutMeSeed(now),
     aways: [],
     rota: emptyRota(),
-    // Sprint 22: one note from Sarah that is always on Maggie's home. Already read aloud once.
+    // Sprint 22: one note from Guardian that is always on Elder's home. Already read aloud once.
     quietDays: [],
     memoryAids: [{ id: "aid-keys", text: "Your keys are in the blue bowl by the door.", kind: "always", by: GUARDIAN, at: iso(ymd(addDays(now, -3)), "18:05"), spokenAt: iso(ymd(addDays(now, -3)), "18:30") }],
     scams: [],
     scamTips: { done: [], notNow: 0 },
     filesToDelete: [],
-    health: { heightCm: 163, birthYear: 1946, device: "Maggie's watch", overrides: [] },
+    health: { heightCm: 163, birthYear: 1946, device: "Elder's watch", overrides: [] },
     audit,
     alerts: [
-      { id: uid("al"), at: iso(ymd(addDays(now, -1)), "17:30"), to: ["guardian"], title: "You have a new request in Circle Care", detail: "James asked to add Ruth Okafor as a respite caregiver for 2 weeks.", severity: "info", read: [], link: "/app/guardian/approvals" },
-      { id: uid("al"), at: iso(today, "08:20"), to: ["guardian"], title: "You have a new request in Circle Care", detail: "Ana asked to move evening Metformin to 6:30 PM.", severity: "info", read: [], link: "/app/guardian/approvals" },
+      { id: uid("al"), at: iso(ymd(addDays(now, -1)), "17:30"), to: ["guardian"], title: "You have a new request in Circle Care", detail: "Family member asked to add Respite caregiver as a respite caregiver for 2 weeks.", severity: "info", read: [], link: "/app/guardian/approvals" },
+      { id: uid("al"), at: iso(today, "08:20"), to: ["guardian"], title: "You have a new request in Circle Care", detail: "Caregiver asked to move evening Metformin to 6:30 PM.", severity: "info", read: [], link: "/app/guardian/approvals" },
     ],
     reminders: [],
     settings: {
@@ -252,7 +252,7 @@ export function seed(now = new Date()): State {
       reminderRepeats: 3,
       channels: { push: true, sms: true, email: false },
       criticalBypass: true,
-      textSize: "xxl", // CC-238: largest text by default; Maggie can make it smaller under Text size.
+      textSize: "xxl", // CC-238: largest text by default; Elder can make it smaller under Text size.
       highContrast: false,
       readAloud: true,
       sharingPaused: false,
@@ -272,7 +272,7 @@ export function seed(now = new Date()): State {
       emergencyCard: {
         allergies: "Penicillin",
         conditions: "High blood pressure, type 2 diabetes",
-        directives: "Healthcare power of attorney: Sarah Lee",
+        directives: "Healthcare power of attorney: Legal guardian",
         bloodType: "O+",
         approvedByElder: true,
         approvedAt: iso(ymd(addDays(now, -20)), "11:00"),
@@ -294,23 +294,23 @@ function appointmentsSeed(now: Date): State["appointments"] {
   });
   return [
     a(-12, "16:00", "refill", "Pick up Atorvastatin refill", "Fog City Pharmacy", "1840 Irving St, San Francisco, CA", ["med-atorvastatin"], { escortId: FAMILY }),
-    a(-6, "10:30", "doctor", "Blood pressure check", "Dr. Hannah Brooks", "Golden Gate Family Medicine, 2100 Webster St, San Francisco, CA", ["med-lisinopril"], { escortId: GUARDIAN }),
+    a(-6, "10:30", "doctor", "Blood pressure check", "Primary care doctor", "Golden Gate Family Medicine, 2100 Webster St, San Francisco, CA", ["med-lisinopril"], { escortId: GUARDIAN }),
     a(-3, "09:00", "review", "Pharmacist medication review", "Fog City Pharmacy", "Phone call", ["med-lisinopril", "med-metformin", "med-vitd", "med-atorvastatin"]),
     a(0, "16:30", "refill", "Pick up Metformin refill", "Fog City Pharmacy", "1840 Irving St, San Francisco, CA", ["med-metformin"], { escortId: CAREGIVER }),
     a(2, "08:15", "lab", "A1c and kidney blood test", "Bay Area Lab", "Suite 210, 3801 Sacramento St, San Francisco, CA", ["med-metformin", "med-lisinopril"], { prep: "No food after midnight. Take morning medicines after the test.", escortId: CAREGIVER }),
-    a(2, "11:00", "doctor", "Diabetes follow-up", "Dr. Hannah Brooks", "Golden Gate Family Medicine, 2100 Webster St, San Francisco, CA", ["med-metformin"], { escortId: CAREGIVER, prep: "Bring the glucose log." }),
-    a(toThu, "10:00", "doctor", "Eye exam (diabetes screening)", "Dr. Omar Patel", "Presidio Eye Care, 3700 California St, San Francisco, CA", ["med-metformin"], { escortId: GUARDIAN, prep: "Pupils will be dilated — bring sunglasses." }),
+    a(2, "11:00", "doctor", "Diabetes follow-up", "Primary care doctor", "Golden Gate Family Medicine, 2100 Webster St, San Francisco, CA", ["med-metformin"], { escortId: CAREGIVER, prep: "Bring the glucose log." }),
+    a(toThu, "10:00", "doctor", "Eye exam (diabetes screening)", "Eye doctor", "Presidio Eye Care, 3700 California St, San Francisco, CA", ["med-metformin"], { escortId: GUARDIAN, prep: "Pupils will be dilated — bring sunglasses." }),
     a(9, "14:00", "refill", "Lisinopril 90-day refill", "Fog City Pharmacy", "Mail order", ["med-lisinopril"]),
     a(14, "09:30", "lab", "Cholesterol panel", "Bay Area Lab", "Suite 210, 3801 Sacramento St, San Francisco, CA", ["med-atorvastatin"], { prep: "Fasting for 10 hours." }),
     a(14, "13:00", "refill", "Vitamin D3 refill", "Fog City Pharmacy", "1840 Irving St, San Francisco, CA", ["med-vitd"], { escortId: FAMILY }),
-    a(16, "15:00", "doctor", "Cardiology follow-up", "Dr. Lena Ortiz", "Bay Heart Center, 1100 Van Ness Ave, San Francisco, CA", ["med-lisinopril", "med-atorvastatin"], { escortId: GUARDIAN, prep: "Bring the heart-rate report from the Health tab." }),
-    a(21, "10:00", "review", "Annual medication review", "Dr. Hannah Brooks", "Golden Gate Family Medicine, 2100 Webster St, San Francisco, CA", ["med-lisinopril", "med-metformin", "med-vitd", "med-atorvastatin"], { escortId: GUARDIAN }),
+    a(16, "15:00", "doctor", "Cardiology follow-up", "Heart doctor", "Bay Heart Center, 1100 Van Ness Ave, San Francisco, CA", ["med-lisinopril", "med-atorvastatin"], { escortId: GUARDIAN, prep: "Bring the heart-rate report from the Health tab." }),
+    a(21, "10:00", "review", "Annual medication review", "Primary care doctor", "Golden Gate Family Medicine, 2100 Webster St, San Francisco, CA", ["med-lisinopril", "med-metformin", "med-vitd", "med-atorvastatin"], { escortId: GUARDIAN }),
     a(28, "16:00", "refill", "Metformin refill", "Fog City Pharmacy", "1840 Irving St, San Francisco, CA", ["med-metformin"]),
     a(35, "08:30", "lab", "Kidney function test", "Bay Area Lab", "Suite 210, 3801 Sacramento St, San Francisco, CA", ["med-metformin"]),
   ];
 }
 
-/** CC-209, CC-210: two open requests and one James finished, all fictional. */
+/** CC-209, CC-210: two open requests and one Family member finished, all fictional. */
 function helpSeed(now: Date, appointments: State["appointments"]): State["help"] {
   const d = (n: number) => ymd(addDays(now, n));
   const iso = (date: string, time: string) => atTime(date, time).toISOString();
@@ -334,11 +334,11 @@ function helpSeed(now: Date, appointments: State["appointments"]): State["help"]
   ];
 }
 
-/** CC-219: Maggie has written two sections and Sarah one; "Things I don't want" is still empty. All fictional. */
+/** CC-219: Elder has written two sections and Guardian one; "Things I don't want" is still empty. All fictional. */
 function aboutMeSeed(now: Date): State["aboutMe"] {
   const iso = (n: number, time: string) => atTime(ymd(addDays(now, n)), time).toISOString();
   return {
-    sarahCanEdit: true,
+    guardianCanEdit: true,
     elderSeenAt: iso(-1, "18:00"),
     sections: [
       { key: "day", text: "I wake up around 7 and like my tea before anything else. I nap after lunch, and I like the radio on in the afternoon.", by: ELDER, at: iso(-5, "10:10"), sharedWith: [GUARDIAN, CAREGIVER] },
@@ -348,15 +348,15 @@ function aboutMeSeed(now: Date): State["aboutMe"] {
   };
 }
 
-/** CC-226 – CC-227: three calls Sarah logged, two with Maggie's (fictional) insurer, one with a next step. */
+/** CC-226 – CC-227: three calls Guardian logged, two with Elder's (fictional) insurer, one with a next step. */
 function callsSeed(now: Date, tasks: State["tasks"]): State["calls"] {
   const d = (n: number) => ymd(addDays(now, n));
   const iso = (n: number, time: string) => atTime(d(n), time).toISOString();
   const taskId = "t-call-lab-bill";
   tasks.push({ id: taskId, title: "Bayside Health Plan: Call back about the lab bill", icon: "phone", time: "10:00", recurrence: "once", date: d(12), assignee: GUARDIAN, callId: "call-3" });
   return [
-    { id: "call-1", org: "Bayside Health Plan", date: d(-9), contact: "Priya, member services", outcome: "Approved the test strips for another 90 days.", ref: "BHP44712209", by: GUARDIAN, at: iso(-9, "11:20") },
-    { id: "call-2", org: "Fog City Pharmacy", date: d(-4), contact: "Tom, pharmacist", outcome: "Lisinopril moves to mail order from next month.", by: GUARDIAN, at: iso(-4, "15:05") },
-    { id: "call-3", org: "Bayside Health Plan", date: d(-2), contact: "Marcus, claims", outcome: "They will review the lab bill again. Call back if no letter comes.", ref: "CLM88120773", nextStep: { text: "Call back about the lab bill", owner: GUARDIAN, date: d(12), taskId }, by: GUARDIAN, at: iso(-2, "09:40") },
+    { id: "call-1", org: "Bayside Health Plan", date: d(-9), contact: "Member services", outcome: "Approved the test strips for another 90 days.", ref: "BHP44712209", by: GUARDIAN, at: iso(-9, "11:20") },
+    { id: "call-2", org: "Fog City Pharmacy", date: d(-4), contact: "Pharmacist", outcome: "Lisinopril moves to mail order from next month.", by: GUARDIAN, at: iso(-4, "15:05") },
+    { id: "call-3", org: "Bayside Health Plan", date: d(-2), contact: "Claims", outcome: "They will review the lab bill again. Call back if no letter comes.", ref: "CLM88120773", nextStep: { text: "Call back about the lab bill", owner: GUARDIAN, date: d(12), taskId }, by: GUARDIAN, at: iso(-2, "09:40") },
   ];
 }

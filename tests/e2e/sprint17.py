@@ -64,7 +64,7 @@ with sync_playwright() as p:
         sel = pg.get_by_label("Visit", exact=True)
         sel.select_option(sel.locator("option", has_text=title).first.get_attribute("value"))
 
-    def maggie_asks():
+    def elder_asks():
         signin("elder")
         pg.get_by_role("link", name=re.compile("I could use a hand")).click()
         # The radios are drawn as big tiles; a tap lands on the tile, which is the radio's label.
@@ -76,56 +76,56 @@ with sync_playwright() as p:
         pg.get_by_role("button", name="Send").click()
         pg.wait_for_url("**/app/elder", timeout=5000)
         expect(pg.get_by_role("region", name="Help you asked for")).to_contain_text("You asked for groceries Thu. No one has it yet.")
-    step("CC-211 Maggie asks for groceries tomorrow from her home screen", maggie_asks)
+    step("CC-211 Elder asks for groceries tomorrow from her home screen", elder_asks)
 
-    def james_takes_it():
+    def family_takes_it():
         signin("family")
-        groceries = card("Groceries").filter(has_text="asked by Maggie")
+        groceries = card("Groceries").filter(has_text="asked by Elder")
         expect(groceries).to_be_visible()
         expect(groceries).to_contain_text("Thu, Oct 22")
         groceries.get_by_role("button", name="I'll do it").click()
-        expect(pg.get_by_text("You have this. Sarah has been told.")).to_be_visible()
+        expect(pg.get_by_text("You have this. Guardian has been told.")).to_be_visible()
         signin("elder")
-        expect(pg.get_by_role("region", name="Help you asked for")).to_contain_text("James is bringing groceries Thu")
+        expect(pg.get_by_role("region", name="Help you asked for")).to_contain_text("Family member is bringing groceries Thu")
         pg.screenshot(path=f"{OUT}/s17-elder-home.png", full_page=True)
-    step("CC-211 James takes it and Maggie's home says James is bringing groceries", james_takes_it)
+    step("CC-211 Family member takes it and Elder's home says Family member is bringing groceries", family_takes_it)
 
-    def maggie_thanks():
+    def elder_thanks():
         signin("family")
         pg.goto(B + "/app/family")
-        card("Groceries").filter(has_text="asked by Maggie").get_by_role("button", name="Mark done").click()
+        card("Groceries").filter(has_text="asked by Elder").get_by_role("button", name="Mark done").click()
         signin("elder")
         pg.goto(B + "/app/elder/help")
         who = pg.get_by_role("region", name="Who helped you this week")
-        expect(who).to_contain_text("James")
+        expect(who).to_contain_text("Family member")
         expect(who).to_contain_text("help request")
         expect(who).to_contain_text("Nobody is ranked.")
-        who.get_by_role("button", name="Thank James").click()
+        who.get_by_role("button", name="Thank Family member").click()
         expect(pg.get_by_text("Your thank-you is in the family chat")).to_be_visible()
         pg.goto(B + "/app/elder/chat")
-        expect(pg.get_by_text("Thank you, James, for all your help this week.").first).to_be_visible()
-    step("CC-212 Maggie sees who helped this week and thanks James in the family chat", maggie_thanks)
+        expect(pg.get_by_text("Thank you, Family member, for all your help this week.").first).to_be_visible()
+    step("CC-212 Elder sees who helped this week and thanks Family member in the family chat", elder_thanks)
 
     def coming_home():
         signin("guardian")
         pg.goto(B + "/app/guardian/coming-home")
-        pg.get_by_role("button", name="Maggie's coming home").click()
+        pg.get_by_role("button", name="Elder's coming home").click()
         pg.get_by_role("button", name="Save").click()
         expect(pg.get_by_text("Plan started")).to_be_visible()
         items = pg.get_by_role("list", name="Plan")
         for t in ["Pick up medicines", "Book a follow-up visit", "Get the home ready", "Stay the first night"]:
             expect(items.get_by_role("listitem", name=t)).to_be_visible()
-        expect(pg.get_by_text("There's no place here for why Maggie was in hospital.", exact=False)).to_be_visible()
+        expect(pg.get_by_text("There's no place here for why Elder was in hospital.", exact=False)).to_be_visible()
         meds = items.get_by_role("listitem", name="Pick up medicines")
-        meds.get_by_label("Who has it").select_option(label="James")
-        expect(meds).to_contain_text("Given to James, waiting for a yes")
+        meds.get_by_label("Who has it").select_option(label="Family member")
+        expect(meds).to_contain_text("Given to Family member, waiting for a yes")
         # CC-214: the Diabetes follow-up two days after counts as the first follow-up visit.
         expect(pg.get_by_role("region", name="First follow-up visit")).to_contain_text("Booked: Diabetes follow-up")
         pg.screenshot(path=f"{OUT}/s17-coming-home.png", full_page=True)
         signin("family")
         expect(card("Pick up medicines")).to_be_visible()
         expect(card("Get the home ready")).to_have_count(0)
-    step("CC-213 CC-214 Sarah starts a Coming Home plan, gives an item to James and he sees only that", coming_home)
+    step("CC-213 CC-214 Guardian starts a Coming Home plan, gives an item to Family member and he sees only that", coming_home)
 
     def questions():
         signin("guardian")
@@ -148,9 +148,9 @@ with sync_playwright() as p:
         pg.goto(B + "/app/elder/questions")
         pick_visit("Diabetes follow-up")
         item = pg.get_by_role("listitem", name="She mentioned feeling tired after lunch")
-        expect(item).to_contain_text("Added by James")
+        expect(item).to_contain_text("Added by Family member")
         item.get_by_role("button", name="Hide").click()
-        expect(item).to_contain_text("Only Maggie and Sarah see this")
+        expect(item).to_contain_text("Only Elder and Guardian see this")
         signin("family")
         pg.goto(B + "/app/family/questions")
         pick_visit("Diabetes follow-up")
@@ -163,16 +163,16 @@ with sync_playwright() as p:
         sheet = pg.get_by_role("article", name="Printable question list")
         expect(sheet).to_contain_text("Is the Metformin dose still right?")
         expect(sheet).not_to_contain_text("feeling tired")
-        pg.get_by_role("switch", name="Include items Maggie hid").check()
+        pg.get_by_role("switch", name="Include items Elder hid").check()
         expect(sheet).to_contain_text("feeling tired")
         pg.screenshot(path=f"{OUT}/s17-print.png", full_page=True)
-    step("CC-217 the circle adds questions, Maggie hides one, and Sarah prints the list", questions)
+    step("CC-217 the circle adds questions, Elder hides one, and Guardian prints the list", questions)
 
-    def ana_page():
+    def caregiver_page():
         signin("caregiver")
         pg.goto(B + "/app/caregiver/questions")
         expect(pg.get_by_role("heading", name="Questions for the doctor")).to_be_visible()
-    step("CC-217 Ana's question page loads", ana_page)
+    step("CC-217 Caregiver's question page loads", caregiver_page)
 
     b.close()
 

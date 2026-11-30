@@ -54,7 +54,7 @@ with sync_playwright() as p:
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.on("console", lambda m: errs.append(m.text) if m.type == "error" and "unsplash" not in m.text and "Failed to load resource" not in m.text else None)
 
-    guardian = {"first": "Sarah", "last": "Lee", "phone": "(415) 555-0142", "email": f"sarah.{RUN}@example.com", "pw": "blue-heron-sunrise-42"}
+    guardian = {"first": "Test", "last": "Guardian", "phone": "(415) 555-0142", "email": f"guardian.{RUN}@example.com", "pw": "blue-heron-sunrise-42"}
     NEW_PW = "copper-kettle-meadow-77"
     app = {}  # the guardian's authenticator app and recovery codes, filled in at set-up
 
@@ -88,10 +88,10 @@ with sync_playwright() as p:
         shot("account-role-picker")
         pg.get_by_role("button", name=re.compile("I'm a caregiver")).click()
         expect(pg.get_by_role("heading", name="Create your account")).to_be_visible()
-        pg.get_by_label("First name").fill("Sarah")
+        pg.get_by_label("First name").fill("Test")
         pg.get_by_role("link", name="Change role").click()
         pg.get_by_role("button", name=re.compile("I'm the legal guardian")).click()
-        expect(pg.get_by_label("First name")).to_have_value("Sarah")
+        expect(pg.get_by_label("First name")).to_have_value("Guardian")
         expect(pg.get_by_role("list", name=re.compile("Step 1 of 5"))).to_be_visible()
 
     # CC-173
@@ -191,9 +191,9 @@ with sync_playwright() as p:
 
     # CC-176 – CC-178, CC-181
     def my_account():
-        expect(pg.get_by_role("heading", name="Sarah Lee", level=1)).to_be_visible()
+        expect(pg.get_by_role("heading", name="Test Guardian", level=1)).to_be_visible()
         expect(pg.get_by_text("Profile complete")).to_be_visible()
-        expect(pg.get_by_role("img", name="Sarah Lee").first).to_be_visible()
+        expect(pg.get_by_role("img", name="Test Guardian").first).to_be_visible()
         expect(pg.get_by_label("Social Security number ending in " + " ".join(G_SSN[-4:]))).to_have_text("•••-••-" + G_SSN[-4:])
         bank = pg.locator(".pm-card").filter(has_text="Bank of America")
         expect(bank).to_contain_text("•••• 6789")
@@ -243,12 +243,12 @@ with sync_playwright() as p:
 
     # CC-176 edit profile
     def edit_profile():
-        pg.get_by_label("First name").fill("Sara")
+        pg.get_by_label("First name").fill("Tess")
         pg.get_by_role("button", name="Save changes").click()
-        expect(pg.get_by_role("heading", name="Sara Lee", level=1)).to_be_visible()
-        pg.get_by_label("First name").fill("Sarah")
+        expect(pg.get_by_role("heading", name="Tess Guardian", level=1)).to_be_visible()
+        pg.get_by_label("First name").fill("Test")
         pg.get_by_role("button", name="Save changes").click()
-        expect(pg.get_by_role("heading", name="Sarah Lee", level=1)).to_be_visible()
+        expect(pg.get_by_role("heading", name="Test Guardian", level=1)).to_be_visible()
 
     # CC-174 / CC-175
     def sign_out_in():
@@ -309,7 +309,7 @@ with sync_playwright() as p:
         expect(p5).to_have_url(re.compile(r"/app/login"))
         c5.close()
         pg.reload()
-        expect(pg.get_by_role("heading", name="Sarah Lee", level=1)).to_be_visible()
+        expect(pg.get_by_role("heading", name="Test Guardian", level=1)).to_be_visible()
 
     # CC-201: sign out everywhere, then back in with the new password
     def sign_out_everywhere():
@@ -365,10 +365,10 @@ with sync_playwright() as p:
         c3 = b.new_context(viewport={"width": 390, "height": 844}); p3 = c3.new_page()
         p3.goto(B + "/app/join/elder")
         expect(p3.get_by_role("list", name=re.compile("Step 1 of 3"))).to_be_visible()
-        p3.get_by_label("First name").fill("Margaret")
-        p3.get_by_label("Last name").fill("Lee")
+        p3.get_by_label("First name").fill("Test")
+        p3.get_by_label("Last name").fill("Elder")
         p3.get_by_label("Contact number").fill("4155550117")
-        p3.get_by_label("Email").fill(f"margaret.{RUN}@example.com")
+        p3.get_by_label("Email").fill(f"elder.{RUN}@example.com")
         p3.get_by_label("Password", exact=True).fill("garden-roses-in-june")
         p3.get_by_label("Confirm password").fill("garden-roses-in-june")
         p3.get_by_role("checkbox").check()
@@ -379,14 +379,14 @@ with sync_playwright() as p:
         expect(p3).to_have_url(re.compile(r"/app/account$"))
         expect(p3.get_by_text("Profile complete")).to_be_visible()
         expect(p3.get_by_role("heading", name="Payments")).to_have_count(0)
-        expect(p3.get_by_role("img", name="Margaret Lee").first).to_have_text("ML")
+        expect(p3.get_by_role("img", name="Test Elder").first).to_have_text("TE")
         c3.close()
 
     # Duplicate email: generic message
     def duplicate_email():
         c4 = b.new_context(); p4 = c4.new_page()
         p4.goto(B + "/app/join/caregiver")
-        p4.get_by_label("First name").fill("Ana"); p4.get_by_label("Last name").fill("Reyes")
+        p4.get_by_label("First name").fill("Test"); p4.get_by_label("Last name").fill("Caregiver")
         p4.get_by_label("Contact number").fill("4155550190"); p4.get_by_label("Email").fill(guardian["email"])
         p4.get_by_label("Password", exact=True).fill("kettle-and-compass-9"); p4.get_by_label("Confirm password").fill("kettle-and-compass-9")
         p4.get_by_role("checkbox").check(); p4.get_by_role("button", name="Create account").click()

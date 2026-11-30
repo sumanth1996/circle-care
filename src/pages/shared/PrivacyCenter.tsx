@@ -19,8 +19,8 @@ import { encryptWithPassphrase, decryptWithPassphrase } from "../../lib/secureSt
 const access: Record<Member["role"], string> = {
   elder: "Everything",
   guardian: "Everything, and approves big decisions",
-  family: "Today's medicines, tasks, notes, alerts and the help requests Sarah shares with them",
-  pro: "Today's plan, only during their shifts, and the help requests Sarah shares with them",
+  family: "Today's medicines, tasks, notes, alerts and the help requests Guardian shares with them",
+  pro: "Today's plan, only during their shifts, and the help requests Guardian shares with them",
 };
 
 /**
@@ -68,7 +68,7 @@ export default function PrivacyCenter() {
   return (
     <div className="page narrow stack" style={{ "--gap": "22px" } as React.CSSProperties}>
       {isElder && <button className="btn ghost" style={{ alignSelf: "flex-start", fontSize: "inherit", paddingLeft: 0 }} onClick={() => nav("/app/elder")}><ArrowLeft /> Home</button>}
-      <div className="page-head"><div><p className="page-kicker">Privacy Center</p><h1>{isElder ? "Your information, your choice" : "Maggie's privacy"}</h1></div></div>
+      <div className="page-head"><div><p className="page-kicker">Privacy Center</p><h1>{isElder ? "Your information, your choice" : "Elder's privacy"}</h1></div></div>
 
       <section className="panel stack" style={{ "--gap": "12px", background: state.settings.sharingPaused ? "var(--elder-soft)" : undefined } as React.CSSProperties}>
         <div className="row">
@@ -81,24 +81,24 @@ export default function PrivacyCenter() {
       <section className="panel stack" style={{ "--gap": "12px" } as React.CSSProperties}>
         <div className="row">
           <HeartPulse size={30} color="var(--red)" style={{ flex: "none" }} />
-          <div className="grow"><b>Share health readings with Sarah</b><p className="muted small">Heart rate, blood oxygen, activity and sleep from {isElder ? "your" : "Maggie's"} watch. {state.settings.vitals.shareWithGuardian ? "Only Sarah can see them." : "Not shared right now."}</p></div>
-          {isElder ? <Toggle checked={state.settings.vitals.shareWithGuardian} onChange={(v) => { actions.setHealthSharing(v); toast(v ? "Sharing health readings with Sarah" : "Health readings are private"); }} label="Share health readings with Sarah" /> : <span className={`badge ${state.settings.vitals.shareWithGuardian ? "green" : "orange"}`}>{state.settings.vitals.shareWithGuardian ? "Shared" : "Private"}</span>}
+          <div className="grow"><b>Share health readings with Guardian</b><p className="muted small">Heart rate, blood oxygen, activity and sleep from {isElder ? "your" : "Elder's"} watch. {state.settings.vitals.shareWithGuardian ? "Only Guardian can see them." : "Not shared right now."}</p></div>
+          {isElder ? <Toggle checked={state.settings.vitals.shareWithGuardian} onChange={(v) => { actions.setHealthSharing(v); toast(v ? "Sharing health readings with Guardian" : "Health readings are private"); }} label="Share health readings with Guardian" /> : <span className={`badge ${state.settings.vitals.shareWithGuardian ? "green" : "orange"}`}>{state.settings.vitals.shareWithGuardian ? "Shared" : "Private"}</span>}
         </div>
       </section>
 
       <section className="panel stack" style={{ "--gap": "12px" } as React.CSSProperties}>
         <div className="row">
           <Smile size={30} color="var(--elder)" style={{ flex: "none" }} />
-          <div className="grow"><b>Share daily check-ins with Sarah</b><p className="muted small">How {isElder ? "you feel" : "she feels"}, glasses of water and meals from {isElder ? "your" : "her"} home screen. {!state.settings.dailyLog.shareWithGuardian ? "Not shared right now." : state.settings.sharingPaused ? "Private while sharing is paused." : "Only Sarah can see them. Days logged while not sharing stay private."}</p></div>
-          {isElder ? <Toggle checked={state.settings.dailyLog.shareWithGuardian} onChange={(v) => { actions.setDailySharing(v); toast(v ? "Sharing check-ins with Sarah" : "Check-ins are private"); }} label="Share daily check-ins with Sarah" /> : <span className={`badge ${dailyShared(state) ? "green" : "orange"}`}>{!state.settings.dailyLog.shareWithGuardian ? "Private" : state.settings.sharingPaused ? "Paused" : "Shared"}</span>}
+          <div className="grow"><b>Share daily check-ins with Guardian</b><p className="muted small">How {isElder ? "you feel" : "she feels"}, glasses of water and meals from {isElder ? "your" : "her"} home screen. {!state.settings.dailyLog.shareWithGuardian ? "Not shared right now." : state.settings.sharingPaused ? "Private while sharing is paused." : "Only Guardian can see them. Days logged while not sharing stay private."}</p></div>
+          {isElder ? <Toggle checked={state.settings.dailyLog.shareWithGuardian} onChange={(v) => { actions.setDailySharing(v); toast(v ? "Sharing check-ins with Guardian" : "Check-ins are private"); }} label="Share daily check-ins with Guardian" /> : <span className={`badge ${dailyShared(state) ? "green" : "orange"}`}>{!state.settings.dailyLog.shareWithGuardian ? "Private" : state.settings.sharingPaused ? "Paused" : "Shared"}</span>}
         </div>
       </section>
 
-      {/* CC-250: Maggie decides whether others see when she has read a pinned note or a message. */}
+      {/* CC-250: Elder decides whether others see when she has read a pinned note or a message. */}
       <section className="panel stack" style={{ "--gap": "12px" } as React.CSSProperties}>
         <div className="row">
           <CheckCheck size={30} color="var(--guard)" style={{ flex: "none" }} />
-          <div className="grow"><b>Show when {isElder ? "I've" : "Maggie has"} read</b><p className="muted small">In the family chat, others see "Seen by" on pinned notes and "Read by" under their messages. {state.settings.elderShowsRead === false ? `When this is off, ${isElder ? "you show" : "she shows"} as "not shared", never as unread.` : `${isElder ? "Turn it off and you" : "If she turns it off, she"} show${isElder ? "" : "s"} as "not shared".`}</p></div>
+          <div className="grow"><b>Show when {isElder ? "I've" : "Elder has"} read</b><p className="muted small">In the family chat, others see "Seen by" on pinned notes and "Read by" under their messages. {state.settings.elderShowsRead === false ? `When this is off, ${isElder ? "you show" : "she shows"} as "not shared", never as unread.` : `${isElder ? "Turn it off and you" : "If she turns it off, she"} show${isElder ? "" : "s"} as "not shared".`}</p></div>
           {isElder ? <Toggle checked={state.settings.elderShowsRead !== false} onChange={(v) => { actions.settings({ elderShowsRead: v }); toast(v ? "Others can see when you've read" : "Your reading is private"); }} label="Show when I've read" /> : <span className={`badge ${state.settings.elderShowsRead === false ? "orange" : "green"}`}>{state.settings.elderShowsRead === false ? "Not shared" : "Shared"}</span>}
         </div>
       </section>
@@ -107,12 +107,12 @@ export default function PrivacyCenter() {
       <section className="panel stack" style={{ "--gap": "12px" } as React.CSSProperties} aria-labelledby="pc-help">
         <div className="row">
           <HandHeart size={30} color="var(--blue)" style={{ flex: "none" }} />
-          <div className="grow"><b id="pc-help">Help requests</b><p className="muted small">Rides, groceries and visits Sarah asks for, and help {isElder ? "you ask" : "Maggie asks"} for. Only the people picked see each one, and only {isElder ? "you" : "Maggie"} and Sarah see them while sharing is paused. A request for an appointment shows as an appointment only, without the doctor or the reason.</p></div>
+          <div className="grow"><b id="pc-help">Help requests</b><p className="muted small">Rides, groceries and visits Guardian asks for, and help {isElder ? "you ask" : "Elder asks"} for. Only the people picked see each one, and only {isElder ? "you" : "Elder"} and Guardian see them while sharing is paused. A request for an appointment shows as an appointment only, without the doctor or the reason.</p></div>
           <button className="btn sm secondary" onClick={() => nav(isElder ? "/app/elder/help" : "/app/guardian/help")}>See them</button>
         </div>
-        {/* CC-211: who sees the help Maggie asks for herself. Only she chooses. */}
+        {/* CC-211: who sees the help Elder asks for herself. Only she chooses. */}
         <div className="stack pc-help-from" style={{ "--gap": "8px" } as React.CSSProperties} role="group" aria-labelledby="pc-help-from">
-          <b id="pc-help-from" className="small">Who sees help {isElder ? "you ask" : "Maggie asks"} for</b>
+          <b id="pc-help-from" className="small">Who sees help {isElder ? "you ask" : "Elder asks"} for</b>
           {helpCandidates(state).map((m) => {
             const on = helpFromPeople(state).includes(m.id);
             return (
@@ -125,18 +125,18 @@ export default function PrivacyCenter() {
               </div>
             );
           })}
-          <p className="tiny">{isElder ? "Sarah always sees them." : "Only Maggie can change this. You always see them."}</p>
+          <p className="tiny">{isElder ? "Guardian always sees them." : "Only Elder can change this. You always see them."}</p>
         </div>
       </section>
 
       {/* CC-219, CC-226: What matters to me, one entry per section, and insurance and admin details. */}
       <PrivacyAboutAndAdmin />
 
-      {/* CC-297, CC-300: family decisions, and Plan B, which Maggie can say no to later. */}
+      {/* CC-297, CC-300: family decisions, and Plan B, which Elder can say no to later. */}
       <PrivacyDecisions />
       <PrivacyPlanB />
 
-      {/* CC-258: who sees the changes people notice about Maggie. */}
+      {/* CC-258: who sees the changes people notice about Elder. */}
       <PrivacyChanges />
 
       <section className="stack" style={{ "--gap": "10px" } as React.CSSProperties}>
@@ -159,7 +159,7 @@ export default function PrivacyCenter() {
             </div>
           ))}
         </div>
-        {isElder && <p className="tiny">Sarah is your legal guardian. Her access can only be changed through the legal process, not in the app.</p>}
+        {isElder && <p className="tiny">Guardian is your legal guardian. Her access can only be changed through the legal process, not in the app.</p>}
         {revoked.length > 0 && <p className="tiny">No longer has access: {revoked.map((m) => m.name).join(", ")}.</p>}
       </section>
 
@@ -180,12 +180,12 @@ export default function PrivacyCenter() {
       <section className="grid-2">
         <button className="panel stack" style={{ "--gap": "8px", border: 0, textAlign: "left", cursor: "pointer" } as React.CSSProperties} onClick={() => setExporting("verify")}>
           <Download size={28} color="var(--blue)" />
-          <b>Download {isElder ? "my" : "Maggie's"} data</b>
+          <b>Download {isElder ? "my" : "Elder's"} data</b>
           <span className="muted small">Medicines, doses, notes, check-ins and the access log.</span>
         </button>
-        <button className="panel stack" style={{ "--gap": "8px", border: 0, textAlign: "left", cursor: "pointer" } as React.CSSProperties} onClick={() => isElder ? setConsent(true) : toast("Maggie agreed to version 1.0")}>
+        <button className="panel stack" style={{ "--gap": "8px", border: 0, textAlign: "left", cursor: "pointer" } as React.CSSProperties} onClick={() => isElder ? setConsent(true) : toast("Elder agreed to version 1.0")}>
           <FileText size={28} color="var(--blue)" />
-          <b>What {isElder ? "I" : "Maggie"} agreed to</b>
+          <b>What {isElder ? "I" : "Elder"} agreed to</b>
           <span className="muted small">Version {state.settings.consent?.version}, {state.settings.consent && fmtShortDay(state.settings.consent.at)}.</span>
         </button>
       </section>
@@ -226,7 +226,7 @@ export default function PrivacyCenter() {
       {revoke && (
         <Sheet title={`Remove ${revoke.short}?`} onClose={() => setRevoke(null)}>
           <div className="stack">
-            <p>{revoke.short} will stop seeing your information right away, on every device. Sarah will be told.</p>
+            <p>{revoke.short} will stop seeing your information right away, on every device. Guardian will be told.</p>
             <button className="btn lg block danger" onClick={() => { actions.revoke(revoke.id); setRevoke(null); toast(`${revoke.short} was removed`); }}><UserMinus size={20} /> Remove {revoke.short}</button>
             <button className="btn lg block plain" onClick={() => setRevoke(null)}>Keep {revoke.short}</button>
           </div>
@@ -256,7 +256,7 @@ export default function PrivacyCenter() {
       {closing && (
         <Sheet title="Close this circle?" onClose={() => { setClosing(false); setConfirmText(""); }}>
           <div className="stack">
-            <p>This deletes Maggie's medicines, notes, documents and schedules, removes everyone's access, and erases the encryption key on this device so no copy can be read.</p>
+            <p>This deletes Elder's medicines, notes, documents and schedules, removes everyone's access, and erases the encryption key on this device so no copy can be read.</p>
             <p className="small muted">Download a copy first if you might need it. In the full product, the access log is kept for {RETENTION_YEARS} years as the law requires and protected as health information, backups are purged within 35 days, and you get an email confirming deletion. In this demo, the log is deleted with everything else.</p>
             <label className="field"><span>Type DELETE to confirm</span><input className="input" value={confirmText} onChange={(e) => setConfirmText(e.target.value)} autoCapitalize="characters" /></label>
             <button className="btn lg block danger" disabled={confirmText.trim().toUpperCase() !== "DELETE"} onClick={async () => { nav("/"); await actions.closeCircle(); toast("The circle was closed and its data deleted"); }}><Trash2 size={20} /> Delete everything</button>

@@ -4,12 +4,12 @@ Runs against the production build, like e2e.py:
     npm run build && npx vite preview --port 4173 &
     python tests/e2e/sprint28.py
 
-Everyone here is a fictional demo profile. Sarah loads the Shift Patterns scenario: Ana works weekday mornings,
-Leo (a made-up second caregiver) works evenings two days on and one off, Leo's first evening went to Ana, and
-Leo can't work one evening, which leaves one gap. Sarah sets up a new repeating rota for James and sees six
-weeks of dates before saving, changes "this and all after" with a before and after table, and asks James to
-cover the gap; James says yes. Ana sees the tasks that moved to her, marks a day she can't work with a reason
-only she sees, and Sarah sees the day without the reason. Sarah adds a task to the evening list. Maggie's home
+Everyone here is a fictional demo profile. Guardian loads the Shift Patterns scenario: Caregiver works weekday mornings,
+The evening caregiver (a made-up second caregiver) works evenings two days on and one off, Evening caregiver's first evening went to Caregiver, and
+The evening caregiver can't work one evening, which leaves one gap. Guardian sets up a new repeating rota for Family member and sees six
+weeks of dates before saving, changes "this and all after" with a before and after table, and asks Family member to
+cover the gap; Family member says yes. Caregiver sees the tasks that moved to her, marks a day she can't work with a reason
+only she sees, and Guardian sees the day without the reason. Guardian adds a task to the evening list. Elder's home
 says who is coming today and reads it aloud. Each screen gets an axe pass.
 
 Exits with 1 if any scenario fails or the page throws, so CI can gate on it.
@@ -26,7 +26,7 @@ B = os.environ.get("E2E_BASE", "http://127.0.0.1:4173") + "/#"
 AXE = os.path.join(os.path.dirname(__file__), "..", "..", "node_modules", "axe-core", "axe.min.js")
 WCAG = "{runOnly: {type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa']}}"
 PT = datetime.timezone(datetime.timedelta(hours=-8))
-# Tuesday Dec 29 2026, 11:00 AM Pacific: Ana is on her weekly shift (8 AM to 2 PM); the rota starts tomorrow.
+# Tuesday Dec 29 2026, 11:00 AM Pacific: Caregiver is on her weekly shift (8 AM to 2 PM); the rota starts tomorrow.
 TUESDAY = datetime.datetime(2026, 12, 29, 11, 0, tzinfo=PT)
 errs = []
 results = []
@@ -112,7 +112,7 @@ with sync_playwright() as p:
         expect(pg.locator("[data-testid=rota-gap]")).to_contain_text("Soon")
         expect(pg.get_by_text("Dummy profile (demo)").first).to_be_visible()
         expect(pg.get_by_role("heading", name="Repeating rotas")).to_be_visible()
-        expect(pg.locator(".list-row").filter(has_text="Evening · Leo")).to_contain_text("2 days on, 1 off")
+        expect(pg.locator(".list-row").filter(has_text="Evening · Evening caregiver")).to_contain_text("2 days on, 1 off")
         axe("Rota & coverage with the Shift Patterns scenario")
         pg.screenshot(path=f"{OUT}/s28-scenario.png", full_page=True)
 
@@ -138,13 +138,13 @@ with sync_playwright() as p:
         dlg.get_by_label("Shift type").select_option(label="Overnight")
         dlg.get_by_label("Starts").fill("22:00")
         dlg.get_by_label("Ends").fill("06:00")
-        dlg.get_by_label("Caregiver").select_option(label="James Lee (Grandson)")
+        dlg.get_by_label("Caregiver").select_option(label="Family member (Grandson)")
         axe("The New repeating rota sheet")
         dlg.get_by_role("button", name="Save rota").click()
-        expect(pg.locator(".list-row").filter(has_text="Overnight · James")).to_contain_text("2 days on, 1 off")
-        expect(pg.locator("[data-testid=rota-shift]").filter(has_text="Overnight").first).to_contain_text("James")
+        expect(pg.locator(".list-row").filter(has_text="Overnight · Family member")).to_contain_text("2 days on, 1 off")
+        expect(pg.locator("[data-testid=rota-shift]").filter(has_text="Overnight").first).to_contain_text("Family member")
 
-    step("CC-264 Sarah sets up a repeating rota for James after seeing six weeks of dates", new_rota)
+    step("CC-264 Guardian sets up a repeating rota for Family member after seeing six weeks of dates", new_rota)
 
     # ---------------- CC-265 ----------------
 
@@ -160,42 +160,42 @@ with sync_playwright() as p:
         expect(table.locator("tbody tr").first).to_contain_text("9:00 PM")
         axe("The Change shift sheet")
         dlg.get_by_role("button", name="Save change").click()
-        expect(pg.locator(".list-row").filter(has_text="Overnight · James").first).to_contain_text("9:00 PM to 6:00 AM")
+        expect(pg.locator(".list-row").filter(has_text="Overnight · Family member").first).to_contain_text("9:00 PM to 6:00 AM")
 
-    step("CC-265 Sarah changes this and all later overnight shifts after seeing before and after", this_and_after)
+    step("CC-265 Guardian changes this and all later overnight shifts after seeing before and after", this_and_after)
 
     # ---------------- CC-268 ----------------
 
-    def ask_james():
+    def ask_family():
         rota()
         pg.get_by_role("button", name=re.compile(r"^Ask someone to cover")).click()
         dlg = pg.get_by_role("dialog", name="Ask someone to cover")
-        expect(dlg).not_to_contain_text("Leo Park")  # Leo said he can't work that day
-        dlg.get_by_text("James Lee").click()
+        expect(dlg).not_to_contain_text("Evening caregiver")  # The evening caregiver said he can't work that day
+        dlg.get_by_text("Family member").click()
         dlg.get_by_role("button", name="Send request").click()
-        expect(pg.locator("[data-testid=rota-gap]")).to_contain_text("asked James")
+        expect(pg.locator("[data-testid=rota-gap]")).to_contain_text("asked Family member")
         signin("family")
         go("/app/family/shifts")
         req = pg.get_by_role("group", name="Request to cover a shift")
         expect(req).to_contain_text("Evening shift")
-        axe("James's shifts with a request to cover")
+        axe("Family member's shifts with a request to cover")
         req.get_by_role("button", name="Yes, I'll cover").click()
         expect(req).to_have_count(0)
         signin("guardian")
         rota()
         expect(coverage_status()).to_contain_text("Every shift is covered for the next 4 weeks.")
 
-    step("CC-268 Sarah asks James to cover the gap and he says yes", ask_james)
+    step("CC-268 Guardian asks Family member to cover the gap and he says yes", ask_family)
 
     # ---------------- CC-266, CC-267 ----------------
 
-    def ana_shifts():
+    def caregiver_shifts():
         signin("caregiver")
         go("/app/caregiver/schedule")
         expect(pg.get_by_role("heading", name=re.compile("My shifts"))).to_be_visible()
-        expect(pg.get_by_text("Moved from Leo's shift").first).to_be_visible()
+        expect(pg.get_by_text("Moved from Evening caregiver's shift").first).to_be_visible()
         expect(pg.locator("[data-testid=my-shift]").filter(has_text="Evening").first).to_contain_text("Make dinner")
-        axe("Ana's shifts with tasks that moved to her")
+        axe("Caregiver's shifts with tasks that moved to her")
         pg.get_by_role("button", name="Days I can't work").click()
         dlg = pg.get_by_role("dialog", name="Days I can't work")
         dlg.get_by_label("From").fill("2026-12-31")
@@ -208,10 +208,10 @@ with sync_playwright() as p:
         expect(coverage_status()).to_contain_text("1 uncovered shift")
         expect(pg.get_by_text("Dentist")).to_have_count(0)
         go("/app/guardian/alerts")
-        expect(pg.get_by_text("Ana can't work on").first).to_be_visible()
+        expect(pg.get_by_text("Caregiver can't work on").first).to_be_visible()
         expect(pg.get_by_text("Dentist")).to_have_count(0)
 
-    step("CC-266 CC-267 Ana sees moved tasks and marks a day off; Sarah sees the day, not the reason", ana_shifts)
+    step("CC-266 CC-267 Caregiver sees moved tasks and marks a day off; Guardian sees the day, not the reason", caregiver_shifts)
 
     # ---------------- CC-269 ----------------
 
@@ -227,23 +227,23 @@ with sync_playwright() as p:
         expect(lst.locator("li").nth(2)).to_contain_text("Water the plants")
         axe("The evening task list")
 
-    step("CC-269 Sarah adds a task to the evening list and moves it up", task_lists)
+    step("CC-269 Guardian adds a task to the evening list and moves it up", task_lists)
 
     # ---------------- CC-270 ----------------
 
     def coming_today():
         signin("elder")
         tile = pg.get_by_role("region", name="Coming today")
-        # 11 AM: Ana's weekly shift (8 AM to 2 PM) is on, so she is here until 2.
-        expect(tile).to_contain_text("Ana is here")
+        # 11 AM: Caregiver's weekly shift (8 AM to 2 PM) is on, so she is here until 2.
+        expect(tile).to_contain_text("Caregiver is here")
         expect(tile).to_contain_text("With you until 2:00 PM")
         pg.get_by_role("button", name="Read who is coming today").click()
-        pg.wait_for_function("window.__spoken.some(t => t.includes('Ana is with you'))", timeout=4000)
-        assert "Ana is with you until 2 in the afternoon." in pg.evaluate("window.__spoken")
-        axe("Maggie's home with Coming today")
+        pg.wait_for_function("window.__spoken.some(t => t.includes('Caregiver is with you'))", timeout=4000)
+        assert "Caregiver is with you until 2 in the afternoon." in pg.evaluate("window.__spoken")
+        axe("Elder's home with Coming today")
         pg.screenshot(path=f"{OUT}/s28-coming-today.png", full_page=True)
 
-    step("CC-270 Maggie's home says who is coming today and reads it aloud", coming_today)
+    step("CC-270 Elder's home says who is coming today and reads it aloud", coming_today)
 
     b.close()
 

@@ -23,7 +23,7 @@
 
 ## Round 1 — CHANGES REQUESTED
 
-The reviewer found no privacy leak or permission bypass. "Her day" goes through `sharedLogFor`, so unshared, paused and private days stay hidden. The alert is guardian-only, once a day and PHI-free. Only Sarah can change `recapNotify`, and version 11 drops older saved data. Twelve findings:
+The reviewer found no privacy leak or permission bypass. "Her day" goes through `sharedLogFor`, so unshared, paused and private days stay hidden. The alert is guardian-only, once a day and PHI-free. Only Guardian can change `recapNotify`, and version 11 drops older saved data. Twelve findings:
 
 | # | Severity | Finding | Fix | Regression test |
 |---|---|---|---|---|
@@ -50,13 +50,13 @@ F4-1, F4-2, F4-4, F4-5, F4-7 to F4-12 resolved; privacy and permissions still cl
 |---|---|---|---|---|
 | F4-13 | must | After F4-3, a late catch-up ignored the current time and could fire inside quiet hours (a first open at 22:30 with the default 22:00 to 07:00) | Skipped when quiet hours cover 7 PM or the current minute | *F4-13* (22:30 default; 21:00 with 20:00 to 07:00) |
 | F4-14 | should | `.btn.sm` (34px) outranked `.recap-tap`, so the chat chip and Review medicines stayed small | `.btn.sm.recap-tap` gets the 44px minimum too | CSS change |
-| F4-15 | should | A day read "A calm day for Maggie." while her check-in was still to come | Calm needs the check-in done; while her window is open the headline is "Maggie's check-in is still to come." | *F4-5* updated |
+| F4-15 | should | A day read "A calm day for Elder." while her check-in was still to come | Calm needs the check-in done; while her window is open the headline is "Elder's check-in is still to come." | *F4-5* updated |
 | F4-16 | optional | New headline copy and the due-dose case for Review medicines weren't in the docs | Guardian dashboard page and release notes list every headline and when Review medicines shows | Docs |
 
 Checks after round 2: `npm test` 438 passed · `npx tsc --noEmit -p .` clean · `npm run build` passed.
 
 ## Round 3 — APPROVED
 
-F4-13 to F4-16 resolved; no new findings. The reviewer re-ran the edge-case probes: no update inside quiet hours (22:30 default, 21:00 with 20:00 to 07:00, re-enabled at 22:15, 19:00 to 19:30 checked at 19:35), the 19:05 update still goes out, due, unconfirmed, skipped and refused doses count correctly, paused medicines are left out, Her day stays hidden when not shared, paused or private, only Sarah can change `recapNotify`, and amber text measures 5.5 to 5.8:1.
+F4-13 to F4-16 resolved; no new findings. The reviewer re-ran the edge-case probes: no update inside quiet hours (22:30 default, 21:00 with 20:00 to 07:00, re-enabled at 22:15, 19:00 to 19:30 checked at 19:35), the 19:05 update still goes out, due, unconfirmed, skipped and refused doses count correctly, paused medicines are left out, Her day stays hidden when not shared, paused or private, only Guardian can change `recapNotify`, and amber text measures 5.5 to 5.8:1.
 
 Checks: `npm test` 438 passed · `npx tsc --noEmit -p .` clean · `npm run build` passed.

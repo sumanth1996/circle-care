@@ -23,7 +23,7 @@ export default function CaregiverSchedule() {
     <div className="page narrow stack">
       <div className="page-head"><div><p className="page-kicker">Next two weeks</p><h1>Your schedule</h1></div></div>
 
-      {/* CC-266 – CC-268: shifts from Sarah's repeating rota, with their tasks. */}
+      {/* CC-266 – CC-268: shifts from Guardian's repeating rota, with their tasks. */}
       <MyShifts />
 
       {offered.map((s) => (
@@ -48,8 +48,8 @@ export default function CaregiverSchedule() {
 
       {swap && (
         <Sheet title="Ask to swap this shift" onClose={() => setSwap(null)}>
-          <form className="stack" onSubmit={(e) => { e.preventDefault(); actions.requestSwap(swap.id, to, reason); setSwap(null); toast("Request sent to Sarah"); }}>
-            <p className="muted">{fmtTime(swap.start)}–{fmtTime(swap.end)}. Sarah approves the final swap.</p>
+          <form className="stack" onSubmit={(e) => { e.preventDefault(); actions.requestSwap(swap.id, to, reason); setSwap(null); toast("Request sent to Guardian"); }}>
+            <p className="muted">{fmtTime(swap.start)}–{fmtTime(swap.end)}. Guardian approves the final swap.</p>
             <div className="list flat">
               {others.map((m) => (
                 <label key={m.id} className="list-row" style={{ cursor: "pointer" }}>

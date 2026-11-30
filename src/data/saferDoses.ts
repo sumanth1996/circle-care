@@ -42,7 +42,7 @@ export function refuseDuplicate(s: State, by: string, existing: DoseLog, status:
   audit(s, by, "denied", `a second record of a dose (${medName(s, existing.medId)}), already recorded by ${nameOf(s, existing.by)}`);
 }
 
-/** CC-243: Sarah, or the person who marked the dose, may correct it. Nobody else is offered it. */
+/** CC-243: Guardian, or the person who marked the dose, may correct it. Nobody else is offered it. */
 export const canCorrect = (who: string, d: DoseLog) => who === GUARDIAN || who === d.by;
 
 /** CC-244: the person who marked it, within 10 minutes, and only before anyone corrected it. */
@@ -125,7 +125,7 @@ export function undoDose(s: State, by: string, doseId: string) {
   return true;
 }
 
-/** CC-244: the dose Maggie (or whoever) marked most recently that she can still undo. */
+/** CC-244: the dose Elder (or whoever) marked most recently that she can still undo. */
 export function undoable(s: State, who: string) {
   return [...s.doses].filter((d) => canUndo(s, who, d)).sort((a, b) => b.at.localeCompare(a.at))[0];
 }
@@ -158,7 +158,7 @@ export function stopMed(s: State, by: string, medId: string, reason?: string) {
   return true;
 }
 
-/** Restart a stopped medicine. Sarah's change is approved directly and recorded, as any other (CC-37). */
+/** Restart a stopped medicine. Guardian's change is approved directly and recorded, as any other (CC-37). */
 export function restartMed(s: State, by: string, medId: string) {
   if (!allowed(s, by, "write", "meds")) return false;
   const m = s.meds.find((x) => x.id === medId);
@@ -238,8 +238,8 @@ export const DEMO_LABEL = "Dummy profile (demo)";
 export const PRN_DEMO_MED = "med-demo-acetaminophen";
 
 /**
- * Loads a short dose story on the fictional circle, every record marked demo: a medicine Sarah stopped, a
- * blocked double mark (Ana first, James second) and a dose Maggie undid. History shows each one.
+ * Loads a short dose story on the fictional circle, every record marked demo: a medicine Guardian stopped, a
+ * blocked double mark (Caregiver first, Family member second) and a dose Elder undid. History shows each one.
  */
 export function loadSaferDosesDemo(s: State) {
   const now = clock(s);
@@ -253,7 +253,7 @@ export function loadSaferDosesDemo(s: State) {
   const stopDay = addDays(now, -3);
   s.meds.push({
     id: "med-demo-ibuprofen", name: "Ibuprofen", strength: "200 mg", dose: "1 tablet", times: ["12:00"],
-    instructions: "With food", prescriber: "Dr. Okafor (demo)", purpose: "Knee pain", critical: false, paused: true,
+    instructions: "With food", prescriber: "Prescribing doctor (demo)", purpose: "Knee pain", critical: false, paused: true,
     pill: { color: "#c0392b", shape: "round" },
     history: [
       { at: addDays(now, -40).toISOString(), by: GUARDIAN, change: "Added to schedule" },
@@ -290,7 +290,7 @@ export function loadSaferDosesDemo(s: State) {
   s.alerts = s.alerts.filter((a) => !a.key?.startsWith("prn-warn-prn-demo-"));
   s.meds.push({
     id: PRN_DEMO_MED, name: "Acetaminophen", strength: "500 mg", dose: "1 tablet", times: [],
-    instructions: "For pain. Only as needed.", prescriber: "Dr. Okafor (demo)", purpose: "Pain (demo)", critical: false, paused: false,
+    instructions: "For pain. Only as needed.", prescriber: "Prescribing doctor (demo)", purpose: "Pain (demo)", critical: false, paused: false,
     pill: { color: "#FFFFFF", shape: "oval" },
     history: [{ at: addDays(now, -10).toISOString(), by: GUARDIAN, change: "Added as needed" }],
     prn: { minHours: 4, max24h: 3, by: GUARDIAN, at: addDays(now, -10).toISOString(), demo: true },
@@ -302,7 +302,7 @@ export function loadSaferDosesDemo(s: State) {
   );
   pushAlert(s, {
     key: "prn-warn-prn-demo-3", to: ["guardian"], severity: "warning", urgent: true, title: "Circle Care needs your attention",
-    detail: `${DEMO_LABEL}: James recorded Acetaminophen sooner than the label says. The last one was given by Ana 3 hours earlier. The label says at least 4 hours apart.`,
+    detail: `${DEMO_LABEL}: Family member recorded Acetaminophen sooner than the label says. The last one was given by Caregiver 3 hours earlier. The label says at least 4 hours apart.`,
     link: "/app/guardian/meds",
   }, ago(2));
   s.demoScenario = "safer-doses";

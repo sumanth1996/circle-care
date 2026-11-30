@@ -51,20 +51,20 @@ export default function EmergencyCard() {
             return <a key={id} href={`tel:${m?.phone.replace(/[^+\d]/g, "")}`} className="list-row"><Avatar m={m} size={36} /><span className="grow"><b>{m?.name}</b><span className="list-sub" style={{ display: "block" }}>{m?.relation.split(" · ")[0]}</span></span><Phone size={20} color="var(--green)" /></a>;
           })}
         </div>
-        <p className="tiny">{card.approvedByElder ? <><ShieldCheck size={13} style={{ verticalAlign: "-2px" }} /> Approved by Maggie on {card.approvedAt && fmtShortDay(card.approvedAt)}</> : "Waiting for Maggie to approve"}</p>
+        <p className="tiny">{card.approvedByElder ? <><ShieldCheck size={13} style={{ verticalAlign: "-2px" }} /> Approved by Elder on {card.approvedAt && fmtShortDay(card.approvedAt)}</> : "Waiting for Elder to approve"}</p>
       </article>
 
       {edit && (
         <Sheet title="Edit emergency card" onClose={() => setEdit(false)}>
-          <form className="stack" onSubmit={(e) => { e.preventDefault(); actions.settings({ emergencyCard: { ...form, approvedByElder: isElder, approvedAt: isElder ? new Date().toISOString() : undefined } }); setEdit(false); toast(isElder ? "Card updated" : "Sent to Maggie to approve"); }}>
+          <form className="stack" onSubmit={(e) => { e.preventDefault(); actions.settings({ emergencyCard: { ...form, approvedByElder: isElder, approvedAt: isElder ? new Date().toISOString() : undefined } }); setEdit(false); toast(isElder ? "Card updated" : "Sent to Elder to approve"); }}>
             {(["allergies", "conditions", "directives", "bloodType"] as const).map((k) => (
               <div key={k} className="field">
                 <label htmlFor={`ec-${k}`}>{{ allergies: "Allergies", conditions: "Conditions to share", directives: "Decisions and directives", bloodType: "Blood type" }[k]}</label>
                 <input id={`ec-${k}`} className="input" value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })} />
               </div>
             ))}
-            {!isElder && <p className="hint">Maggie must approve changes before they appear on her card.</p>}
-            <button className="btn lg block">{isElder ? "Save" : "Send to Maggie"}</button>
+            {!isElder && <p className="hint">Elder must approve changes before they appear on her card.</p>}
+            <button className="btn lg block">{isElder ? "Save" : "Send to Elder"}</button>
           </form>
         </Sheet>
       )}
@@ -72,7 +72,7 @@ export default function EmergencyCard() {
         <Sheet title="Lock-screen code" onClose={() => setQr(false)}>
           <div className="stack center">
             <FakeQr />
-            <p>Responders scan this code from Maggie's lock screen to open the card for <b>1 hour</b>. Each scan is added to the access log.</p>
+            <p>Responders scan this code from Elder's lock screen to open the card for <b>1 hour</b>. Each scan is added to the access log.</p>
           </div>
         </Sheet>
       )}

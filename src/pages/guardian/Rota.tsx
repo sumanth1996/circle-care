@@ -12,7 +12,7 @@ import type { RotaRule, RotaShift, ShiftType } from "../../data/types";
 import "./guardian.css";
 
 /**
- * Sprint 28 "Shift Patterns & Coverage": Sarah's repeating rotas (CC-264), changing one shift or all after it
+ * Sprint 28 "Shift Patterns & Coverage": Guardian's repeating rotas (CC-264), changing one shift or all after it
  * (CC-265), four weeks of coverage with gaps first (CC-268) and a task list for each shift type (CC-269).
  */
 export default function Rota() {
@@ -26,7 +26,7 @@ export default function Rota() {
   const days = coverage(state).filter((d) => d.slots.length);
   const gaps = coverageGapCount(state);
   const patterns = livePatterns(state);
-  const sarah = me === GUARDIAN;
+  const guardian = me === GUARDIAN;
 
   useEffect(() => { actions.logView("the rota and coverage"); }, [actions]);
 
@@ -34,7 +34,7 @@ export default function Rota() {
     <div className="page stack">
       <div className="page-head">
         <div><p className="page-kicker">Caregivers</p><h1>Rota &amp; coverage</h1></div>
-        {sarah && <button className="btn" onClick={() => setNewOpen(true)}><Plus size={18} /> New repeating rota</button>}
+        {guardian && <button className="btn" onClick={() => setNewOpen(true)}><Plus size={18} /> New repeating rota</button>}
       </div>
 
       <section className="stack" style={{ "--gap": "10px" } as React.CSSProperties} aria-labelledby="cov-h">
@@ -53,7 +53,7 @@ export default function Rota() {
                     {shift.changed && !gap && <span className="tiny"> · changed</span>}
                     {gap && shift.askedTo && <span className="tiny"> · asked {nameOf(state, shift.askedTo)}</span>}
                     {gap && shift.helpId && <span className="tiny"> · on the Help board</span>}
-                    {sarah && (
+                    {guardian && (
                       <span className="row" style={{ "--gap": "4px", marginTop: 4 } as React.CSSProperties}>
                         <button className="btn sm plain" onClick={() => setEdit(structuredClone(shift))} aria-label={`Change the ${fmtShortDay(shift.date)} ${TYPE_LABEL[shift.type].toLowerCase()} shift`}><Repeat size={14} /> Change</button>
                         {gap && <button className="btn sm plain" onClick={() => setAsk(shift)} aria-label={`Ask someone to cover the ${fmtShortDay(shift.date)} ${TYPE_LABEL[shift.type].toLowerCase()} shift`}><UserPlus size={14} /> Ask</button>}
@@ -75,7 +75,7 @@ export default function Rota() {
             <div key={p.id} className="list-row">
               <CalendarX2 size={20} color="var(--blue)" aria-hidden="true" />
               <span className="grow"><b>{TYPE_LABEL[p.type]} · {p.caregiverId ? nameOf(state, p.caregiverId) : "Not assigned"}</b>{personTag(state, member(state, p.caregiverId)) && <span className="badge" style={{ marginLeft: 6 }}>{personTag(state, member(state, p.caregiverId))}</span>}<span className="list-sub" style={{ display: "block" }}>{patternLine(p)} · from {fmtShortDay(p.from)}</span></span>
-              {sarah && <button className="btn sm plain" onClick={() => setEnding(p.id)}>End</button>}
+              {guardian && <button className="btn sm plain" onClick={() => setEnding(p.id)}>End</button>}
             </div>
           ))}
           {patterns.length === 0 && <div className="list-row muted">No repeating rotas yet.</div>}
@@ -86,7 +86,7 @@ export default function Rota() {
         <h2 className="section-title" id="tpl-h">Task lists for each shift</h2>
         <p className="muted small">Changes reach shifts from tomorrow on. Today's shifts keep their list.</p>
         <Segmented label="Shift type" value={type} onChange={setType} options={SHIFT_TYPES.map((t) => ({ value: t, label: TYPE_LABEL[t] }))} />
-        <TemplateList type={type} sarah={sarah} />
+        <TemplateList type={type} guardian={guardian} />
       </section>
 
       {newOpen && <PatternSheet onClose={() => setNewOpen(false)} onSave={(input) => { actions.createPattern(input); setNewOpen(false); toast("Repeating rota saved"); }} />}
@@ -104,7 +104,7 @@ export default function Rota() {
   );
 }
 
-function TemplateList({ type, sarah }: { type: ShiftType; sarah: boolean }) {
+function TemplateList({ type, guardian }: { type: ShiftType; guardian: boolean }) {
   const { state, actions } = useStore();
   const [title, setTitle] = useState("");
   const [meds, setMeds] = useState(false);
@@ -116,7 +116,7 @@ function TemplateList({ type, sarah }: { type: ShiftType; sarah: boolean }) {
           <li key={t.id} className="list-row">
             {t.medicines ? <Pill size={18} color="var(--blue)" aria-hidden="true" /> : <CheckCircle2 size={18} color="var(--muted)" aria-hidden="true" />}
             <span className="grow">{t.title}</span>
-            {sarah && (
+            {guardian && (
               <>
                 <button className="btn sm plain" disabled={i === 0} onClick={() => actions.moveTemplateItem(t.id, -1)} aria-label={`Move ${t.title} up`}><ArrowUp size={14} /></button>
                 <button className="btn sm plain" disabled={i === items.length - 1} onClick={() => actions.moveTemplateItem(t.id, 1)} aria-label={`Move ${t.title} down`}><ArrowDown size={14} /></button>
@@ -127,7 +127,7 @@ function TemplateList({ type, sarah }: { type: ShiftType; sarah: boolean }) {
         ))}
         {items.length === 0 && <li className="list-row muted">No tasks on this list.</li>}
       </ol>
-      {sarah && (
+      {guardian && (
         <form className="row wrap" style={{ "--gap": "8px" } as React.CSSProperties} onSubmit={(e) => { e.preventDefault(); if (!meds && !title.trim()) return; actions.addTemplateItem(type, title, meds); setTitle(""); setMeds(false); }}>
           <label className="sr-only" htmlFor="tpl-new">New {TYPE_LABEL[type].toLowerCase()} task</label>
           <input id="tpl-new" className="input grow" maxLength={80} value={meds ? "" : title} disabled={meds} onChange={(e) => setTitle(e.target.value)} placeholder={meds ? "Points to the medicine schedule" : "e.g. Water the plants"} />

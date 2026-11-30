@@ -28,7 +28,7 @@ export default function Circle() {
   return (
     <div className="page narrow stack">
       <div className="page-head">
-        <div><p className="page-kicker">Maggie's circle</p><h1>Care circle</h1></div>
+        <div><p className="page-kicker">Elder's circle</p><h1>Care circle</h1></div>
         <button className="btn" onClick={() => setInvite(true)}><UserPlus size={18} /> Invite someone</button>
       </div>
 
@@ -43,7 +43,7 @@ export default function Circle() {
                 {m.status === "pending" && <span className="badge yellow">Invite sent</span>}
                 {m.verification === "verified" && <span className="badge purple"><ShieldCheck size={13} /> Verified</span>}
               </div>
-              <p className="list-sub">{m.relation === "You" ? "Maggie" : m.relation}</p>
+              <p className="list-sub">{m.relation === "You" ? "Elder" : m.relation}</p>
               {m.expiresOn && <p className="small" style={{ color: "#9a6700" }}><Clock3 size={14} style={{ verticalAlign: "-2px" }} /> Access ends automatically {fmtShortDay(m.expiresOn)}</p>}
             </div>
             {m.status === "pending" && (
@@ -55,7 +55,7 @@ export default function Circle() {
           </div>
         ))}
       </div>
-      <p className="tiny">Maggie confirms every member and can remove anyone except her legal guardian from her Privacy Center.</p>
+      <p className="tiny">Elder confirms every member and can remove anyone except her legal guardian from her Privacy Center.</p>
 
       <section className="stack" style={{ "--gap": "10px" } as React.CSSProperties}>
         <h2 className="section-title">Who gets SOS alerts first</h2>
@@ -70,7 +70,7 @@ export default function Circle() {
             </div>
           ))}
         </div>
-        <p className="tiny">Maggie can see this list in her emergency screen.</p>
+        <p className="tiny">Elder can see this list in her emergency screen.</p>
       </section>
 
       <section className="stack" style={{ "--gap": "10px" } as React.CSSProperties}>
@@ -100,7 +100,7 @@ export default function Circle() {
 function InviteSheet({ onClose, onSend }: { onClose: () => void; onSend: (m: Pick<Member, "name" | "role" | "relation" | "phone" | "expiresOn">) => void }) {
   const [f, setF] = useState({ name: "", role: "family" as Member["role"], relation: "", phone: "", temporary: false, until: ymd(addDays(new Date(), 14)) });
   return (
-    <Sheet title="Invite to Maggie's circle" onClose={onClose}>
+    <Sheet title="Invite to Elder's circle" onClose={onClose}>
       <form className="stack" onSubmit={(e) => { e.preventDefault(); onSend({ name: f.name.trim(), role: f.role, relation: f.relation || roleLabel[f.role], phone: f.phone, expiresOn: f.temporary ? f.until : undefined }); }}>
         <div className="field"><label htmlFor="iv-n">Name</label><input id="iv-n" className="input" required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></div>
         <div className="field"><label htmlFor="iv-p">Mobile number or email</label><input id="iv-p" className="input" required value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></div>
@@ -111,7 +111,7 @@ function InviteSheet({ onClose, onSend }: { onClose: () => void; onSend: (m: Pic
         <div className="field"><label htmlFor="iv-r">How they're related (optional)</label><input id="iv-r" className="input" value={f.relation} onChange={(e) => setF({ ...f, relation: e.target.value })} placeholder="e.g. Neighbor, Respite caregiver" /></div>
         <label className="row"><input type="checkbox" checked={f.temporary} onChange={(e) => setF({ ...f, temporary: e.target.checked })} style={{ width: 20, height: 20 }} /> Temporary access</label>
         {f.temporary && <div className="field"><label htmlFor="iv-u">Access ends</label><input id="iv-u" type="date" className="input" value={f.until} onChange={(e) => setF({ ...f, until: e.target.value })} /></div>}
-        <p className="hint">The invite link works once and expires in 72 hours. The message contains no health information. Maggie is notified.</p>
+        <p className="hint">The invite link works once and expires in 72 hours. The message contains no health information. Elder is notified.</p>
         <button className="btn lg block">Send invite</button>
       </form>
     </Sheet>

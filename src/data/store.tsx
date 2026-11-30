@@ -44,11 +44,11 @@ type HandoffInput = Omit<Handoff, "id" | "visitId" | "by" | "at">;
 /** Adds an alert unless one with the same key already exists. */
 export function pushAlert(s: State, input: Omit<Alert, "id" | "at" | "read">, at?: string) {
   if (input.key && s.alerts.some((x) => x.key === input.key)) return;
-  // CC-229: while Sarah is away, what her backup's role can see goes to them instead.
+  // CC-229: while Guardian is away, what her backup's role can see goes to them instead.
   // CC-280: the same while someone covers her weekly break (away mode wins if both are on).
   // CC-301: and while her Plan B has taken over, when neither of those covers her.
   const a = planB.routeForPlanB(s, breaks.routeForBreak(s, away.routeForCover(s, input)));
-  // CC-208: in Sarah's quiet hours a non-urgent alert waits for the morning summary instead of a push.
+  // CC-208: in Guardian's quiet hours a non-urgent alert waits for the morning summary instead of a push.
   const held = heldFor(s, a);
   s.alerts.push({ ...a, ...(held.length ? { held } : {}), id: uid("al"), at: at ?? clock(s).toISOString(), read: [] });
 }
@@ -77,7 +77,7 @@ export function audit(s: State, actorId: string, action: AuditEvent["action"], r
   append(s.audit, { id: uid("a"), at: clock(s).toISOString(), actorId, action, resource });
 }
 
-/** CC-36, CC-37: Sarah or Maggie adds or changes a medicine directly; it's recorded as an approved change. */
+/** CC-36, CC-37: Guardian or Elder adds or changes a medicine directly; it's recorded as an approved change. */
 export function saveMedication(s: State, by: string, med: Medication, isNew: boolean) {
   if (!allowed(s, by, "write", "meds")) return false;
   const stamp = { at: clock(s).toISOString(), by };
@@ -109,12 +109,12 @@ export function saveMedication(s: State, by: string, med: Medication, isNew: boo
   return true;
 }
 
-/** CC-37: a caregiver or family member asks Sarah to change a medicine. */
+/** CC-37: a caregiver or family member asks Guardian to change a medicine. */
 export function requestMedication(s: State, by: string, med: Medication, reason: string) {
   if (!allowed(s, by, "propose", "meds")) return false;
   const before = s.meds.find((m) => m.id === med.id);
   if (!before) return false;
-  // CC-241: only Maggie or Sarah change an as-needed medicine's label limits, so a request keeps them.
+  // CC-241: only Elder or Guardian change an as-needed medicine's label limits, so a request keeps them.
   med = { ...med, prn: before.prn, times: before.prn ? [] : med.times };
   if (!before.prn) delete med.prn;
   s.approvals.push({
@@ -135,24 +135,24 @@ export function allowed(s: State, who: string, action: Action, resource: Resourc
 
 /** Settings changes (CC-19), shared by the store and the tests. Refusals change nothing and are audited. */
 export function applySettings(s: State, who: string, patch: Partial<Settings>) {
-  // Maggie's sharing choices change only through their own elder-only actions (setDailySharing,
+  // Elder's sharing choices change only through their own elder-only actions (setDailySharing,
   // setHealthSharing), which audit and notify. A general settings write never touches them. (Review F2-13.)
   if (patch.dailyLog !== undefined) { audit(s, who, "denied", "change check-in sharing"); return; }
   if (patch.vitals && patch.vitals.shareWithGuardian !== s.settings.vitals.shareWithGuardian) { audit(s, who, "denied", "change health sharing"); return; }
-  // Pausing all sharing is Maggie's alone, so nobody else can pause it or undo her pause. (Review F2-14.)
+  // Pausing all sharing is Elder's alone, so nobody else can pause it or undo her pause. (Review F2-14.)
   if (patch.sharingPaused !== undefined && who !== ELDER) { audit(s, who, "denied", "change paused sharing"); return; }
-  // What shows on Maggie's home is her choice (CC-165).
-  if (patch.elderChatOnHome !== undefined && who !== ELDER) { audit(s, who, "denied", "change Maggie's home screen"); return; }
-  // CC-250, CC-254: only Maggie decides whether others see when she's read, and how much the chat reads aloud to her.
-  if (patch.elderShowsRead !== undefined && who !== ELDER) { audit(s, who, "denied", "change whether Maggie shares when she's read"); return; }
-  if (patch.elderChatReading !== undefined && who !== ELDER) { audit(s, who, "denied", "change how the chat reads aloud to Maggie"); return; }
-  // CC-211: who sees the help Maggie asks for is hers to choose, through setHelpFrom (which checks and audits).
-  if (patch.helpFrom !== undefined) { audit(s, who, "denied", "change who sees Maggie's help requests"); return; }
+  // What shows on Elder's home is her choice (CC-165).
+  if (patch.elderChatOnHome !== undefined && who !== ELDER) { audit(s, who, "denied", "change Elder's home screen"); return; }
+  // CC-250, CC-254: only Elder decides whether others see when she's read, and how much the chat reads aloud to her.
+  if (patch.elderShowsRead !== undefined && who !== ELDER) { audit(s, who, "denied", "change whether Elder shares when she's read"); return; }
+  if (patch.elderChatReading !== undefined && who !== ELDER) { audit(s, who, "denied", "change how the chat reads aloud to Elder"); return; }
+  // CC-211: who sees the help Elder asks for is hers to choose, through setHelpFrom (which checks and audits).
+  if (patch.helpFrom !== undefined) { audit(s, who, "denied", "change who sees Elder's help requests"); return; }
   // CC-226: who sees insurance and admin details is hers to choose, through setAdminTo.
-  if (patch.adminTo !== undefined) { audit(s, who, "denied", "change who sees Maggie's insurance and admin details"); return; }
+  if (patch.adminTo !== undefined) { audit(s, who, "denied", "change who sees Elder's insurance and admin details"); return; }
   // CC-297: who sees family decisions is hers to choose, through setDecisionsTo.
   if (patch.decisionsTo !== undefined) { audit(s, who, "denied", "change who sees family decisions"); return; }
-  // CC-258: who sees change notes is hers to choose, through setChangeNotesTo (which tells Sarah).
+  // CC-258: who sees change notes is hers to choose, through setChangeNotesTo (which tells Guardian).
   if (patch.changeNotesTo !== undefined) { audit(s, who, "denied", "change who sees change notes"); return; }
   const elderOnly = Object.keys(patch).every((k) => ELDER_SETTINGS.includes(k as keyof Settings));
   if (!(elderOnly && who === ELDER) && !allowed(s, who, "write", "settings")) return;
@@ -161,7 +161,7 @@ export function applySettings(s: State, who: string, patch: Partial<Settings>) {
   s.settings = { ...s.settings, ...patch };
   noteSharedSince(s, wasShared);
   if (patch.sharingPaused !== undefined && patch.sharingPaused !== wasPaused) {
-    pushAlert(s, { to: ["guardian", "caregiver"], severity: "info", title: "Update from Circle Care", detail: patch.sharingPaused ? "Maggie paused sharing. Only emergency alerts are shared until she resumes." : "Maggie resumed sharing with the circle." });
+    pushAlert(s, { to: ["guardian", "caregiver"], severity: "info", title: "Update from Circle Care", detail: patch.sharingPaused ? "Elder paused sharing. Only emergency alerts are shared until she resumes." : "Elder resumed sharing with the circle." });
     audit(s, who, "updated", patch.sharingPaused ? "sharing (paused)" : "sharing (resumed)");
   }
 }
@@ -185,10 +185,10 @@ export function evaluate(s: State) {
   const today = ymd(now);
   const nowMin = minutesOfDay(now);
 
-  // CC-229, CC-230: away mode starts, reminds Sarah if nobody has agreed to cover, and hands back at the end.
+  // CC-229, CC-230: away mode starts, reminds Guardian if nobody has agreed to cover, and hands back at the end.
   away.runAway(s);
 
-  // CC-279 – CC-281: Sarah's weekly break: requests go out a week ahead, a nudge the day before if nobody has it,
+  // CC-279 – CC-281: Guardian's weekly break: requests go out a week ahead, a nudge the day before if nobody has it,
   // and cover starts and ends on time.
   breaks.runBreaks(s);
 
@@ -196,7 +196,7 @@ export function evaluate(s: State) {
   // 72-hour note goes out.
   planB.runPlanB(s);
 
-  // CC-298: after 3 days without Maggie's view, the others she added see a family decision.
+  // CC-298: after 3 days without Elder's view, the others she added see a family decision.
   decisions.runDecisions(s);
 
   // CC-261: settled change notes are removed 90 days after they were settled.
@@ -208,7 +208,7 @@ export function evaluate(s: State) {
   // CC-264: repeating rotas keep 8 weeks of shifts ahead.
   rota.topUp(s);
 
-  // Maggie's reminders (CC-39, CC-207): up to the limit Sarah set, with snooze, then they stop.
+  // Elder's reminders (CC-39, CC-207): up to the limit Guardian set, with snooze, then they stop.
   runReminders(s);
 
   // CC-247: questions that waited for a visit join the next one booked.
@@ -240,12 +240,12 @@ export function evaluate(s: State) {
   // that ends after midnight, or whose guardian prompt does, is followed up under the day it opened (CC-199).
   for (const w of checkinFollowUps(s)) {
     // The greeting follows the clock, so a prompt after midnight says "Hello", not "Good morning".
-    pushAlert(s, { key: `checkin-elder-${w.date}`, to: ["elder"], severity: "info", title: "You have a reminder from Circle Care", detail: `${greeting(now)}, Maggie. Tap “I'm OK” so Sarah knows you're fine.`, link: "/app/elder" });
+    pushAlert(s, { key: `checkin-elder-${w.date}`, to: ["elder"], severity: "info", title: "You have a reminder from Circle Care", detail: `${greeting(now)}, Elder. Tap “I'm OK” so Guardian knows you're fine.`, link: "/app/elder" });
     if (w.minutesPast > 15) {
       pushAlert(s, {
         key: `checkin-${w.date}`, to: ["guardian"], severity: "warning",
         title: "Circle Care needs your attention",
-        detail: `Maggie hasn't checked in ${w.date === today ? "today" : "last night"} (window ${s.settings.checkinWindow.start}–${s.settings.checkinWindow.end}). Consider calling her.`, link: "/app/guardian",
+        detail: `Elder hasn't checked in ${w.date === today ? "today" : "last night"} (window ${s.settings.checkinWindow.start}–${s.settings.checkinWindow.end}). Consider calling her.`, link: "/app/guardian",
       });
     }
   }
@@ -263,7 +263,7 @@ export function evaluate(s: State) {
   const sos = activeSos(s);
   if (sos && sos.status === "active") {
     const elapsed = (now.getTime() - new Date(sos.startedAt).getTime()) / 60000;
-    const order = away.escalationOrder(s); // CC-229: the backup takes Sarah's place while she's away
+    const order = away.escalationOrder(s); // CC-229: the backup takes Guardian's place while she's away
     const step = Math.min(order.length - 1, Math.floor(elapsed / s.settings.escalationDelayMin));
     if (step > sos.step) {
       sos.step = step;
@@ -291,19 +291,19 @@ export function evaluate(s: State) {
   for (const e of recent(10)) if (e.action === "denied") denials.set(e.actorId, (denials.get(e.actorId) ?? 0) + 1);
   const bucket = Math.floor(now.getTime() / (10 * 60000));
   for (const [actorId, n] of views) {
-    if (n >= 8) pushAlert(s, { key: `sec-bulk-${actorId}-${bucket}`, to: ["guardian"], severity: "warning", urgent: true, title: "Circle Care security notice", detail: `Unusual activity: ${nameOf(s, actorId)} opened ${n} parts of Maggie's records in 5 minutes. If this wasn't expected, remove their access in Care circle.`, link: "/app/guardian/circle" });
+    if (n >= 8) pushAlert(s, { key: `sec-bulk-${actorId}-${bucket}`, to: ["guardian"], severity: "warning", urgent: true, title: "Circle Care security notice", detail: `Unusual activity: ${nameOf(s, actorId)} opened ${n} parts of Elder's records in 5 minutes. If this wasn't expected, remove their access in Care circle.`, link: "/app/guardian/circle" });
   }
   for (const [actorId, n] of denials) {
     if (n >= 3) pushAlert(s, { key: `sec-deny-${actorId}-${bucket}`, to: ["guardian"], severity: "warning", urgent: true, title: "Circle Care security notice", detail: `${nameOf(s, actorId)} tried ${n} times to open information their role doesn't allow.`, link: "/app/guardian/circle" });
   }
 
-  // Abnormal heart rate or blood oxygen (CC-86, CC-88): the guardian is told, if Maggie shares readings.
+  // Abnormal heart rate or blood oxygen (CC-86, CC-88): the guardian is told, if Elder shares readings.
   if (s.settings.vitals.shareWithGuardian) {
     const readings = readingsFor(today, now, s.settings.vitals.intervalMin, s.health.overrides);
     for (const e of detectEvents(readings, s.settings.vitals.thresholds)) {
       const o = s.health.overrides.find((x) => x.at === e.at);
       pushAlert(s, {
-        // A reading outside Maggie's thresholds still comes at once in quiet hours (CC-208).
+        // A reading outside Elder's thresholds still comes at once in quiet hours (CC-208).
         key: `vital-${e.metric}-${e.at}`, to: ["guardian"], severity: e.kind === "high" || e.kind === "low" ? "warning" : "info", urgent: e.kind === "high" || e.kind === "low",
         title: "Circle Care health notice",
         detail: `${e.label} at ${fmtTime(e.at)}. Open Health to see the trend.`, link: "/app/guardian/health",
@@ -341,17 +341,17 @@ export function evaluate(s: State) {
     if (!med || med.paused) { a.status = "cancelled"; a.autoCancelled = true; }
   }
 
-  // Daily check-ins (CC-142): at most one gentle reminder a day, only if Maggie added nothing.
-  // CC-129: not on a day Maggie said she's resting or away.
+  // Daily check-ins (CC-142): at most one gentle reminder a day, only if Elder added nothing.
+  // CC-129: not on a day Elder said she's resting or away.
   if (nowMin >= toMin("19:00") && !hasLoggedToday(s) && !currentQuiet(s)) {
     pushAlert(s, { key: `daily-elder-${today}`, to: ["elder"], severity: "info", title: "You have a reminder from Circle Care", detail: "If you like, tap how you feel, your water and your meals. You can skip it.", link: "/app/elder" });
   }
-  // No meals logged for two days (CC-143): a gentle note to Sarah, only while Maggie shares check-ins.
+  // No meals logged for two days (CC-143): a gentle note to Guardian, only while Elder shares check-ins.
   if (dailyShared(s) && mealsGap(s) && !currentQuiet(s)) {
-    pushAlert(s, { key: `meals-${today}`, to: ["guardian"], severity: "info", title: "Update from Circle Care", detail: "Maggie hasn't logged meals for 2 days. A quick call might help.", link: "/app/guardian/health#wellbeing" });
+    pushAlert(s, { key: `meals-${today}`, to: ["guardian"], severity: "info", title: "Update from Circle Care", detail: "Elder hasn't logged meals for 2 days. A quick call might help.", link: "/app/guardian/health#wellbeing" });
   }
 
-  // Evening recap (CC-191): one notification for Sarah at 7 PM, with no health details on the lock screen.
+  // Evening recap (CC-191): one notification for Guardian at 7 PM, with no health details on the lock screen.
   // Skipped for the day when she turned it off or her quiet hours cover 7 PM. If the app first runs later that
   // evening, it catches up until 11 PM, but never inside quiet hours (Review F4-3, F4-13). The card shows either way.
   if (s.settings.recapNotify !== false && nowMin >= toMin(RECAP_NOTIFY_AT) && nowMin < toMin(RECAP_LAST_CALL) && !inQuietHours(s.settings.quietHours, toMin(RECAP_NOTIFY_AT)) && !inQuietHours(s.settings.quietHours, nowMin)) {
@@ -376,7 +376,7 @@ export function evaluate(s: State) {
   // CC-218: one reminder to whoever went, two days after a visit with no notes.
   visitNotes.runVisitNotes(s);
 
-  // CC-227: a call's follow-up: a reminder the day before, then Sarah hears if it's past its day.
+  // CC-227: a call's follow-up: a reminder the day before, then Guardian hears if it's past its day.
   callLog.runCalls(s);
 
   // CC-132: a resolved scam report's photo is removed after 30 days.
@@ -525,7 +525,7 @@ function useStoreState(initial: State) {
           return;
         }
         if (what === "nothing-logged") {
-          // CC-142 demo: Maggie hasn't added anything today, and it's 7 PM.
+          // CC-142 demo: Elder hasn't added anything today, and it's 7 PM.
           s.dailyLogs = s.dailyLogs.filter((l) => l.date !== todayOf(s));
           s.alerts = s.alerts.filter((a) => a.key !== `daily-elder-${todayOf(s)}`);
           const min = minutesOfDay(clock(s));
@@ -574,7 +574,7 @@ function useStoreState(initial: State) {
         update((s) => { if (s.persona) audit(s, actor(s), "viewed", resource); });
       },
       recordDose: (medId: string, time: string, status: DoseStatus, reason?: string, date?: string) => update((s) => logDose(s, actor(s), medId, time, status, reason, date)),
-      /** CC-243: Sarah, or whoever marked it, changes a dose's status; the first entry stays in history. */
+      /** CC-243: Guardian, or whoever marked it, changes a dose's status; the first entry stays in history. */
       correctDose: (doseId: string, status: DoseStatus, reason?: string) => update((s) => { safer.correctDose(s, actor(s), doseId, status, reason); }),
       /** CC-244: take back a mark made by mistake, within 10 minutes. */
       undoDose: (doseId: string) => update((s) => { safer.undoDose(s, actor(s), doseId); }),
@@ -583,11 +583,11 @@ function useStoreState(initial: State) {
       restartMed: (medId: string) => update((s) => { safer.restartMed(s, actor(s), medId); }),
       /** CC-248: the Safer Doses demo scenario, with labelled dummy profiles. */
       loadSaferDoses: () => update((s) => { safer.loadSaferDosesDemo(s); }),
-      /** CC-242: one dose of an as-needed medicine. Never blocked; a warning goes to Sarah. Returns the dose. */
+      /** CC-242: one dose of an as-needed medicine. Never blocked; a warning goes to Guardian. Returns the dose. */
       recordPrn: (medId: string) => update((s) => { prn.recordPrn(s, actor(s), medId); }),
       /** CC-247: put an as-needed warning on the next visit's question list, or the waiting list. */
       askAtVisit: (prnId: string) => update((s) => { prn.askAtVisit(s, actor(s), prnId); }),
-      /** CC-207: Maggie snoozes a reminder for 15 minutes. */
+      /** CC-207: Elder snoozes a reminder for 15 minutes. */
       snoozeDose: (medId: string, time: string, date?: string) => update((s) => { snoozeReminder(s, actor(s), medId, time, date); }),
       verifyDose: (medId: string, time: string) => update((s) => {
         if (!guard(s, "write", "doses")) return;
@@ -630,7 +630,7 @@ function useStoreState(initial: State) {
           // CC-265: a swap on a rota shift changes just that shift, and its tasks go with it (CC-266).
           if (a.kind === "shift-swap" && p.rotaShiftId) rota.applySwap(s, p.rotaShiftId as string, p.to as string);
         }
-        pushAlert(s, { to: ["caregiver"], severity: "info", title: "You have an update in Circle Care", detail: `Sarah ${a.status} your request: ${a.title}`, link: "/app/caregiver" });
+        pushAlert(s, { to: ["caregiver"], severity: "info", title: "You have an update in Circle Care", detail: `Guardian ${a.status} your request: ${a.title}`, link: "/app/caregiver" });
         audit(s, GUARDIAN, approve ? "approved" : "declined", a.title);
       }),
       elderSeen: (id: string) => update((s) => { const a = s.approvals.find((x) => x.id === id); if (a) a.elderSeen = true; }),
@@ -640,12 +640,12 @@ function useStoreState(initial: State) {
         if (!a) return;
         a.elderQuestion = q;
         a.elderSeen = true;
-        pushAlert(s, { to: ["guardian"], severity: "info", title: "You have a new message in Circle Care", detail: `Maggie has a question about “${a.title}”: ${q}`, link: "/app/guardian/approvals" });
+        pushAlert(s, { to: ["guardian"], severity: "info", title: "You have a new message in Circle Care", detail: `Elder has a question about “${a.title}”: ${q}`, link: "/app/guardian/approvals" });
       }),
       /** CC-48: the elder can suggest a change to who is alerted first. */
       elderSuggest: (text: string) => update((s) => {
         if (actor(s) !== ELDER) { audit(s, actor(s), "denied", "suggest SOS-list change"); return; }
-        pushAlert(s, { to: ["guardian"], severity: "info", title: "You have a new message in Circle Care", detail: `Maggie suggested a change to her SOS list: “${text}”`, link: "/app/guardian/circle" });
+        pushAlert(s, { to: ["guardian"], severity: "info", title: "You have a new message in Circle Care", detail: `Elder suggested a change to her SOS list: “${text}”`, link: "/app/guardian/circle" });
         audit(s, ELDER, "created", "a suggestion about the SOS list");
       }),
       completeTask: (taskId: string, note?: string) => update((s) => {
@@ -661,7 +661,7 @@ function useStoreState(initial: State) {
         audit(s, actor(s), "created", `task “${t.title}”`);
       }),
       elderCheckin: (mood?: string) => update((s) => {
-        if (actor(s) !== ELDER) { audit(s, actor(s), "denied", "check in for Maggie"); return; }
+        if (actor(s) !== ELDER) { audit(s, actor(s), "denied", "check in for Elder"); return; }
         const today = todayOf(s);
         s.checkins = s.checkins.filter((c) => c.date !== today);
         s.checkins.push({ date: today, at: clock(s).toISOString(), mood });
@@ -670,7 +670,7 @@ function useStoreState(initial: State) {
         if (activeSos(s)) return;
         const e = { id: uid("sos"), startedAt: clock(s).toISOString(), status: "active" as const, step: 0, via };
         s.sos.push(e);
-        pushAlert(s, { key: `sos-${e.id}-step-0`, to: ["guardian", "caregiver"], severity: "critical", title: "Emergency alert from Circle Care", detail: `Maggie pressed SOS. Alerting ${nameOf(s, away.escalationOrder(s)[0])} first.`, link: "/app/sos" });
+        pushAlert(s, { key: `sos-${e.id}-step-0`, to: ["guardian", "caregiver"], severity: "critical", title: "Emergency alert from Circle Care", detail: `Elder pressed SOS. Alerting ${nameOf(s, away.escalationOrder(s)[0])} first.`, link: "/app/sos" });
       }),
       sosAcknowledge: () => update((s) => {
         if (!guard(s, "respond", "sos")) return;
@@ -679,7 +679,7 @@ function useStoreState(initial: State) {
         e.status = "acknowledged";
         e.responderId = actor(s);
         e.acknowledgedAt = clock(s).toISOString();
-        pushAlert(s, { to: ["elder", "guardian", "caregiver"], severity: "info", title: "Update from Circle Care", detail: `${nameOf(s, e.responderId)} is responding to Maggie's SOS.`, link: "/app/sos" });
+        pushAlert(s, { to: ["elder", "guardian", "caregiver"], severity: "info", title: "Update from Circle Care", detail: `${nameOf(s, e.responderId)} is responding to Elder's SOS.`, link: "/app/sos" });
       }),
       sosResolve: (outcome: string) => update((s) => {
         if (!can(s, actor(s), "write", "sos") && !guard(s, "respond", "sos")) return;
@@ -704,7 +704,7 @@ function useStoreState(initial: State) {
         v.manualReason = manualReason;
         audit(s, by, "viewed", "today's care plan");
       }),
-      // CC-257: what Ana noticed is saved first, while she's still on shift, as its own record.
+      // CC-257: what Caregiver noticed is saved first, while she's still on shift, as its own record.
     submitHandoff: (h: HandoffInput, change?: ChangeInput) => update((s) => {
         if (!guard(s, "write", "handoffs")) return;
         const by = actor(s), v = todayVisit(s, by);
@@ -725,7 +725,7 @@ function useStoreState(initial: State) {
         if (!guard(s, "write", "schedule")) return;
         const i = s.shifts.findIndex((x) => x.id === sh.id);
         if (i >= 0) s.shifts[i] = sh; else s.shifts.push(sh);
-        if (sh.caregiverId && !sh.accepted) pushAlert(s, { to: ["caregiver"], severity: "info", title: "You have a new shift in Circle Care", detail: `Sarah offered you a shift, ${sh.start}–${sh.end}.`, link: "/app/caregiver/schedule" });
+        if (sh.caregiverId && !sh.accepted) pushAlert(s, { to: ["caregiver"], severity: "info", title: "You have a new shift in Circle Care", detail: `Guardian offered you a shift, ${sh.start}–${sh.end}.`, link: "/app/caregiver/schedule" });
       }),
       acceptShift: (id: string) => update((s) => { const sh = s.shifts.find((x) => x.id === id); if (sh && sh.caregiverId === actor(s)) sh.accepted = true; }),
       requestSwap: (shiftId: string, to: string, reason: string) => update((s) => {
@@ -736,7 +736,7 @@ function useStoreState(initial: State) {
         pushAlert(s, { to: ["guardian"], severity: "info", title: "You have a new request in Circle Care", detail: `${nameOf(s, actor(s))} asked to swap a shift with ${nameOf(s, to)}.`, link: "/app/guardian/approvals" });
         audit(s, actor(s), "created", `a shift-swap request to ${nameOf(s, to)}`);
       }),
-      /** CC-265: ask Sarah to swap one rota shift. */
+      /** CC-265: ask Guardian to swap one rota shift. */
       requestRotaSwap: (shiftId: string, to: string, reason: string) => update((s) => {
         if (!guard(s, "propose", "schedule")) return;
         const sh = s.rota?.shifts.find((x) => x.id === shiftId);
@@ -808,7 +808,7 @@ function useStoreState(initial: State) {
           if (a.escortId && a.escortId !== actor(s)) {
             const who = s.members.find((m) => m.id === a.escortId);
             const to: Persona[] = who?.role === "pro" ? ["caregiver"] : [];
-            if (to.length) pushAlert(s, { to, severity: "info", title: "You have an update in Circle Care", detail: `Sarah asked you to take Maggie to “${a.title}” on ${a.date} at ${fmtTime(a.time)}.` });
+            if (to.length) pushAlert(s, { to, severity: "info", title: "You have an update in Circle Care", detail: `Guardian asked you to take Elder to “${a.title}” on ${a.date} at ${fmtTime(a.time)}.` });
           }
         }
         pushAlert(s, { to: ["elder"], severity: "info", title: "Update from Circle Care", detail: `New appointment: ${a.title} on ${a.date} at ${fmtTime(a.time)}.` });
@@ -855,11 +855,11 @@ function useStoreState(initial: State) {
       setAdminTo: (ids: string[]) => update((s) => { callLog.setAdminTo(s, actor(s), ids); }),
       saveAboutSection: (key: AboutKey, text: string) => update((s) => { aboutMe.saveSection(s, actor(s), key, text); }),
       setAboutSharing: (key: AboutKey, ids: string[]) => update((s) => { aboutMe.setSectionSharing(s, actor(s), key, ids); }),
-      setSarahEditing: (on: boolean) => update((s) => { aboutMe.setSarahEditing(s, actor(s), on); }),
+      setGuardianEditing: (on: boolean) => update((s) => { aboutMe.setGuardianEditing(s, actor(s), on); }),
       seenAboutMe: () => update((s) => { aboutMe.markSeen(s, actor(s)); }),
       setAway: (input: { start: string; end: string; backupId: string }) => update((s) => { away.setAway(s, actor(s), input); }),
       answerAway: (yes: boolean) => update((s) => { away.answerAway(s, actor(s), yes); }),
-      askOtherBackup: () => update((s) => { away.maggieAsksChange(s, actor(s)); }),
+      askOtherBackup: () => update((s) => { away.elderAsksChange(s, actor(s)); }),
       imBack: () => update((s) => { away.imBack(s, actor(s)); }),
       seenAwaySummary: () => update((s) => { away.seenSummary(s, actor(s)); }),
       // Sprint 34: Plan B & Family Decisions (CC-297 to CC-302)
@@ -867,7 +867,7 @@ function useStoreState(initial: State) {
       answerPlanB: (yes: boolean) => update((s) => { planB.answerPlanB(s, actor(s), yes); }),
       leavePlanB: () => update((s) => { planB.leavePlanB(s, actor(s)); }),
       removePlanB: () => update((s) => { planB.removePlanB(s, actor(s)); }),
-      sarahCant: () => update((s) => { planB.sarahCant(s, actor(s)); }),
+      guardianCant: () => update((s) => { planB.guardianCant(s, actor(s)); }),
       answerTakeOver: (yes: boolean) => update((s) => { planB.answerTakeOver(s, actor(s), yes); }),
       imBackPlanB: () => update((s) => { planB.imBackPlanB(s, actor(s)); }),
       keepPlanB: (keep: boolean) => update((s) => { planB.keepPlanB(s, actor(s), keep); }),
@@ -913,12 +913,12 @@ function useStoreState(initial: State) {
       muteChat: (how: "morning" | "day") => update((s) => { circle.muteChat(s, actor(s), how); }),
       unmuteChat: () => update((s) => { circle.unmuteChat(s, actor(s)); }),
       loadCircleMessages: () => update((s) => { circle.loadCircleMessagesDemo(s); }),
-      /** CC-87: only Maggie decides whether her guardian sees her health readings. */
+      /** CC-87: only Elder decides whether her guardian sees her health readings. */
       setHealthSharing: (on: boolean) => update((s) => {
         if (actor(s) !== ELDER) { audit(s, actor(s), "denied", "change health sharing"); return; }
         s.settings.vitals.shareWithGuardian = on;
         audit(s, ELDER, "updated", on ? "health sharing (on)" : "health sharing (off)");
-        pushAlert(s, { to: ["guardian"], severity: "info", title: "Update from Circle Care", detail: on ? "Maggie is sharing her health readings with you again." : "Maggie stopped sharing her health readings. Her medicines, check-ins and SOS still work as before." });
+        pushAlert(s, { to: ["guardian"], severity: "info", title: "Update from Circle Care", detail: on ? "Elder is sharing her health readings with you again." : "Elder stopped sharing her health readings. Her medicines, check-ins and SOS still work as before." });
       }),
       docViewed: (name: string) => update((s) => { audit(s, actor(s), "viewed", `document “${name}”`); }),
       invite: (m: Pick<Member, "name" | "role" | "relation" | "phone" | "expiresOn">) => update((s) => {

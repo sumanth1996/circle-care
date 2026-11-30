@@ -67,7 +67,7 @@ with sync_playwright() as p:
         expect(pg.get_by_text("Next reminder in 15 minutes", exact=False)).to_be_visible()
         expect(pg.get_by_role("button", name="Remind me in 15 minutes")).to_have_count(0)
         pg.screenshot(path=f"{OUT}/calm-elder-snoozed.png", full_page=True)
-    step("CC-207 Maggie sees which reminder this is and snoozes it for 15 minutes", snooze)
+    step("CC-207 Elder sees which reminder this is and snoozes it for 15 minutes", snooze)
 
     def repeats_setting():
         signin("guardian")
@@ -80,7 +80,7 @@ with sync_playwright() as p:
         expect(pg.get_by_label("Reminder repeats")).to_have_value("5")
         expect(pg.get_by_text("SOS, falls and high-priority medicines still come at once", exact=False)).to_be_visible()
         pg.get_by_label("Reminder repeats").select_option("3")
-    step("CC-207 Sarah sets how many reminders Maggie gets, and it is kept", repeats_setting)
+    step("CC-207 Guardian sets how many reminders Elder gets, and it is kept", repeats_setting)
 
     def all_clear():
         signin("guardian")
@@ -98,9 +98,9 @@ with sync_playwright() as p:
         clear = pg.get_by_text(re.compile(r"All clear: the \d{1,2}:\d\d\s[AP]M dose was taken at \d{1,2}:\d\d\s[AP]M\."))
         expect(clear).to_be_visible()
         expect(clear).not_to_contain_text("Lisinopril")
-        expect(pg.get_by_text(re.compile(r"^Resolved: marked taken at .* by Maggie\.$")).first).to_be_visible()
+        expect(pg.get_by_text(re.compile(r"^Resolved: marked taken at .* by Elder\.$")).first).to_be_visible()
         pg.screenshot(path=f"{OUT}/calm-guardian-all-clear.png", full_page=True)
-    step("CC-206 Sarah gets an all-clear naming no medicine once Maggie takes a missed dose", all_clear)
+    step("CC-206 Guardian gets an all-clear naming no medicine once Elder takes a missed dose", all_clear)
 
     # CC-208 runs in a fresh browser so the earlier steps' alerts don't mix in. 11 PM is inside the
     # seeded quiet hours (10 PM to 7 AM).
@@ -117,7 +117,7 @@ with sync_playwright() as p:
         start.evaluate("e => e.scrollIntoView({ block: 'center' })")
         expect(start).to_have_value("22:00")
         expect(pg.get_by_label("Quiet hours end")).to_have_value("07:00")
-    step("CC-208 Sarah's quiet hours are on, 10 PM to 7 AM", quiet_setting)
+    step("CC-208 Guardian's quiet hours are on, 10 PM to 7 AM", quiet_setting)
 
     def quiet_hold():
         pg.get_by_role("button", name="Demo mode", exact=False).click()

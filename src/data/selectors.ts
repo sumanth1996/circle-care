@@ -63,7 +63,7 @@ export function dosesFor(s: State, date = todayOf(s)): DoseSlot[] {
 
 /**
  * CC-199: yesterday's unconfirmed doses whose escalation was still running at midnight, because the guardian step
- * falls at or after 00:00 (a 23:30 dose alerts Sarah at 00:30). They escalate across midnight like any other dose.
+ * falls at or after 00:00 (a 23:30 dose alerts Guardian at 00:30). They escalate across midnight like any other dose.
  * Doses that finished escalating before midnight, and every earlier day, are never looked at again.
  */
 export function overnightDoses(s: State): DoseSlot[] {
@@ -107,7 +107,7 @@ export function followUpDoses(s: State): DoseSlot[] {
   return [...overnight, ...carried].sort((a, b) => toMin(a.time) - toMin(b.time));
 }
 
-/** Maggie's daily routines for a day. One-off next steps from visit notes (CC-218) are listed by `nextStepsFor`. */
+/** Elder's daily routines for a day. One-off next steps from visit notes (CC-218) are listed by `nextStepsFor`. */
 export function tasksFor(s: State, date = todayOf(s)) {
   const d = new Date(`${date}T12:00:00`).getDay();
   const now = clock(s);
@@ -131,7 +131,7 @@ export type NextUp =
 /** The single "What's next" item on the elder's home screen. */
 export function nextUp(s: State): NextUp {
   const doses = dosesFor(s);
-  // A dose from last night that is still being followed up comes first, so Maggie can say whether she took it.
+  // A dose from last night that is still being followed up comes first, so Elder can say whether she took it.
   const open = lastNightDoses(s)[0] ?? doses.find(isOpen);
   if (open) return { kind: "dose", slot: open };
   const nowMin = minutesOfDay(clock(s));
@@ -187,9 +187,9 @@ export function checkinToday(s: State) {
 }
 
 /**
- * Missed daily check-in follow-ups (CC-52, CC-199): each check-in window still waiting for Maggie, with the minutes
+ * Missed daily check-in follow-ups (CC-52, CC-199): each check-in window still waiting for Elder, with the minutes
  * since it ended. A window belongs to the day it opens. One that ends after midnight (22:00–00:30), or whose
- * prompt to Sarah falls after midnight, is followed up the next day too; earlier windows are never looked at again.
+ * prompt to Guardian falls after midnight, is followed up the next day too; earlier windows are never looked at again.
  */
 export function checkinFollowUps(s: State): { date: string; minutesPast: number }[] {
   const now = clock(s);
@@ -197,7 +197,7 @@ export function checkinFollowUps(s: State): { date: string; minutesPast: number 
   // Minutes from the opening day's midnight to the window's end.
   const endsAt = toMin(s.settings.checkinWindow.end) + (wrapsMidnight(s) ? 1440 : 0);
   const out: { date: string; minutesPast: number }[] = [];
-  // Yesterday's window, when Sarah's prompt (15 minutes after the end) could not go out before midnight.
+  // Yesterday's window, when Guardian's prompt (15 minutes after the end) could not go out before midnight.
   // Also an earlier window whose prompts the app slept through before midnight (CC-199 review).
   const date = yesterdayOf(s);
   const endMs = at(date, "00:00").getTime() + endsAt * 60000;
@@ -205,12 +205,12 @@ export function checkinFollowUps(s: State): { date: string; minutesPast: number 
     if (!checkedInFor(s, date) && nowMin + 1440 > endsAt) out.push({ date, minutesPast: nowMin + 1440 - endsAt });
   }
   if (!checkinToday(s) && nowMin > endsAt) out.push({ date: ymd(now), minutesPast: nowMin - endsAt });
-  // CC-129: a window on a day Maggie said she's resting or away isn't followed up.
+  // CC-129: a window on a day Elder said she's resting or away isn't followed up.
   return out.filter((w) => !quietFor(s, w.date));
 }
 
 /**
- * CC-129: the resting or away day that covers the check-in window opening on `date`, if any. After Maggie taps
+ * CC-129: the resting or away day that covers the check-in window opening on `date`, if any. After Elder taps
  * I'm back, only windows that opened before she came back stay paused, so check-ins count from her next window.
  */
 export function quietFor(s: State, date: string) {
@@ -218,7 +218,7 @@ export function quietFor(s: State, date: string) {
   return (s.quietDays ?? []).find((q) => q.from <= date && date <= q.until && (!q.endedAt || opens < new Date(q.endedAt).getTime()));
 }
 
-/** CC-129: Maggie's resting or away day that is on now: today is within its dates and she hasn't said she's back. */
+/** CC-129: Elder's resting or away day that is on now: today is within its dates and she hasn't said she's back. */
 export function currentQuiet(s: State) {
   const today = todayOf(s);
   return (s.quietDays ?? []).find((q) => !q.endedAt && q.from <= today && today <= q.until);
@@ -227,7 +227,7 @@ export function currentQuiet(s: State) {
 const wrapsMidnight = (s: State) => toMin(s.settings.checkinWindow.end) < toMin(s.settings.checkinWindow.start);
 
 /**
- * Whether Maggie has checked in for the window that opens on `date`. Any check-in that day counts, and so does one
+ * Whether Elder has checked in for the window that opens on `date`. Any check-in that day counts, and so does one
  * made later. For a window that ends after midnight, only one made once her button showed (an hour before the
  * start) counts, so an early check-in for the night before never covers it (CC-199).
  */
@@ -241,13 +241,13 @@ export function checkinMissed(s: State) {
   return checkinFollowUps(s).some((w) => w.date === todayOf(s));
 }
 
-/** Last night's window, which ended after midnight or too late for Sarah's prompt to go out before it, was missed (CC-199). */
+/** Last night's window, which ended after midnight or too late for Guardian's prompt to go out before it, was missed (CC-199). */
 export function checkinMissedLastNight(s: State) {
   return checkinFollowUps(s).some((w) => w.date === yesterdayOf(s));
 }
 
 /**
- * Whether Maggie's "I'm OK" button shows. It shows from an hour before her window starts. For a window that ends
+ * Whether Elder's "I'm OK" button shows. It shows from an hour before her window starts. For a window that ends
  * after midnight it keeps showing until the window ends, and it shows while last night's window is being followed
  * up, so her answer to that reminder is one tap. Same rules as `checkinFollowUps` (CC-199).
  */
@@ -326,7 +326,7 @@ export function feed(s: State) {
   for (const h of s.handoffs) items.push({ at: h.at, kind: "handoff", by: h.by, text: h.skippedReason ? `Hand-off skipped — ${h.skippedReason}` : `Hand-off note: ${h.notes || h.summary}` });
   for (const n of s.notes) items.push({ at: n.at, kind: "note", by: n.by, text: n.text });
   for (const c of s.checkins) items.push({ at: c.at, kind: "checkin", by: ELDER, tone: "good", text: "Checked in: “I'm OK”" });
-  // CC-129: Maggie's resting and away days show in the history, with when she came back.
+  // CC-129: Elder's resting and away days show in the history, with when she came back.
   for (const q of s.quietDays ?? []) {
     items.push({ at: q.at, kind: "checkin", by: q.by, text: q.kind === "resting" ? "Resting today. Check-in reminders paused" : `Away until ${fmtShortDay(q.until)}. Check-in reminders paused` });
     if (q.endedAt) items.push({ at: q.endedAt, kind: "checkin", by: q.by, text: "Back. Check-in reminders are on again" });

@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Feature ID / area** | F-14 · Real accounts (`/app/join`, `/app/login`, `/app/account`) · API (`server/`) · PostgreSQL |
-| **Personas** | Maggie (elder), Ana (caregiver), Sarah (legal guardian) — each with their own account and record |
+| **Personas** | Elder, Caregiver, Legal guardian — each with their own account and record |
 | **Status** | <span class="cc-badge cc-badge--built">Built</span> — server, database, sign-up, profiles, photo, SSN, guardian bank account and cards. Payments run through a **simulated vault** (Stripe-ready); money doesn't move yet. |
 | **Related stories** | CC-172 role picker · CC-173 sign-up · CC-174 sessions · CC-175 lockout · CC-176 – CC-178 persona profiles · CC-179 photo · CC-180 SSN · CC-181 SSN masking · CC-182 non-production guard · CC-183 production start-up checks · CC-184 masked audit export · CC-185 activity log · CC-186 bank account · CC-187 cards · CC-188 manage cards · CC-189 schema · CC-190 API & Replit · CC-200 two-step sign-in on the server · CC-201 sign out everywhere, password change and reset · CC-204 shared rate limits · CC-235 reset two-step sign-in after a lost phone |
 | **Sprint** | Sprint 11 — Accounts, Identity & Payments (Oct 26 – Nov 8, 2026) |
@@ -84,7 +84,7 @@ Bank name, name on the account, checking or savings, routing number, account num
 Photo, name, role and **Profile complete** (or a list of what's missing). Sections: **Profile** (edit name, phone, contact email), **Photo** (change or remove), **Identity** (SSN shown as `•••-••-1234`; changing it needs the password), **Payments** for the guardian (bank account, cards, add card, make primary, remove), **Your care circle** (open the role's app with demo data), and **Security · recent activity**.
 
 <figure markdown="span">
-  ![My account for Sarah Lee: profile complete, profile form, photo, identity with masked SSN, payments with bank account and cards, and recent activity](../assets/screens/account-overview.webp){ loading=lazy width="320" }
+  ![My account for Legal guardian: profile complete, profile form, photo, identity with masked SSN, payments with bank account and cards, and recent activity](../assets/screens/account-overview.webp){ loading=lazy width="320" }
   <figcaption>My account on a phone.</figcaption>
 </figure>
 
@@ -203,7 +203,7 @@ If anything required is missing in production, the server **does not start** and
 For an FDIC examination, a legal request or an internal audit, an operator runs:
 
 ```bash
-npm run audit:export -- --out ./audit-export --operator "Jane Doe"
+npm run audit:export -- --out ./audit-export --operator "Audit operator"
 # add --full-names only for a legal hold that requires full names
 ```
 

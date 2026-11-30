@@ -7,15 +7,15 @@ import { inQuietHours } from "./everyday";
 import { ELDER, GUARDIAN } from "./demo";
 import { helpCandidates, helpLabel } from "./help";
 
-// Sprint 17 "Coming Home" (CC-213, CC-214). Sarah's plan for the first days after Maggie leaves hospital.
-// The plan never asks why Maggie was in hospital. Each item Sarah gives to someone becomes a help request on
-// their board, so they see only that item. Maggie and Sarah see the whole plan.
+// Sprint 17 "Coming Home" (CC-213, CC-214). Guardian's plan for the first days after Elder leaves hospital.
+// The plan never asks why Elder was in hospital. Each item Guardian gives to someone becomes a help request on
+// their board, so they see only that item. Elder and Guardian see the whole plan.
 
 export const PLAN_ITEM_MAX = 120;
-/** CC-214: the first follow-up visit should be booked within this many days of coming home, unless Sarah changes it. */
+/** CC-214: the first follow-up visit should be booked within this many days of coming home, unless Guardian changes it. */
 export const FOLLOW_UP_DAYS = 7;
 export const FOLLOW_UP_CHOICES = [7, 14, 21, 30];
-/** CC-214: the daily reminder goes out at 9 AM, never in Sarah's quiet hours. */
+/** CC-214: the daily reminder goes out at 9 AM, never in Guardian's quiet hours. */
 export const FOLLOW_UP_REMIND_AT = "09:00";
 /** CC-213: the plan becomes read-only this long after the coming-home day. */
 export const PLAN_ARCHIVE_DAYS = 30;
@@ -27,12 +27,12 @@ const DEFAULT_ITEMS: { kind: PlanItemKind; title: string }[] = [
   { kind: "night", title: "Stay the first night" },
 ];
 
-/** The plan Sarah is working on: the newest one that isn't archived. */
+/** The plan Guardian is working on: the newest one that isn't archived. */
 export function activePlan(s: State): ComingHome | undefined {
   return [...(s.plans ?? [])].reverse().find((p) => !p.archived);
 }
 
-/** Maggie and Sarah see plans; everyone else sees only the items given to them, on their Help board. */
+/** Elder and Guardian see plans; everyone else sees only the items given to them, on their Help board. */
 export function canSeePlan(s: State, viewerId: string) {
   return (viewerId === ELDER || viewerId === GUARDIAN) && can(s, viewerId, "read", "plan");
 }
@@ -44,7 +44,7 @@ function editable(s: State, by: string, planId: string) {
   return p;
 }
 
-/** CC-213: "Maggie's coming home". Sarah picks the day; the plan starts with four items she can change. */
+/** CC-213: "Elder's coming home". Guardian picks the day; the plan starts with four items she can change. */
 export function startPlan(s: State, by: string, date: string): ComingHome | null {
   if (!allowed(s, by, "write", "plan")) return null;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(atTime(date, "00:00").getTime())) return null;
@@ -116,13 +116,13 @@ export function removeItem(s: State, by: string, planId: string, itemId: string)
   return true;
 }
 
-/** People Sarah can give an item to: herself, or anyone she could post a help request to. */
+/** People Guardian can give an item to: herself, or anyone she could post a help request to. */
 export function planPeople(s: State) {
   return [GUARDIAN, ...helpCandidates(s).map((m) => m.id)];
 }
 
 /**
- * CC-213: give an item to someone. For anyone but Sarah it becomes a help request on their board, for the
+ * CC-213: give an item to someone. For anyone but Guardian it becomes a help request on their board, for the
  * coming-home day, and they're told. Giving it to someone else cancels the earlier request. `null` takes it back.
  */
 export function assignItem(s: State, by: string, planId: string, itemId: string, personId: string | null) {
@@ -149,7 +149,7 @@ export function assignItem(s: State, by: string, planId: string, itemId: string,
   return true;
 }
 
-/** CC-214: Sarah changes how soon the first follow-up visit should be. */
+/** CC-214: Guardian changes how soon the first follow-up visit should be. */
 export function setFollowUpDays(s: State, by: string, planId: string, days: number) {
   const p = editable(s, by, planId);
   if (!p || !FOLLOW_UP_CHOICES.includes(days)) return false;
@@ -161,7 +161,7 @@ export function setFollowUpDays(s: State, by: string, planId: string, days: numb
 /** The last day the follow-up visit counts for. */
 export const followUpEnd = (p: ComingHome) => ymd(addDays(atTime(p.date, "12:00"), p.followUpDays));
 
-/** CC-214: the doctor visit booked in the window, if there is one. Only Maggie and Sarah see its details. */
+/** CC-214: the doctor visit booked in the window, if there is one. Only Elder and Guardian see its details. */
 export function followUpBooked(s: State, p: ComingHome) {
   const end = followUpEnd(p);
   return s.appointments
@@ -189,8 +189,8 @@ export function itemState(s: State, p: ComingHome, it: PlanItem): ItemState {
 
 /**
  * Scheduler step, run with the rules engine.
- * - CC-213: a day before Maggie comes home, Sarah is told once if anything has nobody yet.
- * - CC-214: while no follow-up visit is booked, Sarah is reminded each day at 9 AM, never in her quiet hours,
+ * - CC-213: a day before Elder comes home, Guardian is told once if anything has nobody yet.
+ * - CC-214: while no follow-up visit is booked, Guardian is reminded each day at 9 AM, never in her quiet hours,
  *   until the window ends. Booking one stops it.
  * - CC-213: 30 days after the coming-home day the plan becomes read-only.
  */
@@ -208,14 +208,14 @@ export function runPlans(s: State) {
     const open = p.items.filter((it) => !it.assignee && !(it.kind === "followup" && followUpBooked(s, p)));
     if (!p.remindedUnassigned && open.length && today >= dayBefore && today <= p.date) {
       p.remindedUnassigned = true;
-      pushAlert(s, { key: `plan-open-${p.id}-${p.date}`, to: ["guardian"], severity: "info", title: "Update from Circle Care", detail: `${open.length === 1 ? "1 item" : `${open.length} items`} in Maggie's coming-home plan ${open.length === 1 ? "has" : "have"} no one yet.`, link: "/app/guardian/coming-home" });
+      pushAlert(s, { key: `plan-open-${p.id}-${p.date}`, to: ["guardian"], severity: "info", title: "Update from Circle Care", detail: `${open.length === 1 ? "1 item" : `${open.length} items`} in Elder's coming-home plan ${open.length === 1 ? "has" : "have"} no one yet.`, link: "/app/guardian/coming-home" });
     }
     const follow = p.items.find((it) => it.kind === "followup");
     if (!follow || followUpBooked(s, p) || today > followUpEnd(p) || p.followUpReminded.includes(today)) continue;
     const nowMin = minutesOfDay(now);
     if (nowMin < toMin(FOLLOW_UP_REMIND_AT) || inQuietHours(s.settings.quietHours, nowMin)) continue;
     p.followUpReminded = [...p.followUpReminded, today];
-    pushAlert(s, { key: `plan-follow-${p.id}-${today}`, to: ["guardian"], severity: "info", title: "You have a reminder from Circle Care", detail: `Maggie's first follow-up visit isn't booked yet. It should be by ${fmtShortDay(followUpEnd(p))}.`, link: "/app/guardian/coming-home" });
+    pushAlert(s, { key: `plan-follow-${p.id}-${today}`, to: ["guardian"], severity: "info", title: "You have a reminder from Circle Care", detail: `Elder's first follow-up visit isn't booked yet. It should be by ${fmtShortDay(followUpEnd(p))}.`, link: "/app/guardian/coming-home" });
   }
 }
 

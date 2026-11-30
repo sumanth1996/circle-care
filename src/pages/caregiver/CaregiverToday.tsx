@@ -88,7 +88,7 @@ export default function CaregiverToday() {
   return (
     <div className="page stack">
       <div className="page-head">
-        <div><p className="page-kicker">{fmtDay(now)}</p><h1>Today with Maggie</h1></div>
+        <div><p className="page-kicker">{fmtDay(now)}</p><h1>Today with Elder</h1></div>
         <Avatar m={member(state, state.elderId)} size={56} />
       </div>
 
@@ -116,29 +116,29 @@ export default function CaregiverToday() {
 
       <MyNextSteps />
 
-      {/* CC-219: what Maggie shares with Ana, only while she's on shift. */}
+      {/* CC-219: what Elder shares with Caregiver, only while she's on shift. */}
       {onShift && <ShiftAboutMe />}
 
-      {/* CC-261: Ana's own change notes, with Settled, during her shift. */}
+      {/* CC-261: Caregiver's own change notes, with Settled, during her shift. */}
       {onShift && <MyChangeNotes />}
 
       {!onShift ? (
         <div className="panel center stack" style={{ "--gap": "8px", padding: 36 } as React.CSSProperties}>
           <Lock size={36} color="var(--muted)" style={{ margin: "0 auto" }} />
-          <h2 className="t-sm">{done ? "Thanks, Ana — your shift is complete" : "Check in to see today's care plan"}</h2>
-          <p className="muted small balance" style={{ maxWidth: 420, margin: "0 auto" }}>To protect Maggie's privacy, caregivers see medicines and tasks only during their shifts.</p>
+          <h2 className="t-sm">{done ? "Thanks, Caregiver — your shift is complete" : "Check in to see today's care plan"}</h2>
+          <p className="muted small balance" style={{ maxWidth: 420, margin: "0 auto" }}>To protect Elder's privacy, caregivers see medicines and tasks only during their shifts.</p>
           <Link to="/app/caregiver/schedule" className="link" style={{ marginTop: 6 }}>See your schedule</Link>
         </div>
       ) : (
         <>
           <div className="row wrap" style={{ "--gap": "8px" } as React.CSSProperties}>
-            <span className={`badge ${ci ? "green" : "yellow"}`}><Sun size={14} /> {ci ? `Maggie checked in at ${fmtTime(ci.at)}` : "Maggie hasn't checked in yet"}</span>
+            <span className={`badge ${ci ? "green" : "yellow"}`}><Sun size={14} /> {ci ? `Elder checked in at ${fmtTime(ci.at)}` : "Elder hasn't checked in yet"}</span>
           </div>
 
           {lastNight.length > 0 && (
             <section className="stack" style={{ "--gap": "10px" } as React.CSSProperties} aria-label="From last night">
               <h2 className="section-title">From last night</h2>
-              <p className="small muted">Not confirmed yet. Marking them lets Sarah know.</p>
+              <p className="small muted">Not confirmed yet. Marking them lets Guardian know.</p>
               <div className="list">{lastNight.map(doseRow)}</div>
             </section>
           )}
@@ -148,7 +148,7 @@ export default function CaregiverToday() {
             <div className="list">{doses.map(doseRow)}</div>
           </section>
 
-          {/* CC-241, CC-242: as-needed medicines with the label limits (Ana can't change them). CC-245: history. */}
+          {/* CC-241, CC-242: as-needed medicines with the label limits (Caregiver can't change them). CC-245: history. */}
           <PrnList />
           <MedHistoryLinks />
 
@@ -188,7 +188,7 @@ export default function CaregiverToday() {
       )}
 
       {checkInSheet && (
-        <CheckInSheet onClose={() => setCheckInSheet(false)} onDone={(reason) => { actions.visitCheckIn(reason); setCheckInSheet(false); toast("Checked in — Sarah can see you're here"); }} />
+        <CheckInSheet onClose={() => setCheckInSheet(false)} onDone={(reason) => { actions.visitCheckIn(reason); setCheckInSheet(false); toast("Checked in — Guardian can see you're here"); }} />
       )}
       {notGiven && (
         <NotGivenSheet slot={notGiven} onClose={() => setNotGiven(null)} onDone={(status, reason) => { actions.recordDose(notGiven.med.id, notGiven.time, status, reason, notGiven.date); setNotGiven(null); toast("Recorded"); }} />
@@ -198,11 +198,11 @@ export default function CaregiverToday() {
           <form className="stack" onSubmit={(e) => { e.preventDefault(); actions.completeTask(noteFor.id, taskNote.trim() || undefined); setNoteFor(null); toast("Done, with your note"); }}>
             <label className="field"><span>Note (optional)</span><textarea className="input" value={taskNote} onChange={(e) => setTaskNote(e.target.value)} placeholder="For example: walked 15 minutes, a bit tired" autoFocus /></label>
             <button className="btn lg block"><Check size={20} /> Mark done</button>
-            <p className="tiny">Sarah and Maggie can see task notes.</p>
+            <p className="tiny">Guardian and Elder can see task notes.</p>
           </form>
         </Sheet>
       )}
-      {change && <ChangeSheet med={change} onClose={() => setChange(null)} onDone={(m, reason) => { actions.requestMedChange(m, reason); setChange(null); toast("Sent to Sarah for approval"); }} />}
+      {change && <ChangeSheet med={change} onClose={() => setChange(null)} onDone={(m, reason) => { actions.requestMedChange(m, reason); setChange(null); toast("Sent to Guardian for approval"); }} />}
     </div>
   );
 }
@@ -216,7 +216,7 @@ function CheckInSheet({ onClose, onDone }: { onClose: () => void; onDone: (manua
       <div className="stack">
         {mode === "gps" ? (
           <>
-            <div className="panel flat row"><MapPin color="var(--care)" /><div className="grow"><b>Maggie's home</b><p className="small muted">We check your location once, only at check-in and check-out.</p></div></div>
+            <div className="panel flat row"><MapPin color="var(--care)" /><div className="grow"><b>Elder's home</b><p className="small muted">We check your location once, only at check-in and check-out.</p></div></div>
             <button className="btn lg block" disabled={checking} onClick={() => { setChecking(true); setTimeout(() => onDone(), 900); }}>{checking ? "Confirming location…" : "Check in — I'm here"}</button>
             <button className="link" onClick={() => setMode("manual")}>Location not working? Check in manually</button>
           </>
@@ -224,7 +224,7 @@ function CheckInSheet({ onClose, onDone }: { onClose: () => void; onDone: (manua
           <>
             <div className="field"><label htmlFor="ci-reason">Why are you checking in manually?</label><input id="ci-reason" className="input" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Phone location is off" /></div>
             <button className="btn lg block" disabled={!reason.trim()} onClick={() => onDone(reason.trim())}>Check in manually</button>
-            <p className="hint">Sarah will see that this check-in was manual.</p>
+            <p className="hint">Guardian will see that this check-in was manual.</p>
           </>
         )}
       </div>
@@ -238,9 +238,9 @@ function NotGivenSheet({ slot, onClose, onDone }: { slot: DoseSlot; onClose: () 
   return (
     <Sheet title={`${slot.med.name} not given`} onClose={onClose}>
       <div className="stack">
-        <Segmented label="What happened" value={status} onChange={setStatus} options={[{ value: "refused", label: "Maggie declined" }, { value: "skipped", label: "Skipped" }]} />
+        <Segmented label="What happened" value={status} onChange={setStatus} options={[{ value: "refused", label: "Elder declined" }, { value: "skipped", label: "Skipped" }]} />
         <div className="field"><label htmlFor="ng-r">Reason</label><input id="ng-r" className="input" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Said it upsets her stomach" /></div>
-        <p className="hint">Maggie's choice is respected. Sarah will see this in the activity feed.</p>
+        <p className="hint">Elder's choice is respected. Guardian will see this in the activity feed.</p>
         <button className="btn lg block" onClick={() => onDone(status, reason.trim() || undefined)}>Save</button>
         <button className="btn lg block plain" onClick={onClose}><X size={18} /> Cancel</button>
       </div>
@@ -261,7 +261,7 @@ function ChangeSheet({ med, onClose, onDone }: { med: Medication; onClose: () =>
         <div className="field"><label htmlFor="cs-d">Dose</label><input id="cs-d" className="input" value={dose} onChange={(e) => setDose(e.target.value)} /></div>
         <label className="row"><input type="checkbox" checked={paused} onChange={(e) => setPaused(e.target.checked)} style={{ width: 20, height: 20 }} /> Pause this medicine</label>
         <div className="field"><label htmlFor="cs-r">Why?</label><textarea id="cs-r" className="input" value={reason} onChange={(e) => setReason(e.target.value)} required /></div>
-        <p className="hint">Nothing changes until Sarah approves. Maggie will see the decision.</p>
+        <p className="hint">Nothing changes until Guardian approves. Elder will see the decision.</p>
         <button className="btn lg block" disabled={!parsed.length || !reason.trim()}>Send for approval</button>
       </form>
     </Sheet>

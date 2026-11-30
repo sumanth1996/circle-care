@@ -155,18 +155,18 @@ describe("doses and check-ins that cross midnight (CC-199)", () => {
     expect(has(s, `checkin-elder-${day}`)).toBe(false);
     later(s, 90); // 00:30, the window's last minute
     expect(has(s, `checkin-elder-${day}`)).toBe(false);
-    later(s, 1); // 00:31: one more prompt to Maggie
+    later(s, 1); // 00:31: one more prompt to Elder
     expect(s.alerts.find((a) => a.key === `checkin-elder-${day}`)?.to).toEqual(["elder"]);
     expect(has(s, `checkin-${day}`)).toBe(false);
-    later(s, 15); // 00:46: Sarah
+    later(s, 15); // 00:46: Guardian
     const g = s.alerts.find((a) => a.key === `checkin-${day}`);
     expect(g?.to).toEqual(["guardian"]);
-    expect(g?.detail).toBe("Maggie hasn't checked in last night (window 22:00–00:30). Consider calling her.");
+    expect(g?.detail).toBe("Elder hasn't checked in last night (window 22:00–00:30). Consider calling her.");
     // Nothing is raised under the new day: tonight's window has not opened yet.
     expect(has(s, `checkin-elder-${todayOf(s)}`) || has(s, `checkin-${todayOf(s)}`)).toBe(false);
   });
 
-  it("prompts Sarah after midnight when the window ends just before it", () => {
+  it("prompts Guardian after midnight when the window ends just before it", () => {
     const { s, day } = lateWindow("22:00", "23:50", "23:50");
     later(s, 1); // 23:51
     expect(has(s, `checkin-elder-${day}`)).toBe(true);
@@ -176,7 +176,7 @@ describe("doses and check-ins that cross midnight (CC-199)", () => {
     expect(has(s, `checkin-${day}`)).toBe(true);
   });
 
-  it("sends nothing when Maggie checked in before midnight", () => {
+  it("sends nothing when Elder checked in before midnight", () => {
     const { s, day } = lateWindow("22:00", "00:30", "22:30");
     s.checkins.push({ date: day, at: clock(s).toISOString() });
     for (let i = 0; i < 12; i++) later(s, 15); // until 01:30
@@ -244,7 +244,7 @@ describe("doses and check-ins that cross midnight (CC-199)", () => {
 
   it("resolves as usual when a dose due before midnight is taken after it", () => {
     const { s, med, time, day, key } = lateDose("med-metformin", "23:30");
-    later(s, 70); // 00:40: Ana and Sarah have been alerted
+    later(s, 70); // 00:40: Caregiver and Guardian have been alerted
     logDose(s, ELDER, med.id, time, "taken", undefined, day);
     expect(s.doses.filter((d) => d.medId === med.id).map((d) => d.date)).toEqual([day]);
     const missed = [...byKey(s, `dose-cg-${day}-${key}`), ...byKey(s, `dose-g-${day}-${key}`)];
@@ -272,19 +272,19 @@ describe("doses and check-ins that cross midnight (CC-199)", () => {
     later(s, 60);
     expect(byKey(s, `dose-rem-${day}-${key}-`)).toHaveLength(3);
 
-    // A high-priority dose finishes escalating before midnight, but Sarah's fifth reminder still comes at 00:00.
+    // A high-priority dose finishes escalating before midnight, but Guardian's fifth reminder still comes at 00:00.
     const hp = lateDose("med-lisinopril", "23:20", (x) => { x.settings.reminderRepeats = 5; });
     for (let i = 0; i < 4; i++) later(hp.s, 10); // 00:00
     expect(byKey(hp.s, `dose-rem-${hp.day}-${hp.key}-`).map((a) => a.detail.split(".")[0])).toEqual(
       ["Reminder 1 of 5", "Reminder 2 of 5", "Reminder 3 of 5", "Reminder 4 of 5", "Reminder 5 of 5"]);
   });
 
-  it("keeps quiet hours across midnight: Sarah's alert waits for the morning summary unless it is high-priority", () => {
+  it("keeps quiet hours across midnight: Guardian's alert waits for the morning summary unless it is high-priority", () => {
     const { s, med, time, day, key } = lateDose("med-metformin", "23:30");
     s.settings.quietHours = { on: true, start: "22:00", end: "07:00" };
     later(s, 70); // 00:40
     expect(byKey(s, `dose-g-${day}-${key}`)[0].held).toEqual(["guardian"]);
-    expect(byKey(s, `dose-cg-${day}-${key}`)[0].held).toBeUndefined(); // quiet hours are Sarah's
+    expect(byKey(s, `dose-cg-${day}-${key}`)[0].held).toBeUndefined(); // quiet hours are Guardian's
     logDose(s, ELDER, med.id, time, "taken", undefined, day);
     const clear = byKey(s, `dose-clear-${day}-${key}`)[0];
     expect(clear.held).toEqual(["guardian"]);

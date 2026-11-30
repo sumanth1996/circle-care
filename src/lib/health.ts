@@ -122,7 +122,7 @@ export type DayActivity = {
   /** Steps in each hour 0–23 (future hours of today are 0). */
   stepsByHour: number[];
   steps: number;
-  /** Hours in which Maggie stood and moved for at least a minute (Apple's "stand hours"). */
+  /** Hours in which Elder stood and moved for at least a minute (Apple's "stand hours"). */
   standHours: number;
   standMin: number;
   walkMin: number;
@@ -203,7 +203,7 @@ const MOODS: Record<string, [number, string]> = {
   "😢": [-2, "Unpleasant"],
 };
 
-/** Mood comes from Maggie's own daily check-in — she chooses whether to add one. */
+/** Mood comes from Elder's own daily check-in — she chooses whether to add one. */
 export function moodFrom(date: string, emoji?: string): Mood {
   if (!emoji || !MOODS[emoji]) return { date, valence: 0, label: "No check-in mood", source: "none" };
   const [valence, label] = MOODS[emoji];

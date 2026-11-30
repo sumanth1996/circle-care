@@ -9,10 +9,11 @@ import { useAccount } from "../data/account";
 import type { PhotoKey } from "../data/images";
 import "./welcome.css";
 
+// CC-307: the role is the title, shown once; who they are is the small line above it.
 const people: { p: Persona; name: string; role: string; photo: PhotoKey; tone: string; line: string }[] = [
-  { p: "elder", name: "Maggie", role: "Elder", photo: "elder", tone: "var(--elder)", line: "See what's next, call family, or get help." },
-  { p: "caregiver", name: "Ana", role: "Caregiver", photo: "caregiverTalk", tone: "var(--care)", line: "Today's shift, doses, tasks and hand-off." },
-  { p: "guardian", name: "Sarah", role: "Legal guardian", photo: "family", tone: "var(--guard)", line: "Status at a glance, approvals and the week ahead." },
+  { p: "elder", name: "Elder", role: "80, lives at home", photo: "elder", tone: "var(--elder)", line: "See what's next, call family, or get help." },
+  { p: "caregiver", name: "Caregiver", role: "Home care aide", photo: "caregiverTalk", tone: "var(--care)", line: "Today's shift, doses, tasks and hand-off." },
+  { p: "guardian", name: "Legal guardian", role: "Daughter · Healthcare power of attorney", photo: "family", tone: "var(--guard)", line: "Status at a glance, approvals and the week ahead." },
 ];
 
 export default function Welcome() {
@@ -48,8 +49,8 @@ export default function Welcome() {
           </button>
         ))}
       </div>
-      {/* CC-209, CC-210: James, Maggie's grandson, sees the Help board. */}
-      <button className="link" onClick={() => go("family")}>Or see the Help board as James, Maggie's grandson</button>
+      {/* CC-209, CC-210: Family member, Elder's grandson, sees the Help board. */}
+      <button className="link" onClick={() => go("family")}>Or see the Help board as Family member (Elder's grandson)</button>
       <div className="welcome-foot">
         <p className="muted small"><ShieldCheck size={16} style={{ verticalAlign: "-3px" }} /> Fictional demo data, stored only in this browser.</p>
         <button className="link" onClick={() => setSignup(true)}>Start a new care circle</button>
@@ -117,7 +118,7 @@ function SignUp({ onClose }: { onClose: () => void }) {
           nav("/app/guardian/circle");
         }}>
           <p className="muted">A care circle is built around one person. They'll be asked to confirm the circle and everyone in it.</p>
-          <div className="field"><label htmlFor="su-elder">Who is this circle for?</label><input id="su-elder" className="input" required placeholder="e.g. Margaret Lee" value={form.elder} onChange={set("elder")} /></div>
+          <div className="field"><label htmlFor="su-elder">Who is this circle for?</label><input id="su-elder" className="input" required placeholder="e.g. Elder" value={form.elder} onChange={set("elder")} /></div>
           <div className="field">
             <label htmlFor="su-role">Your role</label>
             <select id="su-role" className="input" value={form.role} onChange={set("role")}>
@@ -126,7 +127,7 @@ function SignUp({ onClose }: { onClose: () => void }) {
               <option value="elder">It's for me</option>
             </select>
           </div>
-          <p className="hint">For this demo, we'll open Sarah's example circle so you can explore with real-looking data.</p>
+          <p className="hint">For this demo, we'll open Guardian's example circle so you can explore with real-looking data.</p>
           <button className="btn lg block">Create circle</button>
         </form>
       )}

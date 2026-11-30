@@ -4,10 +4,10 @@ import { can } from "./policy";
 import { clock } from "./selectors";
 import { ELDER, GUARDIAN } from "./demo";
 
-// Sprint 19: Maggie's What matters to me page (CC-219). Four sections in her own words: her day, the food she
-// likes, how to help her and the things she doesn't want. Each section is seen only by the people Maggie picks
-// for it, and a paid caregiver sees it only while on shift. Sarah can help write it unless Maggie turns that off,
-// and Maggie sees what Sarah changed the next time she opens the page. No audio is kept: dictation is the phone's.
+// Sprint 19: Elder's What matters to me page (CC-219). Four sections in her own words: her day, the food she
+// likes, how to help her and the things she doesn't want. Each section is seen only by the people Elder picks
+// for it, and a paid caregiver sees it only while on shift. Guardian can help write it unless Elder turns that off,
+// and Elder sees what Guardian changed the next time she opens the page. No audio is kept: dictation is the phone's.
 
 export const ABOUT_MAX = 1500;
 
@@ -21,11 +21,11 @@ export const SECTIONS: { key: AboutKey; title: string; hint: string; placeholder
 export const sectionTitle = (key: AboutKey) => SECTIONS.find((x) => x.key === key)!.title;
 const sectionOf = (s: State, key: AboutKey) => s.aboutMe.sections.find((x) => x.key === key);
 
-/** The people Maggie can share a section with: everyone active in her circle. */
+/** The people Elder can share a section with: everyone active in her circle. */
 export const aboutCandidates = (s: State) => s.members.filter((m) => m.status === "active" && m.id !== ELDER);
 
 /**
- * Who sees a section: Maggie, and the people she picked for it (criterion 2). The permission matrix adds the rest:
+ * Who sees a section: Elder, and the people she picked for it (criterion 2). The permission matrix adds the rest:
  * a paid caregiver only on shift (criterion 8), and family and caregivers nothing while sharing is paused (criterion 7).
  */
 export function canSeeSection(s: State, viewer: string, sec: AboutSection) {
@@ -33,11 +33,11 @@ export function canSeeSection(s: State, viewer: string, sec: AboutSection) {
   return viewer === ELDER || sec.sharedWith.includes(viewer);
 }
 
-/** Maggie writes any section. Sarah writes while Maggie lets her, a new section or one shared with her (criterion 6). */
+/** Elder writes any section. Guardian writes while Elder lets her, a new section or one shared with her (criterion 6). */
 export function canEditSection(s: State, viewer: string, key: AboutKey) {
   if (!can(s, viewer, "write", "aboutMe")) return false;
   if (viewer === ELDER) return true;
-  if (viewer !== GUARDIAN || !s.aboutMe.sarahCanEdit) return false;
+  if (viewer !== GUARDIAN || !s.aboutMe.guardianCanEdit) return false;
   const sec = sectionOf(s, key);
   return !sec || sec.sharedWith.includes(GUARDIAN);
 }
@@ -51,7 +51,7 @@ export function aboutView(s: State, viewer: string) {
   }).filter((x) => x.section || x.canEdit);
 }
 
-/** CC-219 criterion 3: the sections Ana sees on her shift screen, "How to help me" first. Nothing off shift. */
+/** CC-219 criterion 3: the sections Caregiver sees on her shift screen, "How to help me" first. Nothing off shift. */
 export function shiftSections(s: State, viewer: string) {
   const order: AboutKey[] = ["help", "day", "food", "avoid"];
   return order.map((k) => sectionOf(s, k)).filter((x): x is AboutSection => !!x && canSeeSection(s, viewer, x));
@@ -59,13 +59,13 @@ export function shiftSections(s: State, viewer: string) {
 
 /**
  * Saves a section in the writer's words (criterion 1). A new section is shared with no one but its writer until
- * Maggie picks (criterion 2). When Sarah changes one, the old words are kept so Maggie sees what changed
- * (criterion 5). Maggie can clear a section to remove it.
+ * Elder picks (criterion 2). When Guardian changes one, the old words are kept so Elder sees what changed
+ * (criterion 5). Elder can clear a section to remove it.
  */
 export function saveSection(s: State, by: string, key: AboutKey, text: string) {
   if (!SECTIONS.some((x) => x.key === key)) return false;
   if (!allowed(s, by, "write", "aboutMe")) return false;
-  if (!canEditSection(s, by, key)) { audit(s, by, "denied", "change Maggie's What matters to me"); return false; }
+  if (!canEditSection(s, by, key)) { audit(s, by, "denied", "change Elder's What matters to me"); return false; }
   const t = text.trim().slice(0, ABOUT_MAX);
   const now = clock(s).toISOString();
   const sec = sectionOf(s, key);
@@ -78,7 +78,7 @@ export function saveSection(s: State, by: string, key: AboutKey, text: string) {
   if (!sec) {
     s.aboutMe.sections.push({ key, text: t, by, at: now, sharedWith: by === ELDER ? [] : [by] });
     audit(s, by, "created", `What matters to me (${sectionTitle(key)})`);
-    if (by !== ELDER) pushAlert(s, { key: `about-${key}-${now}`, to: ["elder"], severity: "info", title: "Update from Circle Care", detail: `${by === GUARDIAN ? "Sarah" : "Someone"} added "${sectionTitle(key)}" to your What matters to me page. Only you and Sarah see it until you choose who else can.`, link: "/app/elder/about-me" });
+    if (by !== ELDER) pushAlert(s, { key: `about-${key}-${now}`, to: ["elder"], severity: "info", title: "Update from Circle Care", detail: `${by === GUARDIAN ? "Guardian" : "Someone"} added "${sectionTitle(key)}" to your What matters to me page. Only you and Guardian see it until you choose who else can.`, link: "/app/elder/about-me" });
     return true;
   }
   if (sec.text === t) return true;
@@ -86,7 +86,7 @@ export function saveSection(s: State, by: string, key: AboutKey, text: string) {
     sec.text = t; sec.by = ELDER; sec.at = now;
     sec.changedBy = undefined; sec.changedAt = undefined; sec.before = undefined;
   } else {
-    // Keep the words Maggie last saw, even after several changes, so she sees the whole change at once.
+    // Keep the words Elder last saw, even after several changes, so she sees the whole change at once.
     if (!sec.changedBy) sec.before = sec.text;
     sec.text = t; sec.changedBy = by; sec.changedAt = now;
   }
@@ -94,9 +94,9 @@ export function saveSection(s: State, by: string, key: AboutKey, text: string) {
   return true;
 }
 
-/** Criterion 4: only Maggie picks who sees a section. It takes effect at once and is in the access history. */
+/** Criterion 4: only Elder picks who sees a section. It takes effect at once and is in the access history. */
 export function setSectionSharing(s: State, by: string, key: AboutKey, ids: string[]) {
-  if (by !== ELDER) { audit(s, by, "denied", "change who sees Maggie's What matters to me"); return false; }
+  if (by !== ELDER) { audit(s, by, "denied", "change who sees Elder's What matters to me"); return false; }
   const sec = sectionOf(s, key);
   if (!sec) return false;
   const ok = new Set(aboutCandidates(s).map((m) => m.id));
@@ -105,21 +105,21 @@ export function setSectionSharing(s: State, by: string, key: AboutKey, ids: stri
   return true;
 }
 
-/** Criterion 6: Maggie turns Sarah's editing on or off. */
-export function setSarahEditing(s: State, by: string, on: boolean) {
-  if (by !== ELDER) { audit(s, by, "denied", "change who can edit Maggie's What matters to me"); return false; }
-  s.aboutMe.sarahCanEdit = on;
-  audit(s, by, "updated", on ? "Sarah can edit What matters to me" : "Sarah can't edit What matters to me");
+/** Criterion 6: Elder turns Guardian's editing on or off. */
+export function setGuardianEditing(s: State, by: string, on: boolean) {
+  if (by !== ELDER) { audit(s, by, "denied", "change who can edit Elder's What matters to me"); return false; }
+  s.aboutMe.guardianCanEdit = on;
+  audit(s, by, "updated", on ? "Guardian can edit What matters to me" : "Guardian can't edit What matters to me");
   return true;
 }
 
-/** Criterion 5: the sections someone else changed since Maggie last opened the page. */
-export function changesForMaggie(s: State) {
+/** Criterion 5: the sections someone else changed since Elder last opened the page. */
+export function changesForElder(s: State) {
   const since = s.aboutMe.elderSeenAt ?? "";
   return s.aboutMe.sections.filter((x) => x.changedBy && x.changedAt! > since);
 }
 
-/** Maggie opened the page: changes she's now seen are settled. */
+/** Elder opened the page: changes she's now seen are settled. */
 export function markSeen(s: State, by: string) {
   if (by !== ELDER) return;
   s.aboutMe.elderSeenAt = clock(s).toISOString();

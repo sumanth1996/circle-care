@@ -58,7 +58,7 @@ export function PrnCard({ med }: { med: Medication }) {
   );
 }
 
-/** As-needed medicines, for Sarah, James and Ana on shift. */
+/** As-needed medicines, for Guardian, Family member and Caregiver on shift. */
 export function PrnList() {
   const { state } = useStore();
   const meds = state.meds.filter((m) => isPrn(m) && !m.stopped && !m.paused);
@@ -73,7 +73,7 @@ export function PrnList() {
 
 /**
  * CC-242: "Record dose". It shows when it was last given and who gave it. Too soon or over the 24-hour maximum,
- * it warns first ("Record anyway" or "Go back"); it never blocks, and Sarah is told.
+ * it warns first ("Record anyway" or "Go back"); it never blocks, and Guardian is told.
  */
 export function RecordPrnSheet({ med, onClose, elder = false }: { med: Medication; onClose: () => void; elder?: boolean }) {
   const { state, actions, me } = useStore();
@@ -90,7 +90,7 @@ export function RecordPrnSheet({ med, onClose, elder = false }: { med: Medicatio
     if (elder && state.settings.readAloud) speak(said);
     onClose();
   };
-  const told = me === GUARDIAN ? "" : elder ? "Sarah will see this." : "Sarah will be told.";
+  const told = me === GUARDIAN ? "" : elder ? "Guardian will see this." : "Guardian will be told.";
   return (
     <Sheet title={title} onClose={onClose}>
       <div className={`stack ${elder ? "prn-elder" : ""}`} style={gap("12px")}>
@@ -117,7 +117,7 @@ export function RecordPrnSheet({ med, onClose, elder = false }: { med: Medicatio
   );
 }
 
-/** CC-242: Maggie's "I took one" for each as-needed medicine, on her home. */
+/** CC-242: Elder's "I took one" for each as-needed medicine, on her home. */
 export function ElderPrn() {
   const { state, me, actions } = useStore();
   const toast = useToast();
@@ -157,7 +157,7 @@ export function ElderPrn() {
 const dayLabel = (s: Parameters<typeof todayOf>[0], d: string) => (d === todayOf(s) ? "Today" : d === yesterdayOf(s) ? "Yesterday" : fmtShortDay(d));
 
 /**
- * CC-245: the last 14 days of one medicine, and its changes. Ana sees only the days she worked. A warning can go on
+ * CC-245: the last 14 days of one medicine, and its changes. Caregiver sees only the days she worked. A warning can go on
  * the next visit's questions (CC-247), without the medicine's name.
  */
 export function MedHistorySheet({ medId, onClose }: { medId: string; onClose: () => void }) {
@@ -222,7 +222,7 @@ export function MedHistorySheet({ medId, onClose }: { medId: string; onClose: ()
   );
 }
 
-/** CC-245: History for each medicine, for James and for Ana on shift. Nothing without medicine access. */
+/** CC-245: History for each medicine, for Family member and for Caregiver on shift. Nothing without medicine access. */
 export function MedHistoryLinks() {
   const { state, me } = useStore();
   const [open, setOpen] = useState<string | null>(null);

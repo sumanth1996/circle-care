@@ -44,7 +44,7 @@ export interface Medication {
   stopped?: { at: string; by: string; reason?: string; demo?: boolean };
   /**
    * CC-241: taken "as needed" instead of at set times (`times` is empty). The limits are copied from the label by
-   * Maggie or Sarah; either may be blank, and then Circle Care doesn't warn about timing. `by`/`at`: who copied them.
+   * Elder or Guardian; either may be blank, and then Circle Care doesn't warn about timing. `by`/`at`: who copied them.
    */
   prn?: { minHours?: number; max24h?: number; by: string; at: string; demo?: boolean };
 }
@@ -87,7 +87,7 @@ export interface DoseLog {
  * first. Nothing here is ever removed, so a correction or an undo keeps the first entry.
  *  - duplicate: someone tried to mark a dose already marked; `firstBy` is who got there first. Their tap wasn't saved.
  *  - undone: the person who marked it took the mark back within 10 minutes.
- *  - corrected: Sarah or the person who marked it changed it from `from` to `status`; `firstBy` is who marked it.
+ *  - corrected: Guardian or the person who marked it changed it from `from` to `status`; `firstBy` is who marked it.
  */
 export interface DoseEvent {
   id: string;
@@ -139,9 +139,9 @@ export interface CareTask {
   callId?: string;
   /** CC-283: people who asked to be shown how to do this task, still open. */
   trainingFlags?: TrainingFlag[];
-  /** CC-284: who was shown how, and when. Only Sarah records it. */
+  /** CC-284: who was shown how, and when. Only Guardian records it. */
   shownHow?: ShownHow[];
-  /** CC-282: the steps the care team showed, added by Sarah. Health information. */
+  /** CC-282: the steps the care team showed, added by Guardian. Health information. */
   howTo?: HowTo;
   /** CC-299: the family decision whose follow-up this is. */
   decisionId?: string;
@@ -151,19 +151,19 @@ export interface CareTask {
 
 /** CC-283: one person's "I'd like training on this". */
 export interface TrainingFlag { by: string; at: string }
-/** CC-284: "Shown how: Ana, Dec 3". */
+/** CC-284: "Shown how: Caregiver, Dec 3". */
 export interface ShownHow { personId: string; date: string; by: string; at: string; updatedAt?: string }
 /** CC-282: written steps and at most one https link. */
 export interface HowTo { text: string; link?: string; by: string; at: string; updatedAt?: string }
 
-/** CC-279: Sarah's regular weekly break. Only her own time off: no reason, nothing about Maggie's health. */
+/** CC-279: Guardian's regular weekly break. Only her own time off: no reason, nothing about Elder's health. */
 export interface WeeklyBreak {
   id: string;
   /** 0 = Sunday. */
   day: number;
   start: string; // HH:MM
   end: string; // HH:MM, the same day
-  /** The family members Sarah asks to cover. Paid caregivers can't (the CC-229 rule). */
+  /** The family members Guardian asks to cover. Paid caregivers can't (the CC-229 rule). */
   askIds: string[];
   /** Optional, shown on the request. */
   note?: string;
@@ -184,13 +184,13 @@ export interface BreakWeek {
   start: string;
   end: string;
   helpId: string;
-  /** asked: the request is out (claimed or not). skipped: Sarah skipped this week. cancelled: closed by an edit or delete. */
+  /** asked: the request is out (claimed or not). skipped: Guardian skipped this week. cancelled: closed by an edit or delete. */
   status: "asked" | "skipped" | "cancelled";
-  /** CC-281: the day-before note went to Sarah. */
+  /** CC-281: the day-before note went to Guardian. */
   nudged?: boolean;
-  /** CC-281: Sarah tapped Keep. */
+  /** CC-281: Guardian tapped Keep. */
   kept?: boolean;
-  /** CC-281: Sarah moved this week. */
+  /** CC-281: Guardian moved this week. */
   moved?: boolean;
   /** CC-280: cover started and ended, and who covered. */
   startedAt?: string;
@@ -259,7 +259,7 @@ export interface Checkin {
   mood?: string;
 }
 
-/** CC-142: Maggie's optional one-tap daily check-ins. No emoji: faces are drawn. */
+/** CC-142: Elder's optional one-tap daily check-ins. No emoji: faces are drawn. */
 export type Feeling = "great" | "good" | "calm" | "okay" | "uneasy" | "low";
 export type Meal = "breakfast" | "lunch" | "dinner";
 export interface DailyLog {
@@ -269,7 +269,7 @@ export interface DailyLog {
   water: number; // glasses
   meals: Meal[];
   updatedAt: string;
-  /** Logged while Maggie wasn't sharing: stays private for the whole day, even if she turns sharing on later (review F2-2). */
+  /** Logged while Elder wasn't sharing: stays private for the whole day, even if she turns sharing on later (review F2-2). */
   private?: boolean;
 }
 
@@ -279,14 +279,14 @@ export interface ChatMessage {
   by: string;
   at: string;
   text: string;
-  /** CC-165: Maggie spoke it and read it back before sending. */
+  /** CC-165: Elder spoke it and read it back before sending. */
   via?: "voice";
   /** CC-251: changed by its sender within 5 minutes. The earlier text isn't kept anywhere. */
   editedAt?: string;
   /** CC-251: taken back by its sender within 5 minutes. The text is cleared and isn't kept anywhere, the audit log included. */
   removedAt?: string;
   removedBy?: string;
-  /** CC-249: pinned to the top of the chat by Maggie or Sarah (up to 3 at once). */
+  /** CC-249: pinned to the top of the chat by Elder or Guardian (up to 3 at once). */
   pinnedAt?: string;
   pinnedBy?: string;
   /** CC-256: part of the Circle Messages demo scenario (dummy profiles). */
@@ -307,7 +307,7 @@ export interface Chat {
   scheduled: ScheduledMessage[];
   /** CC-253: chat notices are off for a member until this time. Safety alerts aren't affected. */
   mutedUntil: Record<string, string>;
-  /** Paid caregivers join only when Maggie or Sarah adds them. */
+  /** Paid caregivers join only when Elder or Guardian adds them. */
   pros: string[];
   /** Last time each member read the chat. */
   readAt: Record<string, string>;
@@ -385,19 +385,19 @@ export interface Alert {
   items?: string[];
   /** CC-206: a missed-dose alert or reminder that was settled when the dose was marked. */
   resolved?: AlertResolution;
-  /** CC-229: sent to the backup in Sarah's place while she was away (the away period's id). */
+  /** CC-229: sent to the backup in Guardian's place while she was away (the away period's id). */
   awayId?: string;
-  /** CC-229: where the alert led for Sarah. */
+  /** CC-229: where the alert led for Guardian. */
   coverLink?: string;
-  /** CC-230: still open at hand-back, so it moved to Sarah at this time. */
-  movedToSarah?: string;
-  /** CC-280: sent to whoever covered Sarah's weekly break (the break week's id). */
+  /** CC-230: still open at hand-back, so it moved to Guardian at this time. */
+  movedToGuardian?: string;
+  /** CC-280: sent to whoever covered Guardian's weekly break (the break week's id). */
   breakId?: string;
-  /** CC-301: sent to Sarah's Plan B while they took over (the Plan B run's id). */
+  /** CC-301: sent to Guardian's Plan B while they took over (the Plan B run's id). */
   planBId?: string;
 }
 
-/** CC-229 – CC-231: Sarah's away dates and who covers. */
+/** CC-229 – CC-231: Guardian's away dates and who covers. */
 export interface Away {
   id: string;
   start: string; // YYYY-MM-DD, first day away
@@ -408,15 +408,15 @@ export interface Away {
   at: string;
   updatedAt?: string;
   answeredAt?: string;
-  /** Sarah was reminded a day before that nobody had accepted yet. */
+  /** Guardian was reminded a day before that nobody had accepted yet. */
   pickReminded?: boolean;
-  /** CC-231: Maggie asked for someone else, at this time. */
-  maggieAsked?: string;
+  /** CC-231: Elder asked for someone else, at this time. */
+  elderAsked?: string;
   startedAt?: string;
   endedAt?: string;
-  /** Sarah tapped I'm back before the end date. */
+  /** Guardian tapped I'm back before the end date. */
   endedEarly?: boolean;
-  /** CC-230: what Sarah's summary counts, kept at hand-back. */
+  /** CC-230: what Guardian's summary counts, kept at hand-back. */
   summaryFor?: { alerts: number; tasksDone: number; sos: number; open: string[] };
   summarySeenAt?: string;
 }
@@ -454,12 +454,12 @@ export interface Appointment {
   location: string;
   /** Medicines this appointment is about. */
   medIds: string[];
-  /** Member taking Maggie, if any. */
+  /** Member taking Elder, if any. */
   escortId?: string;
   prep?: string;
   /** CC-217: the shared question list. Unset until someone first opens it; the prep note then becomes its first item. */
   questions?: VisitQuestion[];
-  /** CC-218: what the doctor said, written after the visit by Maggie, Sarah or whoever went. */
+  /** CC-218: what the doctor said, written after the visit by Elder, Guardian or whoever went. */
   notes?: VisitNotes;
   /** CC-218: the one reminder to add notes has been sent. */
   notesReminded?: boolean;
@@ -480,18 +480,18 @@ export interface HelpChange {
   change: string;
 }
 
-/** A small ask Sarah posts for the people she picks (CC-209), who can claim and finish it (CC-210). */
+/** A small ask Guardian posts for the people she picks (CC-209), who can claim and finish it (CC-210). */
 export interface HelpRequest {
   id: string;
   kind: HelpKind;
-  /** Free text, up to 280 characters. Sarah sees the health-detail hint before it's posted. */
+  /** Free text, up to 280 characters. Guardian sees the health-detail hint before it's posted. */
   note: string;
   /** When the help is needed. */
   date: string; // YYYY-MM-DD
   time: string; // HH:MM
   /** Tied to an appointment: people without appointment access see only "Appointment" and the time. */
   appointmentId?: string;
-  /** Member ids Sarah chose. Maggie and Sarah always see it too. */
+  /** Member ids Guardian chose. Elder and Guardian always see it too. */
   audience: string[];
   by: string;
   at: string;
@@ -503,19 +503,19 @@ export interface HelpRequest {
   closedAt?: string;
   /** Server revision: a claim succeeds only on the revision the claimer saw (first claim wins). */
   rev: number;
-  /** Sarah was told it's still unclaimed 24 hours before it's due. */
+  /** Guardian was told it's still unclaimed 24 hours before it's due. */
   remindedUnclaimed?: boolean;
   /** The person who has it was asked once "Did this happen?" */
   askedDone?: boolean;
   /** They answered "Not yet". */
   notYet?: boolean;
   history: HelpChange[];
-  /** CC-211: Maggie picked a day, not a time. */
+  /** CC-211: Elder picked a day, not a time. */
   anyTime?: boolean;
   /** CC-213: the Coming Home plan item this request was made from; its title is the request's name. */
   planItemId?: string;
   title?: string;
-  /** CC-279: made from Sarah's weekly break (the break week's id). Shown as "Sarah's break" with its start and end. */
+  /** CC-279: made from Guardian's weekly break (the break week's id). Shown as "Guardian's break" with its start and end. */
   breakWeekId?: string;
   /** CC-279: when the help ends, for a break. */
   until?: string;
@@ -528,24 +528,24 @@ export interface PlanItem {
   id: string;
   kind: PlanItemKind;
   title: string;
-  /** Who has it: Sarah herself, or the person it went to as a help request. */
+  /** Who has it: Guardian herself, or the person it went to as a help request. */
   assignee?: string;
-  /** The help request this item became when Sarah gave it to someone (CC-213). */
+  /** The help request this item became when Guardian gave it to someone (CC-213). */
   helpId?: string;
 }
-/** CC-213: Sarah's plan for the first days after Maggie leaves hospital. There is no field for why she was there. */
+/** CC-213: Guardian's plan for the first days after Elder leaves hospital. There is no field for why she was there. */
 export interface ComingHome {
   id: string;
-  /** The day Maggie comes home. */
+  /** The day Elder comes home. */
   date: string;
   by: string;
   at: string;
   items: PlanItem[];
   /** CC-214: the first follow-up visit should be within this many days of coming home (7 by default). */
   followUpDays: number;
-  /** CC-213: Sarah was told items were still unassigned a day before. */
+  /** CC-213: Guardian was told items were still unassigned a day before. */
   remindedUnassigned?: boolean;
-  /** CC-214: days Sarah got the 9 AM follow-up reminder. */
+  /** CC-214: days Guardian got the 9 AM follow-up reminder. */
   followUpReminded: string[];
   /** CC-213: read-only 30 days after coming home. */
   archived?: boolean;
@@ -557,13 +557,13 @@ export interface VisitQuestion {
   by: string;
   at: string;
   text: string;
-  /** Maggie hid it: only Maggie and Sarah see it, and it's left off printouts unless Sarah adds it back. */
+  /** Elder hid it: only Elder and Guardian see it, and it's left off printouts unless Guardian adds it back. */
   hidden?: boolean;
   /** CC-283: a training question from flags on this care task. */
   taskId?: string;
-  /** CC-283: who asked to be shown how. With Maggie and Sarah, only they see it until Maggie shares it. */
+  /** CC-283: who asked to be shown how. With Elder and Guardian, only they see it until Elder shares it. */
   askedBy?: string[];
-  /** CC-283: Maggie shared it with everyone on the list. */
+  /** CC-283: Elder shared it with everyone on the list. */
   shared?: boolean;
 }
 
@@ -574,7 +574,7 @@ export interface Settings {
   /** CC-239: withCaregiver tells the guardian at the same time as the caregiver. Off by default: caregiver first. */
   doseEscalation: { caregiverMin: number; guardianMin: number; withCaregiver?: boolean };
   quietHours: { on: boolean; start: string; end: string };
-  /** CC-207: how many reminders Maggie gets for one dose, 1 to 5. Default 3. */
+  /** CC-207: how many reminders Elder gets for one dose, 1 to 5. Default 3. */
   reminderRepeats: number;
   channels: { push: boolean; sms: boolean; email: boolean };
   criticalBypass: boolean;
@@ -590,39 +590,39 @@ export interface Settings {
   toured: Partial<Record<Persona, boolean>>;
   /** Pilot setup-call requests (CC-75). */
   setupCallRequested?: string;
-  /** Health readings from Maggie's watch (CC-84 – CC-88). */
+  /** Health readings from Elder's watch (CC-84 – CC-88). */
   vitals: {
     /** Minutes between readings; 30 by default. */
     intervalMin: number;
     thresholds: { hrHigh: number; hrLow: number; hrJump: number; spo2Low: number; spo2Drop: number };
-    /** Maggie's choice to share health readings with her guardian. */
+    /** Elder's choice to share health readings with her guardian. */
     shareWithGuardian: boolean;
   };
   /** CC-121: warn when a medicine has this many days left (3–14). */
   refillAlertDays: number;
-  /** CC-142 – CC-143: Maggie's daily check-ins. */
+  /** CC-142 – CC-143: Elder's daily check-ins. */
   dailyLog: {
-    /** Maggie's choice to share feeling, water and meals with her guardian. */
+    /** Elder's choice to share feeling, water and meals with her guardian. */
     shareWithGuardian: boolean;
     waterGoal: number;
-    /** When Sarah last gained access (sharing turned on or resumed). Unset means shared from the start. */
+    /** When Guardian last gained access (sharing turned on or resumed). Unset means shared from the start. */
     sharedSince?: string;
   };
-  /** CC-191: Sarah's one evening-recap notification at 7 PM. The card on Home shows from 6 PM either way. */
+  /** CC-191: Guardian's one evening-recap notification at 7 PM. The card on Home shows from 6 PM either way. */
   recapNotify: boolean;
-  /** CC-165: Maggie can hide the family chat from her home screen. It stays under Family. */
+  /** CC-165: Elder can hide the family chat from her home screen. It stays under Family. */
   elderChatOnHome: boolean;
-  /** CC-250: Maggie's choice to show others when she has read a pinned note. Off shows her as "not shared". */
+  /** CC-250: Elder's choice to show others when she has read a pinned note. Off shows her as "not shared". */
   elderShowsRead: boolean;
   /** CC-254: with Read aloud on, new chat messages are read in full, or only who sent them. */
   elderChatReading: "full" | "names";
-  /** CC-211: the people Maggie lets see the help she asks for herself. */
+  /** CC-211: the people Elder lets see the help she asks for herself. */
   helpFrom: string[];
-  /** CC-226: the people Maggie lets see insurance and admin details (call outcomes, contacts, reference numbers). Sarah always does. */
+  /** CC-226: the people Elder lets see insurance and admin details (call outcomes, contacts, reference numbers). Guardian always does. */
   adminTo: string[];
-  /** CC-297: family members and caregivers Maggie adds to family decisions. Maggie and Sarah always see them. */
+  /** CC-297: family members and caregivers Elder adds to family decisions. Elder and Guardian always see them. */
   decisionsTo?: string[];
-  /** CC-258: who sees change notes about Maggie. Unset means Sarah and paid caregivers (on shift). Only Maggie changes it. */
+  /** CC-258: who sees change notes about Elder. Unset means Guardian and paid caregivers (on shift). Only Elder changes it. */
   changeNotesTo?: string[];
   emergencyCard: {
     allergies: string;
@@ -684,31 +684,31 @@ export interface State {
   plans: ComingHome[];
   /** CC-226 – CC-228: calls with insurers, pharmacies and agencies. */
   calls: CallEntry[];
-  /** CC-219: Maggie's What matters to me page. */
+  /** CC-219: Elder's What matters to me page. */
   aboutMe: AboutMe;
-  /** CC-229: Sarah's away periods, newest last. */
+  /** CC-229: Guardian's away periods, newest last. */
   aways: Away[];
   /** CC-264 – CC-271: repeating rotas, their shifts and tasks, templates and unavailable days. Made on first use. */
   rota?: Rota;
-  /** CC-279: Sarah's weekly breaks, newest last. Made on first use. */
+  /** CC-279: Guardian's weekly breaks, newest last. Made on first use. */
   breaks?: WeeklyBreak[];
   /** CC-279 – CC-281: each week's break and its request. */
   breakWeeks?: BreakWeek[];
-  /** CC-300: Sarah's Plan B, newest last. Made on first use. */
+  /** CC-300: Guardian's Plan B, newest last. Made on first use. */
   planB?: PlanB[];
   /** CC-301, CC-302: each time Plan B was asked to take over, newest last. */
   planBRuns?: PlanBRun[];
   /** CC-297 – CC-299: family decisions, newest last. */
   decisions?: FamilyDecision[];
-  /** CC-257 – CC-263: changes the circle noticed in Maggie, and hand-offs with nothing new, newest last. */
+  /** CC-257 – CC-263: changes the circle noticed in Elder, and hand-offs with nothing new, newest last. */
   changeNotes?: ChangeNote[];
-  /** CC-129: Maggie's resting and away days, newest last. */
+  /** CC-129: Elder's resting and away days, newest last. */
   quietDays: QuietDay[];
-  /** CC-138, CC-139: notes from family shown on Maggie's home. */
+  /** CC-138, CC-139: notes from family shown on Elder's home. */
   memoryAids: MemoryAid[];
-  /** CC-132, CC-133: Maggie's "Is this a scam?" reports, newest last. */
+  /** CC-132, CC-133: Elder's "Is this a scam?" reports, newest last. */
   scams: ScamReport[];
-  /** CC-134: Maggie's weekly scam-awareness tips. */
+  /** CC-134: Elder's weekly scam-awareness tips. */
   scamTips: ScamTips;
   /** Encrypted photos to remove from this device's file store (a deleted memory aid, an old scam photo). */
   filesToDelete: string[];
@@ -717,7 +717,7 @@ export interface State {
 
 /* ---------------- Sprint 22: Confident at Home (CC-129, CC-132 – CC-134, CC-138, CC-139) ---------------- */
 
-/** CC-129: Maggie says she's resting today, or away until a date. Check-in alerts pause; medicine and SOS alerts don't. */
+/** CC-129: Elder says she's resting today, or away until a date. Check-in alerts pause; medicine and SOS alerts don't. */
 export interface QuietDay {
   id: string;
   kind: "resting" | "away";
@@ -727,28 +727,28 @@ export interface QuietDay {
   until: string;
   by: string;
   at: string;
-  /** Maggie tapped I'm back, at this time. Check-ins count again from her next window. */
+  /** Elder tapped I'm back, at this time. Check-ins count again from her next window. */
   endedAt?: string;
 }
 
-/** CC-138, CC-139: a short note from family, with an optional photo, shown on Maggie's home and read aloud. */
+/** CC-138, CC-139: a short note from family, with an optional photo, shown on Elder's home and read aloud. */
 export interface MemoryAid {
   id: string;
   text: string;
   /** The photo, encrypted in this device's file store (CC-67). */
   photoId?: string;
-  /** Always on Maggie's home, or once at a date and time. */
+  /** Always on Elder's home, or once at a date and time. */
   kind: "always" | "once";
   date?: string;
   time?: string;
   by: string;
   at: string;
   updatedAt?: string;
-  /** Maggie turned it off in Settings, at this time. */
+  /** Elder turned it off in Settings, at this time. */
   offAt?: string;
-  /** Maggie's last "Got it", which the writer sees as "Seen at …". */
+  /** Elder's last "Got it", which the writer sees as "Seen at …". */
   seenAt?: string;
-  /** An always note Maggie tapped Got it on stays off her home for the rest of that day. */
+  /** An always note Elder tapped Got it on stays off her home for the rest of that day. */
   hiddenOn?: string;
   /** It was read aloud once when it first showed. */
   spokenAt?: string;
@@ -756,11 +756,11 @@ export interface MemoryAid {
 
 export type ScamKind = "call" | "text" | "email" | "door" | "payment";
 
-/** CC-132, CC-133: Maggie asks "Is this a scam?"; her guardians work through a checklist and tell her she's safe. */
+/** CC-132, CC-133: Elder asks "Is this a scam?"; her guardians work through a checklist and tell her she's safe. */
 export interface ScamReport {
   id: string;
   kind: ScamKind;
-  /** What Maggie typed. Guardian-only, never in the audit log. */
+  /** What Elder typed. Guardian-only, never in the audit log. */
   note?: string;
   /** The photo, encrypted in this device's file store. Removed 30 days after the report is resolved. */
   photoId?: string;
@@ -771,19 +771,19 @@ export interface ScamReport {
   status: "open" | "resolved";
   resolvedBy?: string;
   resolvedAt?: string;
-  /** What the guardian told Maggie when marking it resolved. */
+  /** What the guardian told Elder when marking it resolved. */
   reply?: string;
-  /** Maggie read the answer. */
+  /** Elder read the answer. */
   elderSeenAt?: string;
   photoRemovedAt?: string;
 }
 
-/** CC-134: which tips Maggie has finished, and this week's card. */
+/** CC-134: which tips Elder has finished, and this week's card. */
 export interface ScamTips {
   done: { id: string; at: string }[];
   /** The Monday of the week the card's Not now count belongs to. */
   week?: string;
-  /** How many times Maggie tapped Not now this week. */
+  /** How many times Elder tapped Not now this week. */
   notNow: number;
   /** The day she last tapped Not now; the card comes back the next day. */
   hiddenOn?: string;
@@ -814,7 +814,7 @@ export interface VisitNotes {
   updatedAt?: string;
 }
 
-/** CC-226: one call Sarah or Maggie made to an insurer, a pharmacy or an agency. */
+/** CC-226: one call Guardian or Elder made to an insurer, a pharmacy or an agency. */
 export interface CallEntry {
   id: string;
   org: string;
@@ -823,7 +823,7 @@ export interface CallEntry {
   contact?: string;
   /** What they agreed. An insurance and admin detail. */
   outcome?: string;
-  /** Reference number. Masked to its last 4 in lists; only Maggie and Sarah can reveal it. Encrypted at rest in production. */
+  /** Reference number. Masked to its last 4 in lists; only Elder and Guardian can reveal it. Encrypted at rest in production. */
   ref?: string;
   /** CC-227: the follow-up, which becomes its owner's care task. */
   nextStep?: CallStep;
@@ -843,15 +843,15 @@ export interface CallStep {
 
 export type AboutKey = "day" | "food" | "help" | "avoid";
 
-/** CC-219: one section of Maggie's What matters to me page, in her words. */
+/** CC-219: one section of Elder's What matters to me page, in her words. */
 export interface AboutSection {
   key: AboutKey;
   text: string;
   by: string;
   at: string;
-  /** Who Maggie lets see it, besides her and whoever first wrote it. Empty until she picks. */
+  /** Who Elder lets see it, besides her and whoever first wrote it. Empty until she picks. */
   sharedWith: string[];
-  /** CC-219 criterion 5: the last change someone else made, so Maggie sees what changed. */
+  /** CC-219 criterion 5: the last change someone else made, so Elder sees what changed. */
   changedBy?: string;
   changedAt?: string;
   before?: string;
@@ -859,9 +859,9 @@ export interface AboutSection {
 
 export interface AboutMe {
   sections: AboutSection[];
-  /** Maggie can turn off Sarah's editing; Sarah still reads what's shared with her. */
-  sarahCanEdit: boolean;
-  /** When Maggie last opened the page, so she sees changes made since. */
+  /** Elder can turn off Guardian's editing; Guardian still reads what's shared with her. */
+  guardianCanEdit: boolean;
+  /** When Elder last opened the page, so she sees changes made since. */
   elderSeenAt?: string;
 }
 
@@ -871,7 +871,7 @@ export type ShiftType = "morning" | "evening" | "overnight";
 /** Weekly on chosen days, every other week on chosen days, or N days on and M days off. */
 export type RotaRule = "weekly" | "biweekly" | "onoff";
 
-/** CC-264: a repeating rota Sarah sets once. */
+/** CC-264: a repeating rota Guardian sets once. */
 export interface RotaPattern {
   id: string;
   rule: RotaRule;
@@ -911,7 +911,7 @@ export interface RotaShift {
   changedAt?: string;
   /** CC-267: the caregiver whose unavailable day left it uncovered. It goes back to them if they unmark it in time. */
   unavailableBy?: string;
-  /** CC-268: who Sarah asked to cover this gap, and when. */
+  /** CC-268: who Guardian asked to cover this gap, and when. */
   askedTo?: string;
   askedAt?: string;
   /** CC-268: the Help board request posted for this gap. */
@@ -961,7 +961,7 @@ export interface Rota {
 
 /* ---------------- Sprint 34: Plan B & Family Decisions (CC-297 – CC-302) ---------------- */
 
-/** CC-300: the family member who takes over if Sarah can't be reached. Both they and Maggie say yes first. */
+/** CC-300: the family member who takes over if Guardian can't be reached. Both they and Elder say yes first. */
 export interface PlanB {
   id: string;
   backupId: string;
@@ -969,13 +969,13 @@ export interface PlanB {
   at: string;
   /** When the backup said yes. */
   backupYesAt?: string;
-  /** CC-300 criterion 2: when Maggie said yes. Plan B is listed only once both have. */
-  maggieYesAt?: string;
+  /** CC-300 criterion 2: when Elder said yes. Plan B is listed only once both have. */
+  elderYesAt?: string;
   /** asked: waiting for a yes. ready: both said yes. ended: removed, or someone said no. */
   status: "asked" | "ready" | "ended";
   readyAt?: string;
   endedAt?: string;
-  /** Who ended it: Sarah removed it, or Maggie or the backup said no. */
+  /** Who ended it: Guardian removed it, or Elder or the backup said no. */
   endedBy?: string;
 }
 
@@ -984,9 +984,9 @@ export interface PlanBRun {
   id: string;
   planId: string;
   backupId: string;
-  /** quiet: two urgent alerts sat unopened. sarah: Sarah tapped "I can't right now". */
-  trigger: "quiet" | "sarah";
-  /** CC-301 criterion 1: the alerts to Sarah that sat unopened. */
+  /** quiet: two urgent alerts sat unopened. guardian: Guardian tapped "I can't right now". */
+  trigger: "quiet" | "guardian";
+  /** CC-301 criterion 1: the alerts to Guardian that sat unopened. */
   alertIds?: string[];
   askedAt: string;
   /** asked: waiting for the backup. on: they took over. declined, lapsed, cancelled: it didn't start. ended: handed back. */
@@ -994,9 +994,9 @@ export interface PlanBRun {
   answeredAt?: string;
   startedAt?: string;
   endedAt?: string;
-  /** Who handed back: Sarah, or the plan ended. */
+  /** Who handed back: Guardian, or the plan ended. */
   endedBy?: string;
-  /** CC-301 criterion 5: Sarah has seen "James couldn't take over". */
+  /** CC-301 criterion 5: Guardian has seen "Family member couldn't take over". */
   failSeenAt?: string;
   /** CC-302 criterion 3: the 72-hour note went out, and who answered it. */
   keepAskedAt?: string;
@@ -1019,7 +1019,7 @@ export interface DecisionFollowUp { taskId: string; owner: string; date: string;
 /** CC-297 – CC-299: what changed on a decision, and who changed it. */
 export interface DecisionChange { at: string; by: string; change: string }
 
-/** CC-297 – CC-299: a family decision about Maggie, with her view first. A family note, not a legal or medical record. */
+/** CC-297 – CC-299: a family decision about Elder, with her view first. A family note, not a legal or medical record. */
 export interface FamilyDecision {
   id: string;
   question: string;
@@ -1027,15 +1027,15 @@ export interface FamilyDecision {
   by: string;
   at: string;
   status: "open" | "decided";
-  /** CC-298: Maggie's view: an option's id, "not-sure" or "in-person". */
-  maggie?: { answer: string; at: string };
+  /** CC-298: Elder's view: an option's id, "not-sure" or "in-person". */
+  elder?: { answer: string; at: string };
   picks: DecisionPick[];
-  /** CC-297: the others are told once Maggie has answered, or after 3 days. */
+  /** CC-297: the others are told once Elder has answered, or after 3 days. */
   othersToldAt?: string;
-  /** CC-299: what was decided, when, Maggie's view at the time and a short why. */
-  decided?: { optionId: string; at: string; by: string; why: string; maggieView: string; withoutMaggie?: boolean };
+  /** CC-299: what was decided, when, Elder's view at the time and a short why. */
+  decided?: { optionId: string; at: string; by: string; why: string; elderView: string; withoutElder?: boolean };
   followUps?: DecisionFollowUp[];
-  /** CC-299 criterion 3: Maggie reopened it. */
+  /** CC-299 criterion 3: Elder reopened it. */
   reopenedAt?: string;
   history: DecisionChange[];
 }
@@ -1046,8 +1046,8 @@ export interface FamilyDecision {
 export type ChangeArea = "eating" | "sleeping" | "moving" | "mood" | "memory" | "other";
 
 /**
- * CC-257: a change someone noticed in Maggie at a hand-off or after a family visit, or a "Nothing new" record.
- * Its own record, not a hand-off field, so Maggie's list decides who reads it (CC-258).
+ * CC-257: a change someone noticed in Elder at a hand-off or after a family visit, or a "Nothing new" record.
+ * Its own record, not a hand-off field, so Elder's list decides who reads it (CC-258).
  */
 export interface ChangeNote {
   id: string;
@@ -1065,7 +1065,7 @@ export interface ChangeNote {
   handoffId?: string;
   /** A family visit: the Help board request the writer claimed or finished. */
   helpId?: string;
-  /** CC-261: Sarah or the writer marked it settled. Removed 90 days later. */
+  /** CC-261: Guardian or the writer marked it settled. Removed 90 days later. */
   settledAt?: string;
   settledBy?: string;
   settledWhy?: string;

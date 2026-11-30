@@ -63,7 +63,7 @@ export default function Calendar() {
   return (
     <div className="page cal-page stack" style={{ "--gap": "18px" } as CSSProperties}>
       <div className="page-head">
-        <div><p className="page-kicker">Maggie's medication appointments</p><h1>Calendar</h1></div>
+        <div><p className="page-kicker">Elder's medication appointments</p><h1>Calendar</h1></div>
         {canEdit && <button className="btn" onClick={() => setEditing({ date: selected >= today ? selected : today, time: "10:00", durationMin: 30, kind: "doctor", medIds: [] })}><Plus size={18} /> Add appointment</button>}
       </div>
 
@@ -106,7 +106,7 @@ export default function Calendar() {
                   const list = (byDay.get(key) ?? []).filter((a) => a.status !== "cancelled");
                   const out = d.getMonth() !== first.getMonth();
                   const past = key < today;
-                  // CC-279: Sarah's break shows on the calendar with no reason, only the time.
+                  // CC-279: Guardian's break shows on the calendar with no reason, only the time.
                   const brk = breaksOn(state, GUARDIAN, key);
                   const label = `${fmtDay(key)}${list.length ? `, ${list.length} appointment${list.length > 1 ? "s" : ""}: ${list.map((a) => `${KINDS[a.kind].label} ${fmtTime(a.time)}`).join(", ")}` : ", no appointments"}${brk.map((b) => `, ${BREAK_TITLE} ${fmtTime(b.week.start)} to ${fmtTime(b.week.end)}`).join("")}`;
                   return (
@@ -192,7 +192,7 @@ export default function Calendar() {
         </aside>
       </div>
 
-      {editing && <ApptSheet initial={editing} onClose={() => setEditing(null)} onSave={(a) => { actions.saveAppointment(a); setEditing(null); setSelected(a.date); setMonth(new Date(Number(a.date.slice(0, 4)), Number(a.date.slice(5, 7)) - 1, 1)); toast(a.id ? "Appointment updated" : "Appointment added — Maggie will see it"); }} />}
+      {editing && <ApptSheet initial={editing} onClose={() => setEditing(null)} onSave={(a) => { actions.saveAppointment(a); setEditing(null); setSelected(a.date); setMonth(new Date(Number(a.date.slice(0, 4)), Number(a.date.slice(5, 7)) - 1, 1)); toast(a.id ? "Appointment updated" : "Appointment added — Elder will see it"); }} />}
     </div>
   );
 }
@@ -238,7 +238,7 @@ function ApptSheet({ initial, onClose, onSave }: { initial: Partial<Appointment>
         <label className="field"><span>Who's taking her?</span><select className="input" value={f.escortId} onChange={(e) => set("escortId", e.target.value)}><option value="">No one needed</option>{people.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
         <label className="field"><span>How to prepare (optional)</span><textarea className="input" rows={2} value={f.prep} onChange={(e) => set("prep", e.target.value)} placeholder="e.g. No food after midnight" /></label>
         <button className="btn lg block" disabled={!ok}>{f.id ? "Save changes" : "Add to calendar"}</button>
-        <p className="tiny">Maggie sees every appointment in her app. If you pick a caregiver to take her, they're notified.</p>
+        <p className="tiny">Elder sees every appointment in her app. If you pick a caregiver to take her, they're notified.</p>
       </form>
     </Sheet>
   );

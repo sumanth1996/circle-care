@@ -34,24 +34,24 @@ describe("post a help request to the circle (CC-209)", () => {
     const [a] = keyed(s, `help-new-${r.id}`);
     expect(a.title).toBe("New help request in Circle Care");
     expect(a.to.sort()).toEqual(["caregiver", "family"]);
-    expect(a.detail).toMatch(/^Sarah asked for help: Ride, .* at 9:00\sAM\.$/);
+    expect(a.detail).toMatch(/^Guardian asked for help: Ride, .* at 9:00\sAM\.$/);
     expect(alertLink("family", a.link)).toBe("/app/family");
     expect(alertLink("caregiver", a.link)).toBe("/app/caregiver/help");
     for (const id of [FAMILY, CAREGIVER, GUARDIAN, ELDER]) expect(helpBoard(s, id).map((x) => x.id)).toEqual([r.id]);
   });
 
-  it("only the people Sarah picks see it, besides Maggie and Sarah", () => {
+  it("only the people Guardian picks see it, besides Elder and Guardian", () => {
     const s = noon();
     const r = postHelp(s, GUARDIAN, ride(s, { audience: [FAMILY] }))!;
     expect(keyed(s, `help-new-${r.id}`)[0].to).toEqual(["family"]);
     expect(canSeeHelp(s, CAREGIVER, r)).toBe(false);
     expect(helpBoard(s, CAREGIVER)).toEqual([]);
-    // Ana can't claim what she can't see, and the refusal is logged.
+    // Caregiver can't claim what she can't see, and the refusal is logged.
     expect(claimHelp(s, CAREGIVER, r.id, r.rev)).toEqual({ ok: false });
     expect(lastAudit(s)).toMatchObject({ actorId: CAREGIVER, action: "denied", resource: "respond help" });
   });
 
-  it("only Sarah posts, and only to people in the circle", () => {
+  it("only Guardian posts, and only to people in the circle", () => {
     const s = noon();
     expect(postHelp(s, FAMILY, ride(s))).toBeNull();
     expect(lastAudit(s)).toMatchObject({ actorId: FAMILY, action: "denied", resource: "write help" });
@@ -66,7 +66,7 @@ describe("post a help request to the circle (CC-209)", () => {
     const s = noon();
     const appt = s.appointments.find((a) => a.title === "Cholesterol panel")!;
     const r = postHelp(s, GUARDIAN, ride(s, { appointmentId: appt.id, date: appt.date, time: "09:00", note: "Bring her home after." }))!;
-    // Ana loses appointment access (as a narrower role would have).
+    // Caregiver loses appointment access (as a narrower role would have).
     MATRIX.appointments = { ...original, read: ["elder", "guardian", "family"] };
     expect(can(s, CAREGIVER, "read", "appointments")).toBe(false);
     const v = helpView(s, CAREGIVER, r);
@@ -75,7 +75,7 @@ describe("post a help request to the circle (CC-209)", () => {
     expect(JSON.stringify(v)).not.toMatch(/Cholesterol|Bay Area Lab|Sacramento/);
   });
 
-  it("the circle never sees the appointment's reason or clinic; Sarah and Maggie do, and so does whoever has it, to get there", () => {
+  it("the circle never sees the appointment's reason or clinic; Guardian and Elder do, and so does whoever has it, to get there", () => {
     const s = noon();
     const appt = s.appointments.find((a) => a.title === "Cholesterol panel")!;
     const r = postHelp(s, GUARDIAN, ride(s, { appointmentId: appt.id, date: appt.date }))!;
@@ -99,7 +99,7 @@ describe("post a help request to the circle (CC-209)", () => {
     expect(phiHint(s, "Pick Mom up at 9 and bring her home after.")).toEqual([]);
   });
 
-  it("still unclaimed 24 hours before it is due, Sarah is told once and can post it again or do it herself", () => {
+  it("still unclaimed 24 hours before it is due, Guardian is told once and can post it again or do it herself", () => {
     const s = noon();
     const r = postHelp(s, GUARDIAN, ride(s, { date: inDays(s, 2), time: "13:00" }))!;
     later(s, 23 * 60); // tomorrow 11 AM: more than a day ahead still
@@ -114,7 +114,7 @@ describe("post a help request to the circle (CC-209)", () => {
     // Post again: the same people get it again.
     expect(repostHelp(s, GUARDIAN, r.id)).toBe(true);
     expect(keyed(s, `help-again-${r.id}`)[0].to.sort()).toEqual(["caregiver", "family"]);
-    // Or Sarah does it herself.
+    // Or Guardian does it herself.
     expect(claimHelp(s, GUARDIAN, r.id, r.rev)).toEqual({ ok: true });
     expect(r.claimedBy).toBe(GUARDIAN);
   });
@@ -135,15 +135,15 @@ describe("post a help request to the circle (CC-209)", () => {
     for (const id of [FAMILY, CAREGIVER, GUARDIAN, ELDER]) expect(helpBoard(s, id)).toEqual([]);
     const [a] = keyed(s, `help-cancel-${r.id}`);
     expect(a).toMatchObject({ to: ["family"], title: "Update from Circle Care" });
-    expect(a.detail).toMatch(/^Sarah cancelled a help request you had: Ride, /);
-    // Still in the history, for Maggie and Sarah only.
+    expect(a.detail).toMatch(/^Guardian cancelled a help request you had: Ride, /);
+    // Still in the history, for Elder and Guardian only.
     expect(helpHistory(s, GUARDIAN).map((x) => x.status)).toEqual(["cancelled"]);
     expect(helpHistory(s, ELDER)).toHaveLength(1);
     expect(helpHistory(s, FAMILY)).toEqual([]);
     expect(helpHistory(s, CAREGIVER)).toEqual([]);
   });
 
-  it("while Maggie has paused sharing, family and paid caregivers see no requests and get no alerts", () => {
+  it("while Elder has paused sharing, family and paid caregivers see no requests and get no alerts", () => {
     const s = noon();
     const r = postHelp(s, GUARDIAN, ride(s))!;
     pause(s, true);
@@ -158,7 +158,7 @@ describe("post a help request to the circle (CC-209)", () => {
     expect(helpBoard(s, FAMILY)).toHaveLength(2);
   });
 
-  it("finished or cancelled requests leave the boards after 30 days and stay in Maggie's and Sarah's history", () => {
+  it("finished or cancelled requests leave the boards after 30 days and stay in Elder's and Guardian's history", () => {
     const s = noon();
     const r = postHelp(s, GUARDIAN, ride(s, { date: inDays(s, 0), time: "13:00" }))!;
     claimHelp(s, FAMILY, r.id, r.rev);
@@ -195,14 +195,14 @@ describe("post a help request to the circle (CC-209)", () => {
 });
 
 describe("claim and finish a help request (CC-210)", () => {
-  it("\"I'll do it\": everyone who can see it sees James has it, and Sarah is told", () => {
+  it("\"I'll do it\": everyone who can see it sees Family member has it, and Guardian is told", () => {
     const s = noon();
     const r = postHelp(s, GUARDIAN, ride(s))!;
     expect(claimHelp(s, FAMILY, r.id, r.rev)).toEqual({ ok: true });
     for (const id of [CAREGIVER, GUARDIAN, ELDER]) expect(helpBoard(s, id)[0]).toMatchObject({ status: "claimed", claimedBy: FAMILY });
     const [a] = keyed(s, `help-claim-${r.id}`);
     expect(a).toMatchObject({ to: ["guardian"], title: "Update from Circle Care" });
-    expect(a.detail).toMatch(/^James has this: Ride, /);
+    expect(a.detail).toMatch(/^Family member has this: Ride, /);
     expect(alertsFor(s, "guardian").some((x) => x.id === a.id)).toBe(true);
   });
 
@@ -220,7 +220,7 @@ describe("claim and finish a help request (CC-210)", () => {
     expect(claimHelp(s, CAREGIVER, r.id, r.rev)).toEqual({ ok: true });
   });
 
-  it("\"Can't anymore\": the request reopens and Sarah is told", () => {
+  it("\"Can't anymore\": the request reopens and Guardian is told", () => {
     const s = noon();
     const r = postHelp(s, GUARDIAN, ride(s))!;
     claimHelp(s, FAMILY, r.id, r.rev);
@@ -229,7 +229,7 @@ describe("claim and finish a help request (CC-210)", () => {
     expect(r).toMatchObject({ status: "open", claimedBy: undefined });
     const [a] = keyed(s, `help-release-${r.id}`);
     expect(a.to).toEqual(["guardian"]);
-    expect(a.detail).toMatch(/^James can't do this anymore, so it's open again: Ride, /);
+    expect(a.detail).toMatch(/^Family member can't do this anymore, so it's open again: Ride, /);
   });
 
   it("marked done, it moves to Done with the time and counts in Who helped this week", () => {
@@ -241,8 +241,8 @@ describe("claim and finish a help request (CC-210)", () => {
     expect(r).toMatchObject({ status: "done", doneBy: FAMILY });
     expect(hm(new Date(r.closedAt!))).toBe(hm(clock(s)));
     expect(helpBoard(s, GUARDIAN)[0].status).toBe("done");
-    expect(helpWeek(s, GUARDIAN)).toEqual([{ id: FAMILY, name: "James", did: ["Ride"] }]);
-    expect(keyed(s, `help-done-${r.id}`)[0].detail).toMatch(/^James finished: Ride, /);
+    expect(helpWeek(s, GUARDIAN)).toEqual([{ id: FAMILY, name: "Family member", did: ["Ride"] }]);
+    expect(keyed(s, `help-done-${r.id}`)[0].detail).toMatch(/^Family member finished: Ride, /);
     later(s, 8 * 1440);
     expect(helpWeek(s, GUARDIAN)).toEqual([]);
   });
@@ -254,7 +254,7 @@ describe("claim and finish a help request (CC-210)", () => {
       claimHelp(s, who, r.id, r.rev);
       finishHelp(s, who, r.id);
     }
-    expect(helpWeek(s, GUARDIAN).map((w) => [w.name, w.did.length])).toEqual([["Ana", 1], ["James", 2]]);
+    expect(helpWeek(s, GUARDIAN).map((w) => [w.name, w.did.length])).toEqual([["Caregiver", 1], ["Family member", 2]]);
   });
 
   it("an hour after a claimed request's time, the person who has it is asked once \"Did this happen?\"", () => {
@@ -287,12 +287,12 @@ describe("claim and finish a help request (CC-210)", () => {
     expect(r.status).toBe("done");
   });
 
-  it("the demo circle starts with two open requests and one James finished", () => {
+  it("the demo circle starts with two open requests and one Family member finished", () => {
     const s = seed();
     evaluate(s);
     const board = helpBoard(s, GUARDIAN);
     expect(board.map((r) => r.status).sort()).toEqual(["done", "open", "open"]);
     expect(helpBoard(s, CAREGIVER).map((r) => r.id).sort()).toEqual(["help-groceries", "help-ride"]);
-    expect(helpWeek(s, GUARDIAN).map((w) => w.name)).toEqual(["James"]);
+    expect(helpWeek(s, GUARDIAN).map((w) => w.name)).toEqual(["Family member"]);
   });
 });

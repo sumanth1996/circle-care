@@ -7,9 +7,9 @@ Runs against the production build, like e2e.py:
 These changes come from the dummy-profile POC round (docs/research/13-poc-research-round.md). They still need real
 research to confirm them.
 
-Maggie's first sign-in shows a short walkthrough of her three big buttons, once, with the largest text selected.
-A tap on My day leaves a Saved tick in view. Sarah's low medicine shows "I asked the pharmacy" instead of
-"Request refill", and after the tap the card says Circle Care doesn't contact pharmacies. Sarah turns on
+Elder's first sign-in shows a short walkthrough of her three big buttons, once, with the largest text selected.
+A tap on My day leaves a Saved tick in view. Guardian's low medicine shows "I asked the pharmacy" instead of
+"Request refill", and after the tap the card says Circle Care doesn't contact pharmacies. Guardian turns on
 "Tell me at the same time as the caregiver", the minutes picker goes away, and the choice survives a reload.
 Elder Home gets an axe pass and a 44 px target check.
 
@@ -94,7 +94,7 @@ with sync_playwright() as p:
     def elder_walkthrough():
         signin("elder", tour="keep")
         dlg = tour_dialog()
-        assert dlg, "the walkthrough did not show on Maggie's first sign-in"
+        assert dlg, "the walkthrough did not show on Elder's first sign-in"
         seen = []
         while True:
             seen.append(dlg.locator("h2.t-lg").inner_text())  # the step title; the sheet's own heading is "Getting started"
@@ -111,7 +111,7 @@ with sync_playwright() as p:
         signin("elder", tour="keep")
         assert tour_dialog() is None, "the walkthrough showed a second time"
 
-    step("CC-238 Maggie's first sign-in walks through What's next, SOS and Call my person, once", elder_walkthrough)
+    step("CC-238 Elder's first sign-in walks through What's next, SOS and Call my person, once", elder_walkthrough)
 
     def largest_text():
         go("/app/elder/settings")
@@ -148,7 +148,7 @@ with sync_playwright() as p:
         expect(card).to_contain_text("asked Fog City Pharmacy for a refill. Circle Care doesn't contact pharmacies.")
         expect(card.get_by_role("button", name="I asked the pharmacy")).to_have_count(0)
 
-    step("CC-236 Sarah taps 'I asked the pharmacy'; the card says Circle Care doesn't contact pharmacies", refill_wording)
+    step("CC-236 Guardian taps 'I asked the pharmacy'; the card says Circle Care doesn't contact pharmacies", refill_wording)
 
     # ---------------- CC-239 ----------------
 
@@ -164,7 +164,7 @@ with sync_playwright() as p:
         pg.get_by_role("switch", name="Tell me at the same time as the caregiver").uncheck()
         expect(pg.get_by_text("Alert you after")).to_be_visible()
 
-    step("CC-239 Sarah turns on 'Tell me at the same time as the caregiver' and it sticks", same_time_option)
+    step("CC-239 Guardian turns on 'Tell me at the same time as the caregiver' and it sticks", same_time_option)
 
     b.close()
 

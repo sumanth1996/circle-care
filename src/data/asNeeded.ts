@@ -2,7 +2,7 @@
 // label warnings (CC-242), one medicine's dose history (CC-245) and "Ask at the next visit" (CC-247).
 //
 // The label and warning wording here is a proof-of-concept draft. It hasn't been reviewed by a pharmacist, so
-// every screen that shows it carries POC_NOTE. Circle Care never blocks a dose: it warns and tells Sarah.
+// every screen that shows it carries POC_NOTE. Circle Care never blocks a dose: it warns and tells Guardian.
 
 import type { Appointment, Medication, PrnDose, State, VisitQuestion } from "./types";
 import { allowed, audit, pushAlert } from "./store";
@@ -16,9 +16,9 @@ import { addDays, at as atTime, fmtTime, uid, ymd } from "../lib/time";
 export const POC_NOTE = "Dummy profile (demo): the label and warning wording is a proof-of-concept draft until a pharmacist reviews it.";
 
 export const NO_LIMITS = "Label limits not entered. Circle Care won't warn about timing for this medicine.";
-export const ONLY_OWNERS = "Only Maggie or Sarah can change the label limits.";
+export const ONLY_OWNERS = "Only Elder or Guardian can change the label limits.";
 
-/** Sarah's lock screen says only this; the medicine and the times are in the app (CC-31). */
+/** Guardian's lock screen says only this; the medicine and the times are in the app (CC-31). */
 export const WARNING_TITLE = "Circle Care needs your attention";
 
 export const isPrn = (m?: Medication) => !!m?.prn;
@@ -41,11 +41,11 @@ export function limitsText(m: Medication) {
   return labelLine(m).replace(/^As needed\.( The label says: )?/, "").replace(/\.$/, "") || "not entered";
 }
 
-/** "Copied from the label by Sarah. If you're not sure, ask Maggie's pharmacist." */
+/** "Copied from the label by Guardian. If you're not sure, ask Elder's pharmacist." */
 export const copiedLine = (s: State, m: Medication) =>
-  m.prn ? `Copied from the label by ${nameOf(s, m.prn.by)}. If you're not sure, ask Maggie's pharmacist.` : "";
+  m.prn ? `Copied from the label by ${nameOf(s, m.prn.by)}. If you're not sure, ask Elder's pharmacist.` : "";
 
-/** Only Maggie and Sarah change the limits (the "meds" write rule). Ana and James see them. */
+/** Only Elder and Guardian change the limits (the "meds" write rule). Caregiver and Family member see them. */
 export const canEditLimits = (s: State, who: string) => can(s, who, "write", "meds");
 
 const monthDay = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
@@ -67,7 +67,7 @@ export function prnFor(s: State, medId: string) {
 
 export const lastGiven = (s: State, medId: string): PrnDose | undefined => prnFor(s, medId).at(-1);
 
-/** CC-242: "Last given at 2:10 PM by Ana". Never a next time: that's for the label and the pharmacist. */
+/** CC-242: "Last given at 2:10 PM by Caregiver". Never a next time: that's for the label and the pharmacist. */
 export function lastGivenLine(s: State, medId: string) {
   const d = lastGiven(s, medId);
   return d ? `Last given ${whenText(s, d.at)} by ${nameOf(s, d.by)}` : "Not given yet";
@@ -95,7 +95,7 @@ export function checkPrn(s: State, medId: string): PrnCheck {
   return { last, tooSoon, overMax, in24 };
 }
 
-/** "The last one was given at 2:10 PM by Ana. The label says at least 4 hours apart." */
+/** "The last one was given at 2:10 PM by Caregiver. The label says at least 4 hours apart." */
 export function tooSoonDetail(s: State, m: Medication, c: PrnCheck) {
   if (!c.last) return "";
   return `The last one was given ${whenText(s, c.last.at)} by ${nameOf(s, c.last.by)}. The label says at least ${plural(m.prn?.minHours ?? 0, "hour", "hours")} apart.`;
@@ -116,7 +116,7 @@ export function warningWords(d: Pick<PrnDose, "warnings">) {
 
 /**
  * CC-242: record one dose of an as-needed medicine. It's never blocked: a dose sooner than the label's hours apart,
- * or over its most in 24 hours, is saved with the warning, and Sarah gets an urgent alert (it reaches her in quiet
+ * or over its most in 24 hours, is saved with the warning, and Guardian gets an urgent alert (it reaches her in quiet
  * hours) whose lock-screen text names nothing. Returns the dose, or null when nothing was saved.
  */
 export function recordPrn(s: State, by: string, medId: string): PrnDose | null {
@@ -163,7 +163,7 @@ export interface HistoryRow {
 
 export const HISTORY_DAYS = 14;
 
-/** History needs both the medicine and its doses: Ana only on shift, James only while Maggie shares with him. */
+/** History needs both the medicine and its doses: Caregiver only on shift, Family member only while Elder shares with him. */
 export const canSeeHistory = (s: State, viewer: string) => can(s, viewer, "read", "meds") && can(s, viewer, "read", "doses");
 
 /** Days a paid caregiver checked in for a visit. */
@@ -172,7 +172,7 @@ const workedDays = (s: State, viewer: string) => new Set(s.visits.filter((v) => 
 /**
  * CC-245: the last 14 days of one medicine, newest first: taken, taken late, skipped, declined, missed and undone,
  * each with when and who. As-needed doses show when, who and any warning. A paid caregiver sees only the days she
- * worked. A dose counts as missed once Sarah would have been alerted, and only from when records began.
+ * worked. A dose counts as missed once Guardian would have been alerted, and only from when records began.
  */
 export function historyFor(s: State, viewer: string, medId: string, days = HISTORY_DAYS): HistoryRow[] {
   const m = s.meds.find((x) => x.id === medId);
@@ -210,7 +210,7 @@ export function historyFor(s: State, viewer: string, medId: string, days = HISTO
   return rows.filter((r) => !worked || worked.has(r.date)).sort((a, b) => b.at.localeCompare(a.at));
 }
 
-/** "Taken at 8:06 AM by Ana", "Missed (due at 6:00 PM)". */
+/** "Taken at 8:06 AM by Caregiver", "Missed (due at 6:00 PM)". */
 export function historyText(s: State, r: HistoryRow) {
   if (r.kind === "missed") return `Missed (due at ${fmtTime(r.time!)})`;
   const due = r.time && r.kind !== "undone" ? ` (due ${fmtTime(r.time)})` : "";
@@ -231,7 +231,7 @@ export function visitQuestionText(d: PrnDose) {
     ? "sooner than its label says, and more than its label allows in 24 hours"
     : w.includes("too-soon") ? "sooner than its label says" : "more than its label allows in 24 hours";
   const at = new Date(d.at);
-  return `On ${monthDay(at)} at ${fmtTime(at)}, Maggie had an as-needed medicine ${what}. Is that OK, or should anything change?`;
+  return `On ${monthDay(at)} at ${fmtTime(at)}, Elder had an as-needed medicine ${what}. Is that OK, or should anything change?`;
 }
 
 export type AskResult = { ok: false } | { ok: true; appt?: Appointment; waiting?: boolean };

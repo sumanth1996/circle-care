@@ -18,7 +18,7 @@ const statusText = (s: ReturnType<typeof useStore>["state"], a: Away) => {
   return `${who} agreed to cover`;
 };
 
-/** CC-229, CC-230: Sarah's Away mode page, and the backup's view of their cover. */
+/** CC-229, CC-230: Guardian's Away mode page, and the backup's view of their cover. */
 export function AwayPage() {
   const { state } = useStore();
   const nav = useNavigate();
@@ -26,12 +26,12 @@ export function AwayPage() {
   return (
     <div className="page narrow stack away-page" style={{ "--gap": "18px" } as CSSProperties}>
       <button className="btn ghost notes-back" onClick={() => nav(-1)}><ArrowLeft /> Back</button>
-      {me === GUARDIAN ? <SarahAway /> : <BackupAway />}
+      {me === GUARDIAN ? <GuardianAway /> : <BackupAway />}
     </div>
   );
 }
 
-function SarahAway() {
+function GuardianAway() {
   const { state, actions } = useStore();
   const toast = useToast();
   const a = currentAway(state);
@@ -40,24 +40,24 @@ function SarahAway() {
   const [editing, setEditing] = useState(!a);
   const [start, setStart] = useState(a?.start ?? ymd(addDays(new Date(`${today}T12:00:00`), 1)));
   const [end, setEnd] = useState(a?.end ?? ymd(addDays(new Date(`${today}T12:00:00`), 7)));
-  const [backup, setBackup] = useState(a?.status === "declined" || a?.maggieAsked ? "" : a?.backupId ?? candidates[0]?.id ?? "");
+  const [backup, setBackup] = useState(a?.status === "declined" || a?.elderAsked ? "" : a?.backupId ?? candidates[0]?.id ?? "");
   const maxEnd = start ? ymd(addDays(new Date(`${start}T12:00:00`), AWAY_MAX_DAYS)) : undefined;
   const active = !!activeAway(state);
-  const others = candidates.filter((m) => !(a && (a.status === "declined" || a.maggieAsked) && m.id === a.backupId));
+  const others = candidates.filter((m) => !(a && (a.status === "declined" || a.elderAsked) && m.id === a.backupId));
 
   const save = () => {
     actions.setAway({ start, end, backupId: backup });
     setEditing(false);
-    toast(`Asked ${nameOf(state, backup)} to cover. Maggie has been told`);
+    toast(`Asked ${nameOf(state, backup)} to cover. Elder has been told`);
   };
 
   return (
     <>
       <div className="page-head"><div><p className="page-kicker">Away mode</p><h1>When you're away</h1></div></div>
-      <p className="muted small">Pick the dates you're away and who covers. From the first day, the alerts you'd get that their own role can see go to them, and they take your place in the SOS order. Settings and the Privacy Center stay with you and Maggie.</p>
+      <p className="muted small">Pick the dates you're away and who covers. From the first day, the alerts you'd get that their own role can see go to them, and they take your place in the SOS order. Settings and the Privacy Center stay with you and Elder.</p>
 
       {a && (
-        <section className={`panel stack away-status ${a.status === "declined" || a.maggieAsked ? "warn" : active ? "on" : ""}`} style={{ "--gap": "10px" } as CSSProperties} aria-label="Your away dates">
+        <section className={`panel stack away-status ${a.status === "declined" || a.elderAsked ? "warn" : active ? "on" : ""}`} style={{ "--gap": "10px" } as CSSProperties} aria-label="Your away dates">
           <div className="row">
             <Avatar m={member(state, a.backupId)!} size={44} />
             <div className="grow">
@@ -66,10 +66,10 @@ function SarahAway() {
             </div>
             {active ? <span className="badge green">Covering now</span> : null}
           </div>
-          {a.maggieAsked && <p className="small away-note" role="status">Maggie would like someone other than {nameOf(state, a.backupId)} to cover. Pick someone else.</p>}
+          {a.elderAsked && <p className="small away-note" role="status">Elder would like someone other than {nameOf(state, a.backupId)} to cover. Pick someone else.</p>}
           <div className="row wrap" style={{ "--gap": "8px" } as CSSProperties}>
             {active && <button className="btn" onClick={() => { actions.imBack(); toast("Welcome back. Everything comes to you again"); }}>I'm back</button>}
-            {!editing && <button className="btn secondary" onClick={() => { setEditing(true); if (a.status === "declined" || a.maggieAsked) setBackup(others[0]?.id ?? ""); }}>{a.status === "declined" || a.maggieAsked ? "Pick someone else" : "Change"}</button>}
+            {!editing && <button className="btn secondary" onClick={() => { setEditing(true); if (a.status === "declined" || a.elderAsked) setBackup(others[0]?.id ?? ""); }}>{a.status === "declined" || a.elderAsked ? "Pick someone else" : "Change"}</button>}
             {!active && <button className="btn plain" onClick={() => { actions.imBack(); toast("Away dates cancelled"); }}>Cancel away dates</button>}
           </div>
         </section>
@@ -107,8 +107,8 @@ function AlertRow({ a }: { a: Alert }) {
   return (
     <li className="away-alert">
       <span className="tiny">{fmtShortDay(a.at)} {fmtTime(new Date(a.at))}</span>
-      <span>{a.detail.replace(/^Covering for Sarah\. /, "")}</span>
-      {a.movedToSarah && <span className="badge">Sarah's now</span>}
+      <span>{a.detail.replace(/^Covering for Guardian\. /, "")}</span>
+      {a.movedToGuardian && <span className="badge">Guardian's now</span>}
     </li>
   );
 }
@@ -121,8 +121,8 @@ function BackupAway() {
   if (!v) {
     return (
       <>
-        <div className="page-head"><div><p className="page-kicker">Away mode</p><h1>Covering for Sarah</h1></div></div>
-        <section className="panel"><p className="muted" style={{ margin: 0 }}>Sarah hasn't asked you to cover.</p></section>
+        <div className="page-head"><div><p className="page-kicker">Away mode</p><h1>Covering for Guardian</h1></div></div>
+        <section className="panel"><p className="muted" style={{ margin: 0 }}>Guardian hasn't asked you to cover.</p></section>
       </>
     );
   }
@@ -130,23 +130,23 @@ function BackupAway() {
   const sum = coverSummary(state, a);
   return (
     <>
-      <div className="page-head"><div><p className="page-kicker">Away mode</p><h1>Covering for Sarah</h1></div></div>
-      <section className="panel stack" style={{ "--gap": "10px" } as CSSProperties} aria-label="Sarah's request">
+      <div className="page-head"><div><p className="page-kicker">Away mode</p><h1>Covering for Guardian</h1></div></div>
+      <section className="panel stack" style={{ "--gap": "10px" } as CSSProperties} aria-label="Guardian's request">
         <p style={{ margin: 0 }}><b>{fmtShortDay(a.start)} to {fmtShortDay(a.end)}</b></p>
         {a.status === "asked" && (
           <>
-            <p className="small" style={{ margin: 0 }}>Sarah asked you to cover while she's away. You'd get the alerts she would, for what you can already see, and you'd be first after Maggie's SOS goes off. You won't see anything new.</p>
+            <p className="small" style={{ margin: 0 }}>Guardian asked you to cover while she's away. You'd get the alerts she would, for what you can already see, and you'd be first after Elder's SOS goes off. You won't see anything new.</p>
             <div className="row" style={{ "--gap": "8px" } as CSSProperties}>
-              <button className="btn" onClick={() => { actions.answerAway(true); toast("Thanks. Sarah and Maggie have been told"); }}>I'll cover</button>
-              <button className="btn secondary" onClick={() => { actions.answerAway(false); toast("Sarah has been told"); }}>I can't</button>
+              <button className="btn" onClick={() => { actions.answerAway(true); toast("Thanks. Guardian and Elder have been told"); }}>I'll cover</button>
+              <button className="btn secondary" onClick={() => { actions.answerAway(false); toast("Guardian has been told"); }}>I can't</button>
             </div>
           </>
         )}
         {a.status === "accepted" && <p className="small" style={{ margin: 0 }}>{active ? `You're covering ${untilText(state, a.end)}.` : "You said you'll cover. It starts on the first day."}</p>}
-        {a.status === "declined" && <p className="small" style={{ margin: 0 }}>You said you can't cover. Sarah will pick someone else.</p>}
+        {a.status === "declined" && <p className="small" style={{ margin: 0 }}>You said you can't cover. Guardian will pick someone else.</p>}
         {a.status === "ended" && (
           <div className="stack away-thanks" style={{ "--gap": "6px" } as CSSProperties}>
-            <b>Thank you for covering. Sarah is back.</b>
+            <b>Thank you for covering. Guardian is back.</b>
             <ul className="away-sum">{summaryLines(sum).map((l) => <li key={l}>{l}</li>)}</ul>
           </div>
         )}
@@ -161,7 +161,7 @@ function BackupAway() {
   );
 }
 
-/** CC-229, CC-230: on Sarah's home, the covering line while she's away, then her one summary when she's back. */
+/** CC-229, CC-230: on Guardian's home, the covering line while she's away, then her one summary when she's back. */
 export function AwayHome() {
   const { state, actions } = useStore();
   const a = currentAway(state);
@@ -175,12 +175,12 @@ export function AwayHome() {
       </section>
     );
   }
-  if (a && (a.status === "declined" || a.maggieAsked || a.status === "asked")) {
-    if (a.status === "asked" && !a.maggieAsked) return null;
+  if (a && (a.status === "declined" || a.elderAsked || a.status === "asked")) {
+    if (a.status === "asked" && !a.elderAsked) return null;
     return (
       <section className="panel away-banner warn row" aria-label="Away mode">
         <Plane size={22} color="#9a6700" aria-hidden="true" />
-        <span className="grow"><b>{a.maggieAsked ? "Maggie would like someone else to cover" : `${nameOf(state, a.backupId)} can't cover`}</b><span className="muted small" style={{ display: "block" }}>Pick someone else for {fmtShortDay(a.start)} to {fmtShortDay(a.end)}.</span></span>
+        <span className="grow"><b>{a.elderAsked ? "Elder would like someone else to cover" : `${nameOf(state, a.backupId)} can't cover`}</b><span className="muted small" style={{ display: "block" }}>Pick someone else for {fmtShortDay(a.start)} to {fmtShortDay(a.end)}.</span></span>
         <Link className="btn sm" to="/app/guardian/away">Pick</Link>
       </section>
     );
@@ -229,24 +229,24 @@ export function CoverCard() {
   if (!v || v.away.status === "declined" || v.away.status === "ended") return null;
   const a = v.away;
   return (
-    <Link to={`/app/${state.persona}/away`} className={`panel away-banner row ${v.active ? "on" : a.status === "asked" ? "warn" : ""}`} aria-label={a.status === "asked" ? "Sarah asked you to cover" : "Covering for Sarah"}>
+    <Link to={`/app/${state.persona}/away`} className={`panel away-banner row ${v.active ? "on" : a.status === "asked" ? "warn" : ""}`} aria-label={a.status === "asked" ? "Guardian asked you to cover" : "Covering for Guardian"}>
       <Plane size={22} color="var(--blue)" aria-hidden="true" />
-      <span className="grow"><b>{a.status === "asked" ? "Sarah asked you to cover" : v.active ? `Covering for Sarah ${untilText(state, a.end)}` : "You're covering for Sarah"}</b><span className="muted small" style={{ display: "block" }}>{fmtShortDay(a.start)} to {fmtShortDay(a.end)}</span></span>
+      <span className="grow"><b>{a.status === "asked" ? "Guardian asked you to cover" : v.active ? `Covering for Guardian ${untilText(state, a.end)}` : "You're covering for Guardian"}</b><span className="muted small" style={{ display: "block" }}>{fmtShortDay(a.start)} to {fmtShortDay(a.end)}</span></span>
     </Link>
   );
 }
 
-/** CC-231: on Maggie's home, who to call while Sarah is away, with Change and Read aloud. */
+/** CC-231: on Elder's home, who to call while Guardian is away, with Change and Read aloud. */
 export function ElderCovering() {
   const { state, actions } = useStore();
   const { speak, supported } = useSpeech();
   const toast = useToast();
   const a = activeAway(state);
   const [asked, setAsked] = useState(false);
-  useEffect(() => { setAsked(!!a?.maggieAsked); }, [a?.maggieAsked]);
+  useEffect(() => { setAsked(!!a?.elderAsked); }, [a?.elderAsked]);
   if (!a) return null;
   const who = member(state, a.backupId);
-  const line = `${who?.short ?? "Someone"} is covering for Sarah ${untilText(state, a.end)}.`;
+  const line = `${who?.short ?? "Someone"} is covering for Guardian ${untilText(state, a.end)}.`;
   return (
     <section className="elder-covering panel" aria-label="Who is covering">
       <div className="row">
@@ -256,8 +256,8 @@ export function ElderCovering() {
       </div>
       <div className="row wrap" style={{ "--gap": "10px" } as CSSProperties}>
         <Link to="/app/elder/call" className="btn lg grow"><Phone size={22} /> Call {who?.short}</Link>
-        {asked ? <p className="small muted" role="status" style={{ margin: 0 }}>Sarah has been asked to pick someone else.</p>
-          : <button className="btn secondary lg" onClick={() => { actions.askOtherBackup(); setAsked(true); toast("Sarah has been told"); }}>Change</button>}
+        {asked ? <p className="small muted" role="status" style={{ margin: 0 }}>Guardian has been asked to pick someone else.</p>
+          : <button className="btn secondary lg" onClick={() => { actions.askOtherBackup(); setAsked(true); toast("Guardian has been told"); }}>Change</button>}
       </div>
     </section>
   );

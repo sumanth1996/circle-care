@@ -17,7 +17,7 @@ const noon = () => { const s = seed(); at(s, "12:00"); evaluate(s); return s; };
 const inDays = (s: State, n: number) => ymd(addDays(clock(s), n));
 const lastAudit = (s: State) => s.audit[s.audit.length - 1];
 const keyed = (s: State, prefix: string) => s.alerts.filter((a) => a.key?.startsWith(prefix));
-/** Ana took Maggie to the Diabetes follow-up two days from the demo's start. */
+/** Caregiver took Elder to the Diabetes follow-up two days from the demo's start. */
 const followUp = (s: State) => s.appointments.find((a) => a.title === "Diabetes follow-up")!;
 /** The day after the follow-up, at noon: it has passed and no reminder is due yet. */
 const afterVisit = () => { const s = noon(); later(s, 3); return s; };
@@ -36,7 +36,7 @@ describe("After-visit notes: who writes and who reads (CC-218)", () => {
     expect(v.canWrite).toBe(true);
   });
 
-  it("only Maggie, Sarah or whoever went can write; anyone else is refused and audited", () => {
+  it("only Elder, Guardian or whoever went can write; anyone else is refused and audited", () => {
     const s = afterVisit();
     const a = followUp(s);
     expect(a.escortId).toBe(CAREGIVER);
@@ -50,16 +50,16 @@ describe("After-visit notes: who writes and who reads (CC-218)", () => {
     expect(addNextStep(s, FAMILY, a.id, { text: "Call the clinic", owner: FAMILY, date: inDays(s, 1) })).toBeNull();
   });
 
-  it("saved notes show to others only while Maggie shares appointments with them", () => {
+  it("saved notes show to others only while Elder shares appointments with them", () => {
     const s = afterVisit();
     const a = followUp(s);
     const qid = notesView(s, CAREGIVER, a.id)!.questions[0].q.id;
     expect(saveNotes(s, CAREGIVER, a.id, { answers: { [qid]: "She looked at the log and was pleased." }, summary: "Come back in three months." })).toBe(true);
     expect(lastAudit(s)).toMatchObject({ actorId: CAREGIVER, action: "updated", resource: "after-visit notes" });
-    const james = notesView(s, FAMILY, a.id)!;
-    expect(james.questions[0].answer).toBe("She looked at the log and was pleased.");
-    expect(james.summary).toBe("Come back in three months.");
-    expect(james.canWrite).toBe(false);
+    const family = notesView(s, FAMILY, a.id)!;
+    expect(family.questions[0].answer).toBe("She looked at the log and was pleased.");
+    expect(family.summary).toBe("Come back in three months.");
+    expect(family.canWrite).toBe(false);
     s.settings.sharingPaused = true;
     expect(notesView(s, FAMILY, a.id)).toBeNull();
     expect(notesView(s, CAREGIVER, a.id)).toBeNull();
@@ -67,7 +67,7 @@ describe("After-visit notes: who writes and who reads (CC-218)", () => {
     expect(recentVisits(s, FAMILY)).toEqual([]);
   });
 
-  it("an answer to a question Maggie hid shows only to her and Sarah", () => {
+  it("an answer to a question Elder hid shows only to her and Guardian", () => {
     const s = noon();
     const a = followUp(s);
     const q = addQuestion(s, GUARDIAN, a.id, "Is the dizziness worth a test?")!;
@@ -76,7 +76,7 @@ describe("After-visit notes: who writes and who reads (CC-218)", () => {
     saveNotes(s, GUARDIAN, a.id, { answers: { [q.id]: "Not for now." }, summary: "" });
     expect(notesView(s, ELDER, a.id)!.questions.find((x) => x.q.id === q.id)!.answer).toBe("Not for now.");
     expect(notesView(s, FAMILY, a.id)!.questions.some((x) => x.q.id === q.id)).toBe(false);
-    // Ana can't answer a question she can't see.
+    // Caregiver can't answer a question she can't see.
     saveNotes(s, CAREGIVER, a.id, { answers: { [q.id]: "Changed" }, summary: "" });
     expect(a.notes!.answers[q.id]).toBe("Not for now.");
   });
@@ -103,14 +103,14 @@ describe("Next steps become care tasks (CC-218)", () => {
     expect(task).toMatchObject({ title: "Book the eye exam", recurrence: "once", date: inDays(s, 2), assignee: FAMILY, apptId: a.id });
     expect(lastAudit(s)).toMatchObject({ actorId: CAREGIVER, action: "created", resource: "a next step from a visit (care task)" });
     expect(keyed(s, `step-${step.id}`)).toEqual([expect.objectContaining({ to: ["family"], title: "You have a new task in Circle Care" })]);
-    // It isn't one of Maggie's daily routines.
+    // It isn't one of Elder's daily routines.
     expect(tasksFor(s, inDays(s, 2)).some((t) => t.task.id === task.id)).toBe(false);
     expect(nextStepsFor(s, FAMILY).map((x) => x.task.title)).toEqual(["Book the eye exam"]);
     expect(nextStepsFor(s, CAREGIVER)).toEqual([]);
     expect(notesView(s, GUARDIAN, a.id)!.nextSteps.map((x) => x.text)).toEqual(["Book the eye exam"]);
   });
 
-  it("a step for Maggie goes on her list as hers; no alert when you give one to yourself", () => {
+  it("a step for Elder goes on her list as hers; no alert when you give one to yourself", () => {
     const s = afterVisit();
     const a = followUp(s);
     const mine = addNextStep(s, GUARDIAN, a.id, { text: "Pick up the new test strips", owner: GUARDIAN, date: todayOf(s) })!;
@@ -125,13 +125,13 @@ describe("Next steps become care tasks (CC-218)", () => {
     const s = afterVisit();
     const a = followUp(s);
     expect(addNextStep(s, GUARDIAN, a.id, { text: "Too late", owner: FAMILY, date: inDays(s, -1) })).toBeNull();
-    expect(addNextStep(s, GUARDIAN, a.id, { text: "Who?", owner: "m-ruth", date: inDays(s, 1) })).toBeNull();
+    expect(addNextStep(s, GUARDIAN, a.id, { text: "Who?", owner: "m-respite", date: inDays(s, 1) })).toBeNull();
     expect(addNextStep(s, GUARDIAN, a.id, { text: "x".repeat(STEP_MAX + 1), owner: FAMILY, date: inDays(s, 1) })).toBeNull();
     expect(addNextStep(s, GUARDIAN, a.id, { text: "  ", owner: FAMILY, date: inDays(s, 1) })).toBeNull();
     expect(s.tasks.filter((t) => t.recurrence === "once" && t.apptId)).toEqual([]);
   });
 
-  it("only the owner, Sarah or Maggie finish a step; a done step can't be removed", () => {
+  it("only the owner, Guardian or Elder finish a step; a done step can't be removed", () => {
     const s = afterVisit();
     const a = followUp(s);
     const step = addNextStep(s, GUARDIAN, a.id, { text: "Call the clinic about the results", owner: FAMILY, date: todayOf(s) })!;
@@ -175,7 +175,7 @@ describe("The 2-day reminder (CC-218)", () => {
     expect(keyed(s, `notes-remind-${a.id}`)).toHaveLength(1);
   });
 
-  it("no reminder once notes are written; with no one recorded as going, Sarah gets it", () => {
+  it("no reminder once notes are written; with no one recorded as going, Guardian gets it", () => {
     const s = noon();
     const a = followUp(s);
     const lab = s.appointments.find((x) => x.title === "A1c and kidney blood test")!;

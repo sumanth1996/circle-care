@@ -24,7 +24,7 @@ export default function Digest() {
 
   return (
     <div className="page narrow stack" style={{ "--gap": "22px" } as React.CSSProperties}>
-      <div className="page-head"><div><p className="page-kicker">{fmtShortDay(from)} – {fmtShortDay(now)}</p><h1>Maggie's week</h1></div></div>
+      <div className="page-head"><div><p className="page-kicker">{fmtShortDay(from)} – {fmtShortDay(now)}</p><h1>Elder's week</h1></div></div>
 
       <section className="panel row wrap" style={{ "--gap": "24px" } as React.CSSProperties}>
         <Ring value={pct / 100} size={120} stroke={12} color={pct >= 90 ? "var(--green)" : "var(--elder)"}><span style={{ textAlign: "center" }}><b style={{ fontSize: 28, letterSpacing: "-0.03em" }}>{pct}%</b><span className="tiny" style={{ display: "block" }}>doses taken</span></span></Ring>
@@ -63,15 +63,15 @@ export default function Digest() {
       )}
 
       <section className="stack" style={{ "--gap": "10px" } as React.CSSProperties}>
-        <h2 className="section-title">The email Sarah receives</h2>
+        <h2 className="section-title">The email Guardian receives</h2>
         <div className="email">
           <div className="email-head"><Mail size={16} style={{ verticalAlign: "-3px" }} /> <b>Circle Care</b> · Your weekly update is ready</div>
           <div className="email-body">
-            <p>Hi Sarah,</p>
-            <p>Maggie's weekly update is ready. This week: <b>{pct}%</b> of scheduled items completed, <b>{visits}</b> visits, and a <b>{streak}-day</b> check-in streak.</p>
+            <p>Hi Guardian,</p>
+            <p>Elder's weekly update is ready. This week: <b>{pct}%</b> of scheduled items completed, <b>{visits}</b> visits, and a <b>{streak}-day</b> check-in streak.</p>
             <p>Open Circle Care to see the details.</p>
             <span className="btn sm" style={{ alignSelf: "flex-start" }}>Open Circle Care</span>
-            <p className="tiny">To protect Maggie's privacy, this email never includes medicine names, conditions or notes.</p>
+            <p className="tiny">To protect Elder's privacy, this email never includes medicine names, conditions or notes.</p>
           </div>
         </div>
       </section>

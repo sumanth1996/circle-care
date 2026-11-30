@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Feature ID / area** | F-01 · Acquisition, identity and first run |
-| **Personas** | Prospective families and caregivers (website); Maggie, Ana, Sarah (sign-in); invited members such as Ruth |
+| **Personas** | Prospective families and caregivers (website); Elder, Caregiver, Guardian (sign-in); invited members such as Respite caregiver |
 | **Status** | <span class="cc-badge cc-badge--built">Built in prototype</span> — identity is simulated (no real accounts, SMS or biometrics) |
 | **Related stories** | CC-11 sign up & sign in · CC-12 MFA · CC-13 elder-friendly sign-in · CC-14 session lock · CC-15 create a circle · CC-17 accept an invitation · CC-22 consent · CC-75 welcome tour & setup call |
 | **Last updated** | 2026-10-19 |
@@ -25,8 +25,8 @@
 ### Marketing website
 
 1. A visitor lands on **Home** (`/`): *"Care, in one circle."* with **Try the demo** and **See how it works**.
-2. **How it works** (`/how-it-works`) tells one ordinary day in Maggie's circle as a timeline (Ana checks in 8:02 AM → doses verified 8:06 → Maggie's "I'm OK" 8:40 → spoken reminder 12:30 PM → SOS 1:35 PM → "I'm on my way" 1:36 → self-writing hand-off 2:00 PM → Sunday digest), then three setup steps: *Create the circle*, *Invite helpers by role*, *Verify the guardian*.
-3. **Features** (`/features`) shows the feature list per person behind tabs **For Maggie / For Ana / For Sarah**.
+2. **How it works** (`/how-it-works`) tells one ordinary day in Elder's circle as a timeline (Caregiver checks in 8:02 AM → doses verified 8:06 → Elder's "I'm OK" 8:40 → spoken reminder 12:30 PM → SOS 1:35 PM → "I'm on my way" 1:36 → self-writing hand-off 2:00 PM → Sunday digest), then three setup steps: *Create the circle*, *Invite helpers by role*, *Verify the guardian*.
+3. **Features** (`/features`) shows the feature list per person behind tabs **For Elder / For Caregiver / For Guardian**.
 4. **Who it's for** (`/who-its-for`) gives each persona's promise and a hypothesis quote marked *"Design hypothesis · to be validated in interviews"*.
 5. **Privacy** (`/privacy`) lists eight privacy pillars, six *"Things we will never do"*, and five FAQs.
 6. **Join the pilot** (`/pilot`) collects interest (see [Pilot & feedback](pilot-and-feedback.md)).
@@ -34,11 +34,11 @@
 
 <div class="cc-pair" markdown>
 <figure markdown="span">
-  ![How it works page showing a timeline of one day in Maggie's circle](../assets/screens/site-how-it-works.webp){ loading=lazy width="420" }
-  <figcaption>How it works — one day in Maggie's circle.</figcaption>
+  ![How it works page showing a timeline of one day in Elder's circle](../assets/screens/site-how-it-works.webp){ loading=lazy width="420" }
+  <figcaption>How it works — one day in Elder's circle.</figcaption>
 </figure>
 <figure markdown="span">
-  ![Features page with tabs For Maggie, For Ana, For Sarah and a grid of feature cards](../assets/screens/site-features.webp){ loading=lazy width="420" }
+  ![Features page with tabs For Elder, For Caregiver, For Guardian and a grid of feature cards](../assets/screens/site-features.webp){ loading=lazy width="420" }
   <figcaption>Features — the same plan shown three ways.</figcaption>
 </figure>
 </div>
@@ -57,22 +57,22 @@
 ### Entering the app
 
 8. **Try the demo** or **Open the app** goes to `/app`, **Welcome to Circle Care**: *"This demo has one care circle with three people in it. Pick who you'd like to be — you can switch anytime."*
-9. The visitor picks **Maggie** (Elder), **Ana** (Caregiver) or **Sarah** (Legal guardian). If that person is already signed in, the app opens directly.
+9. The visitor picks **Elder** (Elder), **Caregiver** (Caregiver) or **Guardian** (Legal guardian). If that person is already signed in, the app opens directly.
 
 <figure markdown="span">
-  ![Welcome to Circle Care screen with cards for Maggie, Ana and Sarah](../assets/screens/app-choose-person.webp){ loading=lazy }
+  ![Welcome to Circle Care screen with cards for Elder, Caregiver and Guardian](../assets/screens/app-choose-person.webp){ loading=lazy }
   <figcaption>Choose a person. "Start a new care circle" opens the sign-up flow.</figcaption>
 </figure>
 
 ### Sign-in and MFA (caregiver and guardian)
 
-10. **Hi, Sarah** — *"Sign in to Maggie's care circle."* Email and password are prefilled for the demo. **Continue**.
-11. *"New device detected — we'll ask for a second step to keep Maggie's information safe."* The next screen asks: *"Enter the code we sent to your phone."* — *"Sent to •••• 0177. Demo code: 482913"*.
+10. **Hi, Guardian** — *"Sign in to Elder's care circle."* Email and password are prefilled for the demo. **Continue**.
+11. *"New device detected — we'll ask for a second step to keep Elder's information safe."* The next screen asks: *"Enter the code we sent to your phone."* — *"Sent to •••• 0177. Demo code: 482913"*.
 12. A correct code signs the person in and opens their home screen.
 
 <div class="cc-pair" markdown>
 <figure markdown="span" class="cc-phone">
-  ![Sign-in screen for Sarah with email, password and a Continue button](../assets/screens/auth-sign-in.webp){ loading=lazy }
+  ![Sign-in screen for Guardian with email, password and a Continue button](../assets/screens/auth-sign-in.webp){ loading=lazy }
   <figcaption>Step 1: email and password.</figcaption>
 </figure>
 <figure markdown="span" class="cc-phone">
@@ -83,9 +83,9 @@
 
 ### Elder sign-in and consent
 
-13. Maggie's screen says *"Sign in with your face — no password needed."* Tapping **Sign in with Face ID** shows *Looking…* then *Welcome back* (an animation in the demo).
-14. Hint: *"Lost your phone? Sarah can help you sign in on a new one — she'll need to confirm it's you."*
-15. If Maggie has never agreed to the privacy terms, **Here is how Circle Care works** appears with four plain-language points, a **Read this to me** button and **I understand and agree**. (The seeded demo already has consent, so this step is skipped unless consent is cleared.)
+13. Elder's screen says *"Sign in with your face — no password needed."* Tapping **Sign in with Face ID** shows *Looking…* then *Welcome back* (an animation in the demo).
+14. Hint: *"Lost your phone? Guardian can help you sign in on a new one — she'll need to confirm it's you."*
+15. If Elder has never agreed to the privacy terms, **Here is how Circle Care works** appears with four plain-language points, a **Read this to me** button and **I understand and agree**. (The seeded demo already has consent, so this step is skipped unless consent is cleared.)
 
 ### Welcome tour and setup call
 
@@ -99,12 +99,12 @@
 
 ### Start a new care circle (sign-up)
 
-18. **Start a new care circle** on the Welcome screen opens a three-step sheet: **Create your account** (name, email or mobile, password with a strength meter, privacy-notice checkbox) → **Verify it's you** (6-digit code) → **Create a care circle** (*Who is this circle for?*, *Your role*). The demo then opens Sarah's example circle.
+18. **Start a new care circle** on the Welcome screen opens a three-step sheet: **Create your account** (name, email or mobile, password with a strength meter, privacy-notice checkbox) → **Verify it's you** (6-digit code) → **Create a care circle** (*Who is this circle for?*, *Your role*). The demo then opens Guardian's example circle.
 
 ### Invitation acceptance
 
-19. An invited person opens `/#/app/invite/<memberId>`: *"Sarah invited you to Maggie's care circle"*, their role and end date, and **What you'll be able to see** for their role.
-20. **Accept invitation** → *"Welcome to the circle"*. If more than 72 hours have passed: *"This invitation expired after 72 hours"* and **Ask Sarah for a new link**.
+19. An invited person opens `/#/app/invite/<memberId>`: *"Guardian invited you to Elder's care circle"*, their role and end date, and **What you'll be able to see** for their role.
+20. **Accept invitation** → *"Welcome to the circle"*. If more than 72 hours have passed: *"This invitation expired after 72 hours"* and **Ask Guardian for a new link**.
 
 ## Functional details & business rules
 
@@ -131,7 +131,7 @@ Weak-password hint: *"Add more: use 10+ characters with upper and lower case, a 
 
 | Item | Rule |
 |---|---|
-| Who can accept | Maggie herself, **or** a verified guardian on her behalf with a written reason of at least 10 characters (guardian Settings → *Agree on Maggie's behalf*) |
+| Who can accept | Elder herself, **or** a verified guardian on her behalf with a written reason of at least 10 characters (guardian Settings → *Agree on Elder's behalf*) |
 | What is stored | `settings.consent = { version: "1.0", at, by, onBehalfReason? }` |
 | Read-aloud | **Read this to me** uses on-device speech synthesis |
 | Review later | Privacy Center → *What I agreed to* |
@@ -147,9 +147,9 @@ The four consent points, verbatim:
 
 | Persona | Cards |
 |---|---|
-| Elder | Hello, Maggie · One tap each morning · Help is one press away · You're in charge |
-| Caregiver | Welcome, Ana · Check in when you arrive · Hand off in a minute |
-| Guardian | Welcome, Sarah · You decide the big things · Quiet unless it matters |
+| Elder | Hello, Elder · One tap each morning · Help is one press away · You're in charge |
+| Caregiver | Welcome, Caregiver · Check in when you arrive · Hand off in a minute |
+| Guardian | Welcome, Guardian · You decide the big things · Quiet unless it matters |
 
 Completion is stored per persona in `settings.toured`; a setup-call request sets `settings.setupCallRequested`.
 
@@ -159,7 +159,7 @@ Completion is stored per persona in `settings.toured`; a setup-call request sets
 |---|---|
 | Link validity | 72 hours from `invitedAt`; single use (stated in the invite sheet) |
 | What the invitee sees | Role-specific list — professional: *"Today's medications and tasks — only during your shifts"*, the last hand-off, the emergency card; family: today's plan, shared notes, SOS and emergency card; guardian: everything family sees plus approvals, digest and history after verification |
-| Elder notified | *"Maggie is notified whenever someone joins her circle."* |
+| Elder notified | *"Elder is notified whenever someone joins her circle."* |
 
 ## Permissions & privacy
 
@@ -204,7 +204,7 @@ Completion is stored per persona in `settings.toured`; a setup-call request sets
 | Wrong code 1–4 times | Inline error with remaining tries; field cleared |
 | 5 wrong codes | Lock panel; Sign-in disabled until *Reset (demo)* |
 | Unknown invite id | *"This invitation link isn't valid."* with a link to Circle Care |
-| Expired invite | Yellow badge and *Ask Sarah for a new link* (toast *"Request sent to Sarah"*; nothing is sent) |
+| Expired invite | Yellow badge and *Ask Guardian for a new link* (toast *"Request sent to Guardian"*; nothing is sent) |
 | Already accepted | *"You're in — open Circle Care"* |
 | Direct URL to an app page while signed out | Redirects to `/app/sign-in/<persona>` |
 | Unknown URL | Redirects to the website home |
@@ -224,7 +224,7 @@ Completion is stored per persona in `settings.toured`; a setup-call request sets
 | Fixed demo code `482913`; no SMS | Real one-time codes via an SMS/voice provider under a BAA, or passkeys / WebAuthn |
 | Lockout is UI state only and resets on reload | Server-side rate limiting and lockout, with email notification |
 | Face ID is an animation | Platform biometrics (WebAuthn / native) bound to a device key |
-| Sign-up creates nothing; demo opens Sarah's circle | Account and circle creation in the backend; elder confirmation of the circle |
+| Sign-up creates nothing; demo opens Guardian's circle | Account and circle creation in the backend; elder confirmation of the circle |
 | Invitation acceptance sets the member active directly | Single-use signed tokens, identity check, and guardian approval where required |
 | No "forgot password" or device recovery | Guardian-assisted elder device recovery as hinted on the elder sign-in screen |
 | Website is part of the same React app | Possibly a separate static site with analytics that cannot identify individuals |

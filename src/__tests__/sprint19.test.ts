@@ -3,13 +3,13 @@ import { seed, GUARDIAN, ELDER, FAMILY, CAREGIVER } from "../data/demo";
 import { evaluate, applySettings } from "../data/store";
 import { clock, tasksFor } from "../data/selectors";
 import { callsFor, callOrgs, saveCall, deleteCall, revealRef, setAdminTo, maskRef, runCalls, canSeeCalls } from "../data/callLog";
-import { aboutView, canSeeSection, canEditSection, saveSection, setSectionSharing, setSarahEditing, shiftSections, changesForMaggie, markSeen } from "../data/aboutMe";
+import { aboutView, canSeeSection, canEditSection, saveSection, setSectionSharing, setGuardianEditing, shiftSections, changesForElder, markSeen } from "../data/aboutMe";
 import { finishNextStep, nextStepsFor } from "../data/visitNotes";
 import { verifyChain } from "../data/audit";
 import { addDays, minutesOfDay, toMin, ymd } from "../lib/time";
 import type { State } from "../data/types";
 
-// Sprint 19: the call log (CC-226 – CC-228) and Maggie's What matters to me page (CC-219).
+// Sprint 19: the call log (CC-226 – CC-228) and Elder's What matters to me page (CC-219).
 // Times are pinned so a test never crosses midnight by accident.
 
 const at = (s: State, time: string) => { s.clockOffsetMin += toMin(time) - minutesOfDay(clock(s)); };
@@ -18,7 +18,7 @@ const noon = () => { const s = seed(); at(s, "12:00"); evaluate(s); return s; };
 const inDays = (s: State, n: number) => ymd(addDays(clock(s), n));
 const lastAudit = (s: State) => s.audit[s.audit.length - 1];
 const keyed = (s: State, prefix: string) => s.alerts.filter((a) => a.key?.startsWith(prefix));
-/** Ana checks in at noon so she's on shift. */
+/** Caregiver checks in at noon so she's on shift. */
 const onShift = (s: State) => {
   const v = s.visits.find((x) => x.caregiverId === CAREGIVER && x.date === ymd(clock(s)));
   if (v) { v.checkIn = "09:00"; v.checkOut = undefined; }
@@ -26,20 +26,20 @@ const onShift = (s: State) => {
   return s;
 };
 const offShift = (s: State) => { s.visits = s.visits.filter((x) => !(x.caregiverId === CAREGIVER && x.date === ymd(clock(s)))); return s; };
-const call = (over: Partial<Parameters<typeof saveCall>[2]> = {}) => ({ org: "Bayside Health Plan", date: "", contact: "Dana, appeals", outcome: "They will send the form by mail.", ref: "APL55501234", step: null, ...over });
+const call = (over: Partial<Parameters<typeof saveCall>[2]> = {}) => ({ org: "Bayside Health Plan", date: "", contact: "Appeals desk", outcome: "They will send the form by mail.", ref: "APL55501234", step: null, ...over });
 
 describe("Log a call (CC-226)", () => {
-  it("Sarah saves the organization, date, person, outcome and reference, and it shows in the circle's log", () => {
+  it("Guardian saves the organization, date, person, outcome and reference, and it shows in the circle's log", () => {
     const s = noon();
     const c = saveCall(s, GUARDIAN, call({ date: inDays(s, 0) }))!;
     expect(c).toBeTruthy();
     const mine = callsFor(s, GUARDIAN)[0];
     expect(mine).toMatchObject({ id: c.id, org: "Bayside Health Plan", date: inDays(s, 0) });
-    expect(mine.admin).toEqual({ contact: "Dana, appeals", outcome: "They will send the form by mail.", refMasked: "•••• 1234" });
+    expect(mine.admin).toEqual({ contact: "Appeals desk", outcome: "They will send the form by mail.", refMasked: "•••• 1234" });
     expect(lastAudit(s)).toMatchObject({ actorId: GUARDIAN, action: "created", resource: "a call log entry" });
   });
 
-  it("without Maggie's insurance choice, family and a caregiver on shift see only the organization, the date and the next step", () => {
+  it("without Elder's insurance choice, family and a caregiver on shift see only the organization, the date and the next step", () => {
     const s = onShift(noon());
     expect(s.settings.adminTo).toEqual([]);
     for (const who of [FAMILY, CAREGIVER]) {
@@ -54,7 +54,7 @@ describe("Log a call (CC-226)", () => {
     expect(lastAudit(s)).toMatchObject({ actorId: ELDER, action: "updated", resource: "who sees her insurance and admin details" });
   });
 
-  it("only Maggie chooses who sees insurance details, and a general settings write can't change it", () => {
+  it("only Elder chooses who sees insurance details, and a general settings write can't change it", () => {
     const s = noon();
     expect(setAdminTo(s, GUARDIAN, [FAMILY])).toBe(false);
     expect(lastAudit(s)).toMatchObject({ actorId: GUARDIAN, action: "denied" });
@@ -64,7 +64,7 @@ describe("Log a call (CC-226)", () => {
     expect(s.settings.adminTo).toEqual([FAMILY]);
   });
 
-  it("shows reference numbers masked to the last 4, and only Maggie and Sarah can reveal them, each reveal audited", () => {
+  it("shows reference numbers masked to the last 4, and only Elder and Guardian can reveal them, each reveal audited", () => {
     const s = noon();
     setAdminTo(s, ELDER, [FAMILY]);
     expect(maskRef("CLM88120773")).toBe("•••• 0773");
@@ -78,7 +78,7 @@ describe("Log a call (CC-226)", () => {
     expect(callsFor(s, ELDER).find((c) => c.id === id)!.canReveal).toBe(true);
   });
 
-  it("only Maggie and Sarah add, change or delete calls; every change is audited and the log stays intact", () => {
+  it("only Elder and Guardian add, change or delete calls; every change is audited and the log stays intact", () => {
     const s = onShift(noon());
     expect(saveCall(s, FAMILY, call({ date: inDays(s, 0) }))).toBeNull();
     expect(saveCall(s, CAREGIVER, call({ date: inDays(s, 0) }))).toBeNull();
@@ -104,7 +104,7 @@ describe("Log a call (CC-226)", () => {
     expect(s.calls.length).toBe(n);
   });
 
-  it("while Maggie has paused sharing, family and caregivers can't see the call log at all", () => {
+  it("while Elder has paused sharing, family and caregivers can't see the call log at all", () => {
     const s = onShift(noon());
     setAdminTo(s, ELDER, [FAMILY, CAREGIVER]);
     applySettings(s, ELDER, { sharingPaused: true });
@@ -148,7 +148,7 @@ describe("A call's next step becomes a task (CC-227)", () => {
     expect(keyed(s, key).length).toBe(1);
   });
 
-  it("flags it overdue for Sarah the morning after its day, once", () => {
+  it("flags it overdue for Guardian the morning after its day, once", () => {
     const s = noon();
     const c = saveCall(s, GUARDIAN, call({ date: inDays(s, 0), step: { text: "Mail the signed form", owner: FAMILY, date: inDays(s, 1) } }))!;
     const key = `call-overdue-${c.nextStep!.taskId}`;
@@ -195,7 +195,7 @@ describe("A call's next step becomes a task (CC-227)", () => {
   it("refuses a step in the past or for someone outside the circle", () => {
     const s = noon();
     expect(saveCall(s, GUARDIAN, call({ date: inDays(s, 0), step: { text: "Too late", owner: FAMILY, date: inDays(s, -1) } }))).toBeNull();
-    expect(saveCall(s, GUARDIAN, call({ date: inDays(s, 0), step: { text: "Who?", owner: "m-ruth", date: inDays(s, 1) } }))).toBeNull();
+    expect(saveCall(s, GUARDIAN, call({ date: inDays(s, 0), step: { text: "Who?", owner: "m-respite", date: inDays(s, 1) } }))).toBeNull();
     runCalls(s);
   });
 });
@@ -224,7 +224,7 @@ describe("Find past calls by organization (CC-228)", () => {
 describe("What matters to me (CC-219)", () => {
   const sec = (s: State, key: string) => s.aboutMe.sections.find((x) => x.key === key)!;
 
-  it("Maggie writes a section in her words; nobody else sees it until she picks", () => {
+  it("Elder writes a section in her words; nobody else sees it until she picks", () => {
     const s = onShift(noon());
     expect(saveSection(s, ELDER, "avoid", "  Please don't move my photos.  ")).toBe(true);
     expect(sec(s, "avoid")).toMatchObject({ text: "Please don't move my photos.", by: ELDER, sharedWith: [] });
@@ -233,7 +233,7 @@ describe("What matters to me (CC-219)", () => {
     expect(canSeeSection(s, ELDER, sec(s, "avoid"))).toBe(true);
   });
 
-  it("Ana sees a section Maggie shares with her on her shift screen, and nothing off shift", () => {
+  it("Caregiver sees a section Elder shares with her on her shift screen, and nothing off shift", () => {
     const s = onShift(noon());
     expect(shiftSections(s, CAREGIVER).map((x) => x.key)).toEqual(["help", "day"]);
     offShift(s);
@@ -241,7 +241,7 @@ describe("What matters to me (CC-219)", () => {
     expect(aboutView(s, CAREGIVER)).toEqual([]);
   });
 
-  it("Maggie changes who sees a section; it takes effect at once and is logged; nobody else can", () => {
+  it("Elder changes who sees a section; it takes effect at once and is logged; nobody else can", () => {
     const s = onShift(noon());
     expect(setSectionSharing(s, ELDER, "help", [GUARDIAN])).toBe(true);
     expect(lastAudit(s)).toMatchObject({ actorId: ELDER, action: "updated", resource: "who sees What matters to me (How to help me)" });
@@ -251,33 +251,33 @@ describe("What matters to me (CC-219)", () => {
     expect(sec(s, "help").sharedWith).toEqual([GUARDIAN]);
   });
 
-  it("when Sarah edits, Maggie sees what changed and who changed it the next time she opens the page", () => {
+  it("when Guardian edits, Elder sees what changed and who changed it the next time she opens the page", () => {
     const s = noon();
     const old = sec(s, "day").text;
     expect(saveSection(s, GUARDIAN, "day", "I wake up around 7:30 and like my tea first.")).toBe(true);
     expect(saveSection(s, GUARDIAN, "day", "I wake up around 7:30 and like my tea first. Radio after lunch.")).toBe(true);
-    const ch = changesForMaggie(s);
+    const ch = changesForElder(s);
     expect(ch.length).toBe(1);
     expect(ch[0]).toMatchObject({ key: "day", changedBy: GUARDIAN, before: old, text: "I wake up around 7:30 and like my tea first. Radio after lunch." });
     markSeen(s, GUARDIAN);
-    expect(changesForMaggie(s).length).toBe(1);
+    expect(changesForElder(s).length).toBe(1);
     markSeen(s, ELDER);
-    expect(changesForMaggie(s)).toEqual([]);
+    expect(changesForElder(s)).toEqual([]);
     expect(sec(s, "day").before).toBeUndefined();
   });
 
-  it("with editing turned off, Sarah reads the sections shared with her but can't change them", () => {
+  it("with editing turned off, Guardian reads the sections shared with her but can't change them", () => {
     const s = noon();
-    expect(setSarahEditing(s, GUARDIAN, false)).toBe(false);
-    expect(setSarahEditing(s, ELDER, false)).toBe(true);
+    expect(setGuardianEditing(s, GUARDIAN, false)).toBe(false);
+    expect(setGuardianEditing(s, ELDER, false)).toBe(true);
     expect(canEditSection(s, GUARDIAN, "day")).toBe(false);
     expect(saveSection(s, GUARDIAN, "day", "Changed")).toBe(false);
-    expect(lastAudit(s)).toMatchObject({ actorId: GUARDIAN, action: "denied", resource: "change Maggie's What matters to me" });
+    expect(lastAudit(s)).toMatchObject({ actorId: GUARDIAN, action: "denied", resource: "change Elder's What matters to me" });
     expect(aboutView(s, GUARDIAN).map((x) => x.key)).toEqual(["day", "food", "help"]);
     expect(aboutView(s, GUARDIAN).every((x) => !x.canEdit)).toBe(true);
   });
 
-  it("Sarah can write a new section, shared with her only until Maggie picks, and Maggie is told", () => {
+  it("Guardian can write a new section, shared with her only until Elder picks, and Elder is told", () => {
     const s = noon();
     expect(saveSection(s, GUARDIAN, "avoid", "Loud TV in the morning.")).toBe(true);
     expect(sec(s, "avoid").sharedWith).toEqual([GUARDIAN]);
@@ -285,7 +285,7 @@ describe("What matters to me (CC-219)", () => {
     expect(s.alerts.find((a) => a.key?.startsWith("about-avoid"))).toMatchObject({ to: ["elder"], title: "Update from Circle Care" });
   });
 
-  it("family and caregivers can't write, and see no sections while Maggie has paused sharing", () => {
+  it("family and caregivers can't write, and see no sections while Elder has paused sharing", () => {
     const s = onShift(noon());
     expect(saveSection(s, FAMILY, "food", "Pizza")).toBe(false);
     expect(saveSection(s, CAREGIVER, "help", "x")).toBe(false);
@@ -296,7 +296,7 @@ describe("What matters to me (CC-219)", () => {
     expect(aboutView(s, GUARDIAN).length).toBeGreaterThan(0);
   });
 
-  it("only Maggie can clear a section to remove it", () => {
+  it("only Elder can clear a section to remove it", () => {
     const s = noon();
     expect(saveSection(s, GUARDIAN, "food", "  ")).toBe(false);
     expect(saveSection(s, ELDER, "food", "")).toBe(true);

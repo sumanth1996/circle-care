@@ -21,7 +21,7 @@
 
 - **The access logs are not operational.** The circle's log names medicines, documents and appointments, so it is PHI. The server's audit detail keeps SSN, bank and card last fours, so it is sensitive.
 - **Who and when go with the record.** In a record that holds PHI, the member and the time are PHI too.
-- **Readable ids are PHI.** Demo ids embed what they are about (`med-lisinopril`, `t-bath`, `s-ana`). Production should use opaque ids; that is listed under the inventory's human actions.
+- **Readable ids are PHI.** Demo ids embed what they are about (`med-lisinopril`, `t-bath`, `s-caregiver`). Production should use opaque ids; that is listed under the inventory's human actions.
 - **Unrelated test fix.** Three rules-engine tests failed after midnight UTC because "70 minutes ago" wrapped into today. They now pin the demo clock to noon. The real gap behind it, a late dose missed before midnight is never escalated, is filed as CC-199 with two to-do tests.
 
 ## Round 1 — CHANGES REQUESTED

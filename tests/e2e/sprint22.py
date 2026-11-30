@@ -4,10 +4,10 @@ Runs against the production build, like e2e.py:
     npm run build && npx vite preview --port 4173 &
     python tests/e2e/sprint22.py
 
-Maggie marks a resting or away day and Sarah sees it instead of alerts. Sarah writes a memory aid (a note that
-looks like a code is refused), Ana reads it on shift, and Maggie's home shows it large, reads it aloud once and
-records Got it. Maggie asks "Is this a scam?", Sarah works through the checklist and marks it resolved, and
-Maggie sees she's safe. The weekly tip shows on Monday, Not now brings it back the next day, Got it moves the
+Elder marks a resting or away day and Guardian sees it instead of alerts. Guardian writes a memory aid (a note that
+looks like a code is refused), Caregiver reads it on shift, and Elder's home shows it large, reads it aloud once and
+records Got it. Elder asks "Is this a scam?", Guardian works through the checklist and marks it resolved, and
+Elder sees she's safe. The weekly tip shows on Monday, Not now brings it back the next day, Got it moves the
 progress on. Elder screens get an axe pass, a 44 px target check and a 200% zoom check.
 
 Exits with 1 if any scenario fails or the page throws, so CI can gate on it.
@@ -23,7 +23,7 @@ B = os.environ.get("E2E_BASE", "http://127.0.0.1:4173") + "/#"
 AXE = os.path.join(os.path.dirname(__file__), "..", "..", "node_modules", "axe-core", "axe.min.js")
 WCAG = "{runOnly: {type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa']}}"
 PT = datetime.timezone(datetime.timedelta(hours=-8))
-# Monday Dec 7 2026, 9:00 AM Pacific: Ana is on shift (8 AM to 2 PM) and the week's tip is due.
+# Monday Dec 7 2026, 9:00 AM Pacific: Caregiver is on shift (8 AM to 2 PM) and the week's tip is due.
 MONDAY = datetime.datetime(2026, 12, 7, 9, 0, tzinfo=PT)
 errs = []
 results = []
@@ -117,19 +117,19 @@ with sync_playwright() as p:
 
     # ---------------- CC-129 ----------------
 
-    def maggie_rests():
+    def elder_rests():
         signin("elder")
         quiet = pg.get_by_role("region", name="Resting or away")
         quiet.get_by_role("button", name="Resting today").click()
         expect(quiet).to_contain_text("You're resting today")
         targets(quiet, "The resting card")
         signin("guardian")
-        expect(pg.get_by_role("region", name="Maggie's quiet day")).to_contain_text("Maggie is resting today")
-        expect(pg.get_by_role("region", name="Maggie's quiet day")).to_contain_text("Medicine and SOS alerts still come to you.")
+        expect(pg.get_by_role("region", name="Elder's quiet day")).to_contain_text("Elder is resting today")
+        expect(pg.get_by_role("region", name="Elder's quiet day")).to_contain_text("Medicine and SOS alerts still come to you.")
 
-    step("CC-129 Maggie taps Resting today; Sarah sees 'Maggie is resting today' instead of alerts", maggie_rests)
+    step("CC-129 Elder taps Resting today; Guardian sees 'Elder is resting today' instead of alerts", elder_rests)
 
-    def maggie_away_then_back():
+    def elder_away_then_back():
         signin("elder")
         quiet = pg.get_by_role("region", name="Resting or away")
         quiet.get_by_role("button", name="I'm back").click()
@@ -140,46 +140,46 @@ with sync_playwright() as p:
         quiet.get_by_role("button", name="Save").click()
         expect(quiet).to_contain_text("You're away until Fri, Dec 11")
         signin("guardian")
-        expect(pg.get_by_role("region", name="Maggie's quiet day")).to_contain_text("Maggie is away until Fri, Dec 11")
+        expect(pg.get_by_role("region", name="Elder's quiet day")).to_contain_text("Elder is away until Fri, Dec 11")
         signin("elder")
         pg.get_by_role("region", name="Resting or away").get_by_role("button", name="I'm back").click()
         expect(pg.get_by_role("region", name="Resting or away")).to_contain_text("Taking a quiet day?")
         signin("guardian")
-        expect(pg.get_by_role("region", name="Maggie's quiet day")).to_have_count(0)
+        expect(pg.get_by_role("region", name="Elder's quiet day")).to_have_count(0)
 
-    step("CC-129 Away until a date up to 14 days ahead, then I'm back clears it for Sarah", maggie_away_then_back)
+    step("CC-129 Away until a date up to 14 days ahead, then I'm back clears it for Guardian", elder_away_then_back)
 
     # ---------------- CC-138 ----------------
 
-    def sarah_writes_note():
+    def guardian_writes_note():
         signin("guardian")
         go("/app/guardian/memory-aids")
-        expect(pg.get_by_role("heading", name="Notes for Maggie")).to_be_visible()
+        expect(pg.get_by_role("heading", name="Notes for Elder")).to_be_visible()
         form = pg.get_by_role("form", name="New note")
         form.get_by_label("Note", exact=True).fill("The door code is 4821")
         expect(form.get_by_role("alert")).to_have_text("This looks like a PIN, door code or password. Please leave it out of the note.")
         form.get_by_role("button", name="Add note").click()
-        expect(pg.get_by_role("region", name="Notes on Maggie's home")).not_to_contain_text("4821")
+        expect(pg.get_by_role("region", name="Notes on Elder's home")).not_to_contain_text("4821")
         form.get_by_label("Note", exact=True).fill("Your glasses are on the hall shelf.")
         expect(form.get_by_text("35 of 140 characters")).to_be_visible()
         form.get_by_role("button", name="Add note").click()
-        expect(pg.get_by_role("region", name="Notes on Maggie's home")).to_contain_text("Your glasses are on the hall shelf.")
-        axe("Sarah's Memory aids page")
+        expect(pg.get_by_role("region", name="Notes on Elder's home")).to_contain_text("Your glasses are on the hall shelf.")
+        axe("Guardian's Memory aids page")
 
-    step("CC-138 Sarah adds a note; one that looks like a door code is refused", sarah_writes_note)
+    step("CC-138 Guardian adds a note; one that looks like a door code is refused", guardian_writes_note)
 
-    def ana_reads_only():
+    def caregiver_reads_only():
         signin("caregiver")
         go("/app/caregiver/memory-aids")
-        expect(pg.get_by_role("region", name="Notes on Maggie's home")).to_contain_text("Your glasses are on the hall shelf.")
+        expect(pg.get_by_role("region", name="Notes on Elder's home")).to_contain_text("Your glasses are on the hall shelf.")
         expect(pg.get_by_role("form", name="New note")).to_have_count(0)
         expect(pg.get_by_role("button", name="Change")).to_have_count(0)
 
-    step("CC-138 Ana, on shift, reads the notes but can't add or change them", ana_reads_only)
+    step("CC-138 Caregiver, on shift, reads the notes but can't add or change them", caregiver_reads_only)
 
     # ---------------- CC-139 ----------------
 
-    def maggie_sees_note():
+    def elder_sees_note():
         signin("elder")
         aids = pg.get_by_role("region", name="Notes from your family")
         expect(aids).to_contain_text("Your glasses are on the hall shelf.")
@@ -188,12 +188,12 @@ with sync_playwright() as p:
         pg.wait_for_function("window.__spoken.some(t => t.includes('glasses'))", timeout=4000)
         spoken = pg.evaluate("window.__spoken")
         assert not any("keys" in t for t in spoken), spoken
-        note = aids.get_by_role("article", name="Note from Sarah").filter(has_text="glasses")
+        note = aids.get_by_role("article", name="Note from Guardian").filter(has_text="glasses")
         note.get_by_role("button", name="Read again").click()
         assert pg.evaluate("window.__spoken.filter(t => t.includes('glasses')).length") == 2
-        targets(aids, "The notes on Maggie's home")
-        axe("Maggie's home with notes")
-        zoom("Maggie's home with notes", [aids, pg.get_by_role("region", name="Resting or away"),
+        targets(aids, "The notes on Elder's home")
+        axe("Elder's home with notes")
+        zoom("Elder's home with notes", [aids, pg.get_by_role("region", name="Resting or away"),
                                           pg.get_by_role("region", name="This week's tip"), pg.get_by_role("link", name="Is this a scam?")])
         # Reload: still not read aloud a second time.
         go("/app/elder")
@@ -203,17 +203,17 @@ with sync_playwright() as p:
         pg.get_by_role("region", name="Notes from your family").get_by_role("article").filter(has_text="glasses").get_by_role("button", name="Got it").click()
         expect(pg.get_by_role("region", name="Notes from your family")).not_to_contain_text("glasses")
 
-    step("CC-139 Maggie's home shows the note large, reads it aloud once, Read again repeats it, Got it clears it", maggie_sees_note)
+    step("CC-139 Elder's home shows the note large, reads it aloud once, Read again repeats it, Got it clears it", elder_sees_note)
 
-    def sarah_sees_seen():
+    def guardian_sees_seen():
         signin("guardian")
         go("/app/guardian/memory-aids")
-        row = pg.get_by_role("region", name="Notes on Maggie's home").get_by_role("article").filter(has_text="glasses")
+        row = pg.get_by_role("region", name="Notes on Elder's home").get_by_role("article").filter(has_text="glasses")
         expect(row).to_contain_text("Seen at 9:")
 
-    step("CC-138 Sarah sees when Maggie read the note", sarah_sees_seen)
+    step("CC-138 Guardian sees when Elder read the note", guardian_sees_seen)
 
-    def maggie_turns_off():
+    def elder_turns_off():
         signin("elder")
         go("/app/elder/settings")
         sw = pg.get_by_role("switch", name='Show the note "Your keys are in the blue bowl by the door."')
@@ -221,7 +221,7 @@ with sync_playwright() as p:
         sw.uncheck(force=True)
         # Read-aloud off: a new note stays silent.
         pg.get_by_role("switch", name="Read things aloud").uncheck(force=True)
-        axe("Maggie's settings with notes")
+        axe("Elder's settings with notes")
         signin("guardian")
         go("/app/guardian/memory-aids")
         form = pg.get_by_role("form", name="New note")
@@ -238,11 +238,11 @@ with sync_playwright() as p:
         pg.get_by_role("switch", name="Read things aloud").check(force=True)
         pg.get_by_role("switch", name='Show the note "Your keys are in the blue bowl by the door."').check(force=True)
 
-    step("CC-138, CC-139 Maggie turns a note off in Settings; with read-aloud off the card is silent", maggie_turns_off)
+    step("CC-138, CC-139 Elder turns a note off in Settings; with read-aloud off the card is silent", elder_turns_off)
 
     # ---------------- CC-132 ----------------
 
-    def maggie_reports():
+    def elder_reports():
         signin("elder")
         pg.get_by_role("link", name="Is this a scam?").click()
         pg.wait_for_url("**/app/elder/scam")
@@ -251,58 +251,58 @@ with sync_playwright() as p:
         zoom("The scam check", [pg.locator(".cc22-scam-page")])
         pg.get_by_role("radio", name="Phone call").click()
         pg.get_by_label("Anything to add?").fill("They said they were from my bank and wanted the code.")
-        pg.get_by_role("button", name="Tell Sarah").click()
+        pg.get_by_role("button", name="Tell Guardian").click()
         sent = pg.get_by_role("status", name="Report sent")
-        expect(sent).to_contain_text("Don't send money or share codes. Sarah has been told.")
-        expect(sent.get_by_role("link", name="Call Sarah")).to_have_attribute("href", "tel:+14155550177")
+        expect(sent).to_contain_text("Don't send money or share codes. Guardian has been told.")
+        expect(sent.get_by_role("link", name="Call Guardian")).to_have_attribute("href", "tel:+14155550177")
         axe("The scam report sent")
         zoom("The scam report sent", [pg.locator(".cc22-scam-page")])
         sent.get_by_role("button", name="Back to home").click()
-        expect(pg.get_by_role("region", name="Scam checks")).to_contain_text("Sarah has been told.")
+        expect(pg.get_by_role("region", name="Scam checks")).to_contain_text("Guardian has been told.")
 
-    step("CC-132 Maggie asks 'Is this a scam?' about a call and sees what to do, with Call Sarah", maggie_reports)
+    step("CC-132 Elder asks 'Is this a scam?' about a call and sees what to do, with Call Guardian", elder_reports)
 
-    def sarah_alerted_not_family():
+    def guardian_alerted_not_family():
         signin("guardian")
         go("/app/guardian/alerts")
-        expect(pg.get_by_text('Maggie asked "Is this a scam?" about a phone call.').first).to_be_visible()
+        expect(pg.get_by_text('Elder asked "Is this a scam?" about a phone call.').first).to_be_visible()
         expect(pg.get_by_text("from my bank")).to_have_count(0)
         signin("family")
         go("/app/family/alerts")
         expect(pg.get_by_text("Is this a scam?")).to_have_count(0)
 
-    step("CC-132 Sarah gets the alert straight away without the note; James doesn't", sarah_alerted_not_family)
+    step("CC-132 Guardian gets the alert straight away without the note; Family member doesn't", guardian_alerted_not_family)
 
     # ---------------- CC-133 ----------------
 
-    def sarah_resolves():
+    def guardian_resolves():
         signin("guardian")
         scams = pg.get_by_role("region", name="Scam checks")
         scams.get_by_role("link", name="Phone call").click()
         expect(pg.get_by_role("heading", name="Phone call")).to_be_visible()
-        expect(pg.get_by_role("region", name="What Maggie shared")).to_contain_text("They said they were from my bank and wanted the code.")
-        expect(pg.get_by_role("link", name="Call Maggie")).to_have_attribute("href", "tel:+14155550141")
+        expect(pg.get_by_role("region", name="What Elder shared")).to_contain_text("They said they were from my bank and wanted the code.")
+        expect(pg.get_by_role("link", name="Call Elder")).to_have_attribute("href", "tel:+14155550141")
         check = pg.get_by_role("region", name="Checklist")
-        check.get_by_label("Call Maggie's bank using the number on her card or statement").check()
+        check.get_by_label("Call Elder's bank using the number on her card or statement").check()
         expect(check).to_contain_text("Report it to the FTC or the state attorney general's office")
-        axe("Sarah's scam report")
+        axe("Guardian's scam report")
         # The tick is kept for every guardian.
         go(pg.url.split("#", 1)[1])
-        expect(pg.get_by_role("region", name="Checklist").get_by_label("Call Maggie's bank using the number on her card or statement")).to_be_checked()
-        pg.get_by_label("A note for Maggie").fill("It was a scam. I called the bank and your card is safe.")
+        expect(pg.get_by_role("region", name="Checklist").get_by_label("Call Elder's bank using the number on her card or statement")).to_be_checked()
+        pg.get_by_label("A note for Elder").fill("It was a scam. I called the bank and your card is safe.")
         pg.get_by_role("button", name="Mark resolved").click()
-        expect(pg.get_by_role("region", name="Resolved")).to_contain_text("Resolved by Sarah")
+        expect(pg.get_by_role("region", name="Resolved")).to_contain_text("Resolved by Guardian")
 
-    step("CC-133 Sarah opens the report, ticks the checklist and marks it resolved with a note", sarah_resolves)
+    step("CC-133 Guardian opens the report, ticks the checklist and marks it resolved with a note", guardian_resolves)
 
-    def maggie_safe():
+    def elder_safe():
         signin("elder")
         scams = pg.get_by_role("region", name="Scam checks")
-        expect(scams).to_contain_text("Sarah: It was a scam. I called the bank and your card is safe.")
+        expect(scams).to_contain_text("Guardian: It was a scam. I called the bank and your card is safe.")
         scams.get_by_role("button", name="OK").click()
         expect(pg.get_by_role("region", name="Scam checks")).to_have_count(0)
 
-    step("CC-133 Maggie sees Sarah's note once the report is resolved", maggie_safe)
+    step("CC-133 Elder sees Guardian's note once the report is resolved", elder_safe)
 
     # ---------------- CC-134 ----------------
 
@@ -313,7 +313,7 @@ with sync_playwright() as p:
         expect(tip).to_contain_text("Your bank never asks for a code")
         expect(tip).to_contain_text("For example:")
         targets(tip, "The weekly tip")
-        axe("Maggie's home with the weekly tip")
+        axe("Elder's home with the weekly tip")
         tip.get_by_role("button", name="Read it to me").click()
         assert pg.evaluate("window.__spoken.some(t => t.startsWith('Your bank never asks for a code'))")
         tip.get_by_role("button", name="Not now").click()

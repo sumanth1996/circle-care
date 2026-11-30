@@ -54,10 +54,10 @@ export default function Health() {
     return (
       <div className="page narrow center" style={{ paddingTop: 56 }}>
         <EyeOff size={48} color="var(--muted)" style={{ margin: "0 auto" }} />
-        <h1 className="t-lg" style={{ marginTop: 14 }}>Maggie isn't sharing health readings</h1>
+        <h1 className="t-lg" style={{ marginTop: 14 }}>Elder isn't sharing health readings</h1>
         <p className="lede balance" style={{ maxWidth: 480, margin: "10px auto 0" }}>She can turn this back on in her Privacy Center. Medicines, check-ins, the calendar and SOS work as usual.</p>
         <div style={{ textAlign: "left", marginTop: 28 }}><DailyWeek state={state} /></div>
-        {/* CC-259: change notes follow Maggie's own list, not the health-data sharing toggle. */}
+        {/* CC-259: change notes follow Elder's own list, not the health-data sharing toggle. */}
         <div style={{ textAlign: "left", marginTop: 18 }}><ChangesNoticed /></div>
       </div>
     );
@@ -76,7 +76,7 @@ export default function Health() {
     <div className="page health stack" style={{ "--gap": "20px" } as CSSProperties}>
       <div className="page-head">
         <div>
-          <p className="page-kicker">Maggie's health</p>
+          <p className="page-kicker">Elder's health</p>
           <h1>Health</h1>
           <p className="muted small row wrap" style={{ "--gap": "6px", marginTop: 4 } as CSSProperties}>
             <Watch size={15} /> From {state.health.device} · new reading every {v.intervalMin} min · last {latest ? fmtTime(latest.at) : "—"}, next {fmtTime(nextReadingAt(now, v.intervalMin))}
@@ -102,14 +102,14 @@ export default function Health() {
           <ActivityView activity={activity} day={day} isToday={dayOffset === 0} state={state} now={now} />
         </>
       )}
-      <p className="tiny">Demo readings are simulated. In the full product they sync from Maggie's watch through Apple Health or Health Connect, only while she chooses to share them. Circle Care isn't a medical device; call 911 in an emergency.</p>
+      <p className="tiny">Demo readings are simulated. In the full product they sync from Elder's watch through Apple Health or Health Connect, only while she chooses to share them. Circle Care isn't a medical device; call 911 in an emergency.</p>
     </div>
   );
 }
 
 /* ---------------- Summary ---------------- */
 
-/** CC-143: the face Maggie taps (if she shares it), else an older check-in face mapped onto the same six feelings. */
+/** CC-143: the face Elder taps (if she shares it), else an older check-in face mapped onto the same six feelings. */
 function moodOf(state: State, date: string) {
   const r = sharedFeeling(state, date);
   if (r.state === "shared") return { date, valence: r.feeling.valence, label: r.feeling.label, source: "check-in" as const, shared: true };
@@ -136,7 +136,7 @@ function Summary({ state, readings, events, weights, activity, today, onOpen }: 
         <div className="row">
           {events.length ? <AlertTriangle size={24} color={STATUS_CRITICAL} style={{ flex: "none" }} /> : <HeartPulse size={24} color="var(--green)" style={{ flex: "none" }} />}
           <div className="grow">
-            <h2 id="hs-attn" className="t-md">{events.length ? `${events.length} unusual ${events.length === 1 ? "reading" : "readings"} today` : "All readings in Maggie's usual range today"}</h2>
+            <h2 id="hs-attn" className="t-md">{events.length ? `${events.length} unusual ${events.length === 1 ? "reading" : "readings"} today` : "All readings in Elder's usual range today"}</h2>
             {events.length > 0 && (
               <ul className="event-list">
                 {events.map((e) => <li key={e.at + e.metric}><span className="tnum">{fmtTime(e.at)}</span> {e.label}</li>)}
@@ -156,7 +156,7 @@ function Summary({ state, readings, events, weights, activity, today, onOpen }: 
         <Highlight icon={PersonStanding} color={C.stand} name="Stand hours" value={activity.standHours} unit={`/ ${GOALS.standHours} hr`} caption="Hours she stood and moved" meter={{ value: activity.standHours, goal: GOALS.standHours }} onClick={() => onOpen("activity")} />
         <Highlight icon={Activity} color={C.walk} name="Walking" value={activity.walkMin} unit="min" caption={`Goal ${GOALS.walkMin} min`} meter={{ value: activity.walkMin, goal: GOALS.walkMin }} onClick={() => onOpen("activity")} />
         <Highlight icon={Moon} color={C.sleep} name="Sleep last night" value={minutesToHm(sleep.asleepMin)} unit="" caption={`In bed ${fmtTime(sleep.inBed)} – ${fmtTime(sleep.wake)} · woke ${sleep.awakenings}×`} onClick={() => onOpen("activity")} />
-        <Highlight icon={Smile} color={C.rest} name="State of mind" value={mood.source === "none" ? "—" : mood.label} unit="" caption={!mood.shared ? (dailyShared(state) ? "Not shared today" : "Check-ins aren't shared") : mood.source === "none" ? "No feeling added today" : "From Maggie's daily check-in"} onClick={() => onOpen("activity")} />
+        <Highlight icon={Smile} color={C.rest} name="State of mind" value={mood.source === "none" ? "—" : mood.label} unit="" caption={!mood.shared ? (dailyShared(state) ? "Not shared today" : "Check-ins aren't shared") : mood.source === "none" ? "No feeling added today" : "From Elder's daily check-in"} onClick={() => onOpen("activity")} />
         <Highlight icon={Scale} color={C.weight} name="Weight" value={lb(kg)} unit="lb" caption={`${kgChange > 0 ? "+" : ""}${kgChange} lb in 30 days`} spark={weights.map((w) => w.kg)} onClick={() => onOpen("vitals")} />
         <Highlight icon={Ruler} color={C.weight} name="Height · BMI" value={ftIn(state.health.heightCm)} unit={`· BMI ${bmi(kg, state.health.heightCm)}`} caption={`${state.health.heightCm} cm · age ${age}`} />
       </div>
@@ -205,7 +205,7 @@ function Vitals({ readings, events, thresholds, weights }: { readings: ReturnTyp
           <span className="metric-stats"><b>{hr.min}–{hr.max}</b> bpm range · <b>{hr.avg}</b> average</span>
         </div>
         <LineChart title="Heart rate across the day" points={toPoint("hr")} xDomain={[0, 1440]} yDomain={[40, hrMax]} xTicks={hourTicks} yTicks={[50, 80, 110].filter((t) => t < hrMax)} color={C.heart} unit="bpm" band={[thresholds.hrLow, thresholds.hrHigh]} />
-        <p className="tiny">Shaded band: Maggie's usual range ({thresholds.hrLow}–{thresholds.hrHigh} bpm). A change of {thresholds.hrJump}+ bpm between readings is flagged as sudden.</p>
+        <p className="tiny">Shaded band: Elder's usual range ({thresholds.hrLow}–{thresholds.hrHigh} bpm). A change of {thresholds.hrJump}+ bpm between readings is flagged as sudden.</p>
         <EventList events={hrEvents} empty="No unusual heart-rate readings this day." />
       </section>
 
@@ -302,7 +302,7 @@ function ActivityView({ activity, day, isToday, state, now }: { activity: Return
 
       <section className="panel stack" style={{ "--gap": "12px" } as CSSProperties} aria-labelledby="day-h">
         <div className="metric-head">
-          <h2 id="day-h" className="hl-name">How Maggie spent {isToday ? "today so far" : "the day"}</h2>
+          <h2 id="day-h" className="hl-name">How Elder spent {isToday ? "today so far" : "the day"}</h2>
           <span className="metric-stats">One block per hour</span>
         </div>
         <div className="day-strip" role="img" aria-label={`Hours: ${counts.sleep} sleeping, ${counts.rest} sitting or resting, ${counts.stand} mostly standing, ${counts.walk} walking`}>
@@ -363,7 +363,7 @@ function ActivityView({ activity, day, isToday, state, now }: { activity: Return
           ))}
           <div className="mood-axis tiny" aria-hidden="true"><span>Very pleasant</span><span>Neutral</span><span>Unpleasant</span></div>
         </div>
-        <p className="tiny">Mood comes from the face Maggie taps on her home screen, when she shares check-ins. She can always skip it. Low moods several days in a row are a good moment for a call.</p>
+        <p className="tiny">Mood comes from the face Elder taps on her home screen, when she shares check-ins. She can always skip it. Low moods several days in a row are a good moment for a call.</p>
       </section>
     </div>
   );

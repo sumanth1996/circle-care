@@ -32,8 +32,8 @@ NOW = datetime.datetime(2026, 11, 16, 17, 0, tzinfo=datetime.timezone.utc)
 READY = (NOW + datetime.timedelta(hours=72)).strftime("%Y-%m-%dT%H:%M:%S.000Z")
 REPLY = "If two-step sign-in can be reset for this account, we've emailed it a link. Open it within 30 minutes to start the wait."
 
-SARAH = {"id": "u-sarah", "role": "guardian", "loginEmail": "sarah@example.com", "firstName": "Sarah", "lastName": "Example",
-         "phone": "", "email": "sarah@example.com", "ssnLast4": None, "hasPhoto": False, "profileStatus": "complete",
+GUARDIAN = {"id": "u-guardian", "role": "guardian", "loginEmail": "guardian@example.com", "firstName": "Test", "lastName": "Guardian",
+         "phone": "", "email": "guardian@example.com", "ssnLast4": None, "hasPhoto": False, "profileStatus": "complete",
          "missing": [], "createdAt": "2026-11-01T00:00:00.000Z", "mfaEnrolled": True}
 
 # What the stand-in server knows. "signed_in" is the device's session cookie, "fresh" is the re-enrol-only session.
@@ -56,10 +56,10 @@ def answer(route):
     if path == "/me" and req.method == "GET":
         if S["fresh"]:
             return err(403, "Set up two-step sign-in to continue.", "mfa_enrolment_required")
-        return ok({"me": SARAH}) if S["signed_in"] else err(401, "Please sign in.", "signed_out")
+        return ok({"me": GUARDIAN}) if S["signed_in"] else err(401, "Please sign in.", "signed_out")
     if path == "/auth/me":
         if S["fresh"]:
-            return ok({"user": {"id": "u-sarah", "role": "guardian", "email": "sarah@example.com", "mfaEnrolled": False, "mfaRequired": True}})
+            return ok({"user": {"id": "u-guardian", "role": "guardian", "email": "guardian@example.com", "mfaEnrolled": False, "mfaRequired": True}})
         return err(401, "Please sign in.", "signed_out")
     if path == "/me/payment-methods":
         return ok({"bankAccount": None, "cards": [], "fees": {"achCents": 0, "note": ""}, "maxCards": 3})
@@ -99,7 +99,7 @@ def answer(route):
         if not S["wait"]["ready"]:
             return err(409, "The reset can be finished later.", "recovery_waiting")
         S["wait"] = None; S["completed"] = True; S["fresh"] = True; S["signed_in"] = False
-        return ok({"user": {"id": "u-sarah", "role": "guardian"}, "mustSetUp": True, "sessionsEnded": 2})
+        return ok({"user": {"id": "u-guardian", "role": "guardian"}, "mustSetUp": True, "sessionsEnded": 2})
     if path == "/auth/signout":
         S["signed_in"] = False; S["fresh"] = False
         return ok({"ok": True})
@@ -137,7 +137,7 @@ with sync_playwright() as p:
 
     def to_code_step():
         go("/app/login")
-        pg.get_by_label("Email").fill("sarah@example.com")
+        pg.get_by_label("Email").fill("guardian@example.com")
         pg.get_by_label("Password").fill("a long test password")
         pg.get_by_role("button", name="Sign in").click()
         expect(pg.get_by_role("heading", name="Enter your sign-in code")).to_be_visible()
@@ -157,7 +157,7 @@ with sync_playwright() as p:
         pg.get_by_role("button", name="Use a code instead").click()
         expect(pg.get_by_label("6-digit code")).to_be_visible()
 
-    step("CC-235 At the code step, Sarah asks for a reset link after losing her phone and codes", ask_for_link)
+    step("CC-235 At the code step, Guardian asks for a reset link after losing her phone and codes", ask_for_link)
 
     def confirm_link():
         go("/app/recover-two-step?token=confirm-token")

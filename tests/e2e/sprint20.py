@@ -31,7 +31,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH") or None)
     ctx = b.new_context(viewport={"width": 390, "height": 844}, timezone_id="America/Los_Angeles")
     pg = ctx.new_page()
-    # A Wednesday at 12:00 PM Pacific. Sarah is away from today until Friday.
+    # A Wednesday at 12:00 PM Pacific. Guardian is away from today until Friday.
     pg.clock.set_system_time(datetime.datetime(2026, 10, 21, 12, 0, tzinfo=datetime.timezone(datetime.timedelta(hours=-7))))
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.on("console", lambda m: errs.append(m.text) if m.type == "error" and "unsplash" not in m.text and "Failed to load resource" not in m.text else None)
@@ -55,79 +55,79 @@ with sync_playwright() as p:
         pg.wait_for_url(f"**/app/{persona}", timeout=5000)
         skip_tour()
 
-    def sarah_sets_dates():
+    def guardian_sets_dates():
         signin("guardian")
         pg.goto(B + "/app/guardian/away")
         expect(pg.get_by_role("heading", name="When you're away")).to_be_visible()
         pg.get_by_label("First day away", exact=True).fill("2026-10-21")
         pg.get_by_label("Last day away", exact=True).fill("2026-10-23")
-        # Only family can cover: James is offered, Ana is not.
-        expect(pg.get_by_role("radio", name="James")).to_be_checked()
-        expect(pg.get_by_role("radio", name="Ana")).to_have_count(0)
-        pg.get_by_role("button", name="Ask James to cover").click()
-        expect(pg.get_by_role("region", name="Your away dates")).to_contain_text("Waiting for James to answer")
+        # Only family can cover: Family member is offered, Caregiver is not.
+        expect(pg.get_by_role("radio", name="Family member")).to_be_checked()
+        expect(pg.get_by_role("radio", name="Caregiver")).to_have_count(0)
+        pg.get_by_role("button", name="Ask Family member to cover").click()
+        expect(pg.get_by_role("region", name="Your away dates")).to_contain_text("Waiting for Family member to answer")
 
-    step("CC-229 Sarah sets her away dates and asks James to cover; only family is offered", sarah_sets_dates)
+    step("CC-229 Guardian sets her away dates and asks Family member to cover; only family is offered", guardian_sets_dates)
 
-    def james_accepts():
+    def family_accepts():
         signin("family")
-        card = pg.get_by_role("link", name="Sarah asked you to cover")
+        card = pg.get_by_role("link", name="Guardian asked you to cover")
         expect(card).to_be_visible()
         card.click()
         pg.wait_for_url("**/app/family/away")
         pg.get_by_role("button", name="I'll cover").click()
         expect(pg.get_by_text("You're covering until Friday.")).to_be_visible()
         pg.goto(B + "/app/family")
-        expect(pg.locator("a.away-banner")).to_contain_text("Covering for Sarah until Friday")
+        expect(pg.locator("a.away-banner")).to_contain_text("Covering for Guardian until Friday")
 
-    step("CC-229 James accepts and his home shows he's covering until Friday", james_accepts)
+    step("CC-229 Family member accepts and his home shows he's covering until Friday", family_accepts)
 
-    def maggie_sees_cover():
+    def elder_sees_cover():
         signin("elder")
         region = pg.get_by_role("region", name="Who is covering")
-        expect(region).to_contain_text("James is covering for Sarah until Friday.")
+        expect(region).to_contain_text("Family member is covering for Guardian until Friday.")
         pg.goto(B + "/app/elder/call")
         first = pg.locator(".call-card").first
-        expect(first).to_have_attribute("aria-label", "Call James")
-        expect(first).to_contain_text("Covering for Sarah")
+        expect(first).to_have_attribute("aria-label", "Call Family member")
+        expect(first).to_contain_text("Covering for Guardian")
         pg.goto(B + "/app/elder")
         region = pg.get_by_role("region", name="Who is covering")
         region.get_by_role("button", name="Change").click()
-        expect(region.get_by_role("status")).to_have_text("Sarah has been asked to pick someone else.")
+        expect(region.get_by_role("status")).to_have_text("Guardian has been asked to pick someone else.")
 
-    step("CC-231 Maggie sees who covers and until when, calls James first, and asks for someone else", maggie_sees_cover)
+    step("CC-231 Elder sees who covers and until when, calls Family member first, and asks for someone else", elder_sees_cover)
 
-    def sarah_back():
+    def guardian_back():
         signin("guardian")
-        expect(pg.get_by_role("region", name="Away mode")).to_contain_text("James is covering until Friday")
+        expect(pg.get_by_role("region", name="Away mode")).to_contain_text("Family member is covering until Friday")
         pg.goto(B + "/app/guardian/away")
-        expect(pg.get_by_role("region", name="Your away dates").get_by_role("status")).to_contain_text("Maggie would like someone other than James to cover")
+        expect(pg.get_by_role("region", name="Your away dates").get_by_role("status")).to_contain_text("Elder would like someone other than Family member to cover")
         pg.get_by_role("button", name="I'm back").click()
         pg.goto(B + "/app/guardian")
         summary = pg.get_by_role("region", name="While you were away")
-        expect(summary).to_contain_text("James covered from")
+        expect(summary).to_contain_text("Family member covered from")
         expect(summary).to_contain_text("until you came back early")
         summary.get_by_role("button", name="Got it").click()
         expect(pg.get_by_role("region", name="While you were away")).to_have_count(0)
 
-    step("CC-230 Sarah taps I'm back, sees one summary of the time away, and clears it", sarah_back)
+    step("CC-230 Guardian taps I'm back, sees one summary of the time away, and clears it", guardian_back)
 
-    def james_thanked():
+    def family_thanked():
         signin("family")
         pg.goto(B + "/app/family/away")
-        expect(pg.get_by_text("Thank you for covering. Sarah is back.")).to_be_visible()
+        expect(pg.get_by_text("Thank you for covering. Guardian is back.")).to_be_visible()
         pg.goto(B + "/app/family")
         expect(pg.locator("a.away-banner")).to_have_count(0)
 
-    step("CC-230 James is thanked with a short summary once Sarah is back", james_thanked)
+    step("CC-230 Family member is thanked with a short summary once Guardian is back", family_thanked)
 
-    def maggie_after():
+    def elder_after():
         signin("elder")
         expect(pg.get_by_role("region", name="Who is covering")).to_have_count(0)
         pg.goto(B + "/app/elder/call")
-        expect(pg.locator(".call-card").first).to_have_attribute("aria-label", "Call Sarah")
+        expect(pg.locator(".call-card").first).to_have_attribute("aria-label", "Call Guardian")
 
-    step("CC-231 After Sarah is back, Maggie's call shows Sarah first again", maggie_after)
+    step("CC-231 After Guardian is back, Elder's call shows Guardian first again", elder_after)
 
     b.close()
 

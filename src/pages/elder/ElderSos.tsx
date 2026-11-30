@@ -85,7 +85,7 @@ export default function ElderSos() {
           </div>
         </div>
         <a href="tel:911" className="btn xl block danger"><Phone size={28} /> Call 911</a>
-        {sos.status === "acknowledged" && <button className="btn lg block plain" onClick={() => { actions.sosResolve(`Resolved by Maggie — ${nameOf(state, sos.responderId)} arrived.`); nav("/app/elder"); }}>I'm OK now</button>}
+        {sos.status === "acknowledged" && <button className="btn lg block plain" onClick={() => { actions.sosResolve(`Resolved by Elder — ${nameOf(state, sos.responderId)} arrived.`); nav("/app/elder"); }}>I'm OK now</button>}
         {disclaimer}
       </div>
     );
@@ -101,7 +101,7 @@ export default function ElderSos() {
             <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" pathLength="1" strokeDasharray="1" strokeDashoffset={1 - progress} /></svg>
             SOS
           </button>
-          <p className="muted center">Hold for 2 seconds. Your family and Ana will be told where you are.</p>
+          <p className="muted center">Hold for 2 seconds. Your family and Caregiver will be told where you are.</p>
           <a href="tel:911" className="btn xl block danger-soft"><Phone size={28} /> Call 911</a>
           {!navigator.onLine && <p className="small center"><MessageSquare size={16} style={{ verticalAlign: "-3px" }} /> No internet — SOS will be sent by text message.</p>}
         </>

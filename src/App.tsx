@@ -139,7 +139,7 @@ export default function App() {
               <Route path="memory-aids" element={<MemoryAidsPage />} />
               <Route path="family-decisions" element={<FamilyDecisionsPage />} />
             </Route>
-            {/* CC-209, CC-210: James (family). The Help board is his home. */}
+            {/* CC-209, CC-210: Family member. The Help board is his home. */}
             <Route path="/app/family" element={<AppShell persona="family" />}>
               <Route index element={<HelpBoard />} />
               <Route path="chat" element={<ChatView />} />
@@ -157,7 +157,7 @@ export default function App() {
               <Route path="family-decisions" element={<FamilyDecisionsPage />} />
               <Route path="memory-aids" element={<MemoryAidsPage />} />
               <Route path="doses" element={<FamilyDoses />} />
-              {/* CC-266, CC-267: James's rota shifts, if Sarah puts him on one. */}
+              {/* CC-266, CC-267: Family member's rota shifts, if Guardian puts him on one. */}
               <Route path="shifts" element={<div className="page narrow stack"><div className="page-head"><div><p className="page-kicker">Next two weeks</p><h1>My shifts</h1></div></div><MyShifts empty /></div>} />
             </Route>
             <Route path="/app/guardian" element={<AppShell persona="guardian" />}>
@@ -212,6 +212,6 @@ import { useStore } from "./data/store";
 function SosRedirect({ to = "sos" }: { to?: "sos" | "chat" | "help" | "family-decisions" }) {
   const { state } = useStore();
   const p = state.persona ?? "guardian";
-  // James's Help board is his home page.
+  // Family member's Help board is his home page.
   return <Navigate to={p === "family" && to === "help" ? "/app/family" : `/app/${p}/${to}`} replace />;
 }

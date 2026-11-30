@@ -5,13 +5,13 @@ import { clock, todayOf } from "./selectors";
 import { uid } from "../lib/time";
 import { ELDER, GUARDIAN } from "./demo";
 
-// Sprint 17: the shared question list for the next doctor visit (CC-217). Sarah, James, Maggie, and Ana while
-// she's on shift can add to it, and everyone sees who added what. Maggie can hide an item so only she and
-// Sarah see it. Sarah sets the order and prints it in large type for the visit.
+// Sprint 17: the shared question list for the next doctor visit (CC-217). Guardian, Family member, Elder, and Caregiver while
+// she's on shift can add to it, and everyone sees who added what. Elder can hide an item so only she and
+// Guardian see it. Guardian sets the order and prints it in large type for the visit.
 
 export const QUESTION_MAX = 280;
 
-/** Seeing the list needs appointment access as well as the list itself, so Ana off shift sees nothing. */
+/** Seeing the list needs appointment access as well as the list itself, so Caregiver off shift sees nothing. */
 export function canSeeQuestions(s: State, viewerId: string) {
   return can(s, viewerId, "read", "questions") && can(s, viewerId, "read", "appointments");
 }
@@ -58,12 +58,12 @@ export function addTraining(a: Appointment, q: VisitQuestion): VisitQuestion {
   return copy;
 }
 
-/** A training question (CC-283) Maggie hasn't shared. Only Maggie, Sarah and the people who asked see it. */
+/** A training question (CC-283) Elder hasn't shared. Only Elder, Guardian and the people who asked see it. */
 export const narrowed = (q: VisitQuestion) => !!q.taskId && !q.shared;
 
 /**
- * Whether one person sees one item. Maggie and Sarah see everything. A hidden item (CC-217) is theirs only; a
- * training question (CC-283) also shows to the people who asked for it, until Maggie shares it with everyone.
+ * Whether one person sees one item. Elder and Guardian see everything. A hidden item (CC-217) is theirs only; a
+ * training question (CC-283) also shows to the people who asked for it, until Elder shares it with everyone.
  */
 export function visibleTo(q: VisitQuestion, viewerId: string) {
   if (full(viewerId)) return true;
@@ -71,7 +71,7 @@ export function visibleTo(q: VisitQuestion, viewerId: string) {
   return !narrowed(q) || (q.askedBy ?? []).includes(viewerId);
 }
 
-/** What one viewer sees, in Sarah's order. Hidden items show only to Maggie and Sarah. */
+/** What one viewer sees, in Guardian's order. Hidden items show only to Elder and Guardian. */
 export function questionsFor(s: State, viewerId: string, apptId: string): VisitQuestion[] {
   const a = s.appointments.find((x) => x.id === apptId);
   if (!a || !canSeeQuestions(s, viewerId)) return [];
@@ -97,7 +97,7 @@ export function addQuestion(s: State, by: string, apptId: string, text: string):
   return q;
 }
 
-/** Maggie hides an item (or shows it again). Only she can. */
+/** Elder hides an item (or shows it again). Only she can. */
 export function hideQuestion(s: State, by: string, apptId: string, qid: string, hidden: boolean) {
   if (by !== ELDER) { audit(s, by, "denied", "hide a visit question"); return false; }
   const a = writable(s, by, apptId);
@@ -108,7 +108,7 @@ export function hideQuestion(s: State, by: string, apptId: string, qid: string, 
   return true;
 }
 
-/** Sarah sets the order the questions are asked in. */
+/** Guardian sets the order the questions are asked in. */
 export function moveQuestion(s: State, by: string, apptId: string, qid: string, dir: -1 | 1) {
   if (by !== GUARDIAN) { audit(s, by, "denied", "reorder visit questions"); return false; }
   const a = writable(s, by, apptId);
@@ -122,7 +122,7 @@ export function moveQuestion(s: State, by: string, apptId: string, qid: string, 
   return true;
 }
 
-/** The person who added it, or Sarah, can take it off. */
+/** The person who added it, or Guardian, can take it off. */
 export function removeQuestion(s: State, by: string, apptId: string, qid: string) {
   const a = writable(s, by, apptId);
   if (!a) return false;
@@ -134,14 +134,14 @@ export function removeQuestion(s: State, by: string, apptId: string, qid: string
   return true;
 }
 
-/** CC-217: the printout, in Sarah's order. Hidden items stay off unless Sarah or Maggie adds them back, and so do
- *  training questions Maggie hasn't shared (CC-283). */
+/** CC-217: the printout, in Guardian's order. Hidden items stay off unless Guardian or Elder adds them back, and so do
+ *  training questions Elder hasn't shared (CC-283). */
 export function printList(s: State, viewerId: string, apptId: string, includeHidden = false) {
   if (!full(viewerId)) return [];
   return questionsFor(s, viewerId, apptId).filter((q) => includeHidden || (!q.hidden && !narrowed(q)));
 }
 
-/** CC-283: Maggie shares a training question with everyone on the list, or narrows it again. Only she can. */
+/** CC-283: Elder shares a training question with everyone on the list, or narrows it again. Only she can. */
 export function shareTraining(s: State, by: string, apptId: string, qid: string, shared: boolean) {
   if (by !== ELDER) { audit(s, by, "denied", "share a training question"); return false; }
   const a = writable(s, by, apptId);

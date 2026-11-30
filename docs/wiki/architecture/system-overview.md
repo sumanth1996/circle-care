@@ -180,7 +180,7 @@ From `src/App.tsx`. All paths are hash routes (prefix `/#`).
 | `sos` | `shared/SosResponder` |
 | `chat` | `ChatView` (CC-164) |
 
-`AppShell` redirects to `/app/sign-in/<persona>` when that persona is not signed in. On the guardian app, Home, Health, Calendar, Chat and Approvals are tabs on phones; the rest are under **More**. The caregiver app gets a Chat tab only once Maggie or Sarah adds the caregiver to the chat.
+`AppShell` redirects to `/app/sign-in/<persona>` when that persona is not signed in. On the guardian app, Home, Health, Calendar, Chat and Approvals are tabs on phones; the rest are under **More**. The caregiver app gets a Chat tab only once Elder or Guardian adds the caregiver to the chat.
 
 ### Accounts API (`server/`)
 
@@ -217,11 +217,11 @@ The full list with request bodies is on [Accounts, identity & payments](../featu
 | 5 | Approval waiting > 24 h | CC-64 |
 | 6 | Suspicious access: ≥ 8 views in 5 min, ≥ 3 denials in 10 min | CC-35 |
 | 7 | Unusual vital signs (if shared) | CC-86, CC-88 |
-| 8 | Low medicine supply: one alert per bottle to Sarah and Ana when days left reach `refillAlertDays`, until someone requests a refill; plus a refill entry on the Calendar 3 days before it runs out | CC-121 |
+| 8 | Low medicine supply: one alert per bottle to Guardian and Caregiver when days left reach `refillAlertDays`, until someone requests a refill; plus a refill entry on the Calendar 3 days before it runs out | CC-121 |
 | 9 | Cancel the automatic refill entry of a paused or removed medicine | CC-121 |
-| 10 | Daily check-in: one gentle reminder to Maggie at 7 PM, only if she logged nothing | CC-142 |
-| 11 | No meals logged for 2 days: one note to Sarah, only while Maggie shares check-ins, from 9 AM, and only if she logged a meal in the 5 days before (private or unshared days never count) | CC-143 |
-| 12 | Evening recap: one update to Sarah at 7 PM (catches up until 11 PM), unless she turned it off or it falls in quiet hours | CC-191 |
+| 10 | Daily check-in: one gentle reminder to Elder at 7 PM, only if she logged nothing | CC-142 |
+| 11 | No meals logged for 2 days: one note to Guardian, only while Elder shares check-ins, from 9 AM, and only if she logged a meal in the 5 days before (private or unshared days never count) | CC-143 |
+| 12 | Evening recap: one update to Guardian at 7 PM (catches up until 11 PM), unless she turned it off or it falls in quiet hours | CC-191 |
 | 13 | Expire time-limited members (and take them out of the chat) | CC-25 |
 
 `pushAlert()` ignores an alert whose `key` already exists, which makes the engine idempotent. Full catalogue: [Alerts & notifications](../features/alerts-and-notifications.md).
@@ -230,16 +230,16 @@ The full list with request bodies is on [Accounts, identity & payments](../featu
 
 ## Everyday care (Sprint 12)
 
-| Feature | Elder (Maggie) | Caregiver (Ana) | Guardian (Sarah) | Code |
+| Feature | Elder | Caregiver | Guardian | Code |
 |---|---|---|---|---|
 | Refill tracker (CC-120, CC-121) | Nothing new on her screens | *Pills on hand* on Today during her shift, with New bottle and Request refill; the low-supply alert | Days left for each medicine in Medications; the low-supply alert and a Calendar refill entry | `SupplyRow` in `guardianEveryday.tsx` |
-| Daily check-ins (CC-142, CC-143) | *My day* card on Home: six drawn faces, water glasses, three meals, one tap each; her own sharing switch in My privacy (Privacy Center) | No access | Today's check-in on Home and a 7-day view in Health, only while Maggie shares | `DailyCheckins` in `everyday.tsx`, `DailyWeek` in `guardianEveryday.tsx` |
+| Daily check-ins (CC-142, CC-143) | *My day* card on Home: six drawn faces, water glasses, three meals, one tap each; her own sharing switch in My privacy (Privacy Center) | No access | Today's check-in on Home and a 7-day view in Health, only while Elder shares | `DailyCheckins` in `everyday.tsx`, `DailyWeek` in `guardianEveryday.tsx` |
 | Family chat (CC-164, CC-165) | Large-text chat at `/app/elder/chat` with one microphone and a read-back card before sending; a chat tile on Home she can hide | Chat tab only once added; sees messages from when she joined | Chat tab with an unread count; the header names who can read | `ChatView`, `ElderChatTile` in `chat.tsx` |
 | Evening recap (CC-191) | Nothing changes; her check-in appears only while she shares | No access | *Evening recap* card on Home from 6 PM; one 7 PM update that says only "Update from Circle Care", which she can turn off in Settings | `EveningRecap` in `guardianEveryday.tsx`, `recap()` in `everyday.ts` |
 
 Every chat message, typed or spoken, from anyone, passes a health-detail check that offers Notes instead (`phiHint`, CC-164; fewer false alarms since CC-192).
 
-Permissions are in `MATRIX` (`src/data/policy.ts`): `supply` (elder, guardian and family; paid caregivers only on shift), `wellbeing` (elder writes; guardian reads only while Maggie shares and sharing isn't paused) and `chat` (elder, guardian and family; paid caregivers only once added, and elder and guardian can add them; while Maggie pauses sharing, only she and Sarah can use it). Lock screens never show medicine names or check-in details.
+Permissions are in `MATRIX` (`src/data/policy.ts`): `supply` (elder, guardian and family; paid caregivers only on shift), `wellbeing` (elder writes; guardian reads only while Elder shares and sharing isn't paused) and `chat` (elder, guardian and family; paid caregivers only once added, and elder and guardian can add them; while Elder pauses sharing, only she and Guardian can use it). Lock screens never show medicine names or check-in details.
 
 ## Cross-cutting UI
 

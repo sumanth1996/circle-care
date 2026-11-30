@@ -23,7 +23,7 @@ const noon = () => { const s = seed(); at(s, "12:00"); evaluate(s); return s; };
 const day = (s: State, n: number) => ymd(addDays(clock(s), -n));
 const lastAudit = (s: State) => s.audit[s.audit.length - 1];
 afterEach(() => { vi.useRealTimers(); });
-/** Ana checks in today, so she's on shift. */
+/** Caregiver checks in today, so she's on shift. */
 const onShift = (s: State) => {
   const v = s.visits.find((x) => x.caregiverId === CAREGIVER && x.date === todayOf(s));
   if (v) { v.checkIn = clock(s).toISOString(); v.checkOut = undefined; }
@@ -31,26 +31,26 @@ const onShift = (s: State) => {
   return s;
 };
 const offShift = (s: State) => { s.visits = s.visits.filter((x) => !(x.caregiverId === CAREGIVER && x.date === todayOf(s))); return s; };
-/** Maggie has added James to her list, keeping Sarah and Ana. */
-const withJames = (s: State) => { setChangeNotesTo(s, ELDER, [GUARDIAN, CAREGIVER, FAMILY]); return s; };
+/** Elder has added Family member to her list, keeping Guardian and Caregiver. */
+const withFamily = (s: State) => { setChangeNotesTo(s, ELDER, [GUARDIAN, CAREGIVER, FAMILY]); return s; };
 /** A note someone made some days ago, straight into state, for counting. */
 const noted = (s: State, by: string, daysAgo: number, areas: ChangeArea[], extra: Partial<ChangeNote> = {}): ChangeNote => {
   const n: ChangeNote = { id: `chg-t-${(s.changeNotes ?? []).length}`, by, at: `${day(s, daysAgo)}T13:00:00`, date: day(s, daysAgo), areas, ...extra };
   s.changeNotes = [...(s.changeNotes ?? []), n];
   return n;
 };
-/** A visit James took from the Help board, on a day some days ago. */
-const jamesVisit = (s: State, daysAgo: number, status: "claimed" | "done" = "done", time = "09:00", who = FAMILY): HelpRequest => {
+/** A visit Family member took from the Help board, on a day some days ago. */
+const familyVisit = (s: State, daysAgo: number, status: "claimed" | "done" = "done", time = "09:00", who = FAMILY): HelpRequest => {
   const r: HelpRequest = {
-    id: `help-t-${daysAgo}-${who}`, kind: "visit", note: "Sit with Maggie.", date: day(s, daysAgo), time, audience: [FAMILY], by: GUARDIAN,
+    id: `help-t-${daysAgo}-${who}`, kind: "visit", note: "Sit with Elder.", date: day(s, daysAgo), time, audience: [FAMILY], by: GUARDIAN,
     at: clock(s).toISOString(), status, claimedBy: who, rev: 1, history: [], ...(status === "done" ? { doneBy: who, closedAt: clock(s).toISOString() } : {}),
   };
   s.help.push(r);
   return r;
 };
-/** The counting example from CC-259: eating on 3 days, by Ana on 2 and James on 1, and one sleeping note. */
+/** The counting example from CC-259: eating on 3 days, by Caregiver on 2 and Family member on 1, and one sleeping note. */
 const week = () => {
-  const s = withJames(onShift(noon()));
+  const s = withFamily(onShift(noon()));
   noted(s, CAREGIVER, 5, ["eating"]);
   noted(s, FAMILY, 4, ["eating"]);
   noted(s, CAREGIVER, 1, ["eating", "sleeping"]);
@@ -58,10 +58,10 @@ const week = () => {
 };
 const BANNED = /\b(risk|decline|declining|symptom|symptoms|worse|worsening|trend|trending|up|down|better|increase|decrease)\b|[↑↓↗↘]/i;
 
-/* ---------------- CC-258 first: Maggie decides who sees change notes ---------------- */
+/* ---------------- CC-258 first: Elder decides who sees change notes ---------------- */
 
-describe("Maggie decides who sees change notes (CC-258)", () => {
-  it("Given her Privacy Center, When it opens, Then the default is Sarah and the caregiver on shift, and she can add family", () => {
+describe("Elder decides who sees change notes (CC-258)", () => {
+  it("Given her Privacy Center, When it opens, Then the default is Guardian and the caregiver on shift, and she can add family", () => {
     const s = onShift(noon());
     expect(changePeople(s)).toEqual([GUARDIAN, CAREGIVER]);
     expect(canSeeChanges(s, GUARDIAN)).toBe(true);
@@ -78,10 +78,10 @@ describe("Maggie decides who sees change notes (CC-258)", () => {
     expect(changeNotesFor(s, CAREGIVER)).toEqual([]);
   });
 
-  it("Given James is off the list, When he uses the app, Then he never sees change notes, including in the recap", () => {
+  it("Given Family member is off the list, When he uses the app, Then he never sees change notes, including in the recap", () => {
     const s = week();
     setChangeNotesTo(s, ELDER, [GUARDIAN, CAREGIVER]);
-    jamesVisit(s, 0);
+    familyVisit(s, 0);
     expect(changeNotesFor(s, FAMILY)).toEqual([]);
     expect(myChangeNotes(s, FAMILY)).toEqual([]);
     expect(changeCounts(s, FAMILY)).toBeNull();
@@ -90,36 +90,36 @@ describe("Maggie decides who sees change notes (CC-258)", () => {
     expect(noteAfterVisit(s, FAMILY, `help-t-0-${FAMILY}`, { areas: ["eating"] })).toBeNull();
   });
 
-  it("Given 'Notes about me', When Maggie opens it, Then she reads every note, whoever is on her list", () => {
+  it("Given 'Notes about me', When Elder opens it, Then she reads every note, whoever is on her list", () => {
     const s = week();
     setChangeNotesTo(s, ELDER, []);
     expect(changeNotesFor(s, ELDER)).toHaveLength(3);
     expect(changeNotesFor(s, GUARDIAN)).toEqual([]);
   });
 
-  it("Given Maggie changes the choice, When it's saved, Then it's audited and Sarah is told what changed", () => {
+  it("Given Elder changes the choice, When it's saved, Then it's audited and Guardian is told what changed", () => {
     const s = onShift(noon());
-    // Two changes in the same instant must each tell Sarah (CI runs fast enough to hit this).
+    // Two changes in the same instant must each tell Guardian (CI runs fast enough to hit this).
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date());
     setChangeNotesTo(s, ELDER, [GUARDIAN, CAREGIVER, FAMILY]);
     expect(lastAudit(s)).toMatchObject({ actorId: ELDER, action: "updated", resource: "who sees change notes" });
     const told = s.alerts.find((a) => a.key?.startsWith("changes-list-"));
     expect(told?.to).toEqual(["guardian"]);
-    expect(told?.detail).toBe("Maggie started sharing change notes with James.");
+    expect(told?.detail).toBe("Elder started sharing change notes with Family member.");
     setChangeNotesTo(s, ELDER, [CAREGIVER, FAMILY]);
-    expect(s.alerts.filter((a) => a.key?.startsWith("changes-list-")).some((a) => a.detail === "Maggie stopped sharing change notes with you.")).toBe(true);
+    expect(s.alerts.filter((a) => a.key?.startsWith("changes-list-")).some((a) => a.detail === "Elder stopped sharing change notes with you.")).toBe(true);
     expect(verifyChain(s.audit).ok).toBe(true);
   });
 
-  it("Given Sarah tries to change the list, When she saves, Then it's refused and audited", () => {
+  it("Given Guardian tries to change the list, When she saves, Then it's refused and audited", () => {
     const s = noon();
     expect(setChangeNotesTo(s, GUARDIAN, [GUARDIAN, FAMILY])).toBe(false);
     expect(lastAudit(s)).toMatchObject({ actorId: GUARDIAN, action: "denied", resource: "change who sees change notes" });
     expect(canSeeChanges(s, FAMILY)).toBe(false);
   });
 
-  it("Given Maggie pauses sharing, When it's paused, Then change notes pause for Sarah, James and Ana too", () => {
+  it("Given Elder pauses sharing, When it's paused, Then change notes pause for Guardian, Family member and Caregiver too", () => {
     const s = week();
     s.settings.sharingPaused = true;
     for (const id of [GUARDIAN, FAMILY, CAREGIVER]) expect(canSeeChanges(s, id), id).toBe(false);
@@ -132,7 +132,7 @@ describe("Maggie decides who sees change notes (CC-258)", () => {
 /* ---------------- CC-257: note a change at the hand-off ---------------- */
 
 describe("Note a change at the hand-off (CC-257)", () => {
-  it("Given Ana writes her hand-off, When she taps Noticed a change, Then she can pick areas and add a short note", () => {
+  it("Given Caregiver writes her hand-off, When she taps Noticed a change, Then she can pick areas and add a short note", () => {
     const s = onShift(noon());
     const alerts = s.alerts.length;
     const n = noteAtHandoff(s, CAREGIVER, { areas: ["mood", "eating"], note: "  Left half of her lunch. " })!;
@@ -167,7 +167,7 @@ describe("Note a change at the hand-off (CC-257)", () => {
     const n = noteAtHandoff(s, CAREGIVER, { areas: ["sleeping"], note: "Up very early." })!;
     linkHandoff(s, n.id, "ho-test");
     expect(handoffChange(s, CAREGIVER, "ho-test")?.id).toBe(n.id);
-    // Someone Maggie hasn't added sees nothing on a hand-off.
+    // Someone Elder hasn't added sees nothing on a hand-off.
     expect(handoffChange(s, FAMILY, "ho-test")).toBeUndefined();
   });
 
@@ -185,13 +185,13 @@ describe("Note a change at the hand-off (CC-257)", () => {
     expect(words).not.toMatch(/dementia|alzheimer|depress|delirium|insomnia|malnutrition|anorexia|fall risk|cognitive|impair|disorder|syndrome|diagnos/i);
   });
 
-  it("Given James after his own visit, When he opens it, Then he can note a change the same way, and only for his own visit", () => {
-    const s = withJames(noon());
-    const mine = jamesVisit(s, 1);
-    const old = jamesVisit(s, 3);
-    const ruths = jamesVisit(s, 0, "done", "09:00", "m-ruth");
+  it("Given Family member after his own visit, When he opens it, Then he can note a change the same way, and only for his own visit", () => {
+    const s = withFamily(noon());
+    const mine = familyVisit(s, 1);
+    const old = familyVisit(s, 3);
+    const respites = familyVisit(s, 0, "done", "09:00", "m-respite");
     expect(visitsToNote(s, FAMILY).map((r) => r.id)).toEqual([mine.id]);
-    expect(noteAfterVisit(s, FAMILY, ruths.id, { areas: ["eating"] })).toBeNull();
+    expect(noteAfterVisit(s, FAMILY, respites.id, { areas: ["eating"] })).toBeNull();
     expect(lastAudit(s)).toMatchObject({ actorId: FAMILY, action: "denied", resource: "note a change for a visit that isn't theirs" });
     expect(noteAfterVisit(s, FAMILY, old.id, { areas: ["eating"] })).toBeNull();
     const n = noteAfterVisit(s, FAMILY, mine.id, { areas: ["eating"], note: "Didn't want dinner." })!;
@@ -200,15 +200,15 @@ describe("Note a change at the hand-off (CC-257)", () => {
     expect(noteAfterVisit(s, FAMILY, mine.id, { nothingNew: true, areas: [] })).toBeNull();
   });
 
-  it("Given a visit James claimed for later today, When it hasn't started, Then he isn't asked yet", () => {
-    const s = withJames(noon());
-    jamesVisit(s, 0, "claimed", "16:00");
+  it("Given a visit Family member claimed for later today, When it hasn't started, Then he isn't asked yet", () => {
+    const s = withFamily(noon());
+    familyVisit(s, 0, "claimed", "16:00");
     expect(visitsToNote(s, FAMILY)).toEqual([]);
     at(s, "16:30");
     expect(visitsToNote(s, FAMILY)).toHaveLength(1);
   });
 
-  it("Given Sarah, When she tries to write a note, Then only caregivers and family can note a change", () => {
+  it("Given Guardian, When she tries to write a note, Then only caregivers and family can note a change", () => {
     const s = noon();
     expect(noteAtHandoff(s, GUARDIAN, { areas: ["eating"] })).toBeNull();
     expect(lastAudit(s)).toMatchObject({ actorId: GUARDIAN, action: "denied" });
@@ -218,22 +218,22 @@ describe("Note a change at the hand-off (CC-257)", () => {
 
 /* ---------------- CC-259: plain counts ---------------- */
 
-describe("Sarah sees this week's change notes as plain counts (CC-259)", () => {
-  it("Given notes this week, When Sarah opens Health, Then she sees days and who noted them, for this week or the last 2", () => {
+describe("Guardian sees this week's change notes as plain counts (CC-259)", () => {
+  it("Given notes this week, When Guardian opens Health, Then she sees days and who noted them, for this week or the last 2", () => {
     const s = week();
     const counts = changeCounts(s, GUARDIAN, 7)!;
     expect(counts.map((c) => c.line)).toEqual(["Eating: noticed on 3 days", "Sleeping: noticed on 1 day"]);
-    expect(counts[0].byLine).toBe("Noted by Ana (2 days) and James (1 day)");
+    expect(counts[0].byLine).toBe("Noted by Caregiver (2 days) and Family member (1 day)");
     noted(s, CAREGIVER, 10, ["eating"]);
     expect(changeCounts(s, GUARDIAN, 7)![0].line).toBe("Eating: noticed on 3 days");
-    expect(changeCounts(s, GUARDIAN, 14)![0]).toMatchObject({ line: "Eating: noticed on 4 days", byLine: "Noted by Ana (3 days) and James (1 day)" });
+    expect(changeCounts(s, GUARDIAN, 14)![0]).toMatchObject({ line: "Eating: noticed on 4 days", byLine: "Noted by Caregiver (3 days) and Family member (1 day)" });
   });
 
   it("Given the counts, When they show, Then no trend or alarm words, nothing compared, and the footer as written", () => {
     const s = week();
     const text = changeCounts(s, GUARDIAN)!.flatMap((c) => [c.line, c.byLine]).join(" ");
     expect(text).not.toMatch(BANNED);
-    expect(FOOTER).toBe("These are notes from Maggie's circle, not a medical check. If you're worried, call Maggie's doctor's office. In an emergency, call 911.");
+    expect(FOOTER).toBe("These are notes from Elder's circle, not a medical check. If you're worried, call Elder's doctor's office. In an emergency, call 911.");
     expect(`${FOOTER} ${NOT_SHARING} ${emptyLine(7)} ${emptyLine(14)}`).not.toMatch(BANNED);
   });
 
@@ -252,14 +252,14 @@ describe("Sarah sees this week's change notes as plain counts (CC-259)", () => {
     expect(s.alerts.length).toBe(before);
   });
 
-  it("Given Maggie took Sarah off the list, When Sarah opens Health, Then the counts are hidden with the set line", () => {
+  it("Given Elder took Guardian off the list, When Guardian opens Health, Then the counts are hidden with the set line", () => {
     const s = week();
     setChangeNotesTo(s, ELDER, [CAREGIVER]);
     expect(changeCounts(s, GUARDIAN)).toBeNull();
-    expect(NOT_SHARING).toBe("Maggie isn't sharing change notes with you right now.");
+    expect(NOT_SHARING).toBe("Elder isn't sharing change notes with you right now.");
   });
 
-  it("Given no changes in the period, When Sarah opens Health, Then she sees the empty line", () => {
+  it("Given no changes in the period, When Guardian opens Health, Then she sees the empty line", () => {
     const s = noon();
     expect(changeCounts(s, GUARDIAN, 7)).toEqual([]);
     expect(emptyLine(7)).toBe("No changes noticed this week.");
@@ -270,14 +270,14 @@ describe("Sarah sees this week's change notes as plain counts (CC-259)", () => {
 /* ---------------- CC-260: take it to the next visit ---------------- */
 
 describe("Take a noticed change to the next doctor visit (CC-260)", () => {
-  it("Given a change line, When Sarah taps Ask at the visit, Then a plain question joins the next visit's list, once", () => {
+  it("Given a change line, When Guardian taps Ask at the visit, Then a plain question joins the next visit's list, once", () => {
     const s = week();
     const appt = nextVisitFor(s, GUARDIAN);
     expect(appt, "the demo circle has a visit booked").toBeDefined();
     const c = changeCounts(s, GUARDIAN)!.find((x) => x.area === "eating")!;
     const text = visitText(c);
-    expect(text).toMatch(/^Ana and James noticed a change in eating on 3 days \(\w{3} \d{1,2} to (\w{3} )?\d{1,2}\)\.$/);
-    expect(text).not.toMatch(/Maggie|dementia|depress/i);
+    expect(text).toMatch(/^Caregiver and Family member noticed a change in eating on 3 days \(\w{3} \d{1,2} to (\w{3} )?\d{1,2}\)\.$/);
+    expect(text).not.toMatch(/Elder|dementia|depress/i);
     expect(askChangeAtVisit(s, GUARDIAN, "eating")).toMatchObject({ ok: true, appt: { id: appt!.id } });
     expect(questionsFor(s, GUARDIAN, appt!.id).some((q) => q.text === text)).toBe(true);
     expect(alreadyAsked(s, GUARDIAN, c)).toBe(true);
@@ -289,7 +289,7 @@ describe("Take a noticed change to the next doctor visit (CC-260)", () => {
     s.appointments = s.appointments.map((a) => ({ ...a, status: "cancelled" as const }));
     expect(nextVisitFor(s, GUARDIAN)).toBeUndefined();
     expect(askChangeAtVisit(s, GUARDIAN, "sleeping")).toEqual({ ok: true, waiting: true });
-    expect(s.waitingQuestions?.some((q) => q.text.startsWith("Ana noticed a change in sleeping on 1 day"))).toBe(true);
+    expect(s.waitingQuestions?.some((q) => q.text.startsWith("Caregiver noticed a change in sleeping on 1 day"))).toBe(true);
   });
 
   it("Given the question list's visibility rules, When others open it, Then CC-217 rules apply", () => {
@@ -303,14 +303,14 @@ describe("Take a noticed change to the next doctor visit (CC-260)", () => {
 /* ---------------- CC-261: settled ---------------- */
 
 describe("Mark a noticed change as settled (CC-261)", () => {
-  it("Given a note, When Sarah taps Settled with a reason, Then it leaves this week's counts", () => {
+  it("Given a note, When Guardian taps Settled with a reason, Then it leaves this week's counts", () => {
     const s = week();
     const n = s.changeNotes!.find((x) => x.areas.includes("sleeping"))!;
     expect(canSettle(s, GUARDIAN, n)).toBe(true);
     expect(settleChange(s, GUARDIAN, n.id, " She's sleeping fine again. ")).toBe(true);
     expect(lastAudit(s)).toMatchObject({ actorId: GUARDIAN, action: "updated", resource: "a change note (settled)" });
     expect(changeCounts(s, GUARDIAN)!.map((c) => c.line)).toEqual(["Eating: noticed on 2 days"]);
-    expect(settledLine(s, n)).toMatch(/^Settled by Sarah on \w{3} \d{1,2}: She's sleeping fine again\.$/);
+    expect(settledLine(s, n)).toMatch(/^Settled by Guardian on \w{3} \d{1,2}: She's sleeping fine again\.$/);
   });
 
   it("Given the person who wrote it, When they tap Settled, Then it settles, with no reason needed", () => {
@@ -348,13 +348,13 @@ describe("Mark a noticed change as settled (CC-261)", () => {
 
 describe("Change notes in the evening recap (CC-262)", () => {
   it("Given a change noted today, When the recap is built, Then it has one line per person", () => {
-    const s = withJames(onShift(noon()));
+    const s = withFamily(onShift(noon()));
     noteAtHandoff(s, CAREGIVER, { areas: ["eating"] });
-    expect(recapChanges(s, GUARDIAN)).toEqual(["Ana noticed a change today: eating"]);
+    expect(recapChanges(s, GUARDIAN)).toEqual(["Caregiver noticed a change today: eating"]);
     expect(recapChanges(s, CAREGIVER)).toEqual(["You noticed a change today: eating"]);
   });
 
-  it("Given someone Maggie hasn't allowed, When they get the recap, Then the line is left out", () => {
+  it("Given someone Elder hasn't allowed, When they get the recap, Then the line is left out", () => {
     const s = onShift(noon());
     noteAtHandoff(s, CAREGIVER, { areas: ["eating"] });
     expect(recapChanges(s, FAMILY)).toEqual([]);
@@ -388,10 +388,10 @@ describe("Noticed a Change demo scenario (CC-263)", () => {
     const s = noon();
     loadNoticedChangeDemo(s);
     const counts = changeCounts(s, GUARDIAN)!;
-    expect(counts.find((c) => c.area === "eating")).toMatchObject({ line: "Eating: noticed on 3 days", byLine: "Noted by Ana (2 days) and James (1 day)" });
+    expect(counts.find((c) => c.area === "eating")).toMatchObject({ line: "Eating: noticed on 3 days", byLine: "Noted by Caregiver (2 days) and Family member (1 day)" });
     expect(settledFor(s, GUARDIAN)).toHaveLength(1);
     expect(alreadyAsked(s, GUARDIAN, counts.find((c) => c.area === "eating")!)).toBe(true);
-    // James visited today and hasn't said yet what he noticed.
+    // Family member visited today and hasn't said yet what he noticed.
     expect(visitsToNote(s, FAMILY)).toHaveLength(1);
   });
 
@@ -405,7 +405,7 @@ describe("Noticed a Change demo scenario (CC-263)", () => {
     if (appt) expect(questionsFor(s, GUARDIAN, appt.id).filter((q) => q.text.includes("noticed a change in eating"))).toHaveLength(1);
   });
 
-  it("Given James was removed in the demo, When he opens the app, Then he sees no notes", () => {
+  it("Given Family member was removed in the demo, When he opens the app, Then he sees no notes", () => {
     const s = noon();
     loadNoticedChangeDemo(s);
     setChangeNotesTo(s, ELDER, [GUARDIAN, CAREGIVER]);

@@ -86,7 +86,7 @@ def board(fname, kicker, title, sub, phones, notes, refs):
     cairosvg.svg2png(bytestring=s.encode(), write_to=f"{OUT}/{fname}.png", output_width=W*2, output_height=H*2)
 
 # ---------- Board 1: refill tracker ----------
-p1 = t(24,92,"Medicines",30,700)+t(24,118,"Maggie · 4 active",14,400,MUTED)
+p1 = t(24,92,"Medicines",30,700)+t(24,118,"Elder · 4 active",14,400,MUTED)
 p1 += glass(16,138,328,250)
 p1 += rect(32,156,40,40,12,"#fff4e5")+'<rect x="44" y="166" width="16" height="20" rx="6" fill="none" stroke="#b84f00" stroke-width="2"/>'
 p1 += t(84,172,"Atorvastatin",17,600)+t(84,192,"20 mg tablet · 8:00 PM",13,400,MUTED)
@@ -120,7 +120,7 @@ p3 = t(180,150,"Saturday, November 14",17,500,"#3a3a3c","middle")+t(180,236,"10:
 p3 += glass(14,290,332,96,26)+rect(30,308,38,38,10,"#5e5ce6")+'<circle cx="49" cy="327" r="8" fill="none" stroke="#fff" stroke-width="2.4"/>'
 p3 += t(80,318,"CIRCLE CARE",11,700,MUTED,ls=1)+t(316,318,"now",11,500,MUTED,"end")
 p3 += t(80,340,"You have a reminder from Circle Care",14,600)+t(80,360,"Open the app to see it.",13,400,MUTED)
-p3 += glass(14,404,332,250,26)+t(32,438,"Ana's Today · Pills on hand",14,700,CARE)
+p3 += glass(14,404,332,250,26)+t(32,438,"Caregiver's Today · Pills on hand",14,700,CARE)
 rows=[("Atorvastatin","6 days","#9a4f00","#fff1df"),("Lisinopril","12 days",GREEN,"#e9f8ed"),("Metformin","24 days",GREEN,"#e9f8ed"),("Vitamin D","57 days",GREEN,"#e9f8ed")]
 for i,(n,d,c,f) in enumerate(rows):
     yy=470+i*44
@@ -130,12 +130,12 @@ p3 += t(32,640,"Low medicines show first.",12,400,MUTED)
 
 board("01-refill-tracker","Medication Safety · CC-120, CC-121","Refill tracker and low-supply alerts",
   "Pills count down as doses are marked taken. Families hear about a refill a week before it runs out.",
-  [phone(80,200,p1,"Sarah · Medicines"),phone(470,200,p2,"New bottle sheet"),phone(860,200,p3,"Lock screen and Ana's Today",bg="url(#lock)")],
-  [["Days left on every card","Count, bar and run-out date"],["One alert at 7 days","Sarah picks 3 to 14 days"],["Refill lands on the Calendar","3 days before it runs out"],["Lock screen stays generic","No medicine name shown"],["New bottle in two taps","30, 60 and 90 presets"]],
+  [phone(80,200,p1,"Guardian · Medicines"),phone(470,200,p2,"New bottle sheet"),phone(860,200,p3,"Lock screen and Caregiver's Today",bg="url(#lock)")],
+  [["Days left on every card","Count, bar and run-out date"],["One alert at 7 days","Guardian picks 3 to 14 days"],["Refill lands on the Calendar","3 days before it runs out"],["Lock screen stays generic","No medicine name shown"],["New bottle in two taps","30, 60 and 90 presets"]],
   [["Medisafe","Refill reminders from pills left"],["CareZone","Bottle counts and refills"],["Apple Health Medications","Calm list, clear status"]])
 
 # ---------- Board 2: daily check-ins ----------
-e = t(24,92,"Good morning, Maggie",26,700)+t(24,118,"Saturday, November 14",15,400,MUTED)
+e = t(24,92,"Good morning, Elder",26,700)+t(24,118,"Saturday, November 14",15,400,MUTED)
 e += glass(16,140,328,520,28)
 e += t(36,178,"My day",22,700)+t(324,178,"Optional · saves as you tap",12,400,MUTED,"end")
 e += t(36,214,"How do you feel?",16,600)
@@ -161,7 +161,7 @@ for i,(m,on) in enumerate([("Breakfast",True),("Lunch",True),("Dinner",False)]):
     e += t(mx+45,620,m,14,600,GREEN if on else MUTED,"middle")
 e += glass(60,676,240,40,20)+t(180,701,"Saved: Calm",14,600,INK,"middle")
 
-g = t(24,92,"Health",30,700)+t(24,118,"Maggie · last 7 days",14,400,MUTED)
+g = t(24,92,"Health",30,700)+t(24,118,"Elder · last 7 days",14,400,MUTED)
 g += glass(16,140,328,380,24)
 g += t(32,174,"Daily check-ins",17,700)+t(32,196,"4.7 glasses a day · meals logged 6 of 7 days",12,400,MUTED)
 days=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]; feel=["good","calm","okay",None,"good","great","calm"]; water=[5,4,6,3,5,6,4]; meals=[3,3,2,2,3,3,2]
@@ -175,20 +175,20 @@ for i,d in enumerate(days):
     for j in range(3):
         g += f'<circle cx="{cx-9+j*9}" cy="434" r="3.4" fill="{GREEN if j<meals[i] else "#d1d1d6"}"/>'
 g += t(32,258,"Feeling",11,600,MUTED)+t(32,350,"Water",11,600,MUTED)+t(32,438,"Meals",11,600,MUTED)
-g += t(32,470,"Maggie adds these when she wants to, so a",12,400,MUTED)+t(32,488,"blank day isn't a problem on its own.",12,400,MUTED)
+g += t(32,470,"Elder adds these when she wants to, so a",12,400,MUTED)+t(32,488,"blank day isn't a problem on its own.",12,400,MUTED)
 g += glass(16,536,328,118,24)+rect(32,556,36,36,10,"#efeffd")+t(50,580,"i",18,700,GUARD,"middle")
-g += t(80,570,"No meals logged for 2 days",15,600)+t(80,590,"Maggie hasn't logged meals for",13,400,MUTED)+t(80,608,"2 days. A quick call might help.",13,400,MUTED)
-g += btn(80,618,110,"Call Maggie",h=30,size=12,color=GUARD)
+g += t(80,570,"No meals logged for 2 days",15,600)+t(80,590,"Elder hasn't logged meals for",13,400,MUTED)+t(80,608,"2 days. A quick call might help.",13,400,MUTED)
+g += btn(80,618,110,"Call Elder",h=30,size=12,color=GUARD)
 g += tabbar(["Home","Health","Meds","Chat","Circle"],1,GUARD)
 
 pc = t(24,92,"Privacy Center",28,700)+t(24,118,"You decide who sees what",15,400,MUTED)
 pc += glass(16,140,328,250,24)
-pc += t(32,178,"Share check-ins with Sarah",16,600)
+pc += t(32,178,"Share check-ins with Guardian",16,600)
 pc += t(32,202,"Your feeling, water and meals.",13,400,MUTED)+t(32,220,"Your I'm OK check-in always reaches her.",13,400,MUTED)
 pc += rect(268,164,60,34,17,"#34c759")+'<circle cx="311" cy="181" r="14" fill="#fff"/>'
 pc += rect(32,244,296,1,0,"#e8e8ed")
 pc += t(32,278,"Who can see them",14,600)
-for i,(n,ok) in enumerate([("Sarah (guardian)","Can see"),("James (family)","Can't see"),("Ana (caregiver)","Can't see")]):
+for i,(n,ok) in enumerate([("Guardian","Can see"),("Family member","Can't see"),("Caregiver","Can't see")]):
     yy=308+i*26
     pc += t(32,yy,n,13,500)+t(328,yy,ok,13,600,GREEN if ok=="Can see" else MUTED,"end")
 pc += glass(16,406,328,120,24)+t(32,440,"Chat tile on my home",16,600)+t(32,464,"A large tile with the newest message.",13,400,MUTED)
@@ -196,9 +196,9 @@ pc += rect(268,424,60,34,17,"#34c759")+'<circle cx="311" cy="441" r="14" fill="#
 pc += t(32,500,"Changes are saved and logged.",12,400,MUTED)
 
 board("02-daily-checkins","Elder Independence · CC-142, CC-143","Daily check-ins: feeling, water and meals",
-  "Maggie logs her day in a few taps. Sarah sees a gentle 7-day picture only while Maggie shares it.",
-  [phone(80,200,e,"Maggie · My day"),phone(470,200,g,"Sarah · Health, Well-being"),phone(860,200,pc,"Maggie · Privacy Center")],
-  [["Six drawn faces, no emoji","One tap saves, tap again clears"],["Water and meals in one panel","Large 44 to 56 point targets"],["7-day grid for Sarah","Faces, water bars, meal dots"],["A soft note, not an alarm","Only after 2 days with no meals"],["Maggie owns the switch","Caregivers never see it"]],
+  "Elder logs her day in a few taps. Guardian sees a gentle 7-day picture only while Elder shares it.",
+  [phone(80,200,e,"Elder · My day"),phone(470,200,g,"Guardian · Health, Well-being"),phone(860,200,pc,"Elder · Privacy Center")],
+  [["Six drawn faces, no emoji","One tap saves, tap again clears"],["Water and meals in one panel","Large 44 to 56 point targets"],["7-day grid for Guardian","Faces, water bars, meal dots"],["A soft note, not an alarm","Only after 2 days with no meals"],["Elder owns the switch","Caregivers never see it"]],
   [["Apple Health, State of Mind","One-tap mood with simple faces"],["Daylio","Quick daily logging"],["CaringBridge","Gentle family updates"]])
 
 # ---------- Board 3: family chat ----------
@@ -213,29 +213,29 @@ def bubble(x,y,w,lines,mine,name=None,voice=False,large=False):
     for i,l in enumerate(lines): s+=t(x+14,y+22+i*lh,l,fs,400,"#fff" if mine else INK)
     if voice: s+=t(x+w-12,y+h+14,"By voice",10,600,MUTED,"end")
     return s
-c = t(24,92,"Family",30,700)+t(24,118,"Maggie, Sarah, James · end-to-end encrypted",12,400,MUTED)
-c += bubble(16,150,250,["Walked Ocean Beach this","morning, photos tonight!"],False,"James")
-c += bubble(16,230,230,["Lovely. The fog lifted","by 10 here."],False,"Maggie",voice=True)
+c = t(24,92,"Family",30,700)+t(24,118,"Elder, Guardian, Family member · end-to-end encrypted",12,400,MUTED)
+c += bubble(16,150,250,["Walked Ocean Beach this","morning, photos tonight!"],False,"Family member")
+c += bubble(16,230,230,["Lovely. The fog lifted","by 10 here."],False,"Elder",voice=True)
 c += bubble(110,318,234,["Bringing noodle soup from","Clement Street on Sunday."],True)
-c += bubble(16,404,200,["Yes please, thank you."],False,"Maggie",voice=True)
-c += bubble(16,476,262,["Giants day game at Oracle","Park next week, who's in?"],False,"James")
+c += bubble(16,404,200,["Yes please, thank you."],False,"Elder",voice=True)
+c += bubble(16,476,262,["Giants day game at Oracle","Park next week, who's in?"],False,"Family member")
 c += glass(16,612,328,56,28)+t(36,646,"Message",15,400,MUTED)+'<circle cx="318" cy="640" r="18" fill="#0066cc"/>'+'<path d="M318 648 L318 632 M311 639 L318 632 L325 639" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
 c += tabbar(["Home","Health","Meds","Chat","Circle"],3,GUARD)
 
 h = t(24,92,"Family",30,700)
-h += bubble(16,130,250,["Walked Ocean Beach this","morning, photos tonight!"],False,"James")
+h += bubble(16,130,250,["Walked Ocean Beach this","morning, photos tonight!"],False,"Family member")
 h += rect(0,0,PW,PH,0,"#000",op=0.16)
 h += glass(0,330,PW,430,34)+rect(150,342,60,5,2.5,"#c7c7cc")
 h += t(24,386,"This looks like a health detail",20,700)
-h += t(24,414,"Notes keep health details with Maggie's",14,400,MUTED)+t(24,434,"record and its access rules.",14,400,MUTED)
+h += t(24,414,"Notes keep health details with Elder's",14,400,MUTED)+t(24,434,"record and its access rules.",14,400,MUTED)
 h += rect(24,452,312,68,16,"#f5f5f7")+t(40,480,"Mom's Metformin moved to",14,400)+t(40,500,"6 PM, 500 mg with dinner.",14,400)
 h += pill(24,532,96,"Metformin","#fff1df","#9a4f00")+pill(128,532,80,"a dose","#fff1df","#9a4f00")
 h += btn(24,574,312,"Save as a note",h=50,size=16)
 h += btn(24,634,150,"Send anyway",False)+btn(186,634,150,"Edit",False)
 
 m = t(24,92,"Family",34,700)
-m += bubble(16,128,300,["Bringing noodle soup","from Clement Street","on Sunday."],False,"Sarah",large=True)
-m += bubble(16,250,300,["Giants day game at","Oracle Park next week,","who's in?"],False,"James",large=True)
+m += bubble(16,128,300,["Bringing noodle soup","from Clement Street","on Sunday."],False,"Guardian",large=True)
+m += bubble(16,250,300,["Giants day game at","Oracle Park next week,","who's in?"],False,"Family member",large=True)
 m += glass(16,388,328,190,28)+t(36,424,"You said",14,600,MUTED)
 m += t(36,458,"Count me in, I'll bring",20,500)+t(36,486,"my lucky hat.",20,500)
 m += btn(36,508,140,"Send",h=52,size=17,color=ELDER)+btn(186,508,138,"Try again",False,ELDER,h=52,size=17)
@@ -245,16 +245,16 @@ m += t(180,708,"Tap to talk, or type instead",13,500,MUTED,"middle")
 
 board("03-family-chat","Care Access Services · CC-164, CC-165","Private family chat with a health-detail guard",
   "One calm place for everyday family talk. Health details are steered into Notes, where access rules apply.",
-  [phone(80,200,c,"Sarah · Family chat"),phone(470,200,h,"Health-detail hint"),phone(860,200,m,"Maggie · Voice reply")],
-  [["Family only by default","Caregivers join by invite"],["Generic notifications","New message in Circle Care"],["Health-detail hint","Save as a note, send or edit"],["Voice reply for Maggie","Reads it back before sending"],["Large type and big targets","Chat tile on her home"]],
+  [phone(80,200,c,"Guardian · Family chat"),phone(470,200,h,"Health-detail hint"),phone(860,200,m,"Elder · Voice reply")],
+  [["Family only by default","Caregivers join by invite"],["Generic notifications","New message in Circle Care"],["Health-detail hint","Save as a note, send or edit"],["Voice reply for Elder","Reads it back before sending"],["Large type and big targets","Chat tile on her home"]],
   [["Apple Messages","Bubbles, dictation, layout"],["Caring Village","Care-circle chat with roles"],["GrandPad","Senior-first voice messages"]])
 
 # ---------- Board 4: evening recap ----------
-r = t(24,92,"Good evening, Sarah",26,700)+t(24,118,"Maggie · Saturday",14,400,MUTED)
+r = t(24,92,"Good evening, Guardian",26,700)+t(24,118,"Elder · Saturday",14,400,MUTED)
 r += glass(16,140,328,480,28)
-r += t(36,174,"EVENING RECAP",11,700,GUARD,ls=1.2)+t(36,204,"A calm day for Maggie.",22,700)
+r += t(36,174,"EVENING RECAP",11,700,GUARD,ls=1.2)+t(36,204,"A calm day for Elder.",22,700)
 r += btn(214,226,114,"2 new in chat",False,GUARD,h=32,size=12)
-cells=[("Medicines","5 of 5","All confirmed"),("Check-in","8:45 AM","4 of 5 routines done"),("Visits","Ana","9:00 AM to 1:00 PM"),("Her day","Calm","4 glasses · 2 of 3 meals"),("Tomorrow","10:30 AM","Dr. Lee, Mission Bay")]
+cells=[("Medicines","5 of 5","All confirmed"),("Check-in","8:45 AM","4 of 5 routines done"),("Visits","Caregiver","9:00 AM to 1:00 PM"),("Her day","Calm","4 glasses · 2 of 3 meals"),("Tomorrow","10:30 AM","Heart doctor, Mission Bay")]
 for i,(k,v,sub) in enumerate(cells):
     col=i%2; row=i//2
     cx=32+col*152; cy=270+row*96
@@ -264,7 +264,7 @@ for i,(k,v,sub) in enumerate(cells):
 r += t(36,600,"Health details stay in the app.",12,400,MUTED)
 r += tabbar(["Home","Health","Meds","Chat","Circle"],0,GUARD)
 
-r2 = t(24,92,"Good evening, Sarah",26,700)+t(24,118,"Maggie · Friday",14,400,MUTED)
+r2 = t(24,92,"Good evening, Guardian",26,700)+t(24,118,"Elder · Friday",14,400,MUTED)
 r2 += glass(16,140,328,300,28)
 r2 += t(36,174,"EVENING RECAP",11,700,GUARD,ls=1.2)+t(36,204,"1 dose needs a look.",22,700)
 cells=[("Medicines","4 of 5","Not confirmed: Atorvastatin"),("Check-in","9:10 AM","5 of 5 routines done")]
@@ -279,9 +279,9 @@ lk += t(80,318,"CIRCLE CARE",11,700,MUTED,ls=1)+t(316,318,"now",11,500,MUTED,"en
 lk += t(80,340,"Update from Circle Care",14,600)+t(80,360,"Your evening recap is ready.",13,400,MUTED)
 lk += t(180,690,"One notification at 7 PM. No health details.",12,500,"#3a3a3c","middle")
 
-board("04-evening-recap","Guardian Dashboard · CC-191","Evening recap of Maggie's day",
-  "From 6 PM, one calm card answers the question Sarah asks every night: how was Mom's day?",
-  [phone(80,200,r,"Sarah · Calm day"),phone(470,200,r2,"Sarah · A day that needs a look"),phone(860,200,lk,"7 PM notification",bg="url(#lock)")],
-  [["Headline first","Calm day, or what needs a look"],["Five cells, one glance","Meds, visits, mood, tomorrow"],["Respects Maggie's sharing","Her day shows Private if off"],["Links straight to action","Chat and medicines"],["One generic 7 PM alert","Nothing private on the lock screen"]],
+board("04-evening-recap","Guardian Dashboard · CC-191","Evening recap of Elder's day",
+  "From 6 PM, one calm card answers the question Guardian asks every night: how was Mom's day?",
+  [phone(80,200,r,"Guardian · Calm day"),phone(470,200,r2,"Guardian · A day that needs a look"),phone(860,200,lk,"7 PM notification",bg="url(#lock)")],
+  [["Headline first","Calm day, or what needs a look"],["Five cells, one glance","Meds, visits, mood, tomorrow"],["Respects Elder's sharing","Her day shows Private if off"],["Links straight to action","Chat and medicines"],["One generic 7 PM alert","Nothing private on the lock screen"]],
   [["Apple Screen Time summary","A daily digest in one card"],["Oura daily readiness","Headline plus a few numbers"],["CaringBridge digest","Calm family updates"]])
 print("done")

@@ -13,8 +13,8 @@ import { fmtShortDay, fmtTime } from "../lib/time";
 import "./sprint19.css";
 
 /**
- * CC-226 – CC-228: the call log. Sarah or Maggie writes down each call with an insurer, a pharmacy or an agency.
- * Everyone who can see it gets the organization, the date and the next step; the rest needs Maggie's
+ * CC-226 – CC-228: the call log. Guardian or Elder writes down each call with an insurer, a pharmacy or an agency.
+ * Everyone who can see it gets the organization, the date and the next step; the rest needs Elder's
  * "Insurance and admin details" choice. Filter by organization to quote what was said before.
  */
 export function CallLogPage() {
@@ -44,7 +44,7 @@ export function CallLogPage() {
         <section className="panel stack" style={{ "--gap": "8px" } as CSSProperties}>
           <Lock size={24} color="var(--muted)" />
           <b>Not shared with you right now</b>
-          <p className="muted small">{state.persona === "caregiver" ? "You can see the call log during your shifts, while Maggie shares it." : "Maggie's sharing choices keep the call log private right now."}</p>
+          <p className="muted small">{state.persona === "caregiver" ? "You can see the call log during your shifts, while Elder shares it." : "Elder's sharing choices keep the call log private right now."}</p>
         </section>
       </div>
     );
@@ -64,7 +64,7 @@ export function CallLogPage() {
         <div>{kicker}<h1>{elder ? "Calls about my care" : "Call log"}</h1></div>
         {canEdit && <button className="btn" onClick={() => setEditing("new")}><Plus size={18} /> {elder ? "Write down a call" : "Log a call"}</button>}
       </div>
-      <p className="muted small calls-intro">{elder ? "Calls you or Sarah made to your insurance, your pharmacy or an agency, so nobody has to call twice." : "Calls with Maggie's insurer, pharmacy or agencies: who you spoke to, what they agreed and the reference number."}</p>
+      <p className="muted small calls-intro">{elder ? "Calls you or Guardian made to your insurance, your pharmacy or an agency, so nobody has to call twice." : "Calls with Elder's insurer, pharmacy or agencies: who you spoke to, what they agreed and the reference number."}</p>
 
       <label className="field calls-filter">
         <span><Search size={16} aria-hidden="true" /> {elder ? "Who was called" : "Organization"}</span>
@@ -101,7 +101,7 @@ export function CallLogPage() {
                   )}
                 </>
               ) : (
-                <p className="tiny"><Lock size={12} aria-hidden="true" /> What was said is private to Maggie and Sarah.</p>
+                <p className="tiny"><Lock size={12} aria-hidden="true" /> What was said is private to Elder and Guardian.</p>
               )}
               {c.nextStep && <StepLine c={c} me={me} />}
               {canEdit && (
@@ -123,7 +123,7 @@ export function CallLogPage() {
 function StepLine({ c, me }: { c: CallView; me: string }) {
   const { state } = useStore();
   const st = c.nextStep!;
-  const owner = st.owner === me ? "You" : st.owner === ELDER ? "Maggie" : member(state, st.owner)?.short ?? nameOf(state, st.owner);
+  const owner = st.owner === me ? "You" : st.owner === ELDER ? "Elder" : member(state, st.owner)?.short ?? nameOf(state, st.owner);
   return (
     <div className={`call-step ${st.done ? "done" : st.overdue ? "late" : ""}`} aria-label={`Next step: ${st.text}`}>
       {st.done ? <CheckCircle2 size={18} color="var(--green)" aria-hidden="true" /> : <CalendarCheck size={18} color={st.overdue ? "#9a6700" : "var(--blue)"} aria-hidden="true" />}
@@ -155,7 +155,7 @@ function CallForm({ call, onClose }: { call: CallView | null; onClose: () => voi
   const [stepOwner, setStepOwner] = useState(raw?.nextStep?.owner ?? me);
   const [stepDate, setStepDate] = useState(raw?.nextStep?.date && raw.nextStep.date >= today ? raw.nextStep.date : today);
   const [hint, setHint] = useState<string[] | null>(null);
-  const label = (id: string) => (id === me ? "You" : id === ELDER ? "Maggie" : member(state, id)?.short ?? nameOf(state, id));
+  const label = (id: string) => (id === me ? "You" : id === ELDER ? "Elder" : member(state, id)?.short ?? nameOf(state, id));
 
   const input = (): CallInput => ({ org, date, contact, outcome, ref, step: stepDone ? undefined : stepText.trim() ? { text: stepText, owner: stepOwner, date: stepDate } : null });
   const save = () => {
@@ -198,9 +198,9 @@ function CallForm({ call, onClose }: { call: CallView | null; onClose: () => voi
           )}
         </fieldset>
         <button className="btn lg" disabled={!org.trim() || !date}>Save call</button>
-        <p className="tiny">The outcome, who you spoke with and the reference number are insurance and admin details. Only Maggie, Sarah and the people Maggie picks see them.</p>
+        <p className="tiny">The outcome, who you spoke with and the reference number are insurance and admin details. Only Elder, Guardian and the people Elder picks see them.</p>
       </form>
-      {hint && <HealthHint text={`${outcome} ${stepText}`.trim()} spotted={hint} canNote={false} onNote={() => undefined} onSend={save} onEdit={() => setHint(null)} sendLabel="Save anyway" intro="Calls are shared with the circle. Health details are safer on Maggie's record, where her sharing choices decide who sees them." noNoteText="Edit the call to leave the health detail out, or save it anyway." />}
+      {hint && <HealthHint text={`${outcome} ${stepText}`.trim()} spotted={hint} canNote={false} onNote={() => undefined} onSend={save} onEdit={() => setHint(null)} sendLabel="Save anyway" intro="Calls are shared with the circle. Health details are safer on Elder's record, where her sharing choices decide who sees them." noNoteText="Edit the call to leave the health detail out, or save it anyway." />}
     </Sheet>
   );
 }

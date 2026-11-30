@@ -22,7 +22,7 @@ export default function SosResponder() {
         <div className="panel center stack" style={{ "--gap": "10px" } as React.CSSProperties}>
           <CheckCircle2 size={48} color="var(--green)" style={{ margin: "0 auto" }} />
           <h1 className="t-lg">No active SOS</h1>
-          <p className="muted">Maggie is OK. If she presses SOS, you'll get an alert that breaks through silent mode.</p>
+          <p className="muted">Elder is OK. If she presses SOS, you'll get an alert that breaks through silent mode.</p>
           <Link to={`/app/${state.persona}`} className="btn" style={{ alignSelf: "center" }}>Back to today</Link>
         </div>
         {past.length > 0 && (
@@ -41,14 +41,14 @@ export default function SosResponder() {
   return (
     <div className="page narrow stack" style={{ "--gap": "18px" } as React.CSSProperties}>
       <div className="panel stack" style={{ "--gap": "12px", background: "var(--red)", color: "#fff", borderRadius: 32 } as React.CSSProperties}>
-        <div className="row"><Avatar m={elder} size={64} /><div><h1 className="t-lg" style={{ color: "#fff" }}>Maggie needs help</h1><p style={{ opacity: 0.9 }}>Pressed SOS at {fmtTime(sos.startedAt)} · {relative(sos.startedAt, clock(state))}</p></div></div>
+        <div className="row"><Avatar m={elder} size={64} /><div><h1 className="t-lg" style={{ color: "#fff" }}>Elder needs help</h1><p style={{ opacity: 0.9 }}>Pressed SOS at {fmtTime(sos.startedAt)} · {relative(sos.startedAt, clock(state))}</p></div></div>
         <p className="row" style={{ "--gap": "8px" } as React.CSSProperties}><MapPin size={18} /> At home · 412 Elizabeth St, Noe Valley, San Francisco (demo address)</p>
       </div>
 
       {sos.status === "active" ? (
         <>
-          <button className="btn xl block" style={{ background: "var(--green)" }} onClick={() => { actions.sosAcknowledge(); toast("Maggie will see you're coming"); }}><Navigation size={26} /> I'm on my way</button>
-          <a href={`tel:${elder?.phone.replace(/[^+\d]/g, "")}`} className="btn lg block secondary"><Phone size={22} /> Call Maggie</a>
+          <button className="btn xl block" style={{ background: "var(--green)" }} onClick={() => { actions.sosAcknowledge(); toast("Elder will see you're coming"); }}><Navigation size={26} /> I'm on my way</button>
+          <a href={`tel:${elder?.phone.replace(/[^+\d]/g, "")}`} className="btn lg block secondary"><Phone size={22} /> Call Elder</a>
         </>
       ) : (
         <div className="panel stack" style={{ "--gap": "12px" } as React.CSSProperties}>

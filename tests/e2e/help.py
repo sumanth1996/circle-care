@@ -81,16 +81,16 @@ with sync_playwright() as p:
         pg.get_by_text("A visit", exact=True).click()
         pg.get_by_label("Note").fill("Stop by for a coffee and a chat.")
         pg.get_by_role("group", name="Who can see it").get_by_role("button", name="Family only").click()
-        expect(pg.get_by_text("James will see it, and Maggie.")).to_be_visible()
+        expect(pg.get_by_text("Family member will see it, and Elder.")).to_be_visible()
         pg.get_by_role("button", name="Post", exact=True).click()
         expect(pg.get_by_text("Request posted")).to_be_visible()
         visit = card("Visit")
         expect(visit).to_be_visible()
-        expect(visit).to_contain_text("Who can see it: James, and Maggie")
+        expect(visit).to_contain_text("Who can see it: Family member, and Elder")
         pg.screenshot(path=f"{OUT}/help-guardian-board.png", full_page=True)
-    step("CC-209 Sarah posts a visit for family only and it shows on the board", post)
+    step("CC-209 Guardian posts a visit for family only and it shows on the board", post)
 
-    def james_claims():
+    def family_claims():
         signin("family")
         expect(pg.get_by_role("heading", name="Help board")).to_be_visible()
         expect(card("Visit")).to_be_visible()
@@ -99,24 +99,24 @@ with sync_playwright() as p:
         pg.goto(B + "/app/family")
         visit = card("Visit")
         visit.get_by_role("button", name="I'll do it").click()
-        expect(pg.get_by_text("You have this. Sarah has been told.")).to_be_visible()
+        expect(pg.get_by_text("You have this. Guardian has been told.")).to_be_visible()
         expect(card("Visit")).to_contain_text("You have this")
         card("Visit").get_by_role("button", name="Mark done").click()
         expect(pg.get_by_text("Marked done. Thank you")).to_be_visible()
         week = pg.get_by_role("region", name="Who helped this week")
-        expect(week).to_contain_text("James")
+        expect(week).to_contain_text("Family member")
         expect(pg.get_by_text("Nobody is ranked.", exact=False)).to_be_visible()
         pg.screenshot(path=f"{OUT}/help-family-board.png", full_page=True)
-    step("CC-210 James gets the alert, takes the visit and marks it done", james_claims)
+    step("CC-210 Family member gets the alert, takes the visit and marks it done", family_claims)
 
-    def sarah_told():
+    def guardian_told():
         signin("guardian")
         pg.goto(B + "/app/guardian/alerts")
-        expect(pg.get_by_text(re.compile(r"^James has this: Visit, ")).first).to_be_visible()
-        expect(pg.get_by_text(re.compile(r"^James finished: Visit, ")).first).to_be_visible()
-    step("CC-210 Sarah is told when James takes it and when it's done", sarah_told)
+        expect(pg.get_by_text(re.compile(r"^Family member has this: Visit, ")).first).to_be_visible()
+        expect(pg.get_by_text(re.compile(r"^Family member finished: Visit, ")).first).to_be_visible()
+    step("CC-210 Guardian is told when Family member takes it and when it's done", guardian_told)
 
-    def ana_masked():
+    def caregiver_masked():
         signin("caregiver")
         pg.goto(B + "/app/caregiver/help")
         ride = card("Ride to an appointment")
@@ -130,7 +130,7 @@ with sync_playwright() as p:
         expect(pg.get_by_text("It's open again")).to_be_visible()
         expect(card("Ride to an appointment").get_by_role("button", name="I'll do it")).to_be_visible()
         pg.screenshot(path=f"{OUT}/help-caregiver-board.png", full_page=True)
-    step("CC-209 CC-210 Ana sees the ride as an appointment only, takes it and gives it back", ana_masked)
+    step("CC-209 CC-210 Caregiver sees the ride as an appointment only, takes it and gives it back", caregiver_masked)
 
     b.close()
 

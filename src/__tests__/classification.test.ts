@@ -111,7 +111,7 @@ describe("data classification (CC-9)", () => {
     expect(f("TaskLog", "taskId")).toBe("PHI");
     expect(f("Approval", "id")).toBe("PHI"); // "ap-metformin"
     expect(f("MedSupply", "bottleId")).toBe("PHI"); // "b-" + the time it was counted
-    expect(f("Shift", "id")).toBe("PHI"); // "s-ana"
+    expect(f("Shift", "id")).toBe("PHI"); // "s-caregiver"
     expect(f("Visit", "shiftId")).toBe("PHI");
     expect(f("DoseLog", "medId")).toBe("PHI");
     expect(f("Appointment", "medIds")).toBe("PHI");

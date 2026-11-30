@@ -7,8 +7,8 @@ import { fmtDay } from "../lib/time";
 import "./welcome.css";
 
 const sees: Record<string, string[]> = {
-  pro: ["Today's medications and tasks — only during your shifts", "The hand-off note from the last caregiver", "Maggie's emergency card"],
-  family: ["Today's medications, tasks and check-in", "Care notes shared with everyone", "SOS alerts and Maggie's emergency card"],
+  pro: ["Today's medications and tasks — only during your shifts", "The hand-off note from the last caregiver", "Elder's emergency card"],
+  family: ["Today's medications, tasks and check-in", "Care notes shared with everyone", "SOS alerts and Elder's emergency card"],
   guardian: ["Everything family can see, plus approvals", "The weekly digest and activity history", "Guardian permissions after your legal documents are verified"],
 };
 
@@ -27,10 +27,10 @@ export default function Invite() {
     <main className="auth">
       <div className="auth-card">
         <div className="row" style={{ justifyContent: "center", "--gap": "-12px" } as React.CSSProperties}>
-          <Avatar m={member(state, "m-sarah")} size={64} />
+          <Avatar m={member(state, "m-guardian")} size={64} />
           <Avatar m={m} size={64} />
         </div>
-        <h1 className="t-lg balance">{nameOf(state, "m-sarah")} invited you to Maggie's care circle</h1>
+        <h1 className="t-lg balance">{nameOf(state, "m-guardian")} invited you to Elder's care circle</h1>
         <p className="muted">You'll join as <b>{m.relation}</b>{m.expiresOn ? `, until ${fmtDay(m.expiresOn)}` : ""}.</p>
         <div className="list flat" style={{ textAlign: "left" }}>
           <div className="list-row"><span className="list-title">What you'll be able to see</span></div>
@@ -43,12 +43,12 @@ export default function Invite() {
         ) : expired ? (
           <>
             <p className="badge yellow" style={{ alignSelf: "center" }}><Clock size={14} /> This invitation expired after 72 hours</p>
-            <button className="btn lg block" onClick={() => toast("Request sent to Sarah")}>Ask Sarah for a new link</button>
+            <button className="btn lg block" onClick={() => toast("Request sent to Guardian")}>Ask Guardian for a new link</button>
           </>
         ) : (
           <button className="btn lg block" onClick={() => { actions.acceptInvite(m.id); toast("Welcome to the circle"); }}>Accept invitation</button>
         )}
-        <p className="hint">Maggie is notified whenever someone joins her circle.</p>
+        <p className="hint">Elder is notified whenever someone joins her circle.</p>
       </div>
     </main>
   );

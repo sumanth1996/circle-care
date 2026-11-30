@@ -21,7 +21,7 @@ Prototype versions are derived from the repository history (`git log`). All comm
 
 - **Pills on hand** for each medicine, counted when a bottle is opened and reduced by each dose marked taken.
 - **Days left** and the day it runs out, on Medications and the caregiver's Today.
-- **Low-supply alert** at a threshold Sarah picks (3 to 14 days), once per bottle, with a **Refill** entry added to the Calendar 3 days before it runs out.
+- **Low-supply alert** at a threshold Guardian picks (3 to 14 days), once per bottle, with a **Refill** entry added to the Calendar 3 days before it runs out.
 - **Request refill** and **New bottle** actions, logged on the medicine's history and in the access log.
 - New `supply` resource in the permission matrix: paid caregivers see and update counts only on shift.
 - Review: [approved after three rounds of changes](https://github.com/sumanth1996/circle-care/blob/main/docs/reviews/2026-11-14-sprint-12-refill-tracker.md).
@@ -29,38 +29,38 @@ Prototype versions are derived from the repository history (`git log`). All comm
 
 ### Feature 2 — One-tap daily check-ins (CC-142, CC-143)
 
-- **My day** card on Maggie's home: how she feels (six drawn faces, no emoji), glasses of water and meals. Every tap saves, and all of it is optional.
+- **My day** card on Elder's home: how she feels (six drawn faces, no emoji), glasses of water and meals. Every tap saves, and all of it is optional.
 - **One gentle reminder** at 7 PM, only on a day she added nothing.
-- **Daily check-ins · 7 days** in Sarah's Health summary, and today's line on her **Check-in** tile, only while Maggie shares them.
-- **No meals for 2 days** sends Sarah one gentle note.
-- **Share daily check-ins with Sarah** switch in Maggie's Privacy Center. Only she can change it; Sarah is told either way.
-- New `wellbeing` resource in the permission matrix: Maggie writes, Sarah reads only while shared, nobody else sees it.
+- **Daily check-ins · 7 days** in Guardian's Health summary, and today's line on her **Check-in** tile, only while Elder shares them.
+- **No meals for 2 days** sends Guardian one gentle note.
+- **Share daily check-ins with Guardian** switch in Elder's Privacy Center. Only she can change it; Guardian is told either way.
+- New `wellbeing` resource in the permission matrix: Elder writes, Guardian reads only while shared, nobody else sees it.
 - The "I'm OK" check-in no longer stores an emoji mood.
 - Review: [docs/reviews/2026-11-14-sprint-12-daily-checkins.md](../../reviews/2026-11-14-sprint-12-daily-checkins.md).
 - Saved demo data moves to version 8.
 
 ### Feature 3 — Private family chat (CC-164, CC-165)
 
-- **Family** chat for Maggie, Sarah and James: one shared conversation, newest at the bottom, with an unread count on Sarah's new **Chat** tab. The header says exactly who can read it.
+- **Family** chat for Elder, Guardian and Family member: one shared conversation, newest at the bottom, with an unread count on Guardian's new **Chat** tab. The header says exactly who can read it.
 - **Lock screen** only says "New message in Circle Care". The words show inside the app.
-- **Health-detail check**: a message that names one of Maggie's medicines, a diagnosis or a dose (like 10 mg) offers **Save as a note**, **Send anyway** or **Edit** first. Only the sender sees the check.
+- **Health-detail check**: a message that names one of Elder's medicines, a diagnosis or a dose (like 10 mg) offers **Save as a note**, **Send anyway** or **Edit** first. Only the sender sees the check.
 - Messages are 1 to 1000 characters; longer ones are refused with a count, never cut.
-- **Maggie's view**: 22 point bubbles, one big microphone, and a **You said** card with Send and Try again, so nothing goes until she taps Send. She can type instead, and the typing box opens by itself where the device has no speech recognition. Her messages show **By voice**.
-- **Chat tile on Maggie's home** with the newest message and an **Open chat** button. **Show chat on my home** in her settings hides it; only she can change it, and the chat stays under **Family**.
-- **Paid caregivers** join only when Maggie or Sarah switches them on under **People**, and then get a Chat tab. Switching off, leaving the circle or a time limit ending removes access at once. Attempts from outside the chat are refused and logged.
+- **Elder's view**: 22 point bubbles, one big microphone, and a **You said** card with Send and Try again, so nothing goes until she taps Send. She can type instead, and the typing box opens by itself where the device has no speech recognition. Her messages show **By voice**.
+- **Chat tile on Elder's home** with the newest message and an **Open chat** button. **Show chat on my home** in her settings hides it; only she can change it, and the chat stays under **Family**.
+- **Paid caregivers** join only when Elder or Guardian switches them on under **People**, and then get a Chat tab. Switching off, leaving the circle or a time limit ending removes access at once. Attempts from outside the chat are refused and logged.
 - New `chat` resource in the permission matrix. A caregiver who is added sees messages from the time they joined, not the history before.
 - Review: [docs/reviews/2026-11-14-sprint-12-family-chat.md](../../reviews/2026-11-14-sprint-12-family-chat.md).
 - Design: [Figma board](../../design/sprint-12/03-family-chat-figma.png), approved by Sumanth on 2026-11-14.
 - Saved demo data moves to version 10.
 
-### Feature 4 — Evening recap for Sarah (CC-191)
+### Feature 4 — Evening recap for Guardian (CC-191)
 
-- **Evening recap** card on Sarah's Home from 6 PM: one headline (*"A calm day for Maggie."* only when every dose so far is confirmed, the check-in is done and no refill is open; otherwise what needs a look), then **Medicines**, **Check-in**, **Visits**, **Her day** and **Tomorrow**.
+- **Evening recap** card on Guardian's Home from 6 PM: one headline (*"A calm day for Elder."* only when every dose so far is confirmed, the check-in is done and no refill is open; otherwise what needs a look), then **Medicines**, **Check-in**, **Visits**, **Her day** and **Tomorrow**.
 - **Medicines** gives doses given so far, then names each dose not confirmed, skipped or refused with its time, and any dose due now. On a calm day it gives the next dose.
-- **Her day** shows Maggie's feeling, water and meals only while she shares them, and reads **Private** on a day she keeps to herself.
+- **Her day** shows Elder's feeling, water and meals only while she shares them, and reads **Private** on a day she keeps to herself.
 - **Tomorrow** shows the first appointment and its prep note, or the first caregiver visit, or *Nothing booked*.
 - A low supply line links to Medicines and gives the refill date when it is on the Calendar, or says it isn't on the Calendar yet. **See the week** opens the weekly digest, and **Review medicines** shows on a day with a dose that needs a look, a dose due now or a refill to sort out.
-- **One update at 7 PM**: the lock screen says only "Update from Circle Care" and the app says "Your evening recap is ready." Sarah can turn it off under **Settings · Evening recap**, and it is skipped for the evening when her quiet hours cover 7 PM. If the app first runs later that evening, the update still goes out until 11 PM, outside quiet hours. The card shows either way.
+- **One update at 7 PM**: the lock screen says only "Update from Circle Care" and the app says "Your evening recap is ready." Guardian can turn it off under **Settings · Evening recap**, and it is skipped for the evening when her quiet hours cover 7 PM. If the app first runs later that evening, the update still goes out until 11 PM, outside quiet hours. The card shows either way.
 - Presenter control **Skip to 7 PM for the evening recap**.
 - Review: [docs/reviews/2026-11-14-sprint-12-evening-recap.md](../../reviews/2026-11-14-sprint-12-evening-recap.md).
 - Design: [Figma board](../../design/sprint-12/04-evening-recap-figma.png), approved by Sumanth on 2026-11-14.
@@ -113,7 +113,7 @@ Prototype versions are derived from the repository history (`git log`). All comm
 ### Known issues
 
 - The SOS responder demo address now uses Noe Valley, San Francisco.
-- Maggie's age is now **80** everywhere (website, emergency card, Health), matching her 1946 birth year.
+- Elder's age is now **80** everywhere (website, emergency card, Health), matching her 1946 birth year.
 
 ---
 
@@ -124,7 +124,7 @@ Prototype versions are derived from the repository history (`git log`). All comm
 ### Added
 
 - **Health (CC-84 – CC-93)** for the guardian: a summary of highlights; heart-rate and blood-oxygen charts with a new simulated reading every 30 minutes (15/30/60 configurable); detection of high, low and sudden-change readings with guardian alerts; an accessible readings table; 30-day weight; activity rings, an hour-by-hour day strip, steps by hour, sleep stages and 7-day mood. See [Health insights](../features/health-insights.md).
-- **Health sharing consent (CC-87):** Maggie controls whether Sarah sees health readings, from her Privacy Center. Only Maggie and Sarah can ever see readings.
+- **Health sharing consent (CC-87):** Elder controls whether Guardian sees health readings, from her Privacy Center. Only Elder and Guardian can ever see readings.
 - **Calendar (CC-94 – CC-98):** a full-month view of medication-related appointments with colour and icon per type, a month legend, an "Up next" banner, multiple appointments per day, day details (provider, medicines, escort, preparation), and add / edit / mark done / cancel. See [Care calendar](../features/care-calendar.md).
 - Guardian Home tiles for **Health** and **Next appointment**; guardian Settings section for **Health readings** thresholds.
 - Presenter controls: *Simulate a sudden heart-rate change* and *Simulate a low blood-oxygen reading*.
@@ -186,9 +186,9 @@ Prototype versions are derived from the repository history (`git log`). All comm
 ### Added
 
 - A Keynote-style **landing page** and an **installable PWA** with three experiences on one shared data store:
-    - **Elder (Maggie):** three-button home, reminders, SOS with hold and countdown, call my person, decisions, text size, consent.
-    - **Caregiver (Ana):** shift check-in, today's doses and tasks, hand-off, schedule.
-    - **Guardian (Sarah):** home, medications, approvals, care circle, schedule, activity, weekly digest, settings.
+    - **Elder:** three-button home, reminders, SOS with hold and countdown, call my person, decisions, text size, consent.
+    - **Caregiver:** shift check-in, today's doses and tasks, hand-off, schedule.
+    - **Guardian:** home, medications, approvals, care circle, schedule, activity, weekly digest, settings.
 - The buildable MVP stories from the Notion backlog plus four approved features added during the build:
     - **CC-80** Persona switcher demo mode
     - **CC-81** Privacy Center
