@@ -30,12 +30,16 @@ import * as breaks from "./breaks";
 import * as training from "./training";
 import * as planB from "./planB";
 import * as decisions from "./decisions";
+import * as noticed from "./changeNotes";
+import type { ChangeInput } from "./changeNotes";
 import type { PatternInput, ShiftChange } from "./rota";
 import type { ShiftType } from "./types";
 
 export const STATE_KEY = "circle-care-demo";
 
 type Updater = (draft: State) => void;
+/** What the hand-off form sends; the store adds the id, visit, author and time. */
+type HandoffInput = Omit<Handoff, "id" | "visitId" | "by" | "at">;
 
 /** Adds an alert unless one with the same key already exists. */
 export function pushAlert(s: State, input: Omit<Alert, "id" | "at" | "read">, at?: string) {
@@ -148,6 +152,8 @@ export function applySettings(s: State, who: string, patch: Partial<Settings>) {
   if (patch.adminTo !== undefined) { audit(s, who, "denied", "change who sees Maggie's insurance and admin details"); return; }
   // CC-297: who sees family decisions is hers to choose, through setDecisionsTo.
   if (patch.decisionsTo !== undefined) { audit(s, who, "denied", "change who sees family decisions"); return; }
+  // CC-258: who sees change notes is hers to choose, through setChangeNotesTo (which tells Sarah).
+  if (patch.changeNotesTo !== undefined) { audit(s, who, "denied", "change who sees change notes"); return; }
   const elderOnly = Object.keys(patch).every((k) => ELDER_SETTINGS.includes(k as keyof Settings));
   if (!(elderOnly && who === ELDER) && !allowed(s, who, "write", "settings")) return;
   const wasPaused = s.settings.sharingPaused;
@@ -192,6 +198,9 @@ export function evaluate(s: State) {
 
   // CC-298: after 3 days without Maggie's view, the others she added see a family decision.
   decisions.runDecisions(s);
+
+  // CC-261: settled change notes are removed 90 days after they were settled.
+  noticed.runChangeNotes(s);
 
   // CC-252: scheduled family chat messages go out when they're due.
   circle.runScheduled(s);
@@ -695,13 +704,16 @@ function useStoreState(initial: State) {
         v.manualReason = manualReason;
         audit(s, by, "viewed", "today's care plan");
       }),
-      submitHandoff: (h: Omit<Handoff, "id" | "visitId" | "by" | "at">) => update((s) => {
+      // CC-257: what Ana noticed is saved first, while she's still on shift, as its own record.
+    submitHandoff: (h: HandoffInput, change?: ChangeInput) => update((s) => {
         if (!guard(s, "write", "handoffs")) return;
-        const by = actor(s);
-        const v = todayVisit(s, by);
+        const by = actor(s), v = todayVisit(s, by);
         if (!v) return;
+        const note = change ? noticed.noteAtHandoff(s, by, change) : null;
         v.checkOut = clock(s).toISOString();
-        s.handoffs.push({ ...h, id: uid("ho"), visitId: v.id, by, at: clock(s).toISOString() });
+        const id = uid("ho");
+        s.handoffs.push({ ...h, id, visitId: v.id, by, at: clock(s).toISOString() });
+        if (note) noticed.linkHandoff(s, note.id, id);
         audit(s, by, "created", "a shift hand-off");
       }),
       acknowledgeHandoff: (id: string) => update((s) => {
@@ -867,6 +879,12 @@ function useStoreState(initial: State) {
       pickDecision: (id: string, optionId: string) => update((s) => { decisions.pickOption(s, actor(s), id, optionId); }),
       decideFamily: (id: string, input: decisions.DecideInput) => update((s) => { decisions.decide(s, actor(s), id, input); }),
       reopenDecision: (id: string) => update((s) => { decisions.reopenDecision(s, actor(s), id); }),
+      // Sprint 29: Noticed a Change (CC-257 to CC-263)
+      setChangeNotesTo: (ids: string[]) => update((s) => { noticed.setChangeNotesTo(s, actor(s), ids); }),
+      noteChangeAfterVisit: (helpId: string, input: noticed.ChangeInput) => update((s) => { noticed.noteAfterVisit(s, actor(s), helpId, input); }),
+      askChangeAtVisit: (area: noticed.ChangeArea, days: noticed.ChangeRange) => update((s) => { noticed.askChangeAtVisit(s, actor(s), area, days); }),
+      settleChange: (id: string, why: string) => update((s) => { noticed.settleChange(s, actor(s), id, why); }),
+      loadNoticedChange: () => update((s) => { noticed.loadNoticedChangeDemo(s); }),
       setQuiet: (kind: "resting" | "away", until?: string) => update((s) => { quiet.setQuiet(s, actor(s), kind, until); }),
       endQuiet: () => update((s) => { quiet.endQuiet(s, actor(s)); }),
       addAid: (input: aids.AidInput) => update((s) => { aids.addAid(s, actor(s), input); }),

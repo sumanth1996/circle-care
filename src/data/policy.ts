@@ -11,7 +11,7 @@ export type Resource =
   | "handoffs" | "vitals" | "appointments" | "circle" | "schedule" | "history" | "digest" | "audit" | "settings" | "emergencyCard" | "sos" | "data"
   | "supply" | "wellbeing" | "chat" | "help" | "plan" | "questions" | "visitNotes"
   | "calls" | "calls.admin" | "calls.ref" | "aboutMe" | "away"
-  | "quietDays" | "memoryAids" | "scams" | "tips" | "decisions";
+  | "quietDays" | "memoryAids" | "scams" | "tips" | "decisions" | "changes";
 export type Action = "read" | "write" | "propose" | "approve" | "invite" | "revoke" | "export" | "delete" | "review" | "respond";
 
 /** A rule is a role, or "pro@shift": a professional caregiver currently checked in. */
@@ -74,6 +74,10 @@ export const MATRIX: Record<Resource, Partial<Record<Action, Rule[]>>> = {
   // Sprint 34 — Family decisions (CC-297 – CC-299). Sarah posts and decides; Maggie and the people she adds give
   // their view. Family and caregivers see decisions only once Maggie adds them (see can()).
   decisions:       { read: ["elder", "guardian", "family", "pro@shift"], write: ["guardian"], respond: ["elder", "guardian", "family", "pro@shift"] },
+  // Sprint 29 — Noticed a Change (CC-257 – CC-263). Caregivers note a change at hand-off and family after their own
+  // visit (changeNotes.ts); Maggie reads every note about her. Everyone else, Sarah included, reads and writes only
+  // while Maggie has them on her list (see can()). Respond means mark settled (only Sarah or the writer).
+  changes:         { read: ["elder", "guardian", "family", "pro@shift"], write: ["family", "pro@shift"], respond: ["guardian", "family", "pro@shift"] },
 };
 
 /** Even when sharing is paused, these stay available to family and caregivers. */
@@ -84,6 +88,17 @@ export function roleOf(s: State, actorId: string): Rule | null {
   const m = s.members.find((x) => x.id === actorId);
   if (!m || m.status !== "active") return null;
   return m.role;
+}
+
+/**
+ * CC-258: who Maggie lets see change notes about her. Until she chooses, Sarah and the paid caregivers (only while
+ * they're on shift, by the matrix). Only active members count.
+ */
+export function changeNotesPeople(s: State): string[] {
+  const active = s.members.filter((m) => m.status === "active" && m.role !== "elder");
+  const list = s.settings.changeNotesTo ?? active.filter((m) => m.role === "guardian" || m.role === "pro").map((m) => m.id);
+  const ok = new Set(active.map((m) => m.id));
+  return list.filter((id) => ok.has(id));
 }
 
 export function onShift(s: State, actorId: string) {
@@ -109,6 +124,10 @@ export function can(s: State, actorId: string, action: Action, resource: Resourc
   if (resource === "calls.admin" && (role === "family" || role === "pro") && !(s.settings.adminTo ?? []).includes(actorId)) return false;
   // CC-297: family decisions reach family and caregivers only when Maggie adds them.
   if (resource === "decisions" && (role === "family" || role === "pro") && !(s.settings.decisionsTo ?? []).includes(actorId)) return false;
+  // CC-258: change notes reach Sarah, family and caregivers only while Maggie has them on her list, and pausing all
+  // sharing pauses them for Sarah too (the CC-143 rule).
+  if (resource === "changes" && role !== "elder" && !changeNotesPeople(s).includes(actorId)) return false;
+  if (resource === "changes" && role === "guardian" && s.settings.sharingPaused) return false;
   return true;
 }
 

@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useEffect } from "react";
-import { Phone, Volume2, Shield, Type, Bell, IdCard, Sun, CheckCircle2, MessageCircleHeart, HandHeart, ListChecks, Heart, PhoneCall, Scale } from "lucide-react";
+import { Phone, Volume2, Shield, Type, Bell, IdCard, Sun, CheckCircle2, MessageCircleHeart, HandHeart, ListChecks, Heart, PhoneCall, Scale, Eye } from "lucide-react";
 import { useStore } from "../../data/store";
 import { DailyCheckins } from "../../components/everyday";
 import { ElderChatTile } from "../../components/chat";
@@ -20,6 +20,7 @@ import { ElderMemoryAids, ElderQuietDays, ElderScamTile, ElderScamUpdates, Elder
 import { ElderUndoBanner } from "../../components/saferDoses";
 import { ComingTodayTile } from "../../components/rota";
 import { ElderPrn } from "../../components/asNeeded";
+import { changeNotesFor } from "../../data/changeNotes";
 import "./elder.css";
 
 /** CC-68: elder home with three big actions — What's next, SOS, Call my person.
@@ -154,6 +155,7 @@ export default function ElderHome() {
         {decisionsFor(state, ELDER).length > 0 && <Link to="/app/elder/family-decisions"><Scale size={20} /> Family decisions</Link>}
         <Link to="/app/elder/questions"><ListChecks size={20} /> Questions for the doctor</Link>
         <Link to="/app/elder/about-me"><Heart size={20} /> What matters to me</Link>
+        {changeNotesFor(state, ELDER).length > 0 && <Link to="/app/elder/change-notes"><Eye size={20} /> Notes about me</Link>}
         <Link to="/app/elder/calls"><PhoneCall size={20} /> Calls about my care</Link>
         <Link to="/app/elder/privacy"><Shield size={20} /> My privacy</Link>
         <Link to="/app/elder/card"><IdCard size={20} /> Emergency card</Link>

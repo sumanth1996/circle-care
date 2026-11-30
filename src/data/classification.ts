@@ -331,6 +331,15 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
   DecisionPick: { resource: "decisions", fields: { by: P, optionId: P, at: P } },
   DecisionFollowUp: { resource: "decisions", fields: { taskId: P, owner: P, date: P, text: P, by: P, at: P } },
   DecisionChange: { resource: "decisions", fields: { at: P, by: P, change: P } },
+  // CC-257 – CC-263: a change someone noticed in Maggie (eating, sleep, mood, memory) is health information, and so is
+  // a "Nothing new" check, with who noticed it and when. Its own resource, so Maggie's list decides who reads it.
+  ChangeNote: {
+    resource: "changes",
+    fields: {
+      id: O, by: P, at: P, date: P, areas: P, note: P, nothingNew: P, visitId: O, handoffId: O, helpId: O,
+      settledAt: P, settledBy: P, settledWhy: P, demo: O,
+    },
+  },
   // CC-129: Maggie's resting or away days. Personal, not health: no reason is asked or kept, but it says when she
   // may not be home.
   QuietDay: {
@@ -388,7 +397,7 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       "vitals.thresholds.spo2Low": P, "vitals.thresholds.spo2Drop": P,
       "vitals.shareWithGuardian": O, refillAlertDays: O,
       "dailyLog.shareWithGuardian": O, "dailyLog.waterGoal": O, "dailyLog.sharedSince": O,
-      recapNotify: O, elderChatOnHome: O, elderShowsRead: O, elderChatReading: O, helpFrom: O, adminTo: O, decisionsTo: O,
+      recapNotify: O, elderChatOnHome: O, elderShowsRead: O, elderChatReading: O, helpFrom: O, adminTo: O, decisionsTo: O, changeNotesTo: O,
       "emergencyCard.allergies": P, "emergencyCard.conditions": P, "emergencyCard.directives": P,
       "emergencyCard.bloodType": P, "emergencyCard.approvedByElder": O, "emergencyCard.approvedAt": P,
     },

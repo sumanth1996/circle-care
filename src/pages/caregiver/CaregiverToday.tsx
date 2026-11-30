@@ -13,6 +13,7 @@ import { MyNextSteps } from "../../components/visitNotes";
 import { ShiftAboutMe } from "../../components/aboutMe";
 import { DoseMarked, DuplicateNote } from "../../components/saferDoses";
 import { MedHistoryLinks, PrnList } from "../../components/asNeeded";
+import { HandoffChange, MyChangeNotes } from "../../components/changes";
 
 const stateBadge: Record<DoseSlot["state"], [string, string]> = {
   taken: ["green", "Given"], skipped: ["yellow", "Skipped"], refused: ["yellow", "Declined"],
@@ -104,6 +105,8 @@ export default function CaregiverToday() {
       {onShift && needsAck && (
         <section className="panel stack" style={{ "--gap": "10px", boxShadow: "0 0 0 2px var(--care), var(--shadow-soft)" } as React.CSSProperties}>
           <div className="row"><ClipboardCheck color="var(--care)" /><b className="grow">Last hand-off from {nameOf(state, prevHandoff.by)}</b><span className="tiny">{fmtDay(prevHandoff.at)}</span></div>
+          {/* CC-257: the change noticed at that hand-off, at the top. */}
+          <HandoffChange handoffId={prevHandoff.id} visitId={prevHandoff.visitId} />
           <p><b>Mood:</b> {prevHandoff.mood} · <b>Meals:</b> {prevHandoff.meals}</p>
           {prevHandoff.concerns && prevHandoff.concerns !== "None" && <p style={{ color: "#9a6700" }}><AlertTriangle size={16} style={{ verticalAlign: "-3px" }} /> {prevHandoff.concerns}</p>}
           <p className="muted">{prevHandoff.notes}</p>
@@ -115,6 +118,9 @@ export default function CaregiverToday() {
 
       {/* CC-219: what Maggie shares with Ana, only while she's on shift. */}
       {onShift && <ShiftAboutMe />}
+
+      {/* CC-261: Ana's own change notes, with Settled, during her shift. */}
+      {onShift && <MyChangeNotes />}
 
       {!onShift ? (
         <div className="panel center stack" style={{ "--gap": "8px", padding: 36 } as React.CSSProperties}>

@@ -4,6 +4,9 @@ import { Sparkles, ArrowLeft } from "lucide-react";
 import { useStore } from "../../data/store";
 import { dosesFor, tasksFor, todayVisit, checkinToday, clock } from "../../data/selectors";
 import { Segmented, useToast } from "../../components/ui";
+import { ChangeStep, emptyDraft, toInput, useChangeHint, type ChangeDraft } from "../../components/changes";
+import { changeProblem } from "../../data/changeNotes";
+import { can } from "../../data/policy";
 import { fmtTime } from "../../lib/time";
 import "./caregiver.css";
 
@@ -47,6 +50,11 @@ export default function CaregiverHandoff() {
   const [notes, setNotes] = useState("");
   const [skip, setSkip] = useState(false);
   const [skipReason, setSkipReason] = useState("");
+  // CC-257: "Did you notice a change?" Only for a caregiver Maggie lets see change notes, during the shift.
+  const [change, setChange] = useState<ChangeDraft>(emptyDraft());
+  const [changeError, setChangeError] = useState("");
+  const { check, sheet } = useChangeHint();
+  const noting = can(state, me, "write", "changes");
 
   if (!visit?.checkIn || visit.checkOut) {
     return <div className="page narrow stack"><p className="muted">You're not on shift right now.</p><button className="btn" style={{ alignSelf: "flex-start" }} onClick={() => nav("/app/caregiver")}>Back to today</button></div>;
@@ -71,11 +79,25 @@ export default function CaregiverHandoff() {
         <div className="field"><label htmlFor="ho-n">Notes for the next caregiver</label><textarea id="ho-n" className="input" value={notes} onChange={(e) => setNotes(e.target.value)} /></div>
       </div>
 
+      {noting && (
+        <section className="panel stack" style={{ "--gap": "10px" } as React.CSSProperties} aria-labelledby="ho-change-h">
+          <h2 id="ho-change-h" className="t-sm" style={{ margin: 0 }}>Did you notice a change?</h2>
+          <ChangeStep id="ho-change" value={change} onChange={(d) => { setChange(d); setChangeError(""); }} />
+          {changeError && <p className="small help-warn" role="alert">{changeError}</p>}
+        </section>
+      )}
+
       <button className="btn lg block" onClick={() => {
-        actions.submitHandoff({ mood, meals: meals || "Not noted", concerns: concerns || "None", notes, summary });
-        toast("Hand-off sent — you're checked out");
-        nav("/app/caregiver");
+        const input = noting ? toInput(change) : undefined;
+        const problem = input ? changeProblem(input) : null;
+        if (problem) { setChangeError(problem); return; }
+        check(noting ? change : emptyDraft(), () => {
+          actions.submitHandoff({ mood, meals: meals || "Not noted", concerns: concerns || "None", notes, summary }, input);
+          toast("Hand-off sent — you're checked out");
+          nav("/app/caregiver");
+        });
       }}>Send hand-off and check out</button>
+      {sheet}
 
       {!skip ? <button className="link" style={{ alignSelf: "center" }} onClick={() => setSkip(true)}>Skip the hand-off</button> : (
         <div className="panel flat stack" style={{ "--gap": "10px" } as React.CSSProperties}>

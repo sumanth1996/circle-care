@@ -29,6 +29,7 @@ const LINKS = {
   "State.breaks": "WeeklyBreak", "State.breakWeeks": "BreakWeek",
   "State.planB": "PlanB", "State.planBRuns": "PlanBRun", "State.decisions": "FamilyDecision",
   "FamilyDecision.options": "DecisionOption", "FamilyDecision.picks": "DecisionPick", "FamilyDecision.followUps": "DecisionFollowUp", "FamilyDecision.history": "DecisionChange",
+  "State.changeNotes": "ChangeNote",
   "CareTask.trainingFlags": "TrainingFlag", "CareTask.shownHow": "ShownHow", "CareTask.howTo": "HowTo",
   "State.settings": "Settings",
 };
