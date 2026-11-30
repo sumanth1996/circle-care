@@ -104,6 +104,8 @@ Status badges: `cc-badge--built` (Built in prototype), `cc-badge--partial` (Part
 
 - Add `class="cc-phone"` to the `<figure>` for phone-sized captures; wrap two figures in `<div class="cc-pair" markdown>` to show them side by side.
 - Use fictional demo data, reset the demo first, and mention anything unusual in the caption.
+- Name people by role (Elder, Guardian, Caregiver, Family member), never by a personal name; `src/__tests__/role-names.test.ts` fails if an old demo name comes back (CC-312).
+- To retake them all after a UI change, run the **Wiki screenshots** workflow in GitHub Actions (`.github/workflows/docs-screens.yml`). It runs `tests/e2e/wiki_shots.py` against the production preview with the demo clock pinned, and `SHOTS=1 tests/e2e/accounts.py` against the test server for the `account-*` pictures. Check each picture and its alt text before committing (CC-310).
 
 ## Naming conventions
 

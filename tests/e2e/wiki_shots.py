@@ -7,8 +7,8 @@ Runs against the static preview, like the other browser scripts:
 
 Saves one PNG per wiki screenshot to tests/e2e/out/wiki/, named like the .webp it replaces in
 docs/wiki/assets/screens/. The account-* screenshots come from accounts.py (SHOTS=1), which needs the
-real server. The demo clock is pinned to Wednesday, October 21, 2026, 4:30 PM, so the shift, doses and
-counts look the same whenever this runs. A screen that fails is listed at the end and the rest still run.
+real server. The demo clock is pinned to Monday, October 19, 2026, 4:30 PM (the day the first wiki pictures
+showed), so the shift, doses and counts look the same whenever this runs. A screen that fails is listed at the end and the rest still run.
 """
 import datetime
 import os
@@ -17,16 +17,18 @@ from playwright.sync_api import sync_playwright
 B = os.environ.get("E2E_BASE", "http://127.0.0.1:4173") + "/#"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "wiki")
 os.makedirs(OUT, exist_ok=True)
-T0 = datetime.datetime(2026, 10, 21, 16, 30, tzinfo=datetime.timezone(datetime.timedelta(hours=-4)))
+EDT = datetime.timezone(datetime.timedelta(hours=-4))
+T0 = datetime.datetime(2026, 10, 19, 16, 30, tzinfo=EDT)
+BEFORE_SHIFT = datetime.datetime(2026, 10, 19, 7, 45, tzinfo=EDT)  # Caregiver's shift starts at 8:00 AM
 DESKTOP = {"viewport": {"width": 1440, "height": 900}, "device_scale_factor": 1}
 PHONE = {"viewport": {"width": 430, "height": 932}, "device_scale_factor": 2}
 done, failed = [], []
 
 
-def page(b, kind):
+def page(b, kind, at=T0):
     ctx = b.new_context(**kind, timezone_id="America/New_York")
     pg = ctx.new_page()
-    pg.clock.set_system_time(T0)
+    pg.clock.set_system_time(at)
     return pg
 
 
@@ -140,11 +142,16 @@ with sync_playwright() as p:
     pg.context.close()
 
     # ---------- Caregiver, on a desktop ----------
+    # Before the 8:00 AM shift: Today shows Check in and keeps the care plan locked.
+    pg = page(b, DESKTOP, at=BEFORE_SHIFT)
+    sign_in(pg, "caregiver")
+    shot(pg, "caregiver-today-checkin", prep=lambda: home(pg, "caregiver"))
+    pg.context.close()
+
+    # At 4:30 PM the seed has Caregiver on shift since 8:02 AM.
     pg = page(b, DESKTOP)
     sign_in(pg, "caregiver")
-    # The seed has Caregiver on shift since 8:02 AM: the top of Today, then the whole page.
-    shot(pg, "caregiver-today-checkin", prep=lambda: home(pg, "caregiver"))
-    shot(pg, "caregiver-today", True)
+    shot(pg, "caregiver-today", True, prep=lambda: home(pg, "caregiver"))
     shot(pg, "caregiver-schedule", prep=lambda: go(pg, "/app/caregiver/schedule"))
 
     def end_shift():

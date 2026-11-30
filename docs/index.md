@@ -135,7 +135,7 @@ Unfamiliar terms (care circle, POA, PHI, escalation chain, hand-off…) are defi
 | Demo MFA code | `482913` |
 
 !!! note "About these screenshots"
-    Screenshots in this wiki were captured from the prototype on Monday, October 19, 2026, with the demo clock at the time of capture, so times and counts differ from what you will see live. The live app loads stock photography from Unsplash; in some screenshots those photos did not load and appear as soft, empty placeholders or plain coloured circles instead of faces. Everything else on screen is the real UI.
+    Screenshots in this wiki were retaken from the prototype on Monday, November 30, 2026, with the demo clock set to Monday, October 19, 2026, 4:30 PM, so times and counts differ from what you will see live. Everyone on screen is a fictional demo profile named by role: Elder, Legal guardian (Guardian), Caregiver, Family member and Respite caregiver. The live app loads stock photography from Unsplash; where a photo doesn't load, the person appears as a coloured circle with initials instead of a face. Everything else on screen is the real UI.
 
 ## Document control
 
