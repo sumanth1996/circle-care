@@ -6,9 +6,6 @@ name: Wiki screenshots
 
 on:
   workflow_dispatch:
-  push:
-    branches: [sprint-36]  # TEMP: lets the branch run it before it reaches main; removed before merge
-    paths: ["tests/e2e/wiki_shots.py", ".github/workflows/docs-screens.yml", "src/**"]
 
 permissions:
   contents: read
