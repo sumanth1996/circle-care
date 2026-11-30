@@ -8,6 +8,7 @@ import { Clock, Copy, KeyRound, LogOut, MailCheck, ShieldCheck, Smartphone } fro
 import { useToast } from "../../components/ui";
 import { useAccount } from "../../data/account";
 import { ApiError, auth, type Me, type MfaSetup, type RecoveryWait } from "../../lib/api";
+import { signInPath } from "../../lib/signOutNotice";
 import { passwordRules } from "../../lib/validation";
 import { apiErrors, describedBy, Field, focusFirstError, FormError, PasswordChecklist, type Errors } from "./parts";
 
@@ -409,7 +410,7 @@ function ChangePassword({ me }: { me: Me }) {
 
 function SignOutEverywhere() {
   const nav = useNavigate();
-  const { setMe } = useAccount();
+  const { endSession } = useAccount();
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string>();
@@ -418,8 +419,9 @@ function SignOutEverywhere() {
     setBusy(true); setMessage(undefined);
     try {
       await auth.signOutEverywhere();
-      setMe(null);
-      nav("/app/login?everywhere=1");
+      // CC-313: record the reason with the sign-out, so My account's own redirect to sign-in keeps it too.
+      endSession("everywhere");
+      nav(signInPath("everywhere"));
     } catch (e) { setMessage(apiErrors(e).message); setBusy(false); }
   };
 

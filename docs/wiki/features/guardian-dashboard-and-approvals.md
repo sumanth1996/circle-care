@@ -75,7 +75,7 @@
 ### Weekly digest (CC-83)
 
 10. **Elder's week** shows the past 7 days: a ring with the percentage of doses taken (green at 90% or above, orange below), *doses taken*, *caregiver visits completed*, *check-in streak* and the North Star.
-11. **Doses taken each day** charts daily adherence; days below 90% are highlighted.
+11. **Doses taken each day** charts daily adherence as one bar per day, its height in proportion to the doses taken; days below 90% are orange.
 12. **Worth knowing** lists every dose not taken (with the reason) and any SOS that week.
 13. **The email Guardian receives** previews the PHI-free email: *"Elder's weekly update is ready. This week: 85% of scheduled items completed, 6 visits, and a 4-day check-in streak. Open Circle Care to see the details."* — *"To protect Elder's privacy, this email never includes medicine names, conditions or notes."*
 

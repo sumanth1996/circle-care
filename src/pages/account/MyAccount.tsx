@@ -8,17 +8,18 @@ import { useToast } from "../../components/ui";
 import { ROLE_INFO, useAccount } from "../../data/account";
 import { useStore } from "../../data/store";
 import { api, type ActivityEvent, type Me, type PaymentMethods } from "../../lib/api";
+import { signInPath } from "../../lib/signOutNotice";
 import { formatPhone, normEmail, normName, normPhone } from "../../lib/validation";
 import { accountTypeLabel, apiErrors, BankForm, CardForm, describedBy, Field, focusFirstError, FormError, MaskedSsn, MeAvatar, PhotoField, SsnForm, TestDataBanner, type Errors } from "./parts";
 import { SignInSecurity } from "./security";
 import "./account.css";
 
 export default function MyAccount() {
-  const { me, needsSetup, ready, available } = useAccount();
+  const { me, needsSetup, ready, available, signedOutReason } = useAccount();
   if (!ready) return <main className="acct-shell"><p className="muted" role="status">Loading your account…</p></main>;
   if (!available) return <Navigate to="/app" replace />;
   if (!me && needsSetup) return <Navigate to="/app/two-step" replace />;
-  if (!me) return <Navigate to="/app/login" replace />;
+  if (!me) return <Navigate to={signInPath(signedOutReason)} replace />;
   return <AccountPage me={me} />;
 }
 

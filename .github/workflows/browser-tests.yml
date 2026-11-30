@@ -49,7 +49,7 @@ jobs:
 
       - name: Install Playwright and Chromium
         run: |
-          python -m pip install playwright==1.49.1
+          python -m pip install playwright==1.49.1 pillow==11.0.0
           python -m playwright install --with-deps chromium
 
       - name: Serve the production build
@@ -134,13 +134,24 @@ jobs:
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
         run: python tests/e2e/sprint35.py
 
+      # CC-313: accounts.py needs the real server (API and an in-memory database), not the static preview.
+      # It wasn't run here before, which is how the sign out everywhere message went missing unnoticed.
+      - name: Accounts, two-step sign-in and sign out everywhere (accounts.py)
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: |
+          APP_ENV=test PORT=4180 npx tsx server/index.ts > server.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:4180/ > /dev/null && break; sleep 1; done
+          E2E_BASE=http://127.0.0.1:4180 python tests/e2e/accounts.py
+
       - name: Accessibility audit (a11y.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
         run: python tests/e2e/a11y.py
 
-      - name: Preview server log
+      - name: Server logs
         if: failure()
-        run: cat preview.log || true
+        run: |
+          cat preview.log || true
+          cat server.log || true
 
       - name: Keep screenshots
         if: always()

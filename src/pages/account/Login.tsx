@@ -9,14 +9,10 @@ import { Logo } from "../../components/Logo";
 import { useToast } from "../../components/ui";
 import { useAccount } from "../../data/account";
 import { auth, type RecoveryWait } from "../../lib/api";
+import { signOutMessage } from "../../lib/signOutNotice";
 import { apiErrors, Field, FormError, type Errors } from "./parts";
 import { CodeStep } from "./security";
 import "./account.css";
-
-const START_MESSAGE: Record<string, string> = {
-  expired: "For your security we signed you out. Please sign in again.",
-  everywhere: "You've been signed out on every device.",
-};
 
 export default function Login() {
   const nav = useNavigate();
@@ -25,7 +21,7 @@ export default function Login() {
   const { me, needsSetup, ready, refresh } = useAccount();
   const [f, setF] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState<Errors>({});
-  const [message, setMessage] = useState<string | undefined>(params.get("expired") ? START_MESSAGE.expired : params.get("everywhere") ? START_MESSAGE.everywhere : undefined);
+  const [message, setMessage] = useState<string | undefined>(() => signOutMessage(params));
   const [busy, setBusy] = useState(false);
   const [challenge, setChallenge] = useState<string | null>(null);
   const [recovery, setRecovery] = useState<RecoveryWait>();

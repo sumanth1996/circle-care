@@ -23,12 +23,16 @@
   .week-day h3 { width: 48px; text-align: left; }
 }
 
-.bars { display: flex; align-items: flex-end; gap: 12px; height: 180px; padding-top: 10px; }
-.bar { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
-.bar-fill { width: 100%; max-width: 44px; border-radius: 10px 10px 6px 6px; background: linear-gradient(180deg, #34c759, #7ee29a); }
-.bar-fill.low { background: linear-gradient(180deg, #ff9f0a, #ffc46b); }
-.bar-label { font-size: 12px; color: var(--muted); font-weight: 600; }
-.bar-val { font-size: 12px; font-weight: 700; }
+/* Weekly digest: doses taken each day (CC-83). CC-314: dose-* names, because the pilot dashboard's
+   .bars and .bar-fill (internal.css) share one stylesheet bundle and were overriding this chart.
+   A full bar is 70% of the column, so with its value and day label it fits without being squeezed,
+   and a 100% day stays taller than a 97% one. */
+.dose-bars { display: flex; align-items: flex-end; gap: 12px; height: 180px; padding-top: 10px; }
+.dose-bar { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+.dose-bar-fill { display: block; flex-shrink: 0; width: 100%; max-width: 44px; border-radius: 10px 10px 6px 6px; background: linear-gradient(180deg, #34c759, #7ee29a); }
+.dose-bar-fill.low { background: linear-gradient(180deg, #ff9f0a, #ffc46b); }
+.dose-bar-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+.dose-bar-val { font-size: 12px; font-weight: 700; }
 .email { border-radius: var(--r-md); border: 1px solid var(--line); background: #fff; overflow: hidden; }
 .email-head { padding: 14px 18px; background: var(--mist); font-size: 14px; }
 .email-body { padding: 20px; display: flex; flex-direction: column; gap: 10px; }

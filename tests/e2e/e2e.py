@@ -216,6 +216,38 @@ with sync_playwright() as p:
         expect(pg.get_by_text("doses taken").first).to_be_visible()
     step("Weekly digest renders", digest)
 
+    # CC-314: the chart drew its day labels stacked with no bars, because the pilot dashboard's .bars and
+    # .bar-fill styles shared the same names. Check what's on screen, not just that the page opened.
+    def digest_chart():
+        pg.goto(B + "/app/guardian/digest")
+        chart = pg.locator(".dose-bars")
+        expect(chart).to_be_visible()
+        cols = chart.locator(".dose-bar")
+        expect(cols).to_have_count(7)
+        box = chart.bounding_box()
+        assert box["height"] >= 150, f"chart is {box['height']}px tall"
+        days = []
+        for i in range(7):
+            col = cols.nth(i)
+            fill, label = col.locator(".dose-bar-fill"), col.locator(".dose-bar-label")
+            pct = int(col.locator(".dose-bar-val").inner_text().rstrip("%"))
+            f, l = fill.bounding_box(), label.bounding_box()
+            assert f and f["height"] >= 6 and f["width"] >= 10, f"day {i + 1}: no bar drawn ({f})"
+            assert box["y"] - 1 <= f["y"] and f["y"] + f["height"] <= box["y"] + box["height"] + 1, f"day {i + 1}: bar outside the chart"
+            low = "low" in (fill.get_attribute("class") or "").split()
+            assert low == (pct < 90), f"day {i + 1}: {pct}% but low={low}"
+            days.append((pct, f["height"], l["x"], l["y"]))
+        ys = [d[3] for d in days]
+        assert max(ys) - min(ys) <= 2, f"day labels aren't on one line: {ys}"
+        xs = [d[2] for d in days]
+        assert xs == sorted(xs) and len(set(round(x) for x in xs)) == 7, f"days aren't side by side: {xs}"
+        for a in days:
+            for c in days:
+                if a[0] > c[0]: assert a[1] > c[1], f"{a[0]}% bar ({a[1]}px) isn't taller than {c[0]}% bar ({c[1]}px)"
+        no_sideways = pg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+        assert no_sideways <= 1, f"page scrolls sideways by {no_sideways}px"
+    step("CC-314 weekly digest draws a bar for each day", digest_chart)
+
     # ---------- New stories ----------
     PNG = bytes.fromhex("89504e470d0a1a0a0000000d4948445200000001000000010806000000" "1f15c4890000000d49444154789c6360f8cfc0f01f0005000201" "e221bc330000000049454e44ae426082")
     def doc_upload():
@@ -321,6 +353,30 @@ with sync_playwright() as p:
         pg.get_by_role("button", name="Sample cohort").click()
         expect(pg.get_by_text("Net Promoter Score")).to_be_visible()
     step("CC-76 NPS survey scrubs health words; CC-77 dashboard hides small groups", nps)
+
+    # CC-314: the digest's styles used to stretch these rows to 180px and cap each bar at 44px wide.
+    def pilot_bars():
+        pg.goto(B + "/app/pilot")
+        pg.get_by_role("button", name="Sample cohort").click()
+        weekly = pg.locator("section", has=pg.get_by_role("heading", name="Weekly active circles"))
+        rows = weekly.locator(".bar-row")
+        expect(rows).to_have_count(6)
+        widths = []
+        for i in range(6):
+            row, track, fill = rows.nth(i), rows.nth(i).locator(".bar-track"), rows.nth(i).locator(".bar-fill")
+            r, t, f = row.bounding_box(), track.bounding_box(), fill.bounding_box()
+            assert r["height"] < 40, f"week {i + 1} row is {r['height']}px tall"
+            assert t["y"] >= r["y"] - 1 and t["y"] + t["height"] <= r["y"] + r["height"] + 1, f"week {i + 1}: bar isn't on its row"
+            widths.append((f["width"], t["width"]))
+        assert all(a[0] < c[0] for a, c in zip(widths, widths[1:])), f"weekly bars don't grow week on week: {widths}"
+        last = widths[-1][0] / widths[-1][1]
+        assert 0.88 <= last <= 0.92, f"week 6 (90%) fills {last:.0%} of its track"
+        nps_rows = pg.locator("section", has=pg.get_by_role("heading", name="NPS by person")).locator(".bar-row")
+        assert nps_rows.count() >= 1
+        for i in range(nps_rows.count()):
+            h = nps_rows.nth(i).bounding_box()["height"]
+            assert h < 40, f"NPS row {i + 1} is {h}px tall"
+    step("CC-314 pilot dashboard bars stay one line each, in proportion", pilot_bars)
 
     # ---------- Health & Calendar (CC-84 – CC-98) ----------
     def health():
