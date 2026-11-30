@@ -622,6 +622,8 @@ export interface Settings {
   adminTo: string[];
   /** CC-297: family members and caregivers Maggie adds to family decisions. Maggie and Sarah always see them. */
   decisionsTo?: string[];
+  /** CC-258: who sees change notes about Maggie. Unset means Sarah and paid caregivers (on shift). Only Maggie changes it. */
+  changeNotesTo?: string[];
   emergencyCard: {
     allergies: string;
     conditions: string;
@@ -650,7 +652,7 @@ export interface State {
   /** CC-247: questions for the next visit, waiting because no visit is booked yet. They join the next one booked. */
   waitingQuestions: VisitQuestion[];
   /** CC-248: a demo scenario the presenter loaded, shown with a "Dummy profile (demo)" banner. */
-  demoScenario?: "safer-doses" | "circle-messages" | "shift-patterns";
+  demoScenario?: "safer-doses" | "circle-messages" | "shift-patterns" | "noticed-change";
   tasks: CareTask[];
   taskLogs: TaskLog[];
   shifts: Shift[];
@@ -698,6 +700,8 @@ export interface State {
   planBRuns?: PlanBRun[];
   /** CC-297 – CC-299: family decisions, newest last. */
   decisions?: FamilyDecision[];
+  /** CC-257 – CC-263: changes the circle noticed in Maggie, and hand-offs with nothing new, newest last. */
+  changeNotes?: ChangeNote[];
   /** CC-129: Maggie's resting and away days, newest last. */
   quietDays: QuietDay[];
   /** CC-138, CC-139: notes from family shown on Maggie's home. */
@@ -1034,4 +1038,37 @@ export interface FamilyDecision {
   /** CC-299 criterion 3: Maggie reopened it. */
   reopenedAt?: string;
   history: DecisionChange[];
+}
+
+/* ---------------- Sprint 29: Noticed a Change (CC-257 – CC-263) ---------------- */
+
+/** CC-257: what someone noticed. Everyday words only, never a diagnosis. */
+export type ChangeArea = "eating" | "sleeping" | "moving" | "mood" | "memory" | "other";
+
+/**
+ * CC-257: a change someone noticed in Maggie at a hand-off or after a family visit, or a "Nothing new" record.
+ * Its own record, not a hand-off field, so Maggie's list decides who reads it (CC-258).
+ */
+export interface ChangeNote {
+  id: string;
+  by: string;
+  at: string;
+  /** The day it was noticed, YYYY-MM-DD. */
+  date: string;
+  /** Empty when nothing new was noticed. */
+  areas: ChangeArea[];
+  /** A short note, up to 200 characters. */
+  note?: string;
+  nothingNew?: boolean;
+  /** The caregiver visit it was noted on, and its hand-off. */
+  visitId?: string;
+  handoffId?: string;
+  /** A family visit: the Help board request the writer claimed or finished. */
+  helpId?: string;
+  /** CC-261: Sarah or the writer marked it settled. Removed 90 days later. */
+  settledAt?: string;
+  settledBy?: string;
+  settledWhy?: string;
+  /** CC-263: part of the demo scenario. */
+  demo?: boolean;
 }

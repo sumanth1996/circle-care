@@ -1,0 +1,18 @@
+/* Sprint 29: Noticed a Change (CC-257 – CC-263). Calm, neutral surfaces only: no red, no arrows, no trend colours. */
+.change-areas { display: flex; flex-direction: column; gap: 8px; }
+.change-area {
+  min-height: 44px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(60, 60, 67, 0.18);
+  background: rgba(255, 255, 255, 0.7); color: var(--ink); font: inherit; cursor: pointer;
+}
+.change-area[aria-pressed="true"] { background: rgba(0, 122, 255, 0.12); border-color: var(--blue); font-weight: 600; }
+.change-area:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.change-top { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 14px; background: rgba(0, 122, 255, 0.07); }
+.change-top.calm { background: rgba(60, 60, 67, 0.05); }
+.change-counts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.change-counts li { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border-radius: 14px; background: rgba(0, 122, 255, 0.05); }
+.change-notes { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.change-note { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 14px; background: rgba(60, 60, 67, 0.04); }
+.change-details summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.recap-changes { display: flex; flex-direction: column; gap: 4px; padding: 8px 12px; border-radius: 14px; background: rgba(0, 122, 255, 0.05); }
+.elder-changes .elder-change-line { margin: 0; font-size: 1.2em; font-weight: 600; line-height: 1.35; }
+.elder-changes .panel { font-size: 1.05em; }

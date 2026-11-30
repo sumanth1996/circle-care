@@ -45,6 +45,7 @@ import Alerts from "./pages/shared/Alerts";
 import Invite from "./pages/Invite";
 import { ChatView } from "./components/chat";
 import { HelpBoard } from "./components/help";
+import { ElderChangeNotesPage } from "./components/changes";
 import { VisitQuestions, QuestionsPrint } from "./components/questions";
 import { CallLogPage } from "./components/callLog";
 import { AboutMePage } from "./components/aboutMe";
@@ -117,6 +118,7 @@ export default function App() {
               <Route path="calls" element={<CallLogPage />} />
               <Route path="about-me" element={<AboutMePage />} />
               <Route path="family-decisions" element={<FamilyDecisionsPage />} />
+              <Route path="change-notes" element={<ElderChangeNotesPage />} />
               <Route path="questions/print/:id" element={<QuestionsPrint />} />
             </Route>
             <Route path="/app/caregiver" element={<AppShell persona="caregiver" />}>

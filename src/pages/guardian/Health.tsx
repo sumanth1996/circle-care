@@ -11,6 +11,7 @@ import {
 } from "../../lib/health";
 import { addDays, fmtShortDay, fmtTime, ymd } from "../../lib/time";
 import { DailyWeek } from "../../components/guardianEveryday";
+import { ChangesNoticed } from "../../components/changes";
 import { sharedFeeling, dailyShared } from "../../data/everyday";
 import type { State } from "../../data/types";
 import "./health.css";
@@ -56,6 +57,8 @@ export default function Health() {
         <h1 className="t-lg" style={{ marginTop: 14 }}>Maggie isn't sharing health readings</h1>
         <p className="lede balance" style={{ maxWidth: 480, margin: "10px auto 0" }}>She can turn this back on in her Privacy Center. Medicines, check-ins, the calendar and SOS work as usual.</p>
         <div style={{ textAlign: "left", marginTop: 28 }}><DailyWeek state={state} /></div>
+        {/* CC-259: change notes follow Maggie's own list, not the health-data sharing toggle. */}
+        <div style={{ textAlign: "left", marginTop: 18 }}><ChangesNoticed /></div>
       </div>
     );
   }
@@ -86,6 +89,7 @@ export default function Health() {
 
       {tab === "summary" && <Summary state={state} readings={todayReadings} events={todayEvents} weights={weights} activity={activityFor(today, now, today)} today={today} onOpen={setTab} />}
       {tab === "summary" && <DailyWeek state={state} />}
+      {tab === "summary" && <ChangesNoticed />}
       {tab === "vitals" && (
         <>
           {stepper}

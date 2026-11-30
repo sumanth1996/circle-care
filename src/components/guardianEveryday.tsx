@@ -8,6 +8,8 @@ import { Face } from "./everyday";
 import { nameOf } from "../data/selectors";
 import { Sheet, useToast } from "./ui";
 import { fmtShortDay, fmtTime } from "../lib/time";
+import { recapChanges } from "../data/changeNotes";
+import { GUARDIAN } from "../data/demo";
 import "./everyday.css";
 
 /* ---------------- CC-120 – CC-121: supply on the medicine card ---------------- */
@@ -134,6 +136,8 @@ const doseList = (ds: { name: string; time: string }[]) => ds.map((d) => `${d.na
 /** Sarah's calm summary of Maggie's day, on Home from 6 PM. */
 export function EveningRecap({ state }: { state: State }) {
   const r = recap(state);
+  // CC-262: today's change notes, in the app only. The 7 PM update never names them.
+  const changes = recapChanges(state, GUARDIAN);
   const { hash } = useLocation();
   // The 7 PM update opens Home at #recap: bring the card into view.
   useEffect(() => { if (hash === "#recap") document.getElementById("recap")?.scrollIntoView?.({ block: "start", behavior: "smooth" }); }, [hash]);
@@ -208,6 +212,11 @@ export function EveningRecap({ state }: { state: State }) {
           {l.on ? `A refill is on the Calendar for ${fmtShortDay(l.on)}.` : "Not on the Calendar yet."}
         </p>
       ))}
+      {changes.length > 0 && (
+        <div className="small recap-changes" aria-label="Changes noticed today">
+          {changes.map((l) => <p key={l} style={{ margin: 0 }}><Link to="/app/guardian/health" className="recap-tap">{l}</Link></p>)}
+        </div>
+      )}
       <div className="row between wrap">
         {looks.length > 0 || d.due.length > 0 || r.low.length > 0 ? <Link to="/app/guardian/meds" className="btn sm recap-tap">Review medicines</Link> : <span />}
         <Link to="/app/guardian/digest" className="small recap-week recap-tap">See the week <ChevronRight size={14} aria-hidden="true" /></Link>

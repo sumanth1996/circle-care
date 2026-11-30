@@ -13,6 +13,7 @@ import { helpCandidates, helpFromPeople } from "../../data/help";
 import { PrivacyAboutAndAdmin } from "../../components/aboutMe";
 import { PrivacyPlanB } from "../../components/planB";
 import { PrivacyDecisions } from "../../components/decisions";
+import { PrivacyChanges } from "../../components/changes";
 import { encryptWithPassphrase, decryptWithPassphrase } from "../../lib/secureStorage";
 
 const access: Record<Member["role"], string> = {
@@ -134,6 +135,9 @@ export default function PrivacyCenter() {
       {/* CC-297, CC-300: family decisions, and Plan B, which Maggie can say no to later. */}
       <PrivacyDecisions />
       <PrivacyPlanB />
+
+      {/* CC-258: who sees the changes people notice about Maggie. */}
+      <PrivacyChanges />
 
       <section className="stack" style={{ "--gap": "10px" } as React.CSSProperties}>
         <h2 className="section-title">Who can see {isElder ? "your" : "her"} information</h2>

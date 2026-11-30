@@ -24,6 +24,8 @@ describe("permission matrix (CC-18/19)", () => {
         it(`${role} ${rules.includes(role) ? "can" : "cannot"} ${action} ${resource}`, () => {
           // CC-226: insurance and admin details reach family only once Maggie picks them. CC-297: so do family decisions.
           const st = seed(); if (resource === "calls.admin") st.settings.adminTo = [FAMILY]; if (resource === "decisions") st.settings.decisionsTo = [FAMILY];
+          // CC-258: change notes reach James only once Maggie adds him.
+          if (resource === "changes") st.settings.changeNotesTo = [GUARDIAN, FAMILY];
           expect(can(st, ids[role], action, resource)).toBe(rules.includes(role));
         });
       }
@@ -31,7 +33,7 @@ describe("permission matrix (CC-18/19)", () => {
         // CC-164: in the family chat a caregiver has the matrix's rights only once Maggie or Sarah adds them.
         // CC-226: insurance and admin details reach a caregiver only once Maggie picks them.
         // CC-297: family decisions reach a caregiver only once Maggie adds them.
-        const added = (s: State) => { if (resource === "chat") s.chat.pros = [CAREGIVER]; if (resource === "calls.admin") s.settings.adminTo = [CAREGIVER]; if (resource === "decisions") s.settings.decisionsTo = [CAREGIVER]; return s; };
+        const added = (s: State) => { if (resource === "chat") s.chat.pros = [CAREGIVER]; if (resource === "calls.admin") s.settings.adminTo = [CAREGIVER]; if (resource === "decisions") s.settings.decisionsTo = [CAREGIVER]; if (resource === "changes") s.settings.changeNotesTo = [CAREGIVER]; return s; };
         const expectOn = rules.includes("pro") || rules.includes("pro@shift");
         const expectOff = rules.includes("pro");
         expect(can(added(onShift(seed())), CAREGIVER, action, resource)).toBe(expectOn);

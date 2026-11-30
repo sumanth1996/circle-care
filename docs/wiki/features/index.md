@@ -32,6 +32,7 @@ Every feature area in the Circle Care prototype has its own page. All pages use 
 | F-24 | [Covered breaks & training](breaks-and-training.md) | Guardian, family, caregiver, elder | <span class="cc-badge cc-badge--built">Built in prototype</span> | CC-279 – CC-284 |
 | F-25 | [Plan B](plan-b.md) | Guardian, family, elder | <span class="cc-badge cc-badge--built">Built in prototype</span> | CC-300 – CC-302 |
 | F-26 | [Family decisions](family-decisions.md) | Guardian, elder, family, caregiver | <span class="cc-badge cc-badge--built">Built in prototype</span> | CC-297 – CC-299 |
+| F-27 | [Noticed a change](noticed-a-change.md) | Caregiver, family, guardian, elder | <span class="cc-badge cc-badge--built">Built in prototype</span> | CC-257 – CC-263 |
 
 ### Status definitions
 
