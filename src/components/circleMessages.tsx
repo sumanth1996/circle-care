@@ -13,7 +13,7 @@ import { HealthHint } from "./chat";
 import { addDays, fmtShortDay, fmtTime, hm, ymd } from "../lib/time";
 
 // Sprint 27 "Circle Messages" (CC-249 – CC-256): pinned notes with "Seen by", edit or take back within
-// 5 minutes, send later, mute for a day, read new messages aloud to Maggie and search.
+// 5 minutes, send later, mute for a day, read new messages aloud to Elder and search.
 
 const when = (iso: string, now: Date) => {
   const day = ymd(new Date(iso));
@@ -92,7 +92,7 @@ export function MessageOptions({ m, me, large, onClose }: { m: ChatMessage; me: 
     return (
       <HealthHint
         text={m.text} spotted={step.spotted} canNote={false} sendLabel="Pin anyway"
-        intro="A pinned note stays at the top of the chat for everyone in it. Health details are safer in Notes, where Maggie's sharing choices decide who sees them."
+        intro="A pinned note stays at the top of the chat for everyone in it. Health details are safer in Notes, where Elder's sharing choices decide who sees them."
         noNoteText="You can leave it unpinned, or pin it anyway."
         onEdit={onClose}
         onSend={() => (pinsFull(state) ? setStep({ kind: "pin-full" }) : pin())}
@@ -282,7 +282,7 @@ export function ChatSearch({ me, onPick, onClose }: { me: string; onPick: (id: s
   );
 }
 
-/* ---------------- CC-254: read new messages aloud to Maggie ---------------- */
+/* ---------------- CC-254: read new messages aloud to Elder ---------------- */
 
 /** The lines to read are taken when the chat opens, before it's marked read. Pause and Next are big buttons. */
 export function useReadAloudLines(state: State, me: string, on: boolean) {

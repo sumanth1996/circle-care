@@ -1,5 +1,5 @@
 // Sprint 27 "Circle Messages": pin a note (CC-249), see who has read it (CC-250), edit or take back a message
-// (CC-251), send later (CC-252), mute the chat for a day (CC-253), read new messages aloud to Maggie (CC-254),
+// (CC-251), send later (CC-252), mute the chat for a day (CC-253), read new messages aloud to Elder (CC-254),
 // search the chat (CC-255) and a demo scenario with labelled dummy profiles (CC-256).
 // Pure state changes and selectors, so the screens, the rules engine and the tests share one answer.
 
@@ -16,7 +16,7 @@ const now = (s: State) => clock(s).toISOString();
 const valid = (text: string) => { const t = text.trim(); return t && t.length <= CHAT_MAX ? t : ""; };
 const find = (s: State, id: string) => s.chat.messages.find((m) => m.id === id);
 
-/** "Ana, James and Maggie" */
+/** "Caregiver, Family member and Elder" */
 export const listNames = (names: string[]) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
 
 /** What a message shows: its words, or who took it back (CC-251). */
@@ -54,7 +54,7 @@ export function editChat(s: State, by: string, id: string, text: string) {
 }
 
 /**
- * Others see "Message removed by Sarah". The text is cleared and isn't kept anywhere, the audit log included:
+ * Others see "Message removed by Guardian". The text is cleared and isn't kept anywhere, the audit log included:
  * the log records only who took it back and when. A pinned message is unpinned, and search no longer finds it.
  */
 export function takeBack(s: State, by: string, id: string) {
@@ -74,7 +74,7 @@ export function takeBack(s: State, by: string, id: string) {
 
 export const PIN_MAX = 3;
 
-/** Only Maggie and Sarah pin, so a caregiver can't change what the family sees first. */
+/** Only Elder and Guardian pin, so a caregiver can't change what the family sees first. */
 export const canPin = (who: string) => who === ELDER || who === GUARDIAN;
 
 /** Pinned notes this person can see, oldest pin first. */
@@ -113,11 +113,11 @@ export function unpinMessage(s: State, by: string, id: string) {
 
 /* ---------- CC-250: who has seen a pinned note ---------- */
 
-/** Whether Maggie lets others see when she has read (CC-250). On unless she turns it off. */
+/** Whether Elder lets others see when she has read (CC-250). On unless she turns it off. */
 export const elderShowsRead = (s: State) => s.settings.elderShowsRead !== false;
 
 /**
- * Who has seen a pinned note, read from when each person last opened the chat. Maggie shows as "not shared",
+ * Who has seen a pinned note, read from when each person last opened the chat. Elder shows as "not shared",
  * never as unread, when she turned off "Show when I've read". The sender has seen their own words, so isn't listed,
  * and a caregiver who joined after the message was sent can't see it, so isn't listed either.
  */
@@ -131,7 +131,7 @@ export function seenBy(s: State, m: ChatMessage) {
   return { seen, notYet, notShared };
 }
 
-/** "Seen by Ana, James. Not yet: Maggie" */
+/** "Seen by Caregiver, Family member. Not yet: Elder" */
 export function seenLine(s: State, m: ChatMessage) {
   const { seen, notYet, notShared } = seenBy(s, m);
   const parts = [seen.length ? `Seen by ${listNames(seen)}` : "Not seen yet"];
@@ -140,7 +140,7 @@ export function seenLine(s: State, m: ChatMessage) {
   return parts.join(". ");
 }
 
-/** The ordinary "Read by" under your last message leaves Maggie out when she isn't sharing that (CC-250). */
+/** The ordinary "Read by" under your last message leaves Elder out when she isn't sharing that (CC-250). */
 export function readByNames(s: State, m: ChatMessage) {
   return chatMembers(s)
     .filter((p) => p.id !== m.by && !(p.id === ELDER && !elderShowsRead(s)) && (s.chat.joinedAt[p.id] ?? "") <= m.at && (s.chat.readAt[p.id] ?? "") >= m.at)
@@ -188,7 +188,7 @@ function post(s: State, x: ScheduledMessage, at: string) {
   s.chat.messages.sort((a, b) => a.at.localeCompare(b.at));
   if (!s.chat.readAt[x.by] || s.chat.readAt[x.by] < at) s.chat.readAt[x.by] = at;
   const to = chatAudience(s, x.by);
-  // CC-208: pushAlert holds Sarah's notice in her quiet hours, so the message shows in chat but her notice waits.
+  // CC-208: pushAlert holds Guardian's notice in her quiet hours, so the message shows in chat but her notice waits.
   if (to.length) pushAlert(s, { key: `chat-later-${x.id}`, to, severity: "info", title: "New message in Circle Care", detail: `${nameOf(s, x.by)} wrote in the family chat.`, link: "/app/chat" });
 }
 
@@ -241,12 +241,12 @@ export function unmuteChat(s: State, by: string) {
 
 export { chatMutedUntil };
 
-/* ---------- CC-254: read new messages aloud to Maggie ---------- */
+/* ---------- CC-254: read new messages aloud to Elder ---------- */
 
 export type ReadLine = { id: string; text: string };
 
 /**
- * What Read aloud says when Maggie opens the chat: pinned notes first, then new messages oldest first, each with
+ * What Read aloud says when Elder opens the chat: pinned notes first, then new messages oldest first, each with
  * who sent it. "Names only" says just who wrote. Nothing is read when nothing is new. Taken-back messages are skipped.
  */
 export function readAloudLines(s: State, viewer = ELDER): ReadLine[] {
@@ -275,8 +275,8 @@ export function searchChat(s: State, viewer: string, query: string) {
 export { DEMO_LABEL };
 
 /**
- * A week of family chat on the fictional circle, every message marked demo: a pinned note from Sarah, a message
- * James took back, and a message Sarah scheduled for tomorrow morning. Loading it twice gives the same story.
+ * A week of family chat on the fictional circle, every message marked demo: a pinned note from Guardian, a message
+ * Family member took back, and a message Guardian scheduled for tomorrow morning. Loading it twice gives the same story.
  */
 export function loadCircleMessagesDemo(s: State) {
   const c = clock(s);
@@ -288,7 +288,7 @@ export function loadCircleMessagesDemo(s: State) {
   const list: ChatMessage[] = [
     msg(GUARDIAN, day(6, "18:05"), "Hi all. This chat is for everyday plans. Health details go in Notes."),
     msg(ELDER, day(6, "18:40"), "Thank you, dear. I like seeing everyone's news here."),
-    msg(GUARDIAN, day(5, "09:15"), "Family dinner moved to Sunday at 5 PM at Maggie's. James brings dessert.", { pinnedAt: pinAt, pinnedBy: GUARDIAN }),
+    msg(GUARDIAN, day(5, "09:15"), "Family dinner moved to Sunday at 5 PM at Elder's. Family member brings dessert.", { pinnedAt: pinAt, pinnedBy: GUARDIAN }),
     msg(FAMILY, day(5, "09:32"), "Got it. Apple pie it is."),
     msg(FAMILY, day(3, "20:10"), "", { removedAt: day(3, "20:12"), removedBy: FAMILY }),
     msg(FAMILY, day(3, "20:13"), "Sorry, wrong chat. Ignore that."),

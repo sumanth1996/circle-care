@@ -131,7 +131,7 @@ function Steps({ role }: { role: Role }) {
         )}
         {step === "identity" && me && (
           <>
-            <p className="muted">Every member of a care circle verifies their identity. This keeps Maggie's circle limited to real, known people.</p>
+            <p className="muted">Every member of a care circle verifies their identity. This keeps Elder's circle limited to real, known people.</p>
             <TestDataBanner show={["ssn"]} />
             <SsnForm me={me} onSaved={next} submitLabel="Continue" />
           </>

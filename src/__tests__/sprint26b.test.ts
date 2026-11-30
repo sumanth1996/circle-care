@@ -27,14 +27,14 @@ const prnMed = (limits: { minHours?: number; max24h?: number } = { minHours: 4, 
   prn: { ...limits, by: "", at: "" },
 });
 
-/** Sarah adds the as-needed medicine; returns it. */
+/** Guardian adds the as-needed medicine; returns it. */
 function withPrn(s: State, limits?: { minHours?: number; max24h?: number }) {
   expect(saveMedication(s, GUARDIAN, prnMed(limits), true)).toBe(true);
   return s.meds.find((m) => m.id === "med-test-prn")!;
 }
 
-/** Ana checked in today (and on the days given, counted back from today). */
-function anaWorked(s: State, daysAgo: number[] = []) {
+/** Caregiver checked in today (and on the days given, counted back from today). */
+function caregiverWorked(s: State, daysAgo: number[] = []) {
   const today = todayOf(s);
   s.visits = [
     { id: uid("visit"), shiftId: s.shifts[0].id, caregiverId: CAREGIVER, date: today, checkIn: clock(s).toISOString() },
@@ -61,7 +61,7 @@ describe("as-needed medicines with the label's limits (CC-241)", () => {
     const s = noon();
     const m = withPrn(s);
     expect(labelLine(m)).toBe("As needed. The label says: at least 4 hours apart, no more than 3 in 24 hours.");
-    expect(copiedLine(s, m)).toBe("Copied from the label by Sarah. If you're not sure, ask Maggie's pharmacist.");
+    expect(copiedLine(s, m)).toBe("Copied from the label by Guardian. If you're not sure, ask Elder's pharmacist.");
     expect(POC_NOTE).toContain("Dummy profile (demo)");
     expect(POC_NOTE).toContain("pharmacist");
   });
@@ -89,10 +89,10 @@ describe("as-needed medicines with the label's limits (CC-241)", () => {
     expect(s.approvals.at(-1)).toMatchObject({ title: "Updated Acetaminophen", status: "approved" });
   });
 
-  it("lets only Maggie or Sarah change the limits: Ana and James can't, and a request keeps them", () => {
+  it("lets only Elder or Guardian change the limits: Caregiver and Family member can't, and a request keeps them", () => {
     const s = noon();
     const m = withPrn(s);
-    anaWorked(s);
+    caregiverWorked(s);
     expect(canEditLimits(s, GUARDIAN)).toBe(true);
     expect(canEditLimits(s, ELDER)).toBe(true);
     expect(canEditLimits(s, CAREGIVER)).toBe(false);
@@ -111,23 +111,23 @@ describe("recording an as-needed dose with label warnings (CC-242)", () => {
   it("shows when it was last given and by whom, never a next time", () => {
     const s = noon();
     const m = withPrn(s);
-    anaWorked(s);
+    caregiverWorked(s);
     expect(lastGivenLine(s, m.id)).toBe("Not given yet");
     at(s, "14:10");
     recordPrn(s, CAREGIVER, m.id);
-    expect(lastGivenLine(s, m.id)).toBe("Last given at 2:10 PM by Ana");
+    expect(lastGivenLine(s, m.id)).toBe("Last given at 2:10 PM by Caregiver");
     expect(lastGivenLine(s, m.id)).not.toMatch(/next/i);
     s.prnDoses[0].at = new Date(clock(s).getTime() - 24 * 3600000).toISOString();
-    expect(lastGivenLine(s, m.id)).toBe("Last given yesterday at 2:10 PM by Ana");
+    expect(lastGivenLine(s, m.id)).toBe("Last given yesterday at 2:10 PM by Caregiver");
     const old = addDays(clock(s), -3);
     s.prnDoses[0].at = old.toISOString();
-    expect(lastGivenLine(s, m.id)).toBe(`Last given on ${old.toLocaleDateString("en-US", { month: "short", day: "numeric" })} at 2:10 PM by Ana`);
+    expect(lastGivenLine(s, m.id)).toBe(`Last given on ${old.toLocaleDateString("en-US", { month: "short", day: "numeric" })} at 2:10 PM by Caregiver`);
   });
 
-  it("warns when it's sooner than the label says, saves it anyway and tells Sarah urgently", () => {
+  it("warns when it's sooner than the label says, saves it anyway and tells Guardian urgently", () => {
     const s = noon();
     const m = withPrn(s);
-    anaWorked(s);
+    caregiverWorked(s);
     recordPrn(s, CAREGIVER, m.id);
     later(s, 120);
     const c = checkPrn(s, m.id);
@@ -145,7 +145,7 @@ describe("recording an as-needed dose with label warnings (CC-242)", () => {
     expect(s.audit.at(-1)!.resource).toContain("sooner than the label says");
   });
 
-  it("reaches Sarah in quiet hours", () => {
+  it("reaches Guardian in quiet hours", () => {
     const s = noon();
     const m = withPrn(s);
     s.settings.quietHours = { on: true, start: "22:00", end: "07:00" };
@@ -173,7 +173,7 @@ describe("recording an as-needed dose with label warnings (CC-242)", () => {
     expect(s.alerts.some((a) => a.key === `prn-warn-${d.id}` && a.urgent)).toBe(true);
   });
 
-  it("doesn't alert Sarah about a dose she recorded herself", () => {
+  it("doesn't alert Guardian about a dose she recorded herself", () => {
     const s = noon();
     const m = withPrn(s);
     recordPrn(s, GUARDIAN, m.id);
@@ -183,12 +183,12 @@ describe("recording an as-needed dose with label warnings (CC-242)", () => {
     expect(s.alerts.some((a) => a.key === `prn-warn-${d.id}`)).toBe(false);
   });
 
-  it("lets Ana record only on shift, and nothing for a stopped or paused medicine", () => {
+  it("lets Caregiver record only on shift, and nothing for a stopped or paused medicine", () => {
     const s = noon();
     const m = withPrn(s);
     s.visits = [];
     expect(recordPrn(s, CAREGIVER, m.id)).toBeNull();
-    anaWorked(s);
+    caregiverWorked(s);
     expect(recordPrn(s, CAREGIVER, m.id)).toBeTruthy();
     m.paused = true;
     expect(recordPrn(s, GUARDIAN, m.id)).toBeNull();
@@ -215,7 +215,7 @@ describe("one medicine's dose history (CC-245)", () => {
     const missed = rows.find((r) => r.kind === "missed" && r.date === y)!;
     expect(historyText(s, missed)).toBe("Missed (due at 6:00 PM)");
     const lateRow = rows.find((r) => r.kind === "late")!;
-    expect(historyText(s, lateRow)).toBe("Taken late at 9:35 AM by Ana (due 8:00 AM)");
+    expect(historyText(s, lateRow)).toBe("Taken late at 9:35 AM by Caregiver (due 8:00 AM)");
     const skipped = rows.find((r) => r.kind === "skipped")!;
     expect(skipped.note).toBe("Out at a family dinner");
     expect(historyFor(s, GUARDIAN, "med-atorvastatin").some((r) => r.kind === "refused" && historyText(s, r).startsWith("Declined at"))).toBe(true);
@@ -233,13 +233,13 @@ describe("one medicine's dose history (CC-245)", () => {
     const rows = historyFor(s, GUARDIAN, m.id);
     expect(rows).toHaveLength(2);
     expect(rows[0]).toMatchObject({ kind: "as-needed", by: FAMILY, note: "Sooner than the label says" });
-    expect(historyText(s, rows[0])).toMatch(/^Taken \(as needed\) at \d{1,2}:\d\d [AP]M by James$/);
+    expect(historyText(s, rows[0])).toMatch(/^Taken \(as needed\) at \d{1,2}:\d\d [AP]M by Family member$/);
     expect(rows[1].note).toBeUndefined();
   });
 
-  it("shows Ana only the days she worked, and nothing off shift", () => {
+  it("shows Caregiver only the days she worked, and nothing off shift", () => {
     const s = noon();
-    anaWorked(s, [2]);
+    caregiverWorked(s, [2]);
     const days = new Set(historyFor(s, CAREGIVER, "med-metformin").map((r) => r.date));
     expect([...days].sort()).toEqual([ymd(addDays(clock(s), -2)), todayOf(s)].sort());
     s.visits = s.visits.map((v) => ({ ...v, checkOut: clock(s).toISOString() }));
@@ -247,7 +247,7 @@ describe("one medicine's dose history (CC-245)", () => {
     expect(historyFor(s, CAREGIVER, "med-metformin")).toEqual([]);
   });
 
-  it("gives James no history without medicine access", () => {
+  it("gives Family member no history without medicine access", () => {
     const s = noon();
     expect(historyFor(s, FAMILY, "med-metformin").length).toBeGreaterThan(0);
     s.settings.sharingPaused = true;
@@ -273,7 +273,7 @@ describe("ask at the next visit (CC-247)", () => {
     expect(askAtVisit(s, GUARDIAN, d.id)).toMatchObject({ ok: true, appt: { id: visit.id } });
     const q = questionsFor(s, GUARDIAN, visit.id).at(-1)!;
     expect(q.text).toBe(visitQuestionText(d));
-    expect(q.text).toMatch(/^On [A-Z][a-z]{2} \d{1,2} at \d{1,2}:\d\d [AP]M, Maggie had an as-needed medicine sooner than its label says\./);
+    expect(q.text).toMatch(/^On [A-Z][a-z]{2} \d{1,2} at \d{1,2}:\d\d [AP]M, Elder had an as-needed medicine sooner than its label says\./);
     expect(q.text).not.toContain("Acetaminophen");
     expect(q.by).toBe(GUARDIAN);
     expect(s.prnDoses.find((x) => x.id === d.id)).toMatchObject({ askedBy: GUARDIAN });
@@ -281,7 +281,7 @@ describe("ask at the next visit (CC-247)", () => {
     expect(askAtVisit(s, GUARDIAN, d.id)).toEqual({ ok: false });
     // A dose with no warning has nothing to ask.
     expect(askAtVisit(s, GUARDIAN, s.prnDoses[0].id)).toEqual({ ok: false });
-    // Everyone on the list sees it; if Maggie hides it, only she and Sarah do.
+    // Everyone on the list sees it; if Elder hides it, only she and Guardian do.
     expect(questionsFor(s, FAMILY, visit.id).some((x) => x.id === q.id)).toBe(true);
     expect(hideQuestion(s, ELDER, visit.id, q.id, true)).toBe(true);
     expect(questionsFor(s, FAMILY, visit.id).some((x) => x.id === q.id)).toBe(false);

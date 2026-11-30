@@ -47,7 +47,7 @@ export default function WhoItsFor() {
       <section className="sub-band center">
         <div className="lp-wrap copy-stack" style={{ alignItems: "center" }}>
           <h2 className="t-lg balance">See it from each side.</h2>
-          <p className="lede balance" style={{ maxWidth: 560 }}>The demo lets you switch between Maggie, Ana and Sarah in one tap.</p>
+          <p className="lede balance" style={{ maxWidth: 560 }}>The demo lets you switch between Elder, Caregiver and Guardian in one tap.</p>
           <Link to="/app" className="btn lg">Try the demo</Link>
         </div>
       </section>

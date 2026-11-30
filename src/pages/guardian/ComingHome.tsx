@@ -15,8 +15,8 @@ import "../../components/sprint17.css";
 const TONE_ICON = { done: CheckCircle2, waiting: Clock, open: Circle };
 
 /**
- * CC-213, CC-214: Sarah's Coming Home plan. Four starting items she can change, each given to someone as a
- * help request. There's no field for why Maggie was in hospital, and others see only what's given to them.
+ * CC-213, CC-214: Guardian's Coming Home plan. Four starting items she can change, each given to someone as a
+ * help request. There's no field for why Elder was in hospital, and others see only what's given to them.
  */
 export default function ComingHome() {
   const { state, actions } = useStore();
@@ -32,7 +32,7 @@ export default function ComingHome() {
   return (
     <div className="page narrow stack coming" style={{ "--gap": "18px" } as CSSProperties}>
       <div className="page-head">
-        <div><p className="page-kicker">Maggie's circle</p><h1>Coming home</h1></div>
+        <div><p className="page-kicker">Elder's circle</p><h1>Coming home</h1></div>
         {plan && <button className="btn secondary" onClick={() => setDateSheet(true)}>Change day</button>}
       </div>
 
@@ -40,15 +40,15 @@ export default function ComingHome() {
         <section className="panel stack coming-start" style={{ "--gap": "12px" } as CSSProperties}>
           <Home size={34} color="var(--blue)" />
           <b>Plan the first days after a hospital stay</b>
-          <p className="muted small">Pick the day Maggie comes home. You get a short plan: medicines, a follow-up visit, the home and the first night. Give each item to someone and it goes on their Help board.</p>
-          <button className="btn lg" onClick={() => setDateSheet(true)}><Home size={20} /> Maggie's coming home</button>
+          <p className="muted small">Pick the day Elder comes home. You get a short plan: medicines, a follow-up visit, the home and the first night. Give each item to someone and it goes on their Help board.</p>
+          <button className="btn lg" onClick={() => setDateSheet(true)}><Home size={20} /> Elder's coming home</button>
         </section>
       ) : (
         <>
           <section className="panel coming-day" aria-label="Coming-home day">
-            <span className="k">Maggie comes home</span>
+            <span className="k">Elder comes home</span>
             <b>{fmtDay(plan.date)}</b>
-            <p className="tiny"><EyeOff size={13} style={{ verticalAlign: "-2px" }} /> There's no place here for why Maggie was in hospital. Each person sees only the item you give them.</p>
+            <p className="tiny"><EyeOff size={13} style={{ verticalAlign: "-2px" }} /> There's no place here for why Elder was in hospital. Each person sees only the item you give them.</p>
           </section>
 
           <ul className="coming-items" aria-label="Plan">
@@ -124,7 +124,7 @@ function FollowUp({ plan }: { plan: Plan }) {
 function DateSheet({ initial, onClose, onSave }: { initial: string; onClose: () => void; onSave: (d: string) => void }) {
   const [d, setD] = useState(initial);
   return (
-    <Sheet title="When is Maggie coming home?" onClose={onClose}>
+    <Sheet title="When is Elder coming home?" onClose={onClose}>
       <form className="stack" onSubmit={(e) => { e.preventDefault(); if (d) onSave(d); }}>
         <label className="field"><span>Coming-home day</span><input className="input" type="date" value={d} onChange={(e) => setD(e.target.value)} required /></label>
         <button className="btn lg block" disabled={!d}>Save</button>
@@ -139,7 +139,7 @@ function ItemSheet({ title, initial, onClose, onSave, onRemove }: { title: strin
   const [t, setT] = useState(initial);
   const [hint, setHint] = useState<string[] | null>(null);
   if (hint) {
-    return <HealthHint text={t.trim()} spotted={hint} canNote={false} onNote={() => undefined} onSend={() => onSave(t)} onEdit={() => setHint(null)} sendLabel="Save anyway" intro="Whoever gets this item sees its name. Health details are safer on Maggie's record, where her sharing choices decide who sees them." noNoteText="Edit the item to leave the health detail out, or save it anyway." />;
+    return <HealthHint text={t.trim()} spotted={hint} canNote={false} onNote={() => undefined} onSend={() => onSave(t)} onEdit={() => setHint(null)} sendLabel="Save anyway" intro="Whoever gets this item sees its name. Health details are safer on Elder's record, where her sharing choices decide who sees them." noNoteText="Edit the item to leave the health detail out, or save it anyway." />;
   }
   const save = () => { if (!t.trim()) return; const spotted = phiHint(state, t); if (spotted.length) setHint(spotted); else onSave(t); };
   return (

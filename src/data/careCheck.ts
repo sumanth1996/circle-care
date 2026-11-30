@@ -12,10 +12,10 @@ import { decisionProblem, decisionsPeople, postDecision, whoSeesTasks } from "./
 import { DEMO_LABEL } from "./saferDoses";
 
 // Sprint 35: the 3-Month Care Check (CC-303 – CC-305). Every 90 days, counted from the last check or the day the
-// circle started, Sarah gets one reminder outside her quiet hours. The review shows plain counts from the last 3 months
+// circle started, Guardian gets one reminder outside her quiet hours. The review shows plain counts from the last 3 months
 // that she can already see (missed check-ins, help requests, changes noticed), never a score, a label or a diagnosis,
-// and days Maggie wasn't sharing aren't counted. Later asks once more 7 days on. Maggie, Sarah and family are asked
-// three questions; Maggie's answers come first and go only to the people she picks, Sarah by default. A paid
+// and days Elder wasn't sharing aren't counted. Later asks once more 7 days on. Elder, Guardian and family are asked
+// three questions; Elder's answers come first and go only to the people she picks, Guardian by default. A paid
 // caregiver is never asked and sees nothing. Next steps go to the visit question list, a care task or a family
 // decision, and the app says who will see each one before it saves.
 
@@ -23,16 +23,16 @@ export { DEMO_LABEL };
 
 /* ---------------- CC-303: the wording Sumanth approved on Nov 30, 2026. Don't change it without a new sign-off. ---------------- */
 
-export const REMINDER = "Time for Maggie's 3-month check. A short look back, about 2 minutes.";
-/** The lock-screen line: nothing about Maggie's health. */
-export const REMINDER_TITLE = "Time for Maggie's 3-month check";
-export const HEADING = "Maggie's last 3 months";
-export const UNDER_HEADING = "Just counts, no judgments. Days Maggie wasn't sharing aren't counted.";
+export const REMINDER = "Time for Elder's 3-month check. A short look back, about 2 minutes.";
+/** The lock-screen line: nothing about Elder's health. */
+export const REMINDER_TITLE = "Time for Elder's 3-month check";
+export const HEADING = "Elder's last 3 months";
+export const UNDER_HEADING = "Just counts, no judgments. Days Elder wasn't sharing aren't counted.";
 /** Each count line, as [the bold part, the rest]. Together they read exactly as approved. */
-export const MISSED_LINE = (n: number): [string, string] => [`${n} missed check-ins`, ": days Maggie didn't answer her daily check-in."];
+export const MISSED_LINE = (n: number): [string, string] => [`${n} missed check-ins`, ": days Elder didn't answer her daily check-in."];
 export const HELP_LINE = (n: number): [string, string] => [`${n} help requests`, ": times someone in the circle asked for help."];
 export const CHANGES_LINE = (n: number): [string, string] => [`${n} changes noticed`, ": things the circle noted, like a change in eating or sleep."];
-export const FOOTER = "These counts can't tell you how Maggie is. If something worries you, talk with Maggie and her care team. In an emergency, call 911.";
+export const FOOTER = "These counts can't tell you how Elder is. If something worries you, talk with Elder and her care team. In an emergency, call 911.";
 export const CONTINUE = "Continue";
 export const LATER = "Later";
 export const AFTER_LATER = "We'll remind you once more in 7 days.";
@@ -50,7 +50,7 @@ export const QUESTIONS: { key: CareQuestion; text: string }[] = [
 export const questionText = (q: CareQuestion) => QUESTIONS.find((x) => x.key === q)?.text ?? q;
 export const ANSWER_MAX = 400;
 export const STEP_MAX = 200;
-export const ASK_DETAIL = "Sarah's 3-month check: three short questions for you, when you're ready.";
+export const ASK_DETAIL = "Guardian's 3-month check: three short questions for you, when you're ready.";
 export const STEP_WHERE: Record<CareCheckStep["to"], string> = { visit: "Next visit", task: "Care task", decision: "Decide together" };
 
 export const CYCLE_DAYS = 90;
@@ -73,7 +73,7 @@ export function daysBetween(from: string, to: string) {
 
 /* ---------------- CC-303: when a check falls due ---------------- */
 
-/** The day the checks count from: the demo's start, or the day the circle started (Maggie's consent). */
+/** The day the checks count from: the demo's start, or the day the circle started (Elder's consent). */
 export function circleStart(s: State): string | undefined {
   const consent = s.settings.consent?.at ? ymd(new Date(s.settings.consent.at)) : undefined;
   return s.careCheckStart ?? consent;
@@ -93,7 +93,7 @@ export function currentCheck(s: State): CareCheck | undefined {
   return c && !c.doneAt ? c : undefined;
 }
 
-/** CC-303 criterion 1: the reminder shows on Sarah's home, except after Later until it asks again. */
+/** CC-303 criterion 1: the reminder shows on Guardian's home, except after Later until it asks again. */
 export function showsReminder(s: State) {
   const c = currentCheck(s);
   return !!c && !!c.remindedAt && (!c.laterAt || !!c.remindedAgainAt);
@@ -102,7 +102,7 @@ export function showsReminder(s: State) {
 /** CC-303 criterion 3: Later is offered once. */
 export const canLater = (c: CareCheck) => !c.laterAt && !c.continuedAt;
 
-/** The people asked the three questions: Maggie, Sarah and family who can answer now. Never a paid caregiver (CC-304). */
+/** The people asked the three questions: Elder, Guardian and family who can answer now. Never a paid caregiver (CC-304). */
 export const askedPeople = (s: State): Member[] =>
   s.members.filter((m) => m.status === "active" && m.role !== "pro" && can(s, m.id, "write", "careCheck"));
 
@@ -113,7 +113,7 @@ function askOthers(s: State, c: CareCheck) {
 
 /**
  * Runs on every tick. CC-303: on the day a check falls due it opens, looking back over the 90 days before. The one
- * reminder waits for the end of Sarah's quiet hours, and Maggie and family are asked the questions at the same time.
+ * reminder waits for the end of Guardian's quiet hours, and Elder and family are asked the questions at the same time.
  * After Later, it asks once more 7 days on.
  */
 export function runCareChecks(s: State) {
@@ -142,7 +142,7 @@ function readReminder(s: State, c: CareCheck) {
   for (const a of s.alerts) if ((a.key === `carecheck-${c.id}` || a.key === `carecheck-again-${c.id}`) && !a.read.includes("guardian")) a.read.push("guardian");
 }
 
-/** CC-303 criterion 3: Later, once. It asks again in 7 days. Only Sarah. */
+/** CC-303 criterion 3: Later, once. It asks again in 7 days. Only Guardian. */
 export function laterCareCheck(s: State, by: string, id: string) {
   const c = find(s, id);
   if (by !== GUARDIAN) { audit(s, by, "denied", "put off the 3-month check"); return false; }
@@ -154,7 +154,7 @@ export function laterCareCheck(s: State, by: string, id: string) {
   return true;
 }
 
-/** Sarah goes on from the counts to the answers and next steps. */
+/** Guardian goes on from the counts to the answers and next steps. */
 export function continueCareCheck(s: State, by: string, id: string) {
   const c = find(s, id);
   if (by !== GUARDIAN) { audit(s, by, "denied", "open the 3-month check"); return false; }
@@ -165,7 +165,7 @@ export function continueCareCheck(s: State, by: string, id: string) {
   return true;
 }
 
-/** Sarah finishes the check. The next one is due 90 days after this one fell due. */
+/** Guardian finishes the check. The next one is due 90 days after this one fell due. */
 export function finishCareCheck(s: State, by: string, id: string) {
   const c = find(s, id);
   if (by !== GUARDIAN) { audit(s, by, "denied", "finish the 3-month check"); return false; }
@@ -178,7 +178,7 @@ export function finishCareCheck(s: State, by: string, id: string) {
 
 /* ---------------- CC-303: the plain counts ---------------- */
 
-/** CC-303 refinement: a time Maggie paused sharing. Called when she pauses or resumes. */
+/** CC-303 refinement: a time Elder paused sharing. Called when she pauses or resumes. */
 export function notePause(s: State, paused: boolean) {
   const now = clock(s);
   const keep = (s.sharingPauses ?? []).filter((p) => !p.to || now.getTime() - new Date(p.to).getTime() < PAUSE_KEEP_DAYS * 86400000);
@@ -187,7 +187,7 @@ export function notePause(s: State, paused: boolean) {
 }
 
 /**
- * Whether Maggie answered her daily check-in for the window that opens on `date`, looking back. Only a check-in in
+ * Whether Elder answered her daily check-in for the window that opens on `date`, looking back. Only a check-in in
  * that window counts (from an hour before it opens, as her button shows, to its end, after midnight for a late window).
  */
 export function checkedInOn(s: State, date: string) {
@@ -198,7 +198,7 @@ export function checkedInOn(s: State, date: string) {
   return s.checkins.some((c) => { const t = new Date(c.at).getTime(); return t >= opens && t <= closes; });
 }
 
-/** Every day Maggie wasn't sharing for any part of it, including today while she still is. */
+/** Every day Elder wasn't sharing for any part of it, including today while she still is. */
 export function notSharingDays(s: State) {
   const out = new Set<string>();
   for (const p of s.sharingPauses ?? []) {
@@ -211,8 +211,8 @@ export function notSharingDays(s: State) {
 export type CareCounts = { missed: number; help: number; changes: number | null };
 
 /**
- * CC-303 criterion 2: plain counts Sarah can already see, over the check's 3 months. Days Maggie wasn't sharing aren't
- * counted, and neither are her resting or away days (CC-129). The changes line shows only while Maggie has Sarah on
+ * CC-303 criterion 2: plain counts Guardian can already see, over the check's 3 months. Days Elder wasn't sharing aren't
+ * counted, and neither are her resting or away days (CC-129). The changes line shows only while Elder has Guardian on
  * her change-notes list (CC-258); otherwise it's left out. Settled changes still count: they were noticed.
  */
 export function careCounts(s: State, c: CareCheck): CareCounts {
@@ -224,7 +224,7 @@ export function careCounts(s: State, c: CareCheck): CareCounts {
   return { missed, help, changes };
 }
 
-/** The count lines Sarah sees, or none when there's nothing to count. */
+/** The count lines Guardian sees, or none when there's nothing to count. */
 export function countLines(n: CareCounts): [string, string][] {
   if (!n.missed && !n.help && !n.changes) return [];
   return [MISSED_LINE(n.missed), HELP_LINE(n.help), ...(n.changes === null ? [] : [CHANGES_LINE(n.changes)])];
@@ -232,18 +232,18 @@ export function countLines(n: CareCounts): [string, string][] {
 
 /* ---------------- CC-304: the three questions ---------------- */
 
-/** CC-304: the people Maggie can pick to see her answers: Sarah and active family. Never a paid caregiver. */
+/** CC-304: the people Elder can pick to see her answers: Guardian and active family. Never a paid caregiver. */
 export const answerCandidates = (s: State) => s.members.filter((m) => m.status === "active" && (m.role === "guardian" || m.role === "family"));
 
-/** Who sees Maggie's answers: the people she picked, Sarah only until she chooses. */
+/** Who sees Elder's answers: the people she picked, Guardian only until she chooses. */
 export function answersPeople(s: State) {
   const ok = new Set(answerCandidates(s).map((m) => m.id));
   return (s.settings.careCheckAnswersTo ?? [GUARDIAN]).filter((id) => ok.has(id));
 }
 
-/** CC-304 criterion 2: only Maggie picks who sees her answers. Audited. */
+/** CC-304 criterion 2: only Elder picks who sees her answers. Audited. */
 export function setAnswersTo(s: State, by: string, ids: string[]) {
-  if (by !== ELDER) { audit(s, by, "denied", "change who sees Maggie's 3-month check answers"); return false; }
+  if (by !== ELDER) { audit(s, by, "denied", "change who sees Elder's 3-month check answers"); return false; }
   const ok = new Set(answerCandidates(s).map((m) => m.id));
   s.settings = { ...s.settings, careCheckAnswersTo: [...new Set(ids)].filter((id) => ok.has(id)) };
   audit(s, by, "updated", "who sees her 3-month check answers");
@@ -251,8 +251,8 @@ export function setAnswersTo(s: State, by: string, ids: string[]) {
 }
 
 /**
- * Who reads an answer. Everyone reads their own. Maggie's go to the people she picked (CC-304 criterion 2). Anyone
- * else's go to Sarah, who runs the check, and to Maggie, since they're about her. A paid caregiver reads none.
+ * Who reads an answer. Everyone reads their own. Elder's go to the people she picked (CC-304 criterion 2). Anyone
+ * else's go to Guardian, who runs the check, and to Elder, since they're about her. A paid caregiver reads none.
  */
 export function canSeeAnswer(s: State, viewer: string, a: CareCheckAnswer) {
   if (!can(s, viewer, "read", "careCheck")) return false;
@@ -282,7 +282,7 @@ export function answerCareCheck(s: State, by: string, id: string, question: Care
 
 export type AnswerGroup = { by: string; name: string; answers: { question: CareQuestion; text: string }[] };
 
-/** CC-304 criteria 1, 3 and 4: the answers this person may read, Maggie's first, then each person's with their name. */
+/** CC-304 criteria 1, 3 and 4: the answers this person may read, Elder's first, then each person's with their name. */
 export function answersFor(s: State, viewer: string, c: CareCheck): AnswerGroup[] {
   const seen = c.answers.filter((a) => canSeeAnswer(s, viewer, a));
   const people = [...new Set(seen.map((a) => a.by))].sort((a, b) => (a === ELDER ? -1 : b === ELDER ? 1 : a === GUARDIAN ? -1 : b === GUARDIAN ? 1 : a.localeCompare(b)));
@@ -335,7 +335,7 @@ export function whoSeesStep(s: State, to: CareCheckStep["to"]): string[] {
   if (to === "task") return whoSeesTasks(s);
   if (to === "decision") return withShifts(s, [ELDER, GUARDIAN, ...decisionsPeople(s)]);
   // The visit question list (CC-217): whoever can see it now, and paid caregivers during shifts unless sharing is
-  // paused. Maggie can still hide an item so only she and Sarah see it.
+  // paused. Elder can still hide an item so only she and Guardian see it.
   const ids = s.members
     .filter((m) => m.status === "active" && (m.role === "pro" ? !s.settings.sharingPaused : questions.canSeeQuestions(s, m.id)))
     .map((m) => m.id);
@@ -347,13 +347,13 @@ export function whoSeesLine(s: State, to: CareCheckStep["to"]) {
   const who = list(whoSeesStep(s, to));
   if (to === "visit") return `It goes on the next visit's question list, which ${who} can see.`;
   if (to === "task") return `It becomes a care task, which ${who} can see.`;
-  return `It opens a family decision, with Maggie asked first. ${who} can see it.`;
+  return `It opens a family decision, with Elder asked first. ${who} can see it.`;
 }
 
 /**
- * CC-305: Sarah adds a next step. Next visit puts it on the shared question list (CC-217), or waits for the next
+ * CC-305: Guardian adds a next step. Next visit puts it on the shared question list (CC-217), or waits for the next
  * visit booked (CC-247); Care task makes it that person's task on that day; Decide together opens a family decision
- * with the step as its question (CC-297). Only Sarah. Audited.
+ * with the step as its question (CC-297). Only Guardian. Audited.
  */
 export function addStep(s: State, by: string, id: string, input: StepInput): CareCheckStep | null {
   const c = find(s, id);
@@ -378,7 +378,7 @@ export function addStep(s: State, by: string, id: string, input: StepInput): Car
     s.tasks.push(task);
     Object.assign(step, { owner, date: input.date, taskId: task.id });
     const p = personaOf(owner);
-    if (p && owner !== GUARDIAN) pushAlert(s, { key: `carecheck-task-${task.id}`, to: [p], severity: "info", title: "You have a new task in Circle Care", detail: `From Maggie's 3-month check: ${text}, ${fmtShortDay(input.date!)}.`, link: p === "elder" ? "/app/elder" : `/app/${p}` });
+    if (p && owner !== GUARDIAN) pushAlert(s, { key: `carecheck-task-${task.id}`, to: [p], severity: "info", title: "You have a new task in Circle Care", detail: `From Elder's 3-month check: ${text}, ${fmtShortDay(input.date!)}.`, link: p === "elder" ? "/app/elder" : `/app/${p}` });
   } else {
     const d = postDecision(s, by, { question: text, options: input.options ?? [] });
     if (!d) return null;
@@ -396,7 +396,7 @@ export function stepLine(s: State, st: CareCheckStep) {
     return appt ? `On the question list for ${appt.title}, ${fmtShortDay(appt.date)}` : "Waiting for the next visit to be booked";
   }
   if (st.to === "task") return `Care task for ${st.owner === GUARDIAN ? "you" : nameOf(s, st.owner!)}, ${fmtShortDay(st.date!)}`;
-  return "A family decision, Maggie asked first";
+  return "A family decision, Elder asked first";
 }
 
 /* ---------------- CC-303 criterion 4: the demo ---------------- */
@@ -406,7 +406,7 @@ const DEMO_QUIET = "qd-demo-cc-";
 const DEMO_APPT = "appt-demo-cc-";
 
 /**
- * CC-303 criterion 4: the presenter moves the clock 90 days ahead, over dummy data for those 3 months: Maggie checked
+ * CC-303 criterion 4: the presenter moves the clock 90 days ahead, over dummy data for those 3 months: Elder checked
  * in most days and missed 4, rested one day, and paused sharing for two (a check-in missed then isn't counted); five
  * help requests, one posted while she wasn't sharing; three changes noticed. The check falls due on the new day, and
  * a dummy check-up is booked for the visit list. Every record is marked as demo or named as dummy.
@@ -442,7 +442,7 @@ export function loadCareCheckDemo(s: State) {
   s.help.push(
     req(9, "ride", "A ride to the eye doctor.", GUARDIAN),
     req(27, "groceries", "Groceries for the week.", GUARDIAN),
-    req(44, "company", "Sit with Maggie on Saturday afternoon.", GUARDIAN),
+    req(44, "company", "Sit with Elder on Saturday afternoon.", GUARDIAN),
     req(63, "groceries", "Milk and bread.", ELDER),
     req(71, "ride", "A ride to church.", ELDER),
   );
@@ -462,7 +462,7 @@ export function loadCareCheckDemo(s: State) {
     provider: "Dr. Rivera Clinic (dummy profile)", location: "Demo clinic", medIds: [], status: "scheduled", createdBy: GUARDIAN,
   };
   s.appointments.push(appt);
-  // The checks count from today, and the clock moves 90 days on, out of Sarah's quiet hours if it lands in them.
+  // The checks count from today, and the clock moves 90 days on, out of Guardian's quiet hours if it lands in them.
   s.careCheckStart = start;
   s.clockOffsetMin += CYCLE_DAYS * 1440;
   const q = s.settings.quietHours;

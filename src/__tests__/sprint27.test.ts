@@ -50,7 +50,7 @@ describe("edit or take back a message within 5 minutes (CC-251)", () => {
     expect(m.text).toBe("See you at 3");
   });
 
-  it("taking back shows 'Message removed by Sarah', clears the words everywhere and unpins it", () => {
+  it("taking back shows 'Message removed by Guardian', clears the words everywhere and unpins it", () => {
     const s = noon();
     const m = say(s, GUARDIAN, "Wrong chat, the gate code is zebra-quartz");
     expect(pinMessage(s, GUARDIAN, m.id)).toBe(true);
@@ -59,7 +59,7 @@ describe("edit or take back a message within 5 minutes (CC-251)", () => {
     expect(m.text).toBe("");
     expect(m.removedBy).toBe(GUARDIAN);
     expect(m.pinnedAt).toBeUndefined();
-    expect(messageText(s, m)).toBe("Message removed by Sarah");
+    expect(messageText(s, m)).toBe("Message removed by Guardian");
     expect(JSON.stringify(s)).not.toContain("zebra-quartz");
     expect(s.audit.at(-1)).toMatchObject({ actorId: GUARDIAN, action: "removed" });
     expect(canChange(s, GUARDIAN, m)).toBe(false);
@@ -77,7 +77,7 @@ describe("edit or take back a message within 5 minutes (CC-251)", () => {
 });
 
 describe("pinned notes (CC-249)", () => {
-  it("only Maggie and Sarah pin, up to 3, oldest pin first", () => {
+  it("only Elder and Guardian pin, up to 3, oldest pin first", () => {
     const s = noon();
     expect(canPin(ELDER) && canPin(GUARDIAN)).toBe(true);
     expect(canPin(FAMILY) || canPin(CAREGIVER)).toBe(false);
@@ -104,7 +104,7 @@ describe("pinned notes (CC-249)", () => {
     later(s, 5);
     setChatPro(s, GUARDIAN, CAREGIVER, true);
     expect(pinnedNotes(s, CAREGIVER)).toHaveLength(0);
-    expect(seenBy(s, m).notYet).not.toContain("Ana");
+    expect(seenBy(s, m).notYet).not.toContain("Caregiver");
   });
 });
 
@@ -115,13 +115,13 @@ describe("who has seen a pinned note (CC-250)", () => {
     pinMessage(s, GUARDIAN, m.id);
     later(s, 1);
     readChat(s, FAMILY);
-    expect(seenBy(s, m)).toEqual({ seen: ["James"], notYet: ["Maggie"], notShared: [] });
-    expect(seenLine(s, m)).toBe("Seen by James. Not yet: Maggie");
+    expect(seenBy(s, m)).toEqual({ seen: ["Family member"], notYet: ["Elder"], notShared: [] });
+    expect(seenLine(s, m)).toBe("Seen by Family member. Not yet: Elder");
     readChat(s, ELDER);
-    expect(seenLine(s, m)).toBe("Seen by Maggie and James");
+    expect(seenLine(s, m)).toBe("Seen by Elder and Family member");
   });
 
-  it("shows Maggie as 'not shared' when she turns it off, and only she can turn it off", () => {
+  it("shows Elder as 'not shared' when she turns it off, and only she can turn it off", () => {
     const s = noon();
     applySettings(s, GUARDIAN, { elderShowsRead: false });
     expect(s.settings.elderShowsRead).toBe(true);
@@ -131,9 +131,9 @@ describe("who has seen a pinned note (CC-250)", () => {
     const m = say(s, GUARDIAN, "Dinner Sunday at 5");
     later(s, 1);
     readChat(s, ELDER);
-    expect(seenBy(s, m).notShared).toEqual(["Maggie"]);
-    expect(seenLine(s, m)).toBe("Not seen yet. Maggie: not shared");
-    expect(readByNames(s, m)).not.toContain("Maggie");
+    expect(seenBy(s, m).notShared).toEqual(["Elder"]);
+    expect(seenLine(s, m)).toBe("Not seen yet. Elder: not shared");
+    expect(readByNames(s, m)).not.toContain("Elder");
   });
 });
 
@@ -169,13 +169,13 @@ describe("send later (CC-252)", () => {
     expect(chatMessages(s).some((m) => m.text === "Never mind")).toBe(false);
   });
 
-  it("holds Sarah's notice in her quiet hours, and drops a message whose sender has left the chat", () => {
+  it("holds Guardian's notice in her quiet hours, and drops a message whose sender has left the chat", () => {
     const s = noon();
     at(s, "21:50");
     const sendAt = new Date(clock(s).getTime() + 20 * 60000).toISOString(); // 10:10 PM, in her quiet hours
     scheduleChat(s, FAMILY, "Goodnight all", sendAt);
     later(s, 25);
-    const alert = chatAlerts(s).find((a) => a.detail === "James wrote in the family chat." && a.to.includes("guardian"));
+    const alert = chatAlerts(s).find((a) => a.detail === "Family member wrote in the family chat." && a.to.includes("guardian"));
     expect(alert?.held ?? []).toContain("guardian");
 
     const t = noon();
@@ -217,7 +217,7 @@ describe("mute for a day (CC-253)", () => {
   });
 });
 
-describe("read new messages aloud to Maggie (CC-254)", () => {
+describe("read new messages aloud to Elder (CC-254)", () => {
   it("reads pinned notes first, then new messages oldest first, and nothing when nothing is new", () => {
     const s = noon();
     readChat(s, ELDER);
@@ -227,17 +227,17 @@ describe("read new messages aloud to Maggie (CC-254)", () => {
     later(s, 1);
     say(s, FAMILY, "I'll bring pie");
     later(s, 1);
-    say(s, GUARDIAN, "Thanks James");
+    say(s, GUARDIAN, "Thanks Family member");
     expect(readAloudLines(s, ELDER).map((l) => l.text)).toEqual([
-      "Pinned note from Sarah: Dinner Sunday at 5",
-      "James says: I'll bring pie",
-      "Sarah says: Thanks James",
+      "Pinned note from Guardian: Dinner Sunday at 5",
+      "Family member says: I'll bring pie",
+      "Guardian says: Thanks Family member",
     ]);
     readChat(s, ELDER);
     expect(readAloudLines(s, ELDER)).toEqual([]);
   });
 
-  it("'Names only' says just who wrote, and only Maggie can choose it", () => {
+  it("'Names only' says just who wrote, and only Elder can choose it", () => {
     const s = noon();
     applySettings(s, GUARDIAN, { elderChatReading: "names" });
     expect(s.settings.elderChatReading).toBe("full");
@@ -245,7 +245,7 @@ describe("read new messages aloud to Maggie (CC-254)", () => {
     readChat(s, ELDER);
     later(s, 1);
     say(s, FAMILY, "The results came back fine");
-    expect(readAloudLines(s, ELDER).map((l) => l.text)).toEqual(["New message from James."]);
+    expect(readAloudLines(s, ELDER).map((l) => l.text)).toEqual(["New message from Family member."]);
   });
 });
 

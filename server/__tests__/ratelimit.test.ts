@@ -123,7 +123,7 @@ describe("CC-204 per-account limits on SSN, profile, photo and payment routes", 
   it("profile: 30 changes an hour", SLOW_DB, async () => {
     const e = await signedUp(h, "elder");
     for (let i = 0; i < 30; i++) expect((await e.ag.patch("/api/me", { phone: "12" })).status).toBe(400);
-    expect((await e.ag.patch("/api/me", { firstName: "Maggie" })).status).toBe(429);
+    expect((await e.ag.patch("/api/me", { firstName: "Elder" })).status).toBe(429);
     expect((await e.ag.get("/api/me")).status).toBe(200); // reading isn't limited
   });
 

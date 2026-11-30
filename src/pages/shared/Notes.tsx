@@ -45,10 +45,10 @@ export default function Notes() {
         <label htmlFor="note" className="sr-only">New note</label>
         <textarea id="note" className="input" placeholder="Share an update with the circle…" value={text} onChange={(e) => setText(e.target.value)} />
         <div className="row between wrap">
-          <Segmented label="Who can see this note" value={vis} onChange={setVis} options={[{ value: "everyone", label: "Everyone" }, { value: "guardian", label: "Sarah only" }]} />
+          <Segmented label="Who can see this note" value={vis} onChange={setVis} options={[{ value: "everyone", label: "Everyone" }, { value: "guardian", label: "Guardian only" }]} />
           <button className="btn" disabled={!text.trim()}>Post note</button>
         </div>
-        <p className="hint">{vis === "everyone" ? "Maggie and everyone in her circle will see this." : "Only Sarah will see this. Maggie can see notes about her unless Sarah restricts them for a documented reason."}</p>
+        <p className="hint">{vis === "everyone" ? "Elder and everyone in her circle will see this." : "Only Guardian will see this. Elder can see notes about her unless Guardian restricts them for a documented reason."}</p>
       </form>
 
       <div className="list">
@@ -58,7 +58,7 @@ export default function Notes() {
             <div className="grow">
               <div className="row between"><b>{nameOf(state, n.by)}</b><span className="tiny">{relative(n.at, clock(state))}</span></div>
               <p style={{ marginTop: 2 }}>{n.text}</p>
-              <span className="tiny">{n.visibility === "everyone" ? <><Users size={12} style={{ verticalAlign: "-2px" }} /> Everyone</> : <><Lock size={12} style={{ verticalAlign: "-2px" }} /> Sarah only</>}</span>
+              <span className="tiny">{n.visibility === "everyone" ? <><Users size={12} style={{ verticalAlign: "-2px" }} /> Everyone</> : <><Lock size={12} style={{ verticalAlign: "-2px" }} /> Guardian only</>}</span>
             </div>
           </div>
         ))}
@@ -125,7 +125,7 @@ function DocViewer({ doc, viewer, at, onClose }: { doc: CareDoc; viewer: string;
         {url && doc.mime?.startsWith("image/") && <img src={url} alt={doc.name} />}
         <div className="watermark" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <span key={i}>{mark}</span>)}</div>
       </div>
-      <p className="tiny" style={{ marginTop: 10 }}>Watermarked for {mark}. This view was added to Maggie's access log.</p>
+      <p className="tiny" style={{ marginTop: 10 }}>Watermarked for {mark}. This view was added to Elder's access log.</p>
     </Sheet>
   );
 }

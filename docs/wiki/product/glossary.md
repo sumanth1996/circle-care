@@ -20,10 +20,10 @@ Terms used across the product, the code and this wiki. Code identifiers are show
 | **Critical alert** | An alert that breaks through silent mode (SOS, missed high-priority doses) when *Emergencies break through silent mode* is on. In the prototype this is a setting only; delivery is not built. |
 | **Demo mode** | The **Demo · Name** pill at the top of the app, which opens the persona switcher and presenter controls (CC-80). |
 | **Escalation (dose)** | An unconfirmed dose alerts the caregiver after 30 minutes and the guardian after 60 minutes by default; high-priority medicines escalate twice as fast (15 and 30 minutes). |
-| **Escalation chain (SOS)** | The ordered list of people alerted when the elder presses SOS (default Sarah → Ana → James). The next person is added every 2 minutes until someone acknowledges. |
-| **Elder** | The older adult the circle is built around. In the demo, Maggie. |
+| **Escalation chain (SOS)** | The ordered list of people alerted when the elder presses SOS (default Guardian → Caregiver → Family member). The next person is added every 2 minutes until someone acknowledges. |
+| **Elder** | The older adult the circle is built around. In the demo, Elder. |
 | **Emergency card** | A first-responder summary (allergies, conditions, medicines, directives, contacts) that the elder approves. |
-| **Guardian / legal guardian** | The person with legal authority to make health decisions with or for the elder — here, Sarah as healthcare POA. Gets guardian permissions only after the review team verifies their documents. |
+| **Guardian / legal guardian** | The person with legal authority to make health decisions with or for the elder — here, Guardian as healthcare POA. Gets guardian permissions only after the review team verifies their documents. |
 | **Hand-off** | The end-of-shift summary a caregiver sends at check-out: mood, meals, concerns, notes and a summary (`Handoff`). The prototype drafts the summary automatically (CC-82). |
 | **High-priority medicine** | A medicine flagged `critical` (Lisinopril in the demo). Missed doses escalate twice as fast and are marked critical. |
 | **HIPAA** | The US Health Insurance Portability and Accountability Act. Circle Care is *designed to* its Privacy, Security and Breach Notification Rules; whether it legally applies depends on the business model (see the [regulatory memo](../../compliance/08-regulatory-memo.md)). |
@@ -35,12 +35,12 @@ Terms used across the product, the code and this wiki. Code identifiers are show
 | **On shift (`pro@shift`)** | A professional caregiver with a check-in today and no check-out. The permission matrix grants care-detail access only in this state. |
 | **Pause sharing** | The elder's one switch that limits family and caregivers to SOS, the emergency card and the circle list (CC-81). The guardian keeps access. |
 | **PHI** | Protected health information — health data that identifies a person. Circle Care keeps PHI out of notifications, emails, the audit log and pilot data. |
-| **POA (healthcare power of attorney)** | A legal document naming someone to make health decisions for a person. Sarah's POA is the demo's legal-authority document. |
+| **POA (healthcare power of attorney)** | A legal document naming someone to make health decisions for a person. Guardian's POA is the demo's legal-authority document. |
 | **Presenter controls** | Buttons in demo mode that fast-forward time or simulate events (missed dose, late caregiver, SOS…). |
 | **Privacy Center** | The elder's (and guardian's) page for who can see her information, the access log, sharing switches, export, sign-out everywhere and closing the circle. |
 | **Privacy shield** | A blank cover that replaces the screen when the app goes to the background so the app-switcher snapshot shows no health data. |
 | **PWA** | Progressive Web App — a website that can be installed to a phone's home screen and opened offline after the first visit. |
-| **Respite caregiver** | A temporary caregiver who covers for the usual one. Ruth in the demo, with 14-day access. |
+| **Respite caregiver** | A temporary caregiver who covers for the usual one. Respite caregiver in the demo, with 14-day access. |
 | **Review team** | Internal Trust & Safety staff who verify legal-authority documents (CC-24). |
 | **Rules engine** | The `evaluate()` function in `src/data/store.tsx` that turns time and state into alerts (missed doses, check-ins, late caregivers, SOS steps, reminders, suspicious access, abnormal vitals, access expiry). Runs every 15 seconds and after every change. |
 | **Session lock** | The app locks after inactivity: 15 minutes by default for caregiver and guardian; off by default for the elder, who can choose 5 or 15 minutes. |

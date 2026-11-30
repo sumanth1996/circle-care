@@ -59,7 +59,7 @@ erDiagram
 
 | Field | Type | Notes |
 |---|---|---|
-| `id` | string | e.g. `m-maggie`, `m-sarah`, `m-ana`, `m-james`, `m-ruth` |
+| `id` | string | e.g. `m-elder`, `m-guardian`, `m-caregiver`, `m-family`, `m-respite` |
 | `name`, `short` | string | Full and first name |
 | `role` | `Role` | |
 | `relation` | string | e.g. *Daughter · Healthcare power of attorney* |
@@ -132,7 +132,7 @@ Pills on hand for one bottle. The count is taken when a bottle is opened; every 
 
 ### DailyLog (CC-142, CC-143)
 
-Maggie's optional one-tap check-in for one day. Sarah sees it only while Maggie shares it (`settings.dailyLog.shareWithGuardian`, resource `wellbeing`).
+Elder's optional one-tap check-in for one day. Guardian sees it only while Elder shares it (`settings.dailyLog.shareWithGuardian`, resource `wellbeing`).
 
 | Field | Type | Notes |
 |---|---|---|
@@ -141,11 +141,11 @@ Maggie's optional one-tap check-in for one day. Sarah sees it only while Maggie 
 | `water` | number | Glasses |
 | `meals` | `Meal[]` | |
 | `updatedAt` | ISO time | |
-| `private?` | boolean | Logged while Maggie wasn't sharing: the whole day stays private, even if she turns sharing on later |
+| `private?` | boolean | Logged while Elder wasn't sharing: the whole day stays private, even if she turns sharing on later |
 
 ### Chat and ChatMessage (CC-164, CC-165)
 
-The circle's one private family conversation. Elder, guardian and family are in it (family not while Maggie pauses sharing); a paid caregiver only once Maggie or Sarah adds them, and not while sharing is paused.
+The circle's one private family conversation. Elder, guardian and family are in it (family not while Elder pauses sharing); a paid caregiver only once Elder or Guardian adds them, and not while sharing is paused.
 
 | Entity | Field | Notes |
 |---|---|---|
@@ -154,7 +154,7 @@ The circle's one private family conversation. Elder, guardian and family are in 
 | | `readAt` | Member id → when they last read the chat (unread counts) |
 | | `joinedAt` | Member id → when an added caregiver joined; they see messages from then on, not the history |
 | `ChatMessage` | `id`, `by`, `at`, `text` | `text` is at most 1000 characters (`CHAT_MAX`); longer messages are refused, not cut |
-| | `via?` | `voice`: Maggie spoke it and read it back before sending |
+| | `via?` | `voice`: Elder spoke it and read it back before sending |
 
 ### Approval
 
@@ -214,7 +214,7 @@ The circle's one private family conversation. Elder, guardian and family are in 
 | Field | Default | Notes |
 |---|---|---|
 | `checkinWindow` | `{ 08:00, 10:00 }` | |
-| `escalation` | `[Sarah, Ana, James]` | SOS order |
+| `escalation` | `[Guardian, Caregiver, Family member]` | SOS order |
 | `escalationDelayMin` | 2 | |
 | `doseEscalation` | `{ caregiverMin: 30, guardianMin: 60 }` | |
 | `quietHours` | `{ on: true, 22:00, 07:00 }` | |
@@ -230,9 +230,9 @@ The circle's one private family conversation. Elder, guardian and family are in 
 | `setupCallRequested?` | ISO | CC-75 |
 | `vitals` | `{ intervalMin: 30, thresholds: { hrHigh 110, hrLow 50, hrJump 25, spo2Low 92, spo2Drop 4 }, shareWithGuardian: true }` | CC-84 – 88 |
 | `refillAlertDays` | 7 | Warn when a medicine has this many days left, 3 to 14 (CC-121) |
-| `dailyLog` | `{ shareWithGuardian: true, waterGoal: 6, sharedSince? }` | Maggie's check-in sharing; `sharedSince` is when Sarah last gained access (CC-142, CC-143) |
-| `recapNotify` | true | Sarah's one 7 PM evening-recap update; the card on Home shows from 6 PM either way (CC-191) |
-| `elderChatOnHome` | true | Maggie can hide the family chat tile from her home; the chat stays under Family (CC-165) |
+| `dailyLog` | `{ shareWithGuardian: true, waterGoal: 6, sharedSince? }` | Elder's check-in sharing; `sharedSince` is when Guardian last gained access (CC-142, CC-143) |
+| `recapNotify` | true | Guardian's one 7 PM evening-recap update; the card on Home shows from 6 PM either way (CC-191) |
+| `elderChatOnHome` | true | Elder can hide the family chat tile from her home; the chat stays under Family (CC-165) |
 | `emergencyCard` | allergies, conditions, directives, bloodType, approvedByElder, approvedAt | CC-53 |
 
 ### State (root)
@@ -243,8 +243,8 @@ The circle's one private family conversation. Elder, guardian and family are in 
 | `persona` | Current app persona or null |
 | `signedIn` | Per persona |
 | `clockOffsetMin` | Demo clock offset |
-| `elderId` | `m-maggie` |
-| `health` | `{ heightCm: 163, birthYear: 1946, device: "Maggie's watch", overrides[] }` |
+| `elderId` | `m-elder` |
+| `health` | `{ heightCm: 163, birthYear: 1946, device: "Elder's watch", overrides[] }` |
 | `dailyLogs` | `DailyLog[]` (CC-142) |
 | `chat` | `Chat` (CC-164) |
 | Collections | As above |
@@ -277,7 +277,7 @@ A saved state with a different `version` is discarded and the demo is reseeded b
 
 Vital-sign readings, activity, sleep, weight series, dose states, coverage gaps, streaks, adherence, North Star and the activity feed are all **derived** on demand (`src/lib/health.ts`, `src/data/selectors.ts`).
 
-Since Sprint 12, `src/data/everyday.ts` also derives pills left, days left and the refill date (`pillsLeft`, `daysLeft`, `refillPlan`, `lowSupply`), Sarah's 7-day check-in view (`sharedWeek`), the no-meals note (`mealsGap`), who can read the chat (`chatMembers`), who is notified of a new message (`chatAudience`), unread counts (`unreadChat`), the chat's health-detail check (`phiHint`, CC-164, tuned in CC-192) and the evening recap (`recap`). Changes go through `src/data/everydayActions.ts`.
+Since Sprint 12, `src/data/everyday.ts` also derives pills left, days left and the refill date (`pillsLeft`, `daysLeft`, `refillPlan`, `lowSupply`), Guardian's 7-day check-in view (`sharedWeek`), the no-meals note (`mealsGap`), who can read the chat (`chatMembers`), who is notified of a new message (`chatAudience`), unread counts (`unreadChat`), the chat's health-detail check (`phiHint`, CC-164, tuned in CC-192) and the evening recap (`recap`). Changes go through `src/data/everydayActions.ts`.
 
 ## Server database (PostgreSQL) — accounts, identity & payments {#server-database}
 

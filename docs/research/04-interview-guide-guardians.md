@@ -13,7 +13,7 @@ Status: DRAFT v3, updated 2026-11-16 (CC-197). Not yet used with real participan
 4. Understand decision-making: what they approve, how they involve the elder, and where they feel the tension between protecting and respecting autonomy.
 5. Learn what proving legal authority has been like (with hospitals, pharmacies, agencies).
 6. React to prototype tasks: today at a glance, approvals, SOS response, and the weekly digest.
-7. React to the everyday features built since October: the evening recap, refill alerts, Maggie's daily check-ins and the family chat.
+7. React to the everyday features built since October: the evening recap, refill alerts, Elder's daily check-ins and the family chat.
 
 ## Interviewer reminders
 
@@ -22,7 +22,7 @@ Status: DRAFT v3, updated 2026-11-16 (CC-197). Not yet used with real participan
 - If they mention a crisis that is ongoing, check they're OK to continue.
 - If they describe neglect, abuse, exploitation or an unsafe situation, pause and follow the [safety protocol](10-fieldwork-plan.md#5-safety-protocol-for-disclosures-of-harm-draft-needs-review).
 - Run the concept tests on the research phone, never the participant's. After the session, tap *Reset demo* in the presenter sheet so nothing carries over to the next person.
-- The demo's medicine names (Metformin, Lisinopril, Vitamin D3, Atorvastatin) belong to the made-up Maggie and are fine in prompts. Never note them as the participant's.
+- The demo's medicine names (Metformin, Lisinopril, Vitamin D3, Atorvastatin) belong to the made-up Elder and are fine in prompts. Never note them as the participant's.
 
 ## 1. Warm-up (5 min)
 
@@ -66,28 +66,28 @@ Status: DRAFT v3, updated 2026-11-16 (CC-197). Not yet used with real participan
 
 ## 7. Concept test — prototype tasks (10 min)
 
-Use `/#/app` → Sarah. Use presenter controls to set up scenarios before each task (e.g., *Simulate a missed dose*).
+Use `/#/app` → Guardian. Use presenter controls to set up scenarios before each task (e.g., *Simulate a missed dose*).
 
 | Task | Prompt | Watch for | Success = |
 |---|---|---|---|
 | T1 Today at a glance | "It's 11am. Is Mom OK today?" | Time to answer; which signals they trust | Answers correctly in under 30 seconds |
 | T2 Missed dose | (After *Simulate a missed dose*) "Something needs your attention." | Finds the flag; understands escalation order (caregiver first) | Identifies the issue and a next action |
-| T3 Approval | "Ana has asked for a change. Decide." | Reads detail; wants to ask Mom first?; notices the elder is notified | Approves or declines with a note |
-| T4 SOS response | (After Maggie presses SOS) "Respond." | Finds "I'm on my way"; expectations about calling 911 | Acknowledges SOS |
+| T3 Approval | "Caregiver has asked for a change. Decide." | Reads detail; wants to ask Mom first?; notices the elder is notified | Approves or declines with a note |
+| T4 SOS response | (After Elder presses SOS) "Respond." | Finds "I'm on my way"; expectations about calling 911 | Acknowledges SOS |
 | T5 Weekly digest (optional) | "Your brother wants a summary of the week." | Would they forward it? Is anything missing or too much? | Explains what's in it |
 
 After each: "1–5, how easy?" and "Would this replace something you do today? What?"
 
 ## 7b. Concept test — everyday care built since October (8 min)
 
-Same phone, still as Sarah. Use the presenter controls named in each task.
+Same phone, still as Guardian. Use the presenter controls named in each task.
 
 | Task | Prompt | Watch for | Success = |
 |---|---|---|---|
 | T6 Evening recap | (After *Skip to 7 PM for the evening recap*; the card already shows after 6 PM) "It's evening. How did Mom's day go?" | Reads the headline first? With the demo data it isn't a calm day: expect *a look* at a dose or *One refill to sort out.* Does the headline match what they then find? Finds **See the week**; reaction to the 7 PM update and the switch to turn it off | Sums up the day correctly in own words |
-| T7 Running low | (After *Simulate low Metformin supply*) "Something about Mom's medicines needs sorting." | Finds it under *Needs your attention* (Atorvastatin is already low in the demo, so two medicines show); taps **I asked the pharmacy**; the app then says *asked Fog City Pharmacy for a refill* and *Circle Care doesn't contact pharmacies.*: do they still read it as the app having told the pharmacy? (It only records that Sarah asked. The label was reworded in Sprint 25, CC-236, after the dummy POC round.) Notices the Calendar refill entry | Requests a refill for either medicine and says roughly when it runs out |
+| T7 Running low | (After *Simulate low Metformin supply*) "Something about Mom's medicines needs sorting." | Finds it under *Needs your attention* (Atorvastatin is already low in the demo, so two medicines show); taps **I asked the pharmacy**; the app then says *asked Fog City Pharmacy for a refill* and *Circle Care doesn't contact pharmacies.*: do they still read it as the app having told the pharmacy? (It only records that Guardian asked. The label was reworded in Sprint 25, CC-236, after the dummy POC round.) Notices the Calendar refill entry | Requests a refill for either medicine and says roughly when it runs out |
 | T8 How she's been feeling | "How has Mom been feeling this week?" Then, after *Simulate 2 days with no meals logged*: "What do you make of this?" | Finds *Daily check-ins · 7 days* under Health; reaction to Mom deciding whether it's shared; finds the gentle note about meals in the alerts (it links to Health) | Finds the week view and says what they'd do about the note |
-| T9 Family chat (optional) | "Tell James that Mom's Lisinopril went up to 20 mg." (Typed; see the reminder on chat voice.) Then: "Would you add Ana to this chat?" | Reaction to the health-detail check: **Save as a note**, **Send anyway** or **Edit**; finds **People**; who they'd add and why | Makes a choice on the check and finds where to add Ana |
+| T9 Family chat (optional) | "Tell Family member that Mom's Lisinopril went up to 20 mg." (Typed; see the reminder on chat voice.) Then: "Would you add Caregiver to this chat?" | Reaction to the health-detail check: **Save as a note**, **Send anyway** or **Edit**; finds **People**; who they'd add and why | Makes a choice on the check and finds where to add Caregiver |
 
 After each: "1–5, how easy?" and "Would this replace something you do today? What?"
 

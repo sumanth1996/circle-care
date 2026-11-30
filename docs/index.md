@@ -10,7 +10,7 @@
 | | |
 |---|---|
 | **What** | One app with three experiences — elder, caregiver and legal guardian — plus a marketing website. Installable on a phone as a Progressive Web App (PWA). |
-| **Who** | Margaret "Maggie" Lee (80, lives alone in San Francisco), her daughter and healthcare power of attorney Sarah, her home care aide Ana, her grandson James, and a time-limited respite caregiver, Ruth. |
+| **Who** | Five dummy profiles, named by role: the Elder (80, lives alone in San Francisco), her daughter and healthcare power of attorney, the Legal guardian (Guardian for short), her home care aide, the Caregiver, her grandson, the Family member, and a time-limited Respite caregiver. |
 | **Problem** | Care for an older adult at home is split across texts, paper notes, phone calls and memory. Doses get missed or doubled, nobody knows who is covering tonight, and the older adult loses privacy and control. |
 | **Answer** | A shared daily plan, gentle reminders, verified caregiver check-ins, a self-drafting shift hand-off, a hold-to-send SOS that escalates until someone answers, and a Privacy Center where the elder sees and controls access. |
 | **Principles** | Privacy-first · Elder in control · Minimum necessary access. |
@@ -36,7 +36,7 @@ Circle Care's research plan (see [Research & Compliance](wiki/research-and-compl
 
 ## Who it serves and what each person gets
 
-=== "Elder (Maggie)"
+=== "Elder"
 
     **Value: independence with a safety net.**
 
@@ -46,7 +46,7 @@ Circle Care's research plan (see [Research & Compliance](wiki/research-and-compl
     - A **Privacy Center** to see who has access, who looked at her information, pause sharing and remove people.
     - Sees every decision made about her care and can ask a question.
 
-=== "Caregiver (Ana)"
+=== "Caregiver"
 
     **Value: know exactly what this shift needs.**
 
@@ -56,25 +56,25 @@ Circle Care's research plan (see [Research & Compliance](wiki/research-and-compl
     - At check-out the hand-off note is **drafted automatically** from what was logged.
     - Two-week schedule, shift offers and swap requests.
 
-=== "Legal guardian (Sarah)"
+=== "Legal guardian"
 
     **Value: peace of mind from a distance, without micromanaging.**
 
-    - **Today at a glance**: check-in, doses, tasks, who is with Maggie now, health and next appointment.
+    - **Today at a glance**: check-in, doses, tasks, who is with Elder now, health and next appointment.
     - A short **Needs your attention** list instead of a stream of notifications.
-    - **Approvals** for medicine changes, new members and shift swaps — Maggie sees every decision.
-    - Health readings (only while Maggie shares them), a medication-appointment calendar and a weekly digest.
+    - **Approvals** for medicine changes, new members and shift swaps — Elder sees every decision.
+    - Health readings (only while Elder shares them), a medication-appointment calendar and a weekly digest.
     - Care circle management, SOS order, alert timing and quiet hours.
 
 ## The care circle
 
 ```mermaid
 flowchart TB
-    M(("Maggie Lee<br/>Elder, 80<br/><i>owns her data</i>"))
-    S["Sarah Lee<br/>Daughter · Healthcare POA<br/><b>Legal guardian</b> (verified)"]
-    A["Ana Rivera<br/>Home care aide<br/><b>Professional caregiver</b>"]
-    J["James Lee<br/>Grandson<br/><b>Family</b>"]
-    R["Ruth Okafor<br/>Respite caregiver<br/><b>Professional</b>, 14-day access (pending)"]
+    M(("Elder<br/>80, lives at home<br/><i>owns her data</i>"))
+    S["Legal guardian<br/>Daughter · Healthcare POA<br/>(verified)"]
+    A["Caregiver<br/>Home care aide<br/><b>Professional caregiver</b>"]
+    J["Family member<br/>Grandson<br/><b>Family</b>"]
+    R["Respite caregiver<br/>Time-limited cover<br/><b>Professional</b>, 14-day access (pending)"]
     T["Review team<br/>(internal Trust & Safety)"]
 
     M <-->|approves circle · sees decisions| S
@@ -92,7 +92,7 @@ flowchart TB
     Health information stays inside the app. Lock-screen notifications and emails never name a medicine, condition or note. Data is encrypted on the device, every access is logged in a tamper-evident chain, and exports are passphrase-protected.
 
 !!! note "2. The elder is in control"
-    The circle is built around one person. Maggie confirms members, sees who looked at her information, can pause sharing with one switch (SOS still works), decides whether her health readings are shared, and is told about every decision made about her. Refusing a medicine is recorded as her choice, not as an error.
+    The circle is built around one person. Elder confirms members, sees who looked at her information, can pause sharing with one switch (SOS still works), decides whether her health readings are shared, and is told about every decision made about her. Refusing a medicine is recorded as her choice, not as an error.
 
 !!! note "3. Minimum necessary"
     Each role sees only what it needs. Professional caregivers see medicines and tasks **only while checked in** to a shift. Notes can be shared with everyone or with the guardian only. Guardian powers depend on verified legal documents. One permission matrix (`src/data/policy.ts`) decides every read and write.
@@ -135,7 +135,7 @@ Unfamiliar terms (care circle, POA, PHI, escalation chain, hand-off…) are defi
 | Demo MFA code | `482913` |
 
 !!! note "About these screenshots"
-    Screenshots in this wiki were captured from the prototype on Monday, October 19, 2026, with the demo clock at the time of capture, so times and counts differ from what you will see live. The live app loads stock photography from Unsplash; in some screenshots those photos did not load and appear as soft, empty placeholders or plain coloured circles instead of faces. Everything else on screen is the real UI.
+    Screenshots in this wiki were retaken from the prototype on Monday, November 30, 2026, with the demo clock set to Monday, October 19, 2026, 4:30 PM, so times and counts differ from what you will see live. Everyone on screen is a fictional demo profile named by role: Elder, Legal guardian (Guardian), Caregiver, Family member and Respite caregiver. The live app loads stock photography from Unsplash; where a photo doesn't load, the person appears as a coloured circle with initials instead of a face. Everything else on screen is the real UI.
 
 ## Document control
 

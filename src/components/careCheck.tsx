@@ -18,7 +18,7 @@ import "./sprint35.css";
 
 const list = (names: string[]) => (names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`);
 
-/** CC-303 – CC-305: the 3-month check. Sarah reviews it; Maggie and family answer the three questions. */
+/** CC-303 – CC-305: the 3-month check. Guardian reviews it; Elder and family answer the three questions. */
 export function CareCheckPage() {
   const { state } = useStore();
   const nav = useNavigate();
@@ -31,7 +31,7 @@ export function CareCheckPage() {
   );
 }
 
-/* ---------------- CC-303: Sarah's review ---------------- */
+/* ---------------- CC-303: Guardian's review ---------------- */
 
 function GuardianReview() {
   const { state, actions } = useStore();
@@ -73,7 +73,7 @@ function GuardianReview() {
           <CircleAnswers c={c} />
           <section className="panel stack" style={{ "--gap": "12px" } as CSSProperties} aria-labelledby="cc-mine">
             <h2 id="cc-mine" className="t-sm" style={{ margin: 0 }}>Your answers</h2>
-            <QuestionsForm c={c} note="Maggie sees your answers too." />
+            <QuestionsForm c={c} note="Elder sees your answers too." />
           </section>
           <NextSteps c={c} />
           <FinishCheck c={c} />
@@ -83,23 +83,23 @@ function GuardianReview() {
   );
 }
 
-/** CC-304 criteria 1, 3 and 4: Maggie's answers first, then each person's with their name. Skipped questions show nothing. */
+/** CC-304 criteria 1, 3 and 4: Elder's answers first, then each person's with their name. Skipped questions show nothing. */
 function CircleAnswers({ c }: { c: CareCheck }) {
   const { state, me } = useStore();
   const groups = answersFor(state, me, c).filter((g) => g.by !== me);
   const others = askedPeople(state).filter((m) => m.id !== me).map((m) => m.short);
   return (
     <section className="panel stack" style={{ "--gap": "12px" } as CSSProperties} aria-labelledby="cc-said">
-      <h2 id="cc-said" className="t-sm" style={{ margin: 0 }}>What Maggie and the circle said</h2>
+      <h2 id="cc-said" className="t-sm" style={{ margin: 0 }}>What Elder and the circle said</h2>
       {groups.length === 0
         ? <p className="muted small" style={{ margin: 0 }}>{others.length ? `${list(others)} ${others.length === 1 ? "was" : "were"} asked three questions. Their answers show here once they reply.` : "Nobody else has been asked yet."}</p>
         : groups.map((g) => (
-          <article key={g.by} className={`cc-answers ${g.by === ELDER ? "maggie" : ""}`} aria-label={`${g.name}'s answers`}>
-            <h3 className="small" style={{ margin: 0 }}>{g.by === ELDER ? "Maggie" : g.name}</h3>
+          <article key={g.by} className={`cc-answers ${g.by === ELDER ? "elder" : ""}`} aria-label={`${g.name}'s answers`}>
+            <h3 className="small" style={{ margin: 0 }}>{g.by === ELDER ? "Elder" : g.name}</h3>
             {g.answers.map((a) => <p key={a.question} style={{ margin: 0 }}><span className="muted">{questionText(a.question)}</span> {a.text}</p>)}
           </article>
         ))}
-      <p className="tiny" style={{ margin: 0 }}>Maggie's answers show only to the people she picks. Paid caregivers aren't asked and don't see answers.</p>
+      <p className="tiny" style={{ margin: 0 }}>Elder's answers show only to the people she picks. Paid caregivers aren't asked and don't see answers.</p>
     </section>
   );
 }
@@ -120,7 +120,7 @@ function NextSteps({ c }: { c: CareCheck }) {
     const p = stepProblem(state, input);
     if (p) { setProblem(p); return; }
     actions.addCareCheckStep(c.id, input);
-    toast(to === "visit" ? "Added to the next visit's questions" : to === "task" ? "Care task added" : "Posted. Maggie is asked first");
+    toast(to === "visit" ? "Added to the next visit's questions" : to === "task" ? "Care task added" : "Posted. Elder is asked first");
     setText(""); setDate(""); setOptions(["", ""]); setProblem(null);
   };
   return (
@@ -178,7 +178,7 @@ function FinishCheck({ c }: { c: CareCheck }) {
 
 /* ---------------- CC-304: the three questions ---------------- */
 
-/** The three questions as plain text boxes, for Sarah and family. Leaving one empty skips it. */
+/** The three questions as plain text boxes, for Guardian and family. Leaving one empty skips it. */
 function QuestionsForm({ c, note }: { c: CareCheck; note: string }) {
   const { actions, me } = useStore();
   const toast = useToast();
@@ -201,7 +201,7 @@ function QuestionsForm({ c, note }: { c: CareCheck; note: string }) {
   );
 }
 
-/** James (family): the three questions. Sarah and Maggie see his answers. */
+/** Family member: the three questions. Guardian and Elder see his answers. */
 function CircleQuestions() {
   const { state, me } = useStore();
   const c = checkToAnswer(state, me);
@@ -212,9 +212,9 @@ function CircleQuestions() {
         ? <section className="panel"><p className="muted" style={{ margin: 0 }}>{can(state, me, "read", "careCheck") ? "There's no 3-month check open right now." : "The 3-month check isn't shared with you right now."}</p></section>
         : (
           <>
-            <p className="muted" style={{ margin: 0 }}>Sarah looks back over the last 3 months with Maggie. Three short questions about how things are going for Maggie.</p>
+            <p className="muted" style={{ margin: 0 }}>Guardian looks back over the last 3 months with Elder. Three short questions about how things are going for Elder.</p>
             <section className="panel stack" style={{ "--gap": "12px" } as CSSProperties} aria-label="Three questions">
-              <QuestionsForm c={c} note="Sarah and Maggie will see your answers." />
+              <QuestionsForm c={c} note="Guardian and Elder will see your answers." />
             </section>
             <CircleAnswersForMe c={c} />
           </>
@@ -223,20 +223,20 @@ function CircleQuestions() {
   );
 }
 
-/** For James: Maggie's answers, if she picked him. */
+/** For Family member: Elder's answers, if she picked him. */
 function CircleAnswersForMe({ c }: { c: CareCheck }) {
   const { state, me } = useStore();
-  const maggie = answersFor(state, me, c).find((g) => g.by === ELDER);
-  if (!maggie) return null;
+  const elder = answersFor(state, me, c).find((g) => g.by === ELDER);
+  if (!elder) return null;
   return (
-    <section className="panel stack" style={{ "--gap": "8px" } as CSSProperties} aria-label="Maggie's answers">
-      <h2 className="t-sm" style={{ margin: 0 }}>Maggie said</h2>
-      {maggie.answers.map((a) => <p key={a.question} style={{ margin: 0 }}><span className="muted">{questionText(a.question)}</span> {a.text}</p>)}
+    <section className="panel stack" style={{ "--gap": "8px" } as CSSProperties} aria-label="Elder's answers">
+      <h2 className="t-sm" style={{ margin: 0 }}>Elder said</h2>
+      {elder.answers.map((a) => <p key={a.question} style={{ margin: 0 }}><span className="muted">{questionText(a.question)}</span> {a.text}</p>)}
     </section>
   );
 }
 
-/** CC-304 criteria 1, 2 and 4: Maggie's large-button questions, read aloud, and who sees her answers. */
+/** CC-304 criteria 1, 2 and 4: Elder's large-button questions, read aloud, and who sees her answers. */
 function ElderQuestions() {
   const { state, actions } = useStore();
   const toast = useToast();
@@ -248,7 +248,7 @@ function ElderQuestions() {
   if (!c) {
     return (
       <>
-        <div className="page-head"><div><p className="page-kicker">3-month check</p><h1>Three questions from Sarah</h1></div></div>
+        <div className="page-head"><div><p className="page-kicker">3-month check</p><h1>Three questions from Guardian</h1></div></div>
         <section className="panel"><p className="muted" style={{ margin: 0 }}>There's nothing to answer right now.</p></section>
         <ElderAnswersTo />
       </>
@@ -265,10 +265,10 @@ function ElderQuestions() {
   };
   return (
     <>
-      <div className="page-head"><div><p className="page-kicker">3-month check</p><h1>Three questions from Sarah</h1></div></div>
+      <div className="page-head"><div><p className="page-kicker">3-month check</p><h1>Three questions from Guardian</h1></div></div>
       <div className="row">
         <p className="grow covering-line cc-elder-intro">Answer as many as you like. You can skip any of them.</p>
-        {read && <button className="btn secondary" style={{ width: 48, height: 48, padding: 0, flex: "none" }} aria-label="Read this to me" onClick={() => speak(`Sarah would like to hear how things are going. ${QUESTIONS.map((q) => q.text).join(" ")} You can skip any of them.`)}><Volume2 size={24} /></button>}
+        {read && <button className="btn secondary" style={{ width: 48, height: 48, padding: 0, flex: "none" }} aria-label="Read this to me" onClick={() => speak(`Guardian would like to hear how things are going. ${QUESTIONS.map((q) => q.text).join(" ")} You can skip any of them.`)}><Volume2 size={24} /></button>}
       </div>
       {open ? (
         <section className="panel stack elder-cc-question" style={{ "--gap": "12px" } as CSSProperties} aria-label={questionText(open)}>
@@ -299,7 +299,7 @@ function ElderQuestions() {
   );
 }
 
-/** CC-304 criterion 2: Maggie picks who sees her answers, Sarah only until she changes it. */
+/** CC-304 criterion 2: Elder picks who sees her answers, Guardian only until she changes it. */
 function ElderAnswersTo() {
   const { state, actions } = useStore();
   const toast = useToast();
@@ -324,7 +324,7 @@ function ElderAnswersTo() {
 
 /* ---------------- Home cards ---------------- */
 
-/** CC-303 criterion 1: the reminder on Sarah's home. Hidden after Later until it asks again. */
+/** CC-303 criterion 1: the reminder on Guardian's home. Hidden after Later until it asks again. */
 export function GuardianCareCheckCard() {
   const { state } = useStore();
   const c = currentCheck(state);
@@ -341,37 +341,37 @@ export function GuardianCareCheckCard() {
   );
 }
 
-/** CC-304 criterion 1: on Maggie's home, until she has answered something. */
+/** CC-304 criterion 1: on Elder's home, until she has answered something. */
 export function ElderCareCheckPrompt() {
   const { state } = useStore();
   const c = checkToAnswer(state, ELDER);
   if (!c || c.answers.some((a) => a.by === ELDER)) return null;
   return (
-    <section className="elder-covering panel" aria-label="Three questions from Sarah">
-      <p className="covering-line">Sarah would like to hear how things are going. Three short questions.</p>
+    <section className="elder-covering panel" aria-label="Three questions from Guardian">
+      <p className="covering-line">Guardian would like to hear how things are going. Three short questions.</p>
       <Link to="/app/elder/care-check" className="btn lg">Answer the questions</Link>
     </section>
   );
 }
 
-/** CC-304 criterion 3: on James's board, until he has answered something. */
+/** CC-304 criterion 3: on Family member's board, until he has answered something. */
 export function FamilyCareCheckCard() {
   const { state, me } = useStore();
   const c = checkToAnswer(state, me);
   if (!c || c.answers.some((a) => a.by === me)) return null;
   return (
-    <section className="panel row cc-home" aria-label="Sarah's 3-month check">
+    <section className="panel row cc-home" aria-label="Guardian's 3-month check">
       <CalendarCheck size={26} color="var(--blue)" style={{ flex: "none" }} aria-hidden="true" />
       <div className="grow">
-        <p style={{ margin: 0 }}><b>Sarah's 3-month check</b></p>
-        <p className="small muted" style={{ margin: 0 }}>Three short questions about how things are going for Maggie. Sarah and Maggie will see your answers.</p>
+        <p style={{ margin: 0 }}><b>Guardian's 3-month check</b></p>
+        <p className="small muted" style={{ margin: 0 }}>Three short questions about how things are going for Elder. Guardian and Elder will see your answers.</p>
       </div>
       <Link to="/app/family/care-check" className="btn sm">Answer</Link>
     </section>
   );
 }
 
-/** CC-304 criterion 2: in the Privacy Center, who sees Maggie's 3-month check answers. */
+/** CC-304 criterion 2: in the Privacy Center, who sees Elder's 3-month check answers. */
 export function PrivacyCareCheck() {
   const { state, actions } = useStore();
   const toast = useToast();
@@ -382,7 +382,7 @@ export function PrivacyCareCheck() {
     <section className="panel stack" style={{ "--gap": "12px" } as CSSProperties} aria-labelledby="pc-carecheck">
       <div className="row">
         <CalendarCheck size={30} color="var(--blue)" style={{ flex: "none" }} aria-hidden="true" />
-        <div className="grow"><b id="pc-carecheck">3-month check answers</b><p className="muted small">Every 3 months Sarah asks how things are going. {isElder ? "Your" : "Maggie's"} answers show only to the people {isElder ? "you pick" : "she picks"}. Paid caregivers are never asked and never see answers.</p></div>
+        <div className="grow"><b id="pc-carecheck">3-month check answers</b><p className="muted small">Every 3 months Guardian asks how things are going. {isElder ? "Your" : "Elder's"} answers show only to the people {isElder ? "you pick" : "she picks"}. Paid caregivers are never asked and never see answers.</p></div>
       </div>
       <div className="stack" style={{ "--gap": "8px" } as CSSProperties} role="group" aria-label="Who sees the answers">
         {answerCandidates(state).map((m) => {
@@ -397,7 +397,7 @@ export function PrivacyCareCheck() {
             </div>
           );
         })}
-        {!isElder && <p className="tiny" style={{ margin: 0 }}>Only Maggie can change this.</p>}
+        {!isElder && <p className="tiny" style={{ margin: 0 }}>Only Elder can change this.</p>}
       </div>
     </section>
   );

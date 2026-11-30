@@ -4,12 +4,12 @@ Runs against the production build, like e2e.py:
     npm run build && npx vite preview --port 4173 &
     python tests/e2e/sprint27.py
 
-Everyone here is a fictional demo profile. Sarah edits a message and takes another back within 5 minutes; after
-5 minutes Edit and Take back are gone. Sarah pins a note: it shows at the top with "Seen by", which fills in as
-James and Maggie open the chat, and shows "Maggie: not shared" once Maggie turns that off in her Privacy Center.
-Sarah mutes the chat until tomorrow morning and unmutes it. Maggie hears what's new read aloud with big Read and
-Next buttons, and can choose "Names only". Sarah searches the chat and jumps to a result. Sarah schedules a
-message for tomorrow at 8 AM: only she sees it, and it reaches James in the morning. The Circle Messages demo
+Everyone here is a fictional demo profile. Guardian edits a message and takes another back within 5 minutes; after
+5 minutes Edit and Take back are gone. Guardian pins a note: it shows at the top with "Seen by", which fills in as
+Family member and Elder open the chat, and shows "Elder: not shared" once Elder turns that off in her Privacy Center.
+Guardian mutes the chat until tomorrow morning and unmutes it. Elder hears what's new read aloud with big Read and
+Next buttons, and can choose "Names only". Guardian searches the chat and jumps to a result. Guardian schedules a
+message for tomorrow at 8 AM: only she sees it, and it reaches Family member in the morning. The Circle Messages demo
 scenario labels its week of chat "Dummy profile (demo)". Each screen gets an axe pass.
 
 Exits with 1 if any scenario fails or the page throws, so CI can gate on it.
@@ -141,11 +141,11 @@ with sync_playwright() as p:
         sure = pg.get_by_role("dialog", name="Take back this message?")
         expect(sure).to_contain_text("The words aren't kept anywhere")
         sure.get_by_role("button", name="Take back").click()
-        expect(log()).to_contain_text("Message removed by Sarah")
+        expect(log()).to_contain_text("Message removed by Guardian")
         expect(log()).not_to_contain_text("Oops, wrong chat")
         pg.screenshot(path=f"{OUT}/s27-edit-take-back.png", full_page=True)
 
-    step("CC-251 Sarah edits one message and takes another back; the old words are gone", edit_and_take_back)
+    step("CC-251 Guardian edits one message and takes another back; the old words are gone", edit_and_take_back)
 
     def five_minutes():
         shift(6)
@@ -153,7 +153,7 @@ with sync_playwright() as p:
         row = log().locator(".bubble-row.mine").filter(has_text="Sunday at 6 PM")
         row.get_by_role("button", name=re.compile(r"^Options for your message")).click()
         dlg = pg.get_by_role("dialog", name="Message")
-        expect(dlg.get_by_role("button", name="Pin for everyone")).to_be_visible()  # Sarah can still pin it
+        expect(dlg.get_by_role("button", name="Pin for everyone")).to_be_visible()  # Guardian can still pin it
         expect(dlg.get_by_role("button", name="Edit")).to_have_count(0)
         expect(dlg.get_by_role("button", name="Take back")).to_have_count(0)
         pg.keyboard.press("Escape")
@@ -172,17 +172,17 @@ with sync_playwright() as p:
         expect(pinned).to_contain_text("pinned by you")
         expect(pinned).to_contain_text("Not seen yet")
         axe("The chat with a pinned note")
-        # James opens the chat; he can't pin.
+        # Family member opens the chat; he can't pin.
         signin("family")
         chat("family")
         expect(pg.get_by_role("region", name="Pinned notes")).to_contain_text("Family dinner is Sunday at 6 PM")
         expect(pg.get_by_role("region", name="Pinned notes").get_by_role("button", name="Unpin")).to_have_count(0)
         signin("guardian")
         chat("guardian")
-        expect(pg.get_by_role("region", name="Pinned notes")).to_contain_text("Seen by James. Not yet: Maggie")
+        expect(pg.get_by_role("region", name="Pinned notes")).to_contain_text("Seen by Family member. Not yet: Elder")
         pg.screenshot(path=f"{OUT}/s27-pinned-seen.png", full_page=True)
 
-    step("CC-249 CC-250 Sarah pins a note; 'Seen by' fills in as James opens the chat", pin_and_seen)
+    step("CC-249 CC-250 Guardian pins a note; 'Seen by' fills in as Family member opens the chat", pin_and_seen)
 
     def not_shared():
         signin("elder")
@@ -191,16 +191,16 @@ with sync_playwright() as p:
         expect(sw).to_be_checked()
         sw.click()
         expect(sw).not_to_be_checked()
-        axe("Maggie's Privacy Center")
+        axe("Elder's Privacy Center")
         chat("elder")
         expect(pg.get_by_role("region", name="Pinned notes")).to_contain_text("Family dinner is Sunday at 6 PM")
         signin("guardian")
         go("/app/guardian/privacy")
         expect(pg.get_by_text("Not shared", exact=True).first).to_be_visible()
         chat("guardian")
-        expect(pg.get_by_role("region", name="Pinned notes")).to_contain_text("Seen by James. Maggie: not shared")
+        expect(pg.get_by_role("region", name="Pinned notes")).to_contain_text("Seen by Family member. Elder: not shared")
 
-    step("CC-250 Maggie turns off 'Show when I've read' and shows as 'not shared'", not_shared)
+    step("CC-250 Elder turns off 'Show when I've read' and shows as 'not shared'", not_shared)
 
     # ---------------- CC-254 ----------------
 
@@ -215,16 +215,16 @@ with sync_playwright() as p:
         expect(panel.get_by_role("button", name="Read to me")).to_be_visible()
         expect(panel.get_by_role("button", name="Next")).to_be_visible()
         targets(panel, "The read-aloud panel")
-        targets(pg.get_by_role("region", name="Pinned notes"), "Maggie's pinned notes")
-        axe("Maggie's chat with the read-aloud panel")
+        targets(pg.get_by_role("region", name="Pinned notes"), "Elder's pinned notes")
+        axe("Elder's chat with the read-aloud panel")
         pg.screenshot(path=f"{OUT}/s27-elder-read-aloud.png", full_page=True)
         go("/app/elder/settings")
         group = pg.get_by_role("radiogroup", name="Reading the family chat aloud")
         group.get_by_role("radio", name=re.compile("^Names only")).click()
         expect(group.get_by_role("radio", name=re.compile("^Names only"))).to_have_attribute("aria-checked", "true")
-        axe("Maggie's settings")
+        axe("Elder's settings")
 
-    step("CC-254 Maggie gets what's new read aloud with big buttons, and can choose 'Names only'", read_aloud)
+    step("CC-254 Elder gets what's new read aloud with big buttons, and can choose 'Names only'", read_aloud)
 
     # ---------------- CC-253 ----------------
 
@@ -242,7 +242,7 @@ with sync_playwright() as p:
         expect(pg.get_by_text("Chat muted until")).to_have_count(0)
         expect(pg.get_by_role("button", name="Mute", exact=True)).to_be_visible()
 
-    step("CC-253 Sarah mutes the chat until tomorrow morning, then unmutes it", mute)
+    step("CC-253 Guardian mutes the chat until tomorrow morning, then unmutes it", mute)
 
     # ---------------- CC-255 ----------------
 
@@ -259,7 +259,7 @@ with sync_playwright() as p:
         pg.get_by_label("Search messages").fill("wrong chat")
         expect(pg.get_by_text('No messages with "wrong chat".')).to_be_visible()  # taken back, so never found
 
-    step("CC-255 Sarah searches the chat and jumps to the message; taken-back words aren't found", search)
+    step("CC-255 Guardian searches the chat and jumps to the message; taken-back words aren't found", search)
 
     # ---------------- CC-252 ----------------
 
@@ -278,12 +278,12 @@ with sync_playwright() as p:
         chat("family")
         expect(pg.get_by_text("the plan for today is pinned")).to_have_count(0)
         expect(pg.get_by_role("region", name="Your scheduled messages")).to_have_count(0)
-        # Tomorrow at 8:05 AM it's in the chat, sent by Sarah.
+        # Tomorrow at 8:05 AM it's in the chat, sent by Guardian.
         pg.clock.set_system_time(TUESDAY + datetime.timedelta(hours=21, minutes=5))
         chat("family")
-        expect(log().locator(".bubble-row").filter(has_text="Good morning, the plan for today is pinned")).to_contain_text("Sarah")
+        expect(log().locator(".bubble-row").filter(has_text="Good morning, the plan for today is pinned")).to_contain_text("Guardian")
 
-    step("CC-252 Sarah schedules a message for 8 AM; only she sees it until it reaches James", send_later)
+    step("CC-252 Guardian schedules a message for 8 AM; only she sees it until it reaches Family member", send_later)
 
     # ---------------- CC-256 ----------------
 
@@ -293,7 +293,7 @@ with sync_playwright() as p:
         expect(pg.get_by_role("note").filter(has_text="Circle Messages scenario").first).to_be_visible()
         chat("guardian")
         expect(pg.get_by_role("region", name="Pinned notes")).to_contain_text("Family dinner moved to Sunday at 5 PM")
-        expect(log()).to_contain_text("Message removed by James")
+        expect(log()).to_contain_text("Message removed by Family member")
         expect(log()).to_contain_text("Dummy profile (demo)")
         expect(pg.get_by_role("region", name="Your scheduled messages")).to_contain_text("Good morning, everyone.")
         axe("The chat with the Circle Messages scenario")

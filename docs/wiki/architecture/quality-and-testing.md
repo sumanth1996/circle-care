@@ -6,7 +6,7 @@
 |---|---|---|---|
 | Unit | Vitest | The data layer is correct: permission matrix, rules engine, audit chain, SHA-256, health detection, and a data class for every field (CC-9) | `src/__tests__/*.test.ts` |
 | End-to-end | Python + Playwright (Chromium) | Real user journeys across the website and all three personas against the **production build** | `tests/e2e/e2e.py` |
-| Family chat and evening recap | Python + Playwright (Chromium) | Sprint 12 screens: chat, health-detail sheet, Maggie's large-text chat and voice reply, the recap card and its switch (CC-194) | `tests/e2e/everyday.py` |
+| Family chat and evening recap | Python + Playwright (Chromium) | Sprint 12 screens: chat, health-detail sheet, Elder's large-text chat and voice reply, the recap card and its switch (CC-194) | `tests/e2e/everyday.py` |
 | Accessibility | axe-core injected by Playwright | No WCAG 2.1 A/AA violations on key screens | `tests/e2e/a11y.py` |
 | Type safety | TypeScript strict mode | `npm run build` fails on type errors | `tsconfig.json` |
 | Dependency audit | `npm audit` | Known vulnerable packages (0 on 2026-10-19, per the security test plan) | — |
@@ -66,7 +66,7 @@ The Sprint 7 to 12 test files (`everyday.test.ts` and the server suites in `serv
 | 23 | CC-76 NPS survey scrubs health words; CC-77 dashboard hides small groups |
 | 24 | CC-84/85/86/89-92 guardian Health: summary, vitals, table, activity |
 | 25 | CC-86 a sudden heart-rate change alerts the guardian |
-| 26 | CC-87 Maggie controls whether Sarah sees health readings |
+| 26 | CC-87 Elder controls whether Guardian sees health readings |
 | 27 | CC-94/96/97 month calendar: next-up, navigation, add and cancel |
 | 28 | CC-27 sign out everywhere |
 | 29 | CC-33 close circle deletes data and files |

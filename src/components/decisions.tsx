@@ -5,8 +5,8 @@ import { useStore } from "../data/store";
 import { meId, nameOf, todayOf } from "../data/selectors";
 import {
   IN_PERSON, NOT_SURE, OPTIONS_PROBLEM, OPTION_MAX, QUESTION_MAX, RECORD_NOTE, WHY_MAX, FOLLOW_UP_MAX,
-  canSeeDecisions, decideProblem, decisionCandidates, decisionProblem, decisionsFor, decisionsPeople, followUpOwners, maggieDeadline,
-  maggieLine, picksOf, waitingForMaggie, waitingOnMaggie, whoSeesTasks,
+  canSeeDecisions, decideProblem, decisionCandidates, decisionProblem, decisionsFor, decisionsPeople, followUpOwners, elderDeadline,
+  elderLine, picksOf, waitingForElder, waitingOnElder, whoSeesTasks,
 } from "../data/decisions";
 import { ELDER, GUARDIAN } from "../data/demo";
 import type { FamilyDecision } from "../data/types";
@@ -16,13 +16,13 @@ import "./sprint34.css";
 
 const list = (names: string[]) => (names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`);
 
-/** CC-297 – CC-299: family decisions. Sarah asks, Maggie gives her view first, the people she adds weigh in. */
+/** CC-297 – CC-299: family decisions. Guardian asks, Elder gives her view first, the people she adds weigh in. */
 export function FamilyDecisionsPage() {
   const { state } = useStore();
   const nav = useNavigate();
   const me = meId(state.persona);
   const isElder = me === ELDER;
-  const isSarah = me === GUARDIAN;
+  const isGuardian = me === GUARDIAN;
   const mine = decisionsFor(state, me);
   const people = decisionsPeople(state).map((id) => nameOf(state, id));
   return (
@@ -31,20 +31,20 @@ export function FamilyDecisionsPage() {
       <div className="page-head"><div><p className="page-kicker">Family decisions</p><h1>{isElder ? "Decisions about me" : "Family decisions"}</h1></div></div>
       <p className="muted small">
         {isElder
-          ? "When Sarah asks the family about something in your life, you're asked first. Your view shows at the top for everyone."
-          : `${isSarah ? "Ask the family about a bigger choice for Maggie." : "Sarah asks the family about bigger choices for Maggie."} Maggie is asked first, and her view shows at the top. ${people.length ? `${list(people)} ${people.length === 1 ? "sees" : "see"} each decision once Maggie has given her view, or after 3 days.` : "Only Maggie and Sarah see decisions until Maggie adds someone in her Privacy Center."}`}
+          ? "When Guardian asks the family about something in your life, you're asked first. Your view shows at the top for everyone."
+          : `${isGuardian ? "Ask the family about a bigger choice for Elder." : "Guardian asks the family about bigger choices for Elder."} Elder is asked first, and her view shows at the top. ${people.length ? `${list(people)} ${people.length === 1 ? "sees" : "see"} each decision once Elder has given her view, or after 3 days.` : "Only Elder and Guardian see decisions until Elder adds someone in her Privacy Center."}`}
       </p>
-      {isSarah && <AskForm />}
+      {isGuardian && <AskForm />}
       {!canSeeDecisions(state, me)
-        ? <section className="panel"><p className="muted" style={{ margin: 0 }}>Maggie hasn't added you to family decisions.</p></section>
+        ? <section className="panel"><p className="muted" style={{ margin: 0 }}>Elder hasn't added you to family decisions.</p></section>
         : mine.length === 0
-          ? <section className="panel"><p className="muted" style={{ margin: 0 }}>{isSarah ? "No decisions yet." : isElder ? "Sarah hasn't asked about anything yet." : "Nothing to weigh in on yet."}</p></section>
+          ? <section className="panel"><p className="muted" style={{ margin: 0 }}>{isGuardian ? "No decisions yet." : isElder ? "Guardian hasn't asked about anything yet." : "Nothing to weigh in on yet."}</p></section>
           : mine.map((d) => (isElder ? <ElderDecision key={d.id} d={d} /> : <DecisionCard key={d.id} d={d} />))}
     </div>
   );
 }
 
-/** CC-297 criteria 1 and 4: Sarah writes the question and 2 or 3 options. */
+/** CC-297 criteria 1 and 4: Guardian writes the question and 2 or 3 options. */
 function AskForm() {
   const { actions } = useStore();
   const toast = useToast();
@@ -58,7 +58,7 @@ function AskForm() {
     const p = decisionProblem({ question, options });
     if (p) { setProblem(p); return; }
     actions.postDecision({ question, options });
-    toast("Posted. Maggie is asked first");
+    toast("Posted. Elder is asked first");
     reset();
   };
   const add = () => {
@@ -68,7 +68,7 @@ function AskForm() {
   };
   return (
     <form className="panel stack" style={{ "--gap": "12px" } as CSSProperties} aria-label="Ask the family" onSubmit={(e) => { e.preventDefault(); post(); }}>
-      <label className="field"><span>Question</span><input className="input" aria-label="Question" maxLength={QUESTION_MAX} value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="e.g. Where should Maggie spend the winter?" /></label>
+      <label className="field"><span>Question</span><input className="input" aria-label="Question" maxLength={QUESTION_MAX} value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="e.g. Where should Elder spend the winter?" /></label>
       <fieldset className="stack decision-options-edit" style={{ "--gap": "8px" } as CSSProperties}>
         <legend className="small"><b>Options</b> <span className="muted">(2 or 3)</span></legend>
         {options.map((o, i) => (
@@ -80,7 +80,7 @@ function AskForm() {
         <button type="button" className="btn secondary sm" style={{ alignSelf: "flex-start" }} onClick={add}><Plus size={16} /> Add an option</button>
       </fieldset>
       {problem && <p className="small away-note" role="alert">{problem}</p>}
-      <p className="tiny">Maggie is asked first. Phones show only “a family decision needs your view”, never the question.</p>
+      <p className="tiny">Elder is asked first. Phones show only “a family decision needs your view”, never the question.</p>
       <div className="row" style={{ "--gap": "8px" } as CSSProperties}>
         <button className="btn">Post</button>
         <button type="button" className="btn ghost" onClick={reset}>Cancel</button>
@@ -89,12 +89,12 @@ function AskForm() {
   );
 }
 
-/** CC-298 criterion 1: Maggie's view, at the top of every decision. */
-function MaggieView({ d }: { d: FamilyDecision }) {
-  const line = maggieLine(d);
+/** CC-298 criterion 1: Elder's view, at the top of every decision. */
+function ElderView({ d }: { d: FamilyDecision }) {
+  const line = elderLine(d);
   return (
-    <div className={`decision-maggie ${d.maggie ? "" : "waiting"}`}>
-      <span className="tiny">Maggie's view</span>
+    <div className={`decision-elder ${d.elder ? "" : "waiting"}`}>
+      <span className="tiny">Elder's view</span>
       <b>{line}</b>
     </div>
   );
@@ -113,7 +113,7 @@ function DecisionCard({ d }: { d: FamilyDecision }) {
         <div className="grow"><h2 className="notes-h" style={{ margin: 0 }}>{d.question}</h2><span className="tiny">Asked by {nameOf(state, d.by)}, {fmtShortDay(d.at)}</span></div>
         <span className={`badge ${d.status === "decided" ? "green" : ""}`}>{d.status === "decided" ? "Decided" : "Open"}</span>
       </div>
-      <MaggieView d={d} />
+      <ElderView d={d} />
       {d.status === "open" && (
         <>
           <div className="stack" style={{ "--gap": "6px" } as CSSProperties} role="group" aria-label="Your pick">
@@ -134,7 +134,7 @@ function DecisionCard({ d }: { d: FamilyDecision }) {
         </>
       )}
       {d.status === "decided" && d.decided && <Record d={d} picks={picks} />}
-      {d.reopenedAt && d.status === "open" && <p className="tiny" style={{ margin: 0 }}>Maggie reopened this on {fmtShortDay(d.reopenedAt)}.</p>}
+      {d.reopenedAt && d.status === "open" && <p className="tiny" style={{ margin: 0 }}>Elder reopened this on {fmtShortDay(d.reopenedAt)}.</p>}
     </article>
   );
 }
@@ -149,7 +149,7 @@ function Record({ d, picks }: { d: FamilyDecision; picks: ReturnType<typeof pick
       <div><span className="tiny">Decided</span><b style={{ display: "block" }}>{option}</b></div>
       <dl className="decision-facts">
         <dt>Date</dt><dd>{fmtShortDay(dec.at)}, by {nameOf(state, dec.by)}</dd>
-        <dt>Maggie's view</dt><dd>{dec.maggieView}</dd>
+        <dt>Elder's view</dt><dd>{dec.elderView}</dd>
         <dt>Why</dt><dd>{dec.why}</dd>
         {picks.length > 0 && <><dt>The family said</dt><dd>{picks.map((p) => `${p.name}: ${p.option}`).join(". ")}</dd></>}
       </dl>
@@ -166,19 +166,19 @@ function Record({ d, picks }: { d: FamilyDecision; picks: ReturnType<typeof pick
 
 type FollowUpRow = { text: string; owner: string; date: string };
 
-/** CC-298 criteria 2 and 5, CC-299 criteria 1 and 2: Sarah marks it decided, with a why and any follow-ups. */
+/** CC-298 criteria 2 and 5, CC-299 criteria 1 and 2: Guardian marks it decided, with a why and any follow-ups. */
 function DecideForm({ d }: { d: FamilyDecision }) {
   const { state, actions } = useStore();
   const toast = useToast();
   const today = todayOf(state);
   const owners = followUpOwners(state, d);
   const [open, setOpen] = useState(false);
-  const [optionId, setOptionId] = useState(d.maggie && d.options.some((o) => o.id === d.maggie!.answer) ? d.maggie.answer : "");
+  const [optionId, setOptionId] = useState(d.elder && d.options.some((o) => o.id === d.elder!.answer) ? d.elder.answer : "");
   const [why, setWhy] = useState("");
   const [rows, setRows] = useState<FollowUpRow[]>([]);
   const [problem, setProblem] = useState<string | null>(null);
-  if (waitingForMaggie(state, d)) {
-    return <p className="small away-note" role="status">Give Maggie a chance to say first. You can decide without her view from {fmtShortDay(ymd(maggieDeadline(d)))}.</p>;
+  if (waitingForElder(state, d)) {
+    return <p className="small away-note" role="status">Give Elder a chance to say first. You can decide without her view from {fmtShortDay(ymd(elderDeadline(d)))}.</p>;
   }
   if (!open) return <button className="btn secondary sm" style={{ alignSelf: "flex-start" }} onClick={() => setOpen(true)}>Mark decided</button>;
   const save = () => {
@@ -186,12 +186,12 @@ function DecideForm({ d }: { d: FamilyDecision }) {
     const p = decideProblem(state, d, input);
     if (p) { setProblem(p); return; }
     actions.decideFamily(d.id, input);
-    toast("Saved. Maggie has been told");
+    toast("Saved. Elder has been told");
   };
   const label = (id: string) => (id === GUARDIAN ? "Me" : nameOf(state, id));
   return (
     <form className="stack decision-decide" style={{ "--gap": "10px" } as CSSProperties} aria-label="Mark decided" onSubmit={(e) => { e.preventDefault(); save(); }}>
-      {!d.maggie && <p className="small away-note">Maggie hasn't given her view. The record will say “Decided without Maggie's view”, and she'll be told what was decided.</p>}
+      {!d.elder && <p className="small away-note">Elder hasn't given her view. The record will say “Decided without Elder's view”, and she'll be told what was decided.</p>}
       <fieldset className="stack away-who" style={{ "--gap": "6px" } as CSSProperties}>
         <legend className="small"><b>What was decided</b></legend>
         {d.options.map((o) => (
@@ -230,7 +230,7 @@ function DecideForm({ d }: { d: FamilyDecision }) {
   );
 }
 
-/** CC-297 criterion 2, CC-298 criterion 3, CC-299 criterion 3: Maggie's large-button view, read aloud, and Reopen. */
+/** CC-297 criterion 2, CC-298 criterion 3, CC-299 criterion 3: Elder's large-button view, read aloud, and Reopen. */
 function ElderDecision({ d }: { d: FamilyDecision }) {
   const { state, actions } = useStore();
   const { speak, supported } = useSpeech();
@@ -238,10 +238,10 @@ function ElderDecision({ d }: { d: FamilyDecision }) {
   const read = supported && state.settings.readAloud;
   const say = d.status === "decided" && d.decided
     ? `The family decided ${d.options.find((o) => o.id === d.decided!.optionId)?.text}, for ${d.question}. You can reopen it if you'd like to talk again.`
-    : `Sarah would like your view: ${d.question} The choices are: ${d.options.map((o) => o.text).join(", ")}.`;
+    : `Guardian would like your view: ${d.question} The choices are: ${d.options.map((o) => o.text).join(", ")}.`;
   const answer = (a: string, label: string) => {
     actions.answerDecision(d.id, a);
-    toast("Thank you. Sarah will see your view");
+    toast("Thank you. Guardian will see your view");
     if (read) speak(`You said: ${label}.`);
   };
   return (
@@ -252,20 +252,20 @@ function ElderDecision({ d }: { d: FamilyDecision }) {
       </div>
       {d.status === "open" ? (
         <>
-          {d.maggie && <p className="small" style={{ margin: 0 }}>You said: <b>{maggieLine(d)}</b>. You can change it.</p>}
+          {d.elder && <p className="small" style={{ margin: 0 }}>You said: <b>{elderLine(d)}</b>. You can change it.</p>}
           <div className="stack" style={{ "--gap": "10px" } as CSSProperties} role="group" aria-label="Your view">
             {d.options.map((o) => (
-              <button key={o.id} className={`btn lg ${d.maggie?.answer === o.id ? "" : "secondary"}`} aria-pressed={d.maggie?.answer === o.id} onClick={() => answer(o.id, o.text)}>{o.text}</button>
+              <button key={o.id} className={`btn lg ${d.elder?.answer === o.id ? "" : "secondary"}`} aria-pressed={d.elder?.answer === o.id} onClick={() => answer(o.id, o.text)}>{o.text}</button>
             ))}
-            <button className={`btn lg ${d.maggie?.answer === NOT_SURE ? "" : "secondary"}`} aria-pressed={d.maggie?.answer === NOT_SURE} onClick={() => answer(NOT_SURE, "Not sure yet")}>Not sure yet</button>
-            <button className={`btn lg ${d.maggie?.answer === IN_PERSON ? "" : "secondary"}`} aria-pressed={d.maggie?.answer === IN_PERSON} onClick={() => answer(IN_PERSON, "Talk to me in person")}>Talk to me in person</button>
+            <button className={`btn lg ${d.elder?.answer === NOT_SURE ? "" : "secondary"}`} aria-pressed={d.elder?.answer === NOT_SURE} onClick={() => answer(NOT_SURE, "Not sure yet")}>Not sure yet</button>
+            <button className={`btn lg ${d.elder?.answer === IN_PERSON ? "" : "secondary"}`} aria-pressed={d.elder?.answer === IN_PERSON} onClick={() => answer(IN_PERSON, "Talk to me in person")}>Talk to me in person</button>
           </div>
         </>
       ) : d.decided && (
         <>
           <p className="small" style={{ margin: 0 }}>The family decided: <b>{d.options.find((o) => o.id === d.decided!.optionId)?.text}</b>, on {fmtShortDay(d.decided.at)}.</p>
           <p className="small" style={{ margin: 0 }}>Why: {d.decided.why}</p>
-          <button className="btn lg" onClick={() => { actions.reopenDecision(d.id); toast("Reopened. Sarah has been told"); }}>Reopen</button>
+          <button className="btn lg" onClick={() => { actions.reopenDecision(d.id); toast("Reopened. Guardian has been told"); }}>Reopen</button>
           <p className="tiny" style={{ margin: 0 }}>{RECORD_NOTE}</p>
         </>
       )}
@@ -273,20 +273,20 @@ function ElderDecision({ d }: { d: FamilyDecision }) {
   );
 }
 
-/** CC-297 criterion 2: on Maggie's home, a decision waiting for her view. */
+/** CC-297 criterion 2: on Elder's home, a decision waiting for her view. */
 export function ElderDecisionPrompt() {
   const { state } = useStore();
-  const waiting = waitingOnMaggie(state);
+  const waiting = waitingOnElder(state);
   if (!waiting.length) return null;
   return (
     <section className="elder-covering panel" aria-label="A family decision needs your view">
-      <p className="covering-line">Sarah would like your view on {waiting.length === 1 ? "a family decision" : `${waiting.length} family decisions`}.</p>
+      <p className="covering-line">Guardian would like your view on {waiting.length === 1 ? "a family decision" : `${waiting.length} family decisions`}.</p>
       <Link to="/app/elder/family-decisions" className="btn lg">Give my view</Link>
     </section>
   );
 }
 
-/** CC-297 criteria 1 and 5: in the Privacy Center, Maggie adds who sees family decisions. Sarah always does. */
+/** CC-297 criteria 1 and 5: in the Privacy Center, Elder adds who sees family decisions. Guardian always does. */
 export function PrivacyDecisions() {
   const { state, actions } = useStore();
   const toast = useToast();
@@ -296,7 +296,7 @@ export function PrivacyDecisions() {
     <section className="panel stack" style={{ "--gap": "12px" } as CSSProperties} aria-labelledby="pc-decisions">
       <div className="row">
         <Scale size={30} color="var(--blue)" style={{ flex: "none" }} />
-        <div className="grow"><b id="pc-decisions">Family decisions</b><p className="muted small">Bigger choices Sarah asks the family about. {isElder ? "You're" : "Maggie is"} asked first. Only {isElder ? "you" : "Maggie"}, Sarah and the people {isElder ? "you add" : "Maggie adds"} see them, and caregivers only during their shifts.</p></div>
+        <div className="grow"><b id="pc-decisions">Family decisions</b><p className="muted small">Bigger choices Guardian asks the family about. {isElder ? "You're" : "Elder is"} asked first. Only {isElder ? "you" : "Elder"}, Guardian and the people {isElder ? "you add" : "Elder adds"} see them, and caregivers only during their shifts.</p></div>
       </div>
       <div className="stack" style={{ "--gap": "8px" } as CSSProperties} role="group" aria-labelledby="pc-decisions-who">
         <b id="pc-decisions-who" className="small">Who sees family decisions</b>
@@ -312,7 +312,7 @@ export function PrivacyDecisions() {
             </div>
           );
         })}
-        <p className="tiny">{isElder ? "Sarah always sees them." : "Only Maggie can change this. You always see them."}</p>
+        <p className="tiny">{isElder ? "Guardian always sees them." : "Only Elder can change this. You always see them."}</p>
       </div>
     </section>
   );

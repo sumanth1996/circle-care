@@ -14,7 +14,7 @@ const ICON: Partial<Record<HelpKind, typeof Car>> = { groceries: ShoppingBasket,
 const SAY: Partial<Record<HelpKind, string>> = { groceries: "groceries", ride: "a ride", company: "some company", phone: "help with your phone", other: "help" };
 
 /**
- * CC-211: "I could use a hand". Maggie picks what she needs and which day, in big buttons that all fit on one
+ * CC-211: "I could use a hand". Elder picks what she needs and which day, in big buttons that all fit on one
  * screen at her largest text, and taps Send. It goes to the people she allowed in her Privacy Center.
  */
 export default function ElderAsk() {
@@ -24,7 +24,7 @@ export default function ElderAsk() {
   const { speak } = useSpeech();
   const now = clock(state);
   const people = helpFromPeople(state);
-  const sarah = member(state, GUARDIAN);
+  const guardian = member(state, GUARDIAN);
   const days = Array.from({ length: 7 }, (_, i) => addDays(now, i));
   const [kind, setKind] = useState<HelpKind | null>(null);
   const [day, setDay] = useState(ymd(addDays(now, 1)));
@@ -38,9 +38,9 @@ export default function ElderAsk() {
         <Link to="/app/elder" className="btn ghost ask-back"><ArrowLeft /> Home</Link>
         <h1 className="elder-hello">I could use a hand</h1>
         <section className="panel stack ask-empty" style={{ "--gap": "14px" } as CSSProperties}>
-          <b>Ask Sarah to set up who can help</b>
-          <p className="muted">No one can see your requests yet. You can choose people in My privacy, or Sarah can help you.</p>
-          {sarah && <a className="btn lg block" href={`tel:${sarah.phone.replace(/[^+\d]/g, "")}`}><Phone size={22} /> Call Sarah</a>}
+          <b>Ask Guardian to set up who can help</b>
+          <p className="muted">No one can see your requests yet. You can choose people in My privacy, or Guardian can help you.</p>
+          {guardian && <a className="btn lg block" href={`tel:${guardian.phone.replace(/[^+\d]/g, "")}`}><Phone size={22} /> Call Guardian</a>}
           <Link className="btn lg block secondary" to="/app/elder/privacy">Choose people</Link>
         </section>
       </div>
@@ -94,7 +94,7 @@ export default function ElderAsk() {
         ))}
       </fieldset>
       <button className="btn lg block ask-send" disabled={!ok} onClick={send}><Send size={22} /> Send</button>
-      <p className="small muted center"><HandHeart size={16} style={{ verticalAlign: "-3px" }} /> {names} will see it, and Sarah.</p>
+      <p className="small muted center"><HandHeart size={16} style={{ verticalAlign: "-3px" }} /> {names} will see it, and Guardian.</p>
     </div>
   );
 }

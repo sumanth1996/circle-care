@@ -22,7 +22,7 @@ export function DemoBanner() {
   );
 }
 
-/** "Taken at 8:05 AM by Ana", with Undo for the person who marked it and "Correct this" for Sarah or them. */
+/** "Taken at 8:05 AM by Caregiver", with Undo for the person who marked it and "Correct this" for Guardian or them. */
 export function DoseMarked({ log, label }: { log: DoseLog; label: string }) {
   const { state, actions, me } = useStore();
   const toast = useToast();
@@ -73,7 +73,7 @@ function CorrectSheet({ log, label, onClose }: { log: DoseLog; label: string; on
   );
 }
 
-/** CC-243 criterion 2: "Your tap wasn't saved: Ana recorded it first." on the row, for the person who came second. */
+/** CC-243 criterion 2: "Your tap wasn't saved: Caregiver recorded it first." on the row, for the person who came second. */
 export function DuplicateNote({ d }: { d: DoseSlot }) {
   const { state, me } = useStore();
   const e = [...(state.doseHistory ?? [])].reverse().find((x) => x.kind === "duplicate" && x.by === me && x.medId === d.med.id && x.date === d.date && x.time === d.time);
@@ -101,7 +101,7 @@ export function DoseConflictToasts() {
   return null;
 }
 
-/** Today's doses with who marked each, for James and Sarah (CC-243). Open doses can be marked here too. */
+/** Today's doses with who marked each, for Family member and Guardian (CC-243). Open doses can be marked here too. */
 export function TodayDoses() {
   const { state, actions } = useStore();
   const toast = useToast();
@@ -131,12 +131,12 @@ export function TodayDoses() {
           );
         })}
       </div>
-      <p className="hint">Each dose is recorded once. If it's wrong, Sarah or whoever recorded it can correct it, and the first entry stays in the history.</p>
+      <p className="hint">Each dose is recorded once. If it's wrong, Guardian or whoever recorded it can correct it, and the first entry stays in the history.</p>
     </section>
   );
 }
 
-/** CC-244 criterion 2: a large Undo on Maggie's home for 10 minutes after she marks a dose. */
+/** CC-244 criterion 2: a large Undo on Elder's home for 10 minutes after she marks a dose. */
 export function ElderUndoBanner() {
   const { state, actions, me } = useStore();
   const toast = useToast();
@@ -183,8 +183,8 @@ export function StoppedMeds() {
       {restart && (
         <Sheet title={`Restart ${restart.name}?`} onClose={() => setRestart(null)}>
           <div className="stack">
-            <p>{stoppedLine(state, restart)}. Restarting puts it back on Maggie's schedule at {restart.times.map((t) => fmtTime(t)).join(", ")}, with reminders.</p>
-            <p className="small muted">The change is logged and Maggie will see it in “Updates about me”.</p>
+            <p>{stoppedLine(state, restart)}. Restarting puts it back on Elder's schedule at {restart.times.map((t) => fmtTime(t)).join(", ")}, with reminders.</p>
+            <p className="small muted">The change is logged and Elder will see it in “Updates about me”.</p>
             <button className="btn block" onClick={() => { actions.restartMed(restart.id); setRestart(null); toast(`${restart.name} restarted`); }}>Restart {restart.name}</button>
           </div>
         </Sheet>

@@ -9,7 +9,7 @@ import "./elder.css";
 export default function ElderCall() {
   const { state } = useStore();
   const nav = useNavigate();
-  // CC-231: while Sarah is away, the person covering comes first.
+  // CC-231: while Guardian is away, the person covering comes first.
   const cover = activeAway(state)?.backupId;
   const all = state.members.filter((m) => m.status === "active" && (m.favorite || m.id === cover));
   const favs = [...all.filter((m) => m.id === cover), ...all.filter((m) => m.id !== cover)].slice(0, 3);
@@ -21,7 +21,7 @@ export default function ElderCall() {
         {favs.map((m) => (
           <a key={m.id} href={`tel:${m.phone.replace(/[^+\d]/g, "")}`} className="call-card" aria-label={`Call ${m.short}`}>
             <Avatar m={m} size={88} />
-            <span><span style={{ display: "block" }}>{m.short}</span><span className="muted" style={{ fontSize: "0.6em", fontWeight: 500 }}>{m.id === cover ? "Covering for Sarah" : m.relation.split(" · ")[0]}</span></span>
+            <span><span style={{ display: "block" }}>{m.short}</span><span className="muted" style={{ fontSize: "0.6em", fontWeight: 500 }}>{m.id === cover ? "Covering for Guardian" : m.relation.split(" · ")[0]}</span></span>
             <span className="call-btn"><Phone size={30} /></span>
           </a>
         ))}

@@ -33,7 +33,7 @@ gantt
 
 ## Release 2 — Native & Connected
 
-**P4 · Jul 12 – Dec 31, 2027.** Move from a web prototype to apps people can rely on: native notifications that wake a phone, real health data, real medicine data, and the languages Maggie's neighbours speak.
+**P4 · Jul 12 – Dec 31, 2027.** Move from a web prototype to apps people can rely on: native notifications that wake a phone, real health data, real medicine data, and the languages Elder's neighbours speak.
 
 | Epic | Feature | Value |
 |---|---|---|
@@ -73,7 +73,7 @@ gantt
 
 | Epic | Feature | Value |
 |---|---|---|
-| **Elder Independence & Connection** | Voice-first assistant | Maggie asks "What's next?" or "Call Sarah" hands-free (on-device where possible) |
+| **Elder Independence & Connection** | Voice-first assistant | Elder asks "What's next?" or "Call Guardian" hands-free (on-device where possible) |
 | | Memory aids | Gentle prompts for names, places and routines |
 | | One-tap video calls | Faces, not just voices, with the people she chose |
 | | Daily feeling, hydration & meal check-ins | Richer, optional self-reported well-being |

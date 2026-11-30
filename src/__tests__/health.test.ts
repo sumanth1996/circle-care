@@ -95,7 +95,7 @@ describe("who can see health readings (CC-87)", () => {
     expect(can(s, FAMILY, "read", "vitals")).toBe(false);
     expect(can(s, CAREGIVER, "read", "vitals")).toBe(false);
   });
-  it("the guardian loses access when Maggie stops sharing", () => {
+  it("the guardian loses access when Elder stops sharing", () => {
     const s = seed();
     s.settings.vitals.shareWithGuardian = false;
     expect(can(s, GUARDIAN, "read", "vitals")).toBe(false);

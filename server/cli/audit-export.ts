@@ -1,6 +1,6 @@
 // Masked audit export for FDIC examinations and legal requests (CC-184).
 //
-//   npm run audit:export -- --out ./audit-export [--full-names] [--operator "Jane Doe"]
+//   npm run audit:export -- --out ./audit-export [--full-names] [--operator "Audit operator"]
 //
 // Reads only the masked views and the masked audit trail. Writes
 // people.csv, payment_methods.csv, audit_events.csv and manifest.json

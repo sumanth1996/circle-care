@@ -298,7 +298,7 @@ describe("one-tap daily check-ins (CC-142)", () => {
     expect(l.water).toBe(0);
   });
 
-  it("only Maggie can log her check-ins", () => {
+  it("only Elder can log her check-ins", () => {
     const s = seed();
     for (const who of [GUARDIAN, FAMILY, CAREGIVER]) expect(can(s, who, "write", "wellbeing")).toBe(false);
     const before = JSON.stringify(s.dailyLogs);
@@ -331,7 +331,7 @@ describe("one-tap daily check-ins (CC-142)", () => {
 });
 
 describe("guardian sees check-ins in Well-being (CC-143)", () => {
-  it("Sarah can read check-ins only while Maggie shares them", () => {
+  it("Guardian can read check-ins only while Elder shares them", () => {
     const s = seed();
     expect(can(s, GUARDIAN, "read", "wellbeing")).toBe(true);
     setDailySharing(s, ELDER, false);
@@ -348,14 +348,14 @@ describe("guardian sees check-ins in Well-being (CC-143)", () => {
     }
   });
 
-  it("only Maggie can change that choice", () => {
+  it("only Elder can change that choice", () => {
     const s = seed();
     setDailySharing(s, GUARDIAN, false);
     expect(s.settings.dailyLog.shareWithGuardian).toBe(true);
     expect(s.audit.at(-1)!.action).toBe("denied");
   });
 
-  it("2 days with no meals logged sends Sarah one gentle note", () => {
+  it("2 days with no meals logged sends Guardian one gentle note", () => {
     const s = setTime(seed(), "12:00");
     expect(mealsGap(s)).toBe(false);
     for (const d of [1, 2]) {
@@ -366,11 +366,11 @@ describe("guardian sees check-ins in Well-being (CC-143)", () => {
     evaluate(s); evaluate(s);
     const notes = s.alerts.filter((a) => a.key === `meals-${todayOf(s)}`);
     expect(notes).toHaveLength(1);
-    expect(notes[0].detail).toBe("Maggie hasn't logged meals for 2 days. A quick call might help.");
+    expect(notes[0].detail).toBe("Elder hasn't logged meals for 2 days. A quick call might help.");
     expect(notes[0].severity).toBe("info");
   });
 
-  it("no meals note while Maggie isn't sharing", () => {
+  it("no meals note while Elder isn't sharing", () => {
     const s = seed();
     s.settings.dailyLog.shareWithGuardian = false;
     for (const d of [1, 2]) s.dailyLogs = s.dailyLogs.filter((l) => l.date !== ymd(addDays(clock(s), -d)));
@@ -416,7 +416,7 @@ describe("check-in edge cases (CC-142 – CC-143)", () => {
     expect(week[4]).toMatchObject({ water: 0, meals: [] });
   });
 
-  it("pausing all sharing hides check-ins from Sarah too, and the meals note waits", () => {
+  it("pausing all sharing hides check-ins from Guardian too, and the meals note waits", () => {
     const s = seed();
     s.settings.sharingPaused = true;
     expect(dailyShared(s)).toBe(false);
@@ -436,7 +436,7 @@ describe("check-in edge cases (CC-142 – CC-143)", () => {
     expect(s.audit.length).toBe(audit);
   });
 
-  it("turning sharing back on tells Sarah, and the change is on the audit chain", () => {
+  it("turning sharing back on tells Guardian, and the change is on the audit chain", () => {
     const s = seed();
     setDailySharing(s, ELDER, false);
     setDailySharing(s, ELDER, true);
@@ -483,7 +483,7 @@ describe("Lead Architect review fixes (CC-142 – CC-143)", () => {
     s.settings.sharingPaused = true;
     setDailySharing(s, ELDER, true);
     expect(dailyShared(s)).toBe(false);
-    expect(s.alerts.at(-1)!.detail).toBe("Maggie will share her daily check-ins with you once she resumes sharing.");
+    expect(s.alerts.at(-1)!.detail).toBe("Elder will share her daily check-ins with you once she resumes sharing.");
   });
 
   it("F2-2: a day logged while not sharing stays private after sharing is turned on", () => {
@@ -518,7 +518,7 @@ describe("Lead Architect review fixes (CC-142 – CC-143)", () => {
     expect(sharedFeeling(s, todayOf(s))).toMatchObject({ state: "shared", feeling: { key: "great" } });
   });
 
-  it("F2-3: someone who never uses meal check-ins never gets Sarah a no-meals note", () => {
+  it("F2-3: someone who never uses meal check-ins never gets Guardian a no-meals note", () => {
     const s = setTime(seed(), "12:00");
     s.dailyLogs = [];
     expect(mealsGap(s)).toBe(false);
@@ -543,7 +543,7 @@ describe("Lead Architect review fixes (CC-142 – CC-143)", () => {
     expect(mealsGap(s)).toBe(false);
   });
 
-  it("F2-11: days Sarah couldn't see never trigger the no-meals note, even with nothing logged", () => {
+  it("F2-11: days Guardian couldn't see never trigger the no-meals note, even with nothing logged", () => {
     const s = setTime(seed(), "10:00");
     clearDays(s, [1, 2]);
     meals(s, 3, ["lunch"]);
@@ -574,7 +574,7 @@ describe("Lead Architect review fixes (CC-142 – CC-143)", () => {
     expect(s.settings.dailyLog.sharedSince).toBe(before);
   });
 
-  it("F2-13: only Maggie changes her sharing choices; a general settings write is refused and audited", () => {
+  it("F2-13: only Elder changes her sharing choices; a general settings write is refused and audited", () => {
     const s = seed();
     setDailySharing(s, ELDER, false);
     const vitalsBefore = s.settings.vitals.shareWithGuardian;
@@ -586,7 +586,7 @@ describe("Lead Architect review fixes (CC-142 – CC-143)", () => {
     applySettings(s, GUARDIAN, { vitals: { ...s.settings.vitals, shareWithGuardian: !vitalsBefore } });
     expect(s.settings.vitals.shareWithGuardian).toBe(vitalsBefore);
     expect(s.audit.at(-1)).toMatchObject({ actorId: GUARDIAN, action: "denied", resource: "change health sharing" });
-    // Nor can Sarah undo Maggie's pause, or pause for her. (Review F2-14.)
+    // Nor can Guardian undo Elder's pause, or pause for her. (Review F2-14.)
     applySettings(s, ELDER, { sharingPaused: true });
     applySettings(s, GUARDIAN, { sharingPaused: false });
     expect(s.settings.sharingPaused).toBe(true);
@@ -594,12 +594,12 @@ describe("Lead Architect review fixes (CC-142 – CC-143)", () => {
     applySettings(s, ELDER, { sharingPaused: false });
     applySettings(s, GUARDIAN, { sharingPaused: true });
     expect(s.settings.sharingPaused).toBe(false);
-    // Sarah's own vitals thresholds still save.
+    // Guardian's own vitals thresholds still save.
     applySettings(s, GUARDIAN, { vitals: { ...s.settings.vitals, intervalMin: 15 } });
     expect(s.settings.vitals.intervalMin).toBe(15);
   });
 
-  it("F2-12: Sarah sees a private day as not shared, never as zero glasses and zero meals", () => {
+  it("F2-12: Guardian sees a private day as not shared, never as zero glasses and zero meals", () => {
     const s = seed();
     s.dailyLogs = s.dailyLogs.filter((l) => l.date !== todayOf(s));
     setDailySharing(s, ELDER, false);
@@ -642,7 +642,7 @@ describe("Lead Architect review fixes (CC-142 – CC-143)", () => {
     expect(s.alerts.some((a) => a.key === `daily-elder-${todayOf(s)}`)).toBe(true);
   });
 
-  it("nobody but Maggie and Sarah reads check-ins, paused or not", () => {
+  it("nobody but Elder and Guardian reads check-ins, paused or not", () => {
     const s = seed();
     for (const paused of [false, true]) {
       s.settings.sharingPaused = paused;
@@ -654,7 +654,7 @@ describe("Lead Architect review fixes (CC-142 – CC-143)", () => {
 
 
 describe("family chat (CC-164, CC-165)", () => {
-  it("includes the whole circle except paid caregivers until Maggie or Sarah adds one", () => {
+  it("includes the whole circle except paid caregivers until Elder or Guardian adds one", () => {
     const s = seed();
     const ids = chatMembers(s).map((m) => m.id);
     expect(ids).toEqual(expect.arrayContaining([ELDER, GUARDIAN, FAMILY]));
@@ -669,7 +669,7 @@ describe("family chat (CC-164, CC-165)", () => {
     expect(verifyChain(s.audit).ok).toBe(true);
   });
 
-  it("only Maggie or Sarah can add a caregiver, and other tries are refused and audited", () => {
+  it("only Elder or Guardian can add a caregiver, and other tries are refused and audited", () => {
     const s = seed();
     setChatPro(s, FAMILY, CAREGIVER, true);
     expect(s.chat.pros).not.toContain(CAREGIVER);
@@ -704,14 +704,14 @@ describe("family chat (CC-164, CC-165)", () => {
   it("a caregiver whose time-limited access ends is taken out of the chat too", () => {
     const s = seed();
     setChatPro(s, GUARDIAN, CAREGIVER, true);
-    const ana = s.members.find((m) => m.id === CAREGIVER)!;
-    ana.expiresOn = ymd(addDays(clock(s), -1));
+    const caregiver = s.members.find((m) => m.id === CAREGIVER)!;
+    caregiver.expiresOn = ymd(addDays(clock(s), -1));
     evaluate(s);
-    expect(ana.status).toBe("revoked");
+    expect(caregiver.status).toBe("revoked");
     expect(s.chat.pros).not.toContain(CAREGIVER);
     // Coming back to the circle does not bring the chat back without someone adding her again.
-    ana.status = "active";
-    delete ana.expiresOn;
+    caregiver.status = "active";
+    delete caregiver.expiresOn;
     expect(inChat(s, CAREGIVER)).toBe(false);
   });
 
@@ -730,7 +730,7 @@ describe("family chat (CC-164, CC-165)", () => {
     expect(a.link).toBe("/app/chat");
   });
 
-  it("tells Ana about new messages only once she's in the chat", () => {
+  it("tells Caregiver about new messages only once she's in the chat", () => {
     const s = seed();
     expect(chatAudience(s, GUARDIAN)).toEqual(["elder"]);
     setChatPro(s, GUARDIAN, CAREGIVER, true);
@@ -758,7 +758,7 @@ describe("family chat (CC-164, CC-165)", () => {
     expect(lastChatMessage(s)!.by).toBe(FAMILY);
   });
 
-  it("pausing sharing limits James and caregivers to emergencies, the chat included", () => {
+  it("pausing sharing limits Family member and caregivers to emergencies, the chat included", () => {
     const s = seed();
     setChatPro(s, GUARDIAN, CAREGIVER, true);
     applySettings(s, ELDER, { sharingPaused: true });
@@ -769,7 +769,7 @@ describe("family chat (CC-164, CC-165)", () => {
     expect(inChat(s, FAMILY)).toBe(true);
   });
 
-  it("only Maggie decides whether the chat shows on her home", () => {
+  it("only Elder decides whether the chat shows on her home", () => {
     const s = seed();
     applySettings(s, GUARDIAN, { elderChatOnHome: false });
     expect(s.settings.elderChatOnHome).toBe(true);
@@ -816,8 +816,8 @@ describe("family chat (CC-164, CC-165)", () => {
     expect(chatMessages(s, CAREGIVER)).toEqual([]);
     expect(unreadChat(s, CAREGIVER)).toBe(0);
     s.clockOffsetMin += 1;
-    sendChat(s, GUARDIAN, "Ana, thanks for today");
-    expect(chatMessages(s, CAREGIVER).map((m) => m.text)).toEqual(["Ana, thanks for today"]);
+    sendChat(s, GUARDIAN, "Caregiver, thanks for today");
+    expect(chatMessages(s, CAREGIVER).map((m) => m.text)).toEqual(["Caregiver, thanks for today"]);
     expect(unreadChat(s, CAREGIVER)).toBe(1);
     expect(chatMessages(s, GUARDIAN).length).toBeGreaterThan(1);
     setChatPro(s, GUARDIAN, CAREGIVER, false);
@@ -845,7 +845,7 @@ describe("fewer false alarms from the chat health-detail check (CC-192)", () => 
     "Laughter is the best medicine",
     "A dose of sunshine would help",
     "The mechanic will diagnose the car",
-    "Test results from Lily's school are in",
+    "Test results from Granddaughter's school are in",
     "He prescribed reading for the summer",
     "Add 250 ml of milk to the recipe",
     "Pill bug in the garden",
@@ -863,7 +863,7 @@ describe("fewer false alarms from the chat health-detail check (CC-192)", () => 
     "Dinner at 6 on Sunday?",
     "Can someone pick up groceries?",
     "She beat me at cards again",
-    "Lily's spelling test results are great",
+    "Granddaughter's spelling test results are great",
     "Bring the medicine ball to the gym",
     "He got a taste of his own medicine",
     "The car needs a diagnostic check",
@@ -951,10 +951,10 @@ describe("fewer false alarms from the chat health-detail check (CC-192)", () => 
     "Laughter is the best medicine for her cough",
     "A dose of sunshine and her dose of lisinopril",
     "Test results from her doctor are in",
-    "Lily's covid test results from school came back",
+    "Granddaughter's covid test results from school came back",
     "Her TB test result for school is positive",
     "His drug test results for college are back",
-    "Lily's allergy test results from school",
+    "Granddaughter's allergy test results from school",
     "What are the key stroke signs to watch for?",
     "She's back stroke rehab went well",
     "Her speech got worse in 2 strokes",
@@ -963,8 +963,8 @@ describe("fewer false alarms from the chat health-detail check (CC-192)", () => 
     "Add 5 ml of oil to her tea at night",
     "Mom is a Cancer, born in July, now in remission",
     "The eye doctor prescribed reading lenses",
-    "Test results from Lily's school are in: positive for covid",
-    "Test results from Lily's school are in, strep throat",
+    "Test results from Granddaughter's school are in: positive for covid",
+    "Test results from Granddaughter's school are in, strep throat",
     "Add 5 ml of water to the antibiotic powder",
     "Mix in 10 ml of water with the syrup, give it at 8",
     "Stir in 5 ml of juice with the drops",
@@ -977,7 +977,7 @@ describe("fewer false alarms from the chat health-detail check (CC-192)", () => 
     const health = [
       "She tested positive for covid",
       "Mom has COVID-19 again",
-      "Lily has strep throat",
+      "Granddaughter has strep throat",
       "The doctor put her on antibiotics",
       "Finish the antibiotic course on Friday",
       "The pharmacy called about her refill",
@@ -996,7 +996,7 @@ describe("fewer false alarms from the chat health-detail check (CC-192)", () => 
       "Scan the receipt for the gutters",
       "The cat is at the vet for a checkup",
       "Streaming the game at 7",
-      "Mrs Ortiz is coming by at 4",
+      "The neighbor is coming by at 4",
     ];
     expect(everyday.filter((w) => phiHint(s, w).length > 0)).toEqual([]);
   });
@@ -1031,7 +1031,7 @@ describe("fewer false alarms from the chat health-detail check (CC-192)", () => 
       ["A dose of sunshine would help", "A dose of her lisinopril"],
       ["Add 250 ml of milk", "5 ml of cough syrup at night"],
       ["Dog's surgery went well", "Her surgery went well"],
-      ["Test results from Lily's school are in", "Test results from her doctor are in"],
+      ["Test results from Granddaughter's school are in", "Test results from her doctor are in"],
       ["Pill bug in the garden", "Her pill box is empty"],
     ]) {
       expect(phiHint(s, everyday), everyday).toEqual([]);
@@ -1109,7 +1109,7 @@ describe("evening recap (CC-191)", () => {
     expect(r.doses.next).toBe("21:00");
   });
 
-  it("leaves out feeling, water and meals when Maggie doesn't share them, or keeps today private", () => {
+  it("leaves out feeling, water and meals when Elder doesn't share them, or keeps today private", () => {
     const s = seed();
     s.settings.dailyLog.shareWithGuardian = false;
     expect(recap(s).log).toBeUndefined();
@@ -1142,12 +1142,12 @@ describe("evening recap (CC-191)", () => {
       { id: "b", caregiverId: FAMILY, days: [day], start: "10:00", end: "16:00", accepted: true },
       { id: "c", caregiverId: null, days: [day], start: "07:00", end: "09:00", accepted: false },
     ];
-    expect(recap(s).tomorrow).toEqual({ kind: "visit", time: "10:00", who: "James", until: "16:00" });
+    expect(recap(s).tomorrow).toEqual({ kind: "visit", time: "10:00", who: "Family member", until: "16:00" });
     s.shifts = [];
     expect(recap(s).tomorrow).toBeUndefined();
   });
 
-  it("sends one update at 7 PM, with nothing about Maggie's health in it", () => {
+  it("sends one update at 7 PM, with nothing about Elder's health in it", () => {
     const s = seed();
     setTime(s, "18:50");
     evaluate(s);
@@ -1162,7 +1162,7 @@ describe("evening recap (CC-191)", () => {
     expect(phiHint(s, `${r[0].title} ${r[0].detail}`)).toEqual([]);
   });
 
-  it("skips the update when Sarah turns it off, and only Sarah can", () => {
+  it("skips the update when Guardian turns it off, and only Guardian can", () => {
     const s = seed();
     applySettings(s, ELDER, { recapNotify: false });
     expect(s.settings.recapNotify).toBe(true);
@@ -1219,7 +1219,7 @@ describe("evening recap (CC-191)", () => {
     quietDay(s, "18:00");
     const r = recap(s);
     expect(r.calm).toBe(true);
-    expect(r.headline).toBe("A calm day for Maggie.");
+    expect(r.headline).toBe("A calm day for Elder.");
   });
 
   it("F4-2: skipped and refused doses are named as such, not as unconfirmed", () => {
@@ -1246,7 +1246,7 @@ describe("evening recap (CC-191)", () => {
     expect(r.calm).toBe(true);
   });
 
-  it("F4-5: says Maggie didn't check in only once her window has closed", () => {
+  it("F4-5: says Elder didn't check in only once her window has closed", () => {
     const s = seed();
     setTime(s, "19:30");
     quietDay(s, "18:00");
@@ -1254,10 +1254,10 @@ describe("evening recap (CC-191)", () => {
     s.settings.checkinWindow = { start: "08:00", end: "20:00" };
     expect(recap(s).checkinMissed).toBe(false);
     expect(recap(s).calm).toBe(false);
-    expect(recap(s).headline).toBe("Maggie's check-in is still to come.");
+    expect(recap(s).headline).toBe("Elder's check-in is still to come.");
     s.settings.checkinWindow = { start: "08:00", end: "10:00" };
     expect(recap(s).checkinMissed).toBe(true);
-    expect(recap(s).headline).toBe("Maggie didn't check in today.");
+    expect(recap(s).headline).toBe("Elder didn't check in today.");
   });
 
   it("counts more than one refill", () => {
@@ -1324,7 +1324,7 @@ describe("evening recap (CC-191)", () => {
     expect(recapAlerts(t)).toHaveLength(0);
   });
 
-  it("refuses James too when he tries to change Sarah's update", () => {
+  it("refuses Family member too when he tries to change Guardian's update", () => {
     const s = seed();
     applySettings(s, FAMILY, { recapNotify: false });
     expect(s.settings.recapNotify).toBe(true);

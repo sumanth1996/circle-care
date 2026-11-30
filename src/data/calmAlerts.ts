@@ -12,7 +12,7 @@ export const REMINDER_GAP_MIN = 10;
 export const SNOOZE_MIN = 15;
 export const REMINDER_DEFAULT = 3;
 
-/** Sarah's choice of 1 to 5 reminders per dose (default 3). */
+/** Guardian's choice of 1 to 5 reminders per dose (default 3). */
 export function reminderLimit(s: State) {
   const n = Math.round(s.settings.reminderRepeats ?? REMINDER_DEFAULT);
   return Number.isFinite(n) ? Math.min(5, Math.max(1, n)) : REMINDER_DEFAULT;
@@ -27,8 +27,8 @@ export function reminderFor(s: State, key: string, date = todayOf(s)): DoseRemin
 }
 
 /**
- * CC-207: Maggie's dose reminders. The first comes at the dose time, then one every 10 minutes
- * (15 after a snooze) until the limit; then they stop. Missed-dose alerts to Ana and Sarah keep
+ * CC-207: Elder's dose reminders. The first comes at the dose time, then one every 10 minutes
+ * (15 after a snooze) until the limit; then they stop. Missed-dose alerts to Caregiver and Guardian keep
  * their own timers (CC-42, CC-43), so stopping reminders never delays them.
  * CC-199: a late-evening dose's reminders carry on past midnight while its escalation is still running,
  * or while its next reminder is due after midnight. Earlier reminders and days are dropped.
@@ -89,7 +89,7 @@ export function settleDose(s: State, by: string, medId: string, time: string, st
   const at = clock(s).toISOString();
   const resolution = { at, by, outcome: status, ...(reason ? { reason } : {}) };
 
-  // Maggie's repeat reminder clears from her screen, and no more come (criterion 5).
+  // Elder's repeat reminder clears from her screen, and no more come (criterion 5).
   for (const a of s.alerts) {
     if (!a.key?.startsWith(`dose-rem-${date}-${key}-`)) continue;
     if (!a.read.includes("elder")) a.read.push("elder");
@@ -103,7 +103,7 @@ export function settleDose(s: State, by: string, medId: string, time: string, st
   audit(s, by, "updated", `a missed-dose alert (${status === "taken" ? "resolved: taken" : `resolved: ${status}`})`);
   if (status !== "taken") return;
 
-  // While Maggie has paused sharing, only people who may still see doses get it (criterion 6).
+  // While Elder has paused sharing, only people who may still see doses get it (criterion 6).
   const to = [...new Set(missed.flatMap((a) => a.to))].filter((p) => p !== "caregiver" || !s.settings.sharingPaused);
   if (!to.length) return;
   pushAlert(s, {
@@ -120,7 +120,7 @@ export function isUrgent(a: Pick<Alert, "severity" | "urgent">) {
 }
 
 /**
- * CC-208: who an alert waits for. Quiet hours are Sarah's, so only her non-urgent alerts wait.
+ * CC-208: who an alert waits for. Quiet hours are Guardian's, so only her non-urgent alerts wait.
  * Off by default for a new circle; when off, everything is delivered at once.
  */
 export function heldFor(s: State, a: Pick<Alert, "to" | "severity" | "urgent">): Persona[] {

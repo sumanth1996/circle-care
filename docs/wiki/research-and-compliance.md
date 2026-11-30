@@ -42,9 +42,9 @@ Findings that came from reading the code while writing these documents and this 
 | 5 | The `/pilot` form collects name and contact but discards them; production needs a separate, deletable contact store | Open | [Pilot & feedback](features/pilot-and-feedback.md) |
 | 6 | An unverified guardian is not downgraded to family access, although the Care circle page says so | Open | [Care circle & access](features/care-circle-and-access.md#known-limitations-production-gaps) |
 | 7 | The guardian has no way to remove a member, although the suspicious-access alert tells her to do so in Care circle | Open | [Care circle & access](features/care-circle-and-access.md#known-limitations-production-gaps) |
-| 8 | The elder and caregiver apps have no calendar screen, although the appointment form says Maggie sees every appointment | Open | [Care calendar](features/care-calendar.md#known-limitations-production-gaps) |
+| 8 | The elder and caregiver apps have no calendar screen, although the appointment form says Elder sees every appointment | Open | [Care calendar](features/care-calendar.md#known-limitations-production-gaps) |
 | 9 | Closing a circle in the prototype also discards the access log, although the UI says it is kept six years | Open — production design | [Privacy Center](features/privacy-center.md#known-limitations-production-gaps) |
-| 10 | Maggie's age shows as 81 (website, emergency card) and 80 (birth year 1946, Health); SOS responder shows a non-San Francisco demo address | Fixed in v0.4 | [Release notes v0.4](product/release-notes.md#v04-california-localisation-and-documentation) |
+| 10 | Elder's age shows as 81 (website, emergency card) and 80 (birth year 1946, Health); SOS responder shows a non-San Francisco demo address | Fixed in v0.4 | [Release notes v0.4](product/release-notes.md#v04-california-localisation-and-documentation) |
 | 11 | `docs/security/permission-matrix.md` lacks the `handoffs`, `vitals` and `appointments` rows and still cites 180 tests | Open — regenerate the doc | [Security & privacy](architecture/security-and-privacy.md#summary-matrix) |
 
 ## Conventions

@@ -6,18 +6,18 @@ import { stepOwners, STEP_MAX } from "./visitNotes";
 import { addDays, fmtShortDay, minutesOfDay, uid, ymd } from "../lib/time";
 import { ELDER, GUARDIAN } from "./demo";
 
-// Sprint 19: the call log (CC-226 – CC-228). Sarah or Maggie writes down each call with an insurer, a pharmacy
+// Sprint 19: the call log (CC-226 – CC-228). Guardian or Elder writes down each call with an insurer, a pharmacy
 // or an agency: who they spoke to, what was agreed and the reference number. Everyone in the circle who can see
 // it sees the organization, the date and the next step. The rest are "insurance and admin details", which reach
-// family and caregivers only when Maggie picks them in her Privacy Center. A next step with an owner and a day
-// becomes that person's care task (CC-227), with a reminder the day before and an overdue flag for Sarah.
+// family and caregivers only when Elder picks them in her Privacy Center. A next step with an owner and a day
+// becomes that person's care task (CC-227), with a reminder the day before and an overdue flag for Guardian.
 
 export const ORG_MAX = 80;
 export const CONTACT_MAX = 80;
 export const OUTCOME_MAX = 1000;
 export const REF_MAX = 40;
 export { STEP_MAX };
-/** The morning hour after which Sarah hears about a follow-up that's past its day. */
+/** The morning hour after which Guardian hears about a follow-up that's past its day. */
 export const OVERDUE_FROM = "08:00";
 const STEP_TIME = "10:00";
 
@@ -48,7 +48,7 @@ export type CallView = {
   org: string;
   date: string;
   nextStep?: ReturnType<typeof stepState>;
-  /** Only with Maggie's "Insurance and admin details" choice (criterion 2). */
+  /** Only with Elder's "Insurance and admin details" choice (criterion 2). */
   admin?: { contact?: string; outcome?: string; refMasked?: string };
   canReveal: boolean;
 };
@@ -116,7 +116,7 @@ function tellOwner(s: State, by: string, c: CallEntry) {
 }
 
 /**
- * CC-226: adds a call, or changes one when `id` is given. Only Maggie and Sarah may; anyone else is refused and
+ * CC-226: adds a call, or changes one when `id` is given. Only Elder and Guardian may; anyone else is refused and
  * the refusal audited (criterion 6). The screen shows the health-detail hint before this (criterion 4).
  */
 export function saveCall(s: State, by: string, input: CallInput, id?: string): CallEntry | null {
@@ -173,7 +173,7 @@ export function deleteCall(s: State, by: string, id: string) {
   return true;
 }
 
-/** Shows a reference number in full. Only Maggie and Sarah; each reveal is in the access history. */
+/** Shows a reference number in full. Only Elder and Guardian; each reveal is in the access history. */
 export function revealRef(s: State, by: string, id: string): string | null {
   const c = s.calls.find((x) => x.id === id);
   if (!c?.ref) return null;
@@ -189,7 +189,7 @@ function reachable(s: State, owner: string) {
   return true;
 }
 
-/** CC-227 criteria 1, 2 and 4: a reminder the day before, then Sarah hears once if it's past its day. Generic titles. */
+/** CC-227 criteria 1, 2 and 4: a reminder the day before, then Guardian hears once if it's past its day. Generic titles. */
 export function runCalls(s: State) {
   const now = clock(s);
   const today = ymd(now);
@@ -208,10 +208,10 @@ export function runCalls(s: State) {
   }
 }
 
-/** Who did a step, for "Done by Sarah, Tue 9:40 AM". */
+/** Who did a step, for "Done by Guardian, Tue 9:40 AM". */
 export const doneBy = (s: State, viewer: string, by: string) => (by === viewer ? "you" : nameOf(s, by));
 
-/** The people Maggie can let see insurance and admin details: active family and caregivers. Sarah always sees them. */
+/** The people Elder can let see insurance and admin details: active family and caregivers. Guardian always sees them. */
 export const adminCandidates = (s: State) => s.members.filter((m) => m.status === "active" && (m.role === "family" || m.role === "pro"));
 
 export function adminPeople(s: State) {
@@ -219,9 +219,9 @@ export function adminPeople(s: State) {
   return (s.settings.adminTo ?? []).filter((id) => ok.has(id));
 }
 
-/** CC-226: Maggie's "Insurance and admin details" choice in her Privacy Center. Only she can change it; audited. */
+/** CC-226: Elder's "Insurance and admin details" choice in her Privacy Center. Only she can change it; audited. */
 export function setAdminTo(s: State, by: string, ids: string[]) {
-  if (by !== ELDER) { audit(s, by, "denied", "change who sees Maggie's insurance and admin details"); return false; }
+  if (by !== ELDER) { audit(s, by, "denied", "change who sees Elder's insurance and admin details"); return false; }
   const ok = new Set(adminCandidates(s).map((m) => m.id));
   s.settings = { ...s.settings, adminTo: [...new Set(ids)].filter((id) => ok.has(id)) };
   audit(s, by, "updated", "who sees her insurance and admin details");

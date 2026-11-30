@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { chain, append, verifyChain, GENESIS } from "../data/audit";
 
-const raw = (i: number) => ({ id: `a${i}`, at: `2026-10-0${i}T10:00:00.000Z`, actorId: "m-ana", action: "viewed" as const, resource: `thing ${i}` });
+const raw = (i: number) => ({ id: `a${i}`, at: `2026-10-0${i}T10:00:00.000Z`, actorId: "m-caregiver", action: "viewed" as const, resource: `thing ${i}` });
 
 describe("tamper-evident audit log (CC-28)", () => {
   it("links each entry to the previous one", () => {

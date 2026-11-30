@@ -4,13 +4,13 @@ Runs against the production build, like e2e.py:
     npm run build && npx vite preview --port 4173 &
     python tests/e2e/sprint29.py
 
-Everyone here is a fictional demo profile. Sarah loads the Noticed a Change scenario: on Health she sees plain counts
+Everyone here is a fictional demo profile. Guardian loads the Noticed a Change scenario: on Health she sees plain counts
 ("Eating: noticed on 3 days", who noted them), a settled mood note and the eating count already on the next visit's
-questions. She adds the sleeping count to the visit and marks the sleeping note settled. Ana, on shift, sees
+questions. She adds the sleeping count to the visit and marks the sleeping note settled. Caregiver, on shift, sees
 yesterday's change at the top of the last hand-off, gets the health-detail hint when her note names a medicine, and
-notes a change in eating. James notes a change after his own visit. At 6:30 PM Sarah's recap has one line for each,
-and the 7 PM notice never names them. Maggie reads every note in large text, takes James off her list, and James sees
-no notes; Sarah is told. Each screen gets an axe pass.
+notes a change in eating. Family member notes a change after his own visit. At 6:30 PM Guardian's recap has one line for each,
+and the 7 PM notice never names them. Elder reads every note in large text, takes Family member off her list, and Family member sees
+no notes; Guardian is told. Each screen gets an axe pass.
 
 Exits with 1 if any scenario fails or the page throws, so CI can gate on it.
 """
@@ -26,11 +26,11 @@ B = os.environ.get("E2E_BASE", "http://127.0.0.1:4173") + "/#"
 AXE = os.path.join(os.path.dirname(__file__), "..", "..", "node_modules", "axe-core", "axe.min.js")
 WCAG = "{runOnly: {type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa']}}"
 PT = datetime.timezone(datetime.timedelta(hours=-8))
-# Tuesday Jan 12 2027, 10:00 AM Pacific: Ana is on her shift (8 AM to 2 PM) and Monday's hand-off is still unread.
+# Tuesday Jan 12 2027, 10:00 AM Pacific: Caregiver is on her shift (8 AM to 2 PM) and Monday's hand-off is still unread.
 TUESDAY = datetime.datetime(2027, 1, 12, 10, 0, tzinfo=PT)
 EVENING = datetime.datetime(2027, 1, 12, 18, 30, tzinfo=PT)
 SEVEN = datetime.datetime(2027, 1, 12, 19, 5, tzinfo=PT)
-FOOTER = "These are notes from Maggie's circle, not a medical check. If you're worried, call Maggie's doctor's office. In an emergency, call 911."
+FOOTER = "These are notes from Elder's circle, not a medical check. If you're worried, call Elder's doctor's office. In an emergency, call 911."
 PICK = "Pick what you noticed, or choose Nothing new."
 AREAS = ["Eating", "Sleeping", "Getting around", "Mood", "Memory or confusion", "Something else"]
 ALARM = re.compile(r"\b(risk|decline|symptom|worse|trend)\b|[↑↓]", re.I)
@@ -107,27 +107,27 @@ with sync_playwright() as p:
 
     # ---------------- CC-263 and CC-259 ----------------
 
-    def sarah_counts():
+    def guardian_counts():
         signin("guardian")
         demo("Load the Noticed a Change scenario")
         expect(pg.get_by_role("note").filter(has_text="Noticed a Change scenario").first).to_be_visible()
         go("/app/guardian/health")
         c = changes()
         expect(c).to_contain_text("Eating: noticed on 3 days")
-        expect(c).to_contain_text("Noted by Ana (2 days) and James (1 day)")
+        expect(c).to_contain_text("Noted by Caregiver (2 days) and Family member (1 day)")
         expect(c).to_contain_text("Sleeping: noticed on 1 day")
         expect(c).not_to_contain_text("Mood: noticed")
         expect(c).to_contain_text("On the visit list")
         expect(c).to_contain_text("Settled (1)")
         expect(c).to_contain_text(FOOTER)
         assert not ALARM.search(c.inner_text()), "the counts use a trend or alarm word"
-        axe("Sarah's Changes noticed, this week")
+        axe("Guardian's Changes noticed, this week")
         pick(c, "Last 2 weeks")
         expect(c).to_contain_text("Eating: noticed on 3 days")
         pick(c, "This week")
         pg.screenshot(path=f"{OUT}/s29-changes-noticed.png", full_page=True)
 
-    step("CC-263 CC-259 The scenario loads with the demo label; Sarah sees plain counts, who noted them, and the footer", sarah_counts)
+    step("CC-263 CC-259 The scenario loads with the demo label; Guardian sees plain counts, who noted them, and the footer", guardian_counts)
 
     # ---------------- CC-260 ----------------
 
@@ -139,8 +139,8 @@ with sync_playwright() as p:
         sel = pg.get_by_label("Visit", exact=True)
         # On a Tuesday the next doctor visit is Thursday's eye exam.
         sel.select_option(sel.locator("option", has_text="Eye exam").get_attribute("value"))
-        expect(pg.get_by_role("listitem", name=re.compile(r"^Ana noticed a change in sleeping on 1 day \("))).to_be_visible()
-        expect(pg.get_by_role("listitem", name=re.compile(r"^Ana and James noticed a change in eating on 3 days \("))).to_be_visible()
+        expect(pg.get_by_role("listitem", name=re.compile(r"^Caregiver noticed a change in sleeping on 1 day \("))).to_be_visible()
+        expect(pg.get_by_role("listitem", name=re.compile(r"^Caregiver and Family member noticed a change in eating on 3 days \("))).to_be_visible()
         axe("The visit questions with two noticed changes")
 
     step("CC-260 Ask at the visit puts the sleeping count on the next doctor visit's questions", ask_at_visit)
@@ -159,19 +159,19 @@ with sync_playwright() as p:
         expect(c).not_to_contain_text("Sleeping: noticed")
         expect(c).to_contain_text("Eating: noticed on 3 days")
         c.get_by_text("Settled (2)").click()
-        expect(c.get_by_text(re.compile(r"Settled by Sarah on \w{3} \d{1,2}: Slept well the last two nights\."))).to_be_visible()
-        expect(c.get_by_text(re.compile(r"Settled by Sarah on \w{3} \d{1,2}: She missed her garden club"))).to_be_visible()
+        expect(c.get_by_text(re.compile(r"Settled by Guardian on \w{3} \d{1,2}: Slept well the last two nights\."))).to_be_visible()
+        expect(c.get_by_text(re.compile(r"Settled by Guardian on \w{3} \d{1,2}: She missed her garden club"))).to_be_visible()
 
-    step("CC-261 Sarah marks the sleeping note settled with a reason; it leaves the counts and shows as settled", settle)
+    step("CC-261 Guardian marks the sleeping note settled with a reason; it leaves the counts and shows as settled", settle)
 
     # ---------------- CC-257 ----------------
 
-    def ana_hand_off():
+    def caregiver_hand_off():
         signin("caregiver")
         top = pg.get_by_role("note", name="Noticed at this hand-off")
         expect(top).to_contain_text("Noticed a change: Eating")
         expect(top).to_contain_text("Only had soup at lunch.")
-        axe("Ana's Today with the last hand-off's change at the top")
+        axe("Caregiver's Today with the last hand-off's change at the top")
         go("/app/caregiver/handoff")
         r = pg.get_by_role("region", name="Did you notice a change?")
         expect(r.get_by_role("button", name="Nothing new")).to_have_attribute("aria-pressed", "true")
@@ -181,7 +181,7 @@ with sync_playwright() as p:
         expect(r.get_by_role("alert")).to_have_text(PICK)
         pick(r, "Eating")
         r.get_by_label("A short note", exact=False).fill("Didn't want her Lisinopril with breakfast.")
-        axe("Ana's hand-off with a change picked")
+        axe("Caregiver's hand-off with a change picked")
         pg.get_by_role("button", name="Send hand-off and check out").click()
         hint = pg.get_by_role("dialog", name="This looks like a health detail")
         expect(hint.get_by_role("button", name="Save anyway")).to_be_visible()
@@ -192,13 +192,13 @@ with sync_playwright() as p:
         pg.get_by_role("button", name="Send hand-off and check out").click()
         pg.wait_for_url("**/app/caregiver", timeout=5000)
 
-    step("CC-257 Ana sees yesterday's change at the top, gets the hint for a medicine, and notes a change in eating", ana_hand_off)
+    step("CC-257 Caregiver sees yesterday's change at the top, gets the hint for a medicine, and notes a change in eating", caregiver_hand_off)
 
-    def james_after_visit():
+    def family_after_visit():
         signin("family")
         r = pg.get_by_role("region", name=re.compile(r"^After your visit on"))
-        expect(r).to_contain_text("Did you notice a change in Maggie?")
-        axe("James asked after his visit")
+        expect(r).to_contain_text("Did you notice a change in Elder?")
+        axe("Family member asked after his visit")
         pick(r, "Noticed a change")
         pick(r, "Mood")
         r.get_by_label("A short note", exact=False).fill("Quiet, but she enjoyed the crossword.")
@@ -207,9 +207,9 @@ with sync_playwright() as p:
         mine = pg.get_by_role("region", name="Your change notes")
         expect(mine).to_contain_text("Quiet, but she enjoyed the crossword.")
         expect(mine).to_contain_text("Didn't want dinner.")
-        axe("James's change notes")
+        axe("Family member's change notes")
 
-    step("CC-257 James notes a change the same way after his own visit", james_after_visit)
+    step("CC-257 Family member notes a change the same way after his own visit", family_after_visit)
 
     # ---------------- CC-262 ----------------
 
@@ -217,43 +217,43 @@ with sync_playwright() as p:
         pg.clock.set_system_time(EVENING)
         signin("guardian")
         card = pg.locator("#recap")
-        expect(card).to_contain_text("Ana noticed a change today: eating", timeout=10000)
-        expect(card).to_contain_text("James noticed a change today: mood")
-        axe("Sarah's evening recap with change notes")
+        expect(card).to_contain_text("Caregiver noticed a change today: eating", timeout=10000)
+        expect(card).to_contain_text("Family member noticed a change today: mood")
+        axe("Guardian's evening recap with change notes")
         pg.screenshot(path=f"{OUT}/s29-recap.png", full_page=True)
         pg.clock.set_system_time(SEVEN)
         go("/app/guardian/alerts")
         expect(pg.get_by_text("Your evening recap is ready.").first).to_be_visible(timeout=10000)
         expect(pg.locator("body")).not_to_contain_text("noticed a change")
 
-    step("CC-262 The recap has one line for Ana and one for James; the 7 PM notice never names the change", recap)
+    step("CC-262 The recap has one line for Caregiver and one for Family member; the 7 PM notice never names the change", recap)
 
     # ---------------- CC-258 ----------------
 
-    def maggie_decides():
+    def elder_decides():
         signin("elder")
         pg.get_by_role("link", name="Notes about me").click()
         pg.wait_for_url("**/app/elder/change-notes")
         expect(pg.get_by_role("heading", name="Notes about me")).to_be_visible()
-        # Six from the scenario, Ana's from today's hand-off and James's from his visit.
+        # Six from the scenario, Caregiver's from today's hand-off and Family member's from his visit.
         expect(pg.get_by_role("article")).to_have_count(8)
         expect(pg.get_by_role("article").first.get_by_role("button", name="Read this to me")).to_be_visible()
-        axe("Maggie's Notes about me")
+        axe("Elder's Notes about me")
         go("/app/elder/privacy")
         sec = pg.get_by_role("region", name="Changes people notice about me")
-        expect(sec.get_by_role("switch", name="Sarah sees change notes")).to_be_checked()
-        expect(sec.get_by_role("switch", name="Ana sees change notes")).to_be_checked()
-        axe("Maggie's change-notes choice")
-        toggle(sec.get_by_role("switch", name="James sees change notes"), False)
+        expect(sec.get_by_role("switch", name="Guardian sees change notes")).to_be_checked()
+        expect(sec.get_by_role("switch", name="Caregiver sees change notes")).to_be_checked()
+        axe("Elder's change-notes choice")
+        toggle(sec.get_by_role("switch", name="Family member sees change notes"), False)
         signin("family")
         expect(pg.get_by_role("region", name="Your change notes")).to_have_count(0)
         expect(pg.get_by_role("region", name=re.compile(r"^After your visit on"))).to_have_count(0)
         expect(pg.locator("body")).not_to_contain_text("Didn't want dinner.")
         signin("guardian")
         go("/app/guardian/alerts")
-        expect(pg.get_by_text("Maggie stopped sharing change notes with James.").first).to_be_visible()
+        expect(pg.get_by_text("Elder stopped sharing change notes with Family member.").first).to_be_visible()
 
-    step("CC-258 Maggie reads every note, takes James off her list, James sees none, and Sarah is told", maggie_decides)
+    step("CC-258 Elder reads every note, takes Family member off her list, Family member sees none, and Guardian is told", elder_decides)
 
     b.close()
 

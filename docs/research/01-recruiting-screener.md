@@ -9,11 +9,11 @@ Status: DRAFT v2 / TEMPLATE, updated 2026-11-15 (CC-197). No participants have b
 
 Recruit enough people across the three personas to test whether the core problems Circle Care is built around are real, frequent and painful:
 
-- **Elders** (like Margaret "Maggie" Lee): staying independent while accepting help, and keeping control over who knows what.
-- **Professional caregivers** (like Ana Rivera): proving work was done, and hand-offs between shifts.
-- **Legal guardians / healthcare POA holders** (like Sarah Lee): knowing Mom is OK without calling five times a day, and making decisions with good information.
+- **Elders**: staying independent while accepting help, and keeping control over who knows what.
+- **Professional caregivers**: proving work was done, and hand-offs between shifts.
+- **Legal guardians / healthcare POA holders**: knowing Mom is OK without calling five times a day, and making decisions with good information.
 
-Secondary: family helpers (like grandson James) and respite caregivers (like Ruth Okafor). Family helpers have a quota of 2 (§2), because only about one in five family caregivers who do medical tasks has been trained for them, and the caregiver guide now covers them. Interview 1–2 respite caregivers if they come up naturally; they do not count toward quotas.
+Secondary: family helpers (like a grandson) and respite caregivers. Family helpers have a quota of 2 (§2), because only about one in five family caregivers who do medical tasks has been trained for them, and the caregiver guide now covers them. Interview 1–2 respite caregivers if they come up naturally; they do not count toward quotas.
 
 ## 2. Quotas
 
@@ -96,7 +96,7 @@ Plain language, 14pt+ print, read aloud for elders. Draft sections:
 3. Taking part is voluntary; you can skip any question or stop at any time and still receive the incentive.
 4. Recording: audio only, with separate opt-in; notes taken either way.
 5. **Health details.** We ask about your daily routine and the help you get. We may ask how many medicines you take on a schedule and whether eyesight, hearing or your hands make phones harder, but never which conditions you have or what your medicines are. We record no health details beyond what you choose to tell us. *Please do not tell us specific diagnoses, medicine names or doctors' names.* If you do, we replace them in the notes and the transcript with "[condition]" or "[med]". If you are a caregiver or guardian, the same goes for the person you care for.
-6. **The practice app.** It shows made-up people (Maggie, Sarah, James, Ana and Ruth), not you or anyone you know. Please don't type or say anything real into it. It runs on our research phone, not yours. After every session we reset the practice app and clear the phone's browser data for it, so what you tapped or typed isn't kept. Its microphone is switched off for the chat, so you type, or tell us what to type.
+6. **The practice app.** It shows made-up people (Elder, Guardian, Family member, Caregiver and Respite caregiver), not you or anyone you know. Please don't type or say anything real into it. It runs on our research phone, not yours. After every session we reset the practice app and clear the phone's browser data for it, so what you tapped or typed isn't kept. Its microphone is switched off for the chat, so you type, or tell us what to type.
 7. **How notes are stored.** Notes use your participant number, never your name. They are kept in an encrypted folder that only the research team can open, and never pasted into tools that learn from what is typed into them. Recordings are transcribed by the team, or by a tool that doesn't learn from what it is given, and names are taken out of the transcript. The list that links your name to your number is kept separately, in one locked file.
 8. **When things are deleted.** Recordings within 30 days of transcription; until then the recording still has your voice and anything you said. The name-to-number list once your incentive is paid and any follow-up is done. De-identified notes within 12 months. You can ask us to delete your notes and recording sooner, any time until the name-to-number list is deleted. After that we can no longer tell which notes are yours.
 9. Quotes may be used without names or identifying details.

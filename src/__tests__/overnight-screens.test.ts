@@ -27,7 +27,7 @@ function lateDose(medId = "med-metformin", time = "23:30") {
   return { s, med, time, day: todayOf(s), key: `${medId}@${time}` };
 }
 
-/** A check-in window from `start` to `end`, with the clock at `now`. Maggie checked in for last night's window only. */
+/** A check-in window from `start` to `end`, with the clock at `now`. Elder checked in for last night's window only. */
 function lateWindow(start: string, end: string, now: string) {
   const s = seed();
   s.settings.quietHours.on = false;
@@ -42,18 +42,18 @@ function lateWindow(start: string, end: string, now: string) {
 describe("last night's doses after midnight", () => {
   it("lists a 23:30 dose at 00:20 as last night's, and marking it settles its alerts", () => {
     const { s, med, time, day, key } = lateDose("med-metformin", "23:30");
-    later(s, 50); // 00:20: Ana has been alerted, Sarah not yet
+    later(s, 50); // 00:20: Caregiver has been alerted, Guardian not yet
     expect(todayOf(s)).not.toBe(day);
     expect(has(s, `dose-cg-${day}-${key}`)).toBe(true);
     const open = lastNightDoses(s);
     expect(open.map((d) => [d.date, d.key, d.state])).toEqual([[day, key, "late"]]);
     // Today's list alone would not show it.
     expect(dosesFor(s).some((d) => d.med.id === med.id && d.state !== "upcoming")).toBe(false);
-    // Maggie's "What's next" shows it first, with the day it was due.
+    // Elder's "What's next" shows it first, with the day it was due.
     const n = nextUp(s);
     expect(n.kind === "dose" ? [n.slot.date, n.slot.time] : n.kind).toEqual([day, time]);
 
-    // Marked with the day it was due, as the screens do: the alert settles and Ana gets the all-clear.
+    // Marked with the day it was due, as the screens do: the alert settles and Caregiver gets the all-clear.
     expect(logDose(s, ELDER, med.id, time, "taken", undefined, open[0].date)).toBe(true);
     expect(s.doses.find((d) => d.medId === med.id)?.date).toBe(day);
     expect(byKey(s, `dose-cg-${day}-${key}`)[0].resolved).toMatchObject({ by: ELDER, outcome: "taken" });
@@ -61,7 +61,7 @@ describe("last night's doses after midnight", () => {
     expect(lastNightDoses(s)).toHaveLength(0);
     const after = nextUp(s);
     expect(after.kind === "dose" && after.slot.date === day).toBe(false);
-    later(s, 60); // 01:20: nothing goes to Sarah
+    later(s, 60); // 01:20: nothing goes to Guardian
     expect(has(s, `dose-g-${day}-${key}`)).toBe(false);
   });
 
@@ -98,7 +98,7 @@ describe("last night's doses after midnight", () => {
     expect(lastNightDoses(s)).toHaveLength(0);
   });
 
-  it("carries on when the caregiver was told before midnight and Sarah's step was slept through", () => {
+  it("carries on when the caregiver was told before midnight and Guardian's step was slept through", () => {
     const { s, day, key } = lateDose("med-metformin", "21:00");
     later(s, 35); // 21:35, caregiver told
     expect(has(s, `dose-cg-${day}-${key}`)).toBe(true);
@@ -151,16 +151,16 @@ describe("last night's doses after midnight", () => {
 });
 
 describe("check-ins after midnight", () => {
-  it("greets Maggie with a neutral hello after midnight, not good morning", () => {
+  it("greets Elder with a neutral hello after midnight, not good morning", () => {
     expect(greeting(new Date(2026, 0, 5, 0, 31))).toBe("Hello");
     expect(greeting(new Date(2026, 0, 5, 4, 59))).toBe("Hello");
     expect(greeting(new Date(2026, 0, 5, 5, 0))).toBe("Good morning");
     const { s, day } = lateWindow("22:00", "00:30", "23:00");
     later(s, 91); // 00:31
-    expect(s.alerts.find((a) => a.key === `checkin-elder-${day}`)?.detail).toBe("Hello, Maggie. Tap “I'm OK” so Sarah knows you're fine.");
+    expect(s.alerts.find((a) => a.key === `checkin-elder-${day}`)?.detail).toBe("Hello, Elder. Tap “I'm OK” so Guardian knows you're fine.");
   });
 
-  it("keeps Maggie's I'm OK button until a window that ends after midnight has ended", () => {
+  it("keeps Elder's I'm OK button until a window that ends after midnight has ended", () => {
     const { s, day } = lateWindow("22:00", "00:30", "20:59");
     expect(checkinButtonShows(s)).toBe(false);
     // A check-in earlier in the day doesn't cover tonight's window, as for the follow-ups.
@@ -182,8 +182,8 @@ describe("check-ins after midnight", () => {
     expect(checkinButtonShows(s)).toBe(false);
   });
 
-  it("carries on a missed check-in the app slept through before Sarah's prompt", () => {
-    const { s, day } = lateWindow("20:00", "22:00", "22:05"); // Maggie's prompt goes out, then the tab sleeps
+  it("carries on a missed check-in the app slept through before Guardian's prompt", () => {
+    const { s, day } = lateWindow("20:00", "22:00", "22:05"); // Elder's prompt goes out, then the tab sleeps
     expect(has(s, `checkin-elder-${day}`)).toBe(true);
     expect(has(s, `checkin-${day}`)).toBe(false);
     later(s, 135); // 00:20
@@ -213,11 +213,11 @@ describe("check-ins after midnight", () => {
     expect(checkinButtonShows(s)).toBe(false);
   });
 
-  it("uses the same rule for Sarah's tile and evening recap: a window ending after midnight isn't missed in the evening", () => {
+  it("uses the same rule for Guardian's tile and evening recap: a window ending after midnight isn't missed in the evening", () => {
     const { s } = lateWindow("22:00", "00:30", "19:00");
     expect(checkinMissed(s)).toBe(false);
     expect(recap(s).checkinMissed).toBe(false);
-    expect(recap(s).headline).not.toBe("Maggie didn't check in today.");
+    expect(recap(s).headline).not.toBe("Elder didn't check in today.");
     // A daytime window still counts as missed once it ends.
     s.settings.checkinWindow = { start: "08:00", end: "10:00" };
     expect(checkinMissed(s)).toBe(true);

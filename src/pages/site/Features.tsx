@@ -20,7 +20,7 @@ const sets: Record<"elder" | "caregiver" | "guardian", { color: string; soft: st
       { icon: Phone, title: "Call my person", body: "Big photos of up to three favorite people, one tap to call." },
       { icon: Type, title: "Text that fits her eyes", body: "Three text sizes, high contrast and large touch targets." },
       { icon: Shield, title: "Privacy Center", body: "Who can see what, who looked, pause sharing, download everything." },
-      { icon: IdCard, title: "Emergency card", body: "Allergies, medicines and contacts for first responders — approved by Maggie." },
+      { icon: IdCard, title: "Emergency card", body: "Allergies, medicines and contacts for first responders — approved by Elder." },
     ],
   },
   caregiver: {
@@ -58,7 +58,7 @@ export default function Features() {
       <PageHero kicker="Features" title="Built for three people at once." lede="The same care plan, shown three ways — simple for the elder, practical for the caregiver, complete for the guardian." />
       <section className="lp-wrap" style={{ paddingBottom: 96 }}>
         <div className="persona-tabs">
-          <Segmented label="Show features for" value={who} onChange={setWho} options={[{ value: "elder", label: "For Maggie" }, { value: "caregiver", label: "For Ana" }, { value: "guardian", label: "For Sarah" }]} />
+          <Segmented label="Show features for" value={who} onChange={setWho} options={[{ value: "elder", label: "For Elder" }, { value: "caregiver", label: "For Caregiver" }, { value: "guardian", label: "For Guardian" }]} />
         </div>
         <div className="feat-grid" aria-live="polite">
           {set.items.map((f) => (
@@ -70,7 +70,7 @@ export default function Features() {
           ))}
         </div>
         <div className="center" style={{ marginTop: 48 }}>
-          <Link to="/app" className="btn lg">Try it as {who === "elder" ? "Maggie" : who === "caregiver" ? "Ana" : "Sarah"}</Link>
+          <Link to="/app" className="btn lg">Try it as {who === "elder" ? "Elder" : who === "caregiver" ? "Caregiver" : "Guardian"}</Link>
         </div>
       </section>
     </SitePage>

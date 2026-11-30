@@ -39,17 +39,18 @@ export function DayRing({ size, stroke, closed = 4, partial = 0, glow = false }:
 
 const TEXT_KEY = "cc-home-large-text";
 
-type Person = "maggie" | "ana" | "sarah";
-const PEOPLE: { id: Person; name: string; role: string }[] = [
-  { id: "maggie", name: "Maggie", role: "Elder" },
-  { id: "ana", name: "Ana", role: "Caregiver" },
-  { id: "sarah", name: "Sarah", role: "Guardian" },
+type Person = "elder" | "caregiver" | "guardian";
+// CC-307: each tab shows the role once, with who they are as the detail.
+const PEOPLE: { id: Person; name: string; detail: string }[] = [
+  { id: "elder", name: "Elder", detail: "80, at home" },
+  { id: "caregiver", name: "Caregiver", detail: "Home care aide" },
+  { id: "guardian", name: "Guardian", detail: "Daughter" },
 ];
 
 export default function Landing() {
   const [large, setLarge] = useState(false);
-  const [who, setWho] = useState<Person>("maggie");
-  const tabs = useRef<Record<Person, HTMLButtonElement | null>>({ maggie: null, ana: null, sarah: null });
+  const [who, setWho] = useState<Person>("elder");
+  const tabs = useRef<Record<Person, HTMLButtonElement | null>>({ elder: null, caregiver: null, guardian: null });
 
   useEffect(() => {
     try { setLarge(localStorage.getItem(TEXT_KEY) === "1"); } catch { /* storage blocked: keep the default */ }
@@ -92,7 +93,7 @@ export default function Landing() {
           <div className="home-hero-copy">
             <span className="home-chip glass"><span className="home-dot" aria-hidden="true" />Now in private pilot</span>
             <h1 id="home-title" className="home-h1">Care that comes<br /> full circle.</h1>
-            <p className="home-lede">One private circle for an older adult, their caregivers and family. Maggie decides who sees what. Everyone else sees exactly what they need to help.</p>
+            <p className="home-lede">One private circle for an older adult, their caregivers and family. Elder decides who sees what. Everyone else sees exactly what they need to help.</p>
             <div className="home-ctas">
               <Link to="/app" className="hbtn dark">Try the demo</Link>
               <Link to="/how-it-works" className="hbtn glass">See how it works <ChevronRight size={18} aria-hidden="true" /></Link>
@@ -105,20 +106,20 @@ export default function Landing() {
             <p className="home-demo-note">Everyone shown is a fictional demo profile.</p>
           </div>
 
-          <figure className="home-ringfig" aria-label="Maggie's day as a ring of four moments: morning check-in, medication, caregiver visit and evening recap. Three of four are closed.">
+          <figure className="home-ringfig" aria-label="Elder's day as a ring of four moments: morning check-in, medication, caregiver visit and evening recap. Three of four are closed.">
             <div className="home-ring">
               <DayRing size={520} stroke={30} closed={3} partial={0.62} glow />
               <div className="home-ring-center glass">
-                <span className="home-k">Maggie's day</span>
+                <span className="home-k">Elder's day</span>
                 <span className="home-big">3 of 4</span>
                 <span className="home-s">moments closed</span>
                 <span className="home-next"><span className="home-dot lav" aria-hidden="true" />Evening recap at 7:30 PM</span>
               </div>
             </div>
-            <div className="home-toast glass t1"><span className="av" style={{ background: "#127A8C" }} aria-hidden="true">A</span><span><b>Ana checked in</b><small>8:02 AM · verified visit</small></span></div>
+            <div className="home-toast glass t1"><span className="av" style={{ background: "#127A8C" }} aria-hidden="true">C</span><span><b>Caregiver checked in</b><small>8:02 AM · verified visit</small></span></div>
             <div className="home-toast glass t2"><span className="ic mint" aria-hidden="true"><Pill size={19} /></span><span><b>Lunch dose taken</b><small>12:31 PM · confirmed</small></span></div>
-            <div className="home-toast glass t3"><span className="ic peach" aria-hidden="true"><Sun size={19} /></span><span><b>Maggie tapped I'm OK</b><small>8:00 AM</small></span></div>
-            <div className="home-toast glass t4"><span className="av" style={{ background: "#5E5CE6" }} aria-hidden="true">S</span><span><b>Nothing needs Sarah today</b><small>Recap arrives at 7:30 PM</small></span></div>
+            <div className="home-toast glass t3"><span className="ic peach" aria-hidden="true"><Sun size={19} /></span><span><b>Elder tapped I'm OK</b><small>8:00 AM</small></span></div>
+            <div className="home-toast glass t4"><span className="av" style={{ background: "#5E5CE6" }} aria-hidden="true">G</span><span><b>Nothing needs Guardian today</b><small>Recap arrives at 7:30 PM</small></span></div>
           </figure>
         </section>
 
@@ -131,17 +132,17 @@ export default function Landing() {
             <div className="home-tabs glass" role="tablist" aria-label="Choose a person">
               {PEOPLE.map((p) => (
                 <button key={p.id} ref={(el) => { tabs.current[p.id] = el; }} type="button" role="tab" id={`tab-${p.id}`} aria-controls={`panel-${p.id}`} aria-selected={who === p.id} tabIndex={who === p.id ? 0 : -1} onClick={() => setWho(p.id)} onKeyDown={onTabKey}>
-                  {p.name} <span>{p.role}</span>
+                  {p.name} <span>{p.detail}</span>
                 </button>
               ))}
             </div>
           </div>
 
           <div className="home-panel glass" role="tabpanel" id={`panel-${who}`} aria-labelledby={`tab-${who}`}>
-            {who === "maggie" && (
+            {who === "elder" && (
               <>
                 <div className="home-panel-copy">
-                  <span className="home-eyebrow" style={{ color: "#B84F00" }}>For Maggie, 80</span>
+                  <span className="home-eyebrow" style={{ color: "#B84F00" }}>For Elder, 80</span>
                   <h3 className="home-h3">Three big buttons.<br />Nothing to learn.</h3>
                   <p>What's next, SOS and Call my person. Large type by default, reminders read aloud, and her privacy screen one tap away.</p>
                   <ul className="home-points">
@@ -150,20 +151,20 @@ export default function Landing() {
                     <li><span><Eye size={18} aria-hidden="true" /></span>She sees who looked at her records</li>
                   </ul>
                 </div>
-                <div className="home-phone" aria-label="Maggie's home screen">
+                <div className="home-phone" aria-label="Elder's home screen">
                   <div className="home-screen warm">
-                    <p className="hp-hello">Good afternoon,<br /><b>Maggie</b></p>
+                    <p className="hp-hello">Good afternoon,<br /><b>Elder</b></p>
                     <div className="hp-card hp-next"><span className="hp-k">Up next · 12:30 PM</span><b>Vitamin D3</b><span>1 softgel with lunch</span><span className="hp-pill">Read aloud</span></div>
                     <div className="hp-sos"><b>SOS</b><span>Press and hold</span></div>
-                    <div className="hp-card hp-call"><span className="av" style={{ background: "#5E5CE6" }} aria-hidden="true">S</span><span><b>Call Sarah</b><small>Your daughter</small></span></div>
+                    <div className="hp-card hp-call"><span className="av" style={{ background: "#5E5CE6" }} aria-hidden="true">G</span><span><b>Call Guardian</b><small>Your daughter</small></span></div>
                   </div>
                 </div>
               </>
             )}
-            {who === "ana" && (
+            {who === "caregiver" && (
               <>
                 <div className="home-panel-copy">
-                  <span className="home-eyebrow" style={{ color: "#127A8C" }}>For Ana, caregiver</span>
+                  <span className="home-eyebrow" style={{ color: "#127A8C" }}>For Caregiver, home care aide</span>
                   <h3 className="home-h3">Know what this<br />shift needs.</h3>
                   <p>Check in, see today's doses and tasks in order, and hand off with a note that writes itself from what she did.</p>
                   <ul className="home-points care">
@@ -172,9 +173,9 @@ export default function Landing() {
                     <li><span><HeartHandshake size={18} aria-hidden="true" /></span>Hand-off drafted at check-out</li>
                   </ul>
                 </div>
-                <div className="home-phone" aria-label="Ana's shift screen">
+                <div className="home-phone" aria-label="Caregiver's shift screen">
                   <div className="home-screen">
-                    <p className="hp-hello">Your shift<br /><b>Maggie · 8 AM to 4 PM</b></p>
+                    <p className="hp-hello">Your shift<br /><b>Elder · 8 AM to 4 PM</b></p>
                     <div className="hp-row done"><span className="hp-tick" aria-hidden="true" />Breakfast dose<small>8:30 AM</small></div>
                     <div className="hp-row done"><span className="hp-tick" aria-hidden="true" />Walk to the mailbox<small>10:00 AM</small></div>
                     <div className="hp-row"><span className="hp-tick" aria-hidden="true" />Lunch dose<small>12:30 PM</small></div>
@@ -183,25 +184,25 @@ export default function Landing() {
                 </div>
               </>
             )}
-            {who === "sarah" && (
+            {who === "guardian" && (
               <>
                 <div className="home-panel-copy">
-                  <span className="home-eyebrow" style={{ color: "#5E5CE6" }}>For Sarah, daughter and guardian</span>
+                  <span className="home-eyebrow" style={{ color: "#5E5CE6" }}>For Guardian, her daughter</span>
                   <h3 className="home-h3">Peace of mind,<br />at a glance.</h3>
                   <p>Today's status in seconds, approvals for the decisions that matter, and one calm recap each evening.</p>
                   <ul className="home-points guard">
                     <li><span><BellRing size={18} aria-hidden="true" /></span>Alerts only when something is missed</li>
                     <li><span><ShieldCheck size={18} aria-hidden="true" /></span>Big decisions come to her for approval</li>
-                    <li><span><Lock size={18} aria-hidden="true" /></span>She sees what Maggie chooses to share</li>
+                    <li><span><Lock size={18} aria-hidden="true" /></span>She sees what Elder chooses to share</li>
                   </ul>
                 </div>
-                <div className="home-phone" aria-label="Sarah's view of the same day">
+                <div className="home-phone" aria-label="Guardian's view of the same day">
                   <div className="home-screen">
-                    <p className="hp-hello">Today<br /><b>Maggie · demo profile</b></p>
+                    <p className="hp-hello">Today<br /><b>Elder · demo profile</b></p>
                     <div className="hp-ring"><DayRing size={130} stroke={13} closed={3} partial={0.62} /><b>3 of 4</b></div>
                     <div className="hp-line"><span style={{ background: "#FF9F6B" }} />I'm OK at 8:00 AM</div>
                     <div className="hp-line"><span style={{ background: "#2BB59A" }} />Lunch dose confirmed</div>
-                    <div className="hp-line"><span style={{ background: "#4F8DFF" }} />Ana's hand-off sent</div>
+                    <div className="hp-line"><span style={{ background: "#4F8DFF" }} />Caregiver's hand-off sent</div>
                     <div className="hp-line"><span style={{ background: "#8B7BF5" }} />Recap at 7:30 PM</div>
                   </div>
                 </div>
@@ -219,10 +220,10 @@ export default function Landing() {
           </div>
           <ol className="home-day">
             {[
-              { t: "8:00 AM", h: "Maggie taps I'm OK.", p: "One tap each morning replaces the check-up call. If it doesn't come, Sarah knows to ring." },
-              { t: "12:30 PM", h: "Every dose, confirmed.", p: "Maggie hears the reminder and Ana checks it off. Sarah hears only if a dose is missed." },
-              { t: "3:00 PM", h: "Hand-offs write themselves.", p: "At check-out, Ana's note is drafted from what she did. She adds a line and sends." },
-              { t: "7:30 PM", h: "The ring closes.", p: "Sarah gets one calm recap. On a quiet day it simply says all is well." },
+              { t: "8:00 AM", h: "Elder taps I'm OK.", p: "One tap each morning replaces the check-up call. If it doesn't come, Guardian knows to ring." },
+              { t: "12:30 PM", h: "Every dose, confirmed.", p: "Elder hears the reminder and Caregiver checks it off. Guardian hears only if a dose is missed." },
+              { t: "3:00 PM", h: "Hand-offs write themselves.", p: "At check-out, Caregiver's note is drafted from what she did. She adds a line and sends." },
+              { t: "7:30 PM", h: "The ring closes.", p: "Guardian gets one calm recap. On a quiet day it simply says all is well." },
             ].map((m, i) => (
               <li key={m.t} className="glass">
                 <DayRing size={84} stroke={11} closed={i + 1} glow={i === 3} />
@@ -243,21 +244,21 @@ export default function Landing() {
         <section className="home-sec home-split" id="privacy" aria-labelledby="privacy-title">
           <div className="home-split-copy">
             <span className="home-eyebrow" style={{ color: "#5E5CE6" }}>Privacy</span>
-            <h2 id="privacy-title" className="home-h2">Maggie holds<br />the key.</h2>
+            <h2 id="privacy-title" className="home-h2">Elder holds<br />the key.</h2>
             <p className="home-sub left">Circle Care is built around the elder, not the app. She decides who is in her circle and what each person can see.</p>
             <ul className="home-promises">
               <li><span><Eye size={19} aria-hidden="true" /></span><span><b>See who sees you.</b>Every view of her records is listed in her Privacy Center.</span></li>
               <li><span><Lock size={19} aria-hidden="true" /></span><span><b>Pause sharing anytime.</b>One switch pauses everything except emergencies.</span></li>
               <li><span><ShieldCheck size={19} aria-hidden="true" /></span><span><b>Guardians are verified.</b>Power-of-attorney papers are checked before access.</span></li>
             </ul>
-            <Link to="/privacy" className="home-more">How we protect Maggie's data <ChevronRight size={18} aria-hidden="true" /></Link>
+            <Link to="/privacy" className="home-more">How we protect Elder's data <ChevronRight size={18} aria-hidden="true" /></Link>
           </div>
           <div className="home-lock" aria-label="Example lock screen: the notification names no medication">
             <span className="aur aur-lock1" aria-hidden="true" />
             <span className="aur aur-lock2" aria-hidden="true" />
             <div className="hl-time"><span>Thursday, November 20</span><b>9:41</b></div>
             <div className="hl-note glass"><DayRing size={36} stroke={6} /><span><b>Circle Care</b><small>You have a reminder</small></span><small className="hl-now">now</small></div>
-            <div className="hl-note glass"><span><b>Share with Ana</b><small>During her shifts only</small></span><span className="hl-switch" role="img" aria-label="On"><span /></span></div>
+            <div className="hl-note glass"><span><b>Share with Caregiver</b><small>During her shifts only</small></span><span className="hl-switch" role="img" aria-label="On"><span /></span></div>
             <p className="hl-cap">No medication names on the lock screen. Ever.</p>
           </div>
         </section>

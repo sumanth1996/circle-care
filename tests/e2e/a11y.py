@@ -50,7 +50,7 @@ with sync_playwright() as p:
         import time
         stamp = int(time.time())
         pages += ["/app/join", "/app/join/guardian", "/app/login", "/app/forgot-password", "/app/reset-password"]
-        pg.evaluate(POST, ["/api/auth/signup", {"role": "guardian", "firstName": "Sarah", "lastName": "Lee", "phone": "4155550142", "email": f"a11y.{stamp}@example.com", "password": "blue-heron-sunrise-42", "acceptTerms": True}])
+        pg.evaluate(POST, ["/api/auth/signup", {"role": "guardian", "firstName": "Test", "lastName": "Guardian", "phone": "4155550142", "email": f"a11y.{stamp}@example.com", "password": "blue-heron-sunrise-42", "acceptTerms": True}])
         # CC-200: a guardian sets up an authenticator app before the account page opens.
         setup = pg.evaluate(POST, ["/api/auth/mfa/enrol/start", {}])
         done = pg.evaluate(POST, ["/api/auth/mfa/enrol/confirm", {"code": Authenticator(setup["body"]["secret"]).code()}])
@@ -61,7 +61,7 @@ with sync_playwright() as p:
             c2 = b.new_context(viewport={"width": 390, "height": 844}, bypass_csp=True); q = c2.new_page()
             q.goto(B + "/app/login"); q.wait_for_timeout(300)
             email = f"a11y.cg.{stamp}@example.com"
-            q.evaluate(POST, ["/api/auth/signup", {"role": "caregiver", "firstName": "Ana", "lastName": "Reyes", "phone": "4155550190", "email": email, "password": "kettle-and-compass-9", "acceptTerms": True}])
+            q.evaluate(POST, ["/api/auth/signup", {"role": "caregiver", "firstName": "Test", "lastName": "Caregiver", "phone": "4155550190", "email": email, "password": "kettle-and-compass-9", "acceptTerms": True}])
             q.goto(B + "/app/two-step"); q.get_by_role("button", name="Set up two-step sign-in").wait_for(); audit(q, "/app/two-step (start)")
             q.get_by_role("button", name="Set up two-step sign-in").click(); q.locator(".key-groups").wait_for(); audit(q, "/app/two-step (key)")
             app = Authenticator("".join(q.locator(".key-groups span").all_inner_texts()))
@@ -93,7 +93,7 @@ with sync_playwright() as p:
         out.append(f"{path}: {'OK' if not r else ''}")
         out += ["   " + x for x in r]
         pg.close()
-    # CC-194: the evening recap card on Sarah's Home, after the demo's Skip to 7 PM.
+    # CC-194: the evening recap card on Guardian's Home, after the demo's Skip to 7 PM.
     pg = new_page()
     try:
         pg.goto(B + "/app/guardian"); pg.wait_for_timeout(900)

@@ -41,7 +41,7 @@ function SignIn({ p }: { p: Persona }) {
         <div style={{ display: "grid", placeItems: "center" }}><Avatar m={me} size={84} /></div>
         <div>
           <h1 className="t-lg">Hi, {me?.short}</h1>
-          <p className="muted" style={{ marginTop: 6 }}>{p === "elder" ? "Sign in with your face — no password needed." : stage === "mfa" ? "Enter the code we sent to your phone." : "Sign in to Maggie's care circle."}</p>
+          <p className="muted" style={{ marginTop: 6 }}>{p === "elder" ? "Sign in with your face — no password needed." : stage === "mfa" ? "Enter the code we sent to your phone." : "Sign in to Elder's care circle."}</p>
         </div>
 
         {stage === "face" && (
@@ -55,16 +55,16 @@ function SignIn({ p }: { p: Persona }) {
               setTimeout(() => setScan("ok"), 1100);
               setTimeout(finish, 1700);
             }}>{scan === "idle" ? "Sign in with Face ID" : scan === "scanning" ? "Looking…" : "Welcome back"}</button>
-            <p className="hint">Lost your phone? Sarah can help you sign in on a new one — she'll need to confirm it's you.</p>
+            <p className="hint">Lost your phone? Guardian can help you sign in on a new one — she'll need to confirm it's you.</p>
           </>
         )}
 
         {stage === "creds" && (
           <form className="stack" style={{ textAlign: "left" }} onSubmit={(e) => { e.preventDefault(); setStage("mfa"); }}>
-            <div className="field"><label htmlFor="si-email">Email</label><input id="si-email" className="input" defaultValue={`${me?.short.toLowerCase()}@example.com`} autoComplete="username" /></div>
+            <div className="field"><label htmlFor="si-email">Email</label><input id="si-email" className="input" defaultValue={`${me?.short.toLowerCase().replace(/\s+/g, ".")}@example.com`} autoComplete="username" /></div>
             <div className="field"><label htmlFor="si-pw">Password</label><input id="si-pw" className="input" type="password" defaultValue="demo-password-2026" autoComplete="current-password" /></div>
             <button className="btn lg block">Continue</button>
-            <p className="hint center">New device detected — we'll ask for a second step to keep Maggie's information safe.</p>
+            <p className="hint center">New device detected — we'll ask for a second step to keep Elder's information safe.</p>
           </form>
         )}
 

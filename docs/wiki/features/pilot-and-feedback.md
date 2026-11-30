@@ -36,7 +36,7 @@
 ### In-app feedback (CC-76)
 
 4. After a person's **second sign-in**, their home screen shows *"How likely are you to recommend Circle Care to a friend or colleague?"* (*"to a friend"* for the elder) with a 0–10 scale.
-5. After choosing a score: *"What's the main reason? (optional)"* — placeholder *"Please don't include health details"* → **Send feedback** (*"Thank you — this helps us improve"*). *"Your answer is stored without your name and kept separate from Maggie's care information."*
+5. After choosing a score: *"What's the main reason? (optional)"* — placeholder *"Please don't include health details"* → **Send feedback** (*"Thank you — this helps us improve"*). *"Your answer is stored without your name and kept separate from Elder's care information."*
 6. The ✕ (*Not now*) hides it for the session. Presenters can force it with **Show the feedback survey**.
 
 ### Pilot dashboard (CC-77)
@@ -52,7 +52,7 @@
 
 ### Demo mode (CC-80) {#demo-mode}
 
-10. The **Demo · Name** pill opens **Demo mode**: switch to Margaret Lee, Ana Rivera or Sarah Lee; presenter controls; *Review team console*; *Pilot dashboard*; *Reset demo*; *Back to the website*. The full control list is in the [Demo guide](../product/demo-guide.md#presenter-controls-reference).
+10. The **Demo · Name** pill opens **Demo mode**: switch to Elder, Caregiver or Legal guardian; presenter controls; *Review team console*; *Pilot dashboard*; *Reset demo*; *Back to the website*. The full control list is in the [Demo guide](../product/demo-guide.md#presenter-controls-reference).
 
 <figure markdown="span">
   ![Demo mode sheet with persona list and presenter controls](../assets/screens/demo-mode-switcher.webp){ loading=lazy }

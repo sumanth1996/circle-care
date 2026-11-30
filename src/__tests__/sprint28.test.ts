@@ -27,7 +27,7 @@ const shiftsOf = (s: State, patternId: string) => s.rota!.shifts.filter((x) => x
 const alertsTo = (s: State, p: string) => s.alerts.filter((a) => a.to.includes(p as never) && a.title === "You have a shift update in Circle Care");
 
 describe("set a repeating rota (CC-264)", () => {
-  it("lets Sarah save a weekly pattern and makes 8 weeks of shifts on the right days", () => {
+  it("lets Guardian save a weekly pattern and makes 8 weeks of shifts on the right days", () => {
     const s = noon();
     const p = createPattern(s, GUARDIAN, weekly(s))!;
     expect(p).toBeTruthy();
@@ -62,7 +62,7 @@ describe("set a repeating rota (CC-264)", () => {
     expect(s.rota!.patterns.length).toBe(0);
   });
 
-  it("refuses bad input and anyone but Sarah", () => {
+  it("refuses bad input and anyone but Guardian", () => {
     const s = noon();
     expect(patternProblem(s, weekly(s, { days: [] }))).toBe("Pick at least one day.");
     expect(patternProblem(s, weekly(s, { from: day(s, -1) }))).toBe("The start date can't be in the past.");
@@ -158,7 +158,7 @@ describe("tasks follow the shift (CC-266)", () => {
     const before = alertsTo(s, "caregiver").length;
     changeShift(s, GUARDIAN, a.id, "one", { start: a.start, end: a.end, caregiverId: FAMILY });
     expect(tasksOf(s, a.id).every((t) => t.movedFrom === CAREGIVER)).toBe(true);
-    expect(movedLine(s, tasksOf(s, a.id)[0])).toBe("Moved from Ana's shift");
+    expect(movedLine(s, tasksOf(s, a.id)[0])).toBe("Moved from Caregiver's shift");
     expect(myShifts(s, CAREGIVER).some((x) => x.shift.id === a.id)).toBe(false);
     expect(myShifts(s, FAMILY).map((x) => x.shift.id)).toContain(a.id);
     expect(alertsTo(s, "caregiver").length).toBe(before + 1);
@@ -184,14 +184,14 @@ describe("tasks follow the shift (CC-266)", () => {
 });
 
 describe("days a caregiver can't work (CC-267)", () => {
-  it("uncovers their shifts on those days and tells Sarah without the reason", () => {
+  it("uncovers their shifts on those days and tells Guardian without the reason", () => {
     const s = noon();
     const p = createPattern(s, GUARDIAN, weekly(s))!;
     const a = shiftsOf(s, p.id)[0];
     expect(markUnavailable(s, CAREGIVER, [a.date], "Doctor's appointment")).toBe(true);
     expect(a).toMatchObject({ caregiverId: null, unavailableBy: CAREGIVER });
     const alert = s.alerts.filter((x) => x.to.includes("guardian") && x.key?.startsWith("rota-unavailable")).at(-1)!;
-    expect(alert.detail).toContain("Ana can't work");
+    expect(alert.detail).toContain("Caregiver can't work");
     expect(alert.detail).not.toContain("Doctor");
     expect(JSON.stringify(s.audit)).not.toContain("Doctor");
     expect(unavailableFor(s, GUARDIAN)[0].reason).toBeUndefined();
@@ -214,7 +214,7 @@ describe("days a caregiver can't work (CC-267)", () => {
     expect(made.unavailableBy).toBeUndefined();
   });
 
-  it("refuses Maggie, Sarah and past days", () => {
+  it("refuses Elder, Guardian and past days", () => {
     const s = noon();
     expect(markUnavailable(s, ELDER, [day(s, 1)])).toBe(false);
     expect(markUnavailable(s, GUARDIAN, [day(s, 1)])).toBe(false);
@@ -235,7 +235,7 @@ describe("four weeks of coverage (CC-268)", () => {
     expect(cov[SOON_DAYS + 1].slots[0]).toMatchObject({ gap: true, soon: false });
     expect(coverageGapCount(s)).toBe(shiftsOf(s, p2.id).filter((x) => daysBetween(todayOf(s), x.date) < COVERAGE_DAYS).length);
     const line = dayLine(s, d1);
-    expect(line).toMatch(/: 1 gap\. Evening, 5:00 PM to 8:00 PM, uncovered\. Morning, 8:00 AM to 12:00 PM, Ana\.$/);
+    expect(line).toMatch(/: 1 gap\. Evening, 5:00 PM to 8:00 PM, uncovered\. Morning, 8:00 AM to 12:00 PM, Caregiver\.$/);
   });
 
   it("says every shift is covered when there are no gaps", () => {
@@ -259,17 +259,17 @@ describe("four weeks of coverage (CC-268)", () => {
     expect(answerCover(s, FAMILY, b.id, true)).toBe(true);
     expect(b).toMatchObject({ caregiverId: FAMILY, changed: true });
     expect(b.askedTo).toBeUndefined();
-    expect(s.alerts.some((x) => x.to.includes("guardian") && x.detail.includes("James will cover"))).toBe(true);
+    expect(s.alerts.some((x) => x.to.includes("guardian") && x.detail.includes("Family member will cover"))).toBe(true);
   });
 
-  it("a no leaves the gap and tells Sarah", () => {
+  it("a no leaves the gap and tells Guardian", () => {
     const s = noon();
     const p = createPattern(s, GUARDIAN, weekly(s, { caregiverId: null }))!;
     const [a] = shiftsOf(s, p.id);
     askToCover(s, GUARDIAN, a.id, CAREGIVER);
     expect(answerCover(s, CAREGIVER, a.id, false)).toBe(true);
     expect(a.caregiverId).toBeNull();
-    expect(s.alerts.some((x) => x.to.includes("guardian") && x.detail.includes("Ana can't cover"))).toBe(true);
+    expect(s.alerts.some((x) => x.to.includes("guardian") && x.detail.includes("Caregiver can't cover"))).toBe(true);
   });
 });
 
@@ -298,30 +298,30 @@ describe("task lists for each shift type (CC-269)", () => {
   });
 });
 
-describe("who is coming today, on Maggie's home (CC-270)", () => {
+describe("who is coming today, on Elder's home (CC-270)", () => {
   it("names the next person today from the rota, with a spoken line", () => {
     const s = noon();
     at(s, "07:00");
     createPattern(s, GUARDIAN, weekly(s, { days: [0, 1, 2, 3, 4, 5, 6], from: todayOf(s), start: "09:00", end: "13:00" }));
     const c = comingToday(s)!;
     expect(c.kind).toBe("person");
-    expect(comingTodaySay(c)).toBe("Ana is coming at 9 in the morning.");
+    expect(comingTodaySay(c)).toBe("Caregiver is coming at 9 in the morning.");
   });
 
-  it("says Sarah is arranging someone for an uncovered shift, never a blank", () => {
+  it("says Guardian is arranging someone for an uncovered shift, never a blank", () => {
     const s = noon();
     at(s, "07:00");
     createPattern(s, GUARDIAN, weekly(s, { days: [0, 1, 2, 3, 4, 5, 6], from: todayOf(s), start: "17:00", end: "20:00", type: "evening", caregiverId: null }));
     const c = comingToday(s)!;
     expect(c.kind).toBe("arranging");
-    expect(comingTodaySay(c)).toBe("Sarah is arranging someone for 5 in the evening.");
+    expect(comingTodaySay(c)).toBe("Guardian is arranging someone for 5 in the evening.");
   });
 
   it("says who is here now while a shift is on", () => {
     const s = noon();
     at(s, "10:00");
     createPattern(s, GUARDIAN, weekly(s, { days: [0, 1, 2, 3, 4, 5, 6], from: todayOf(s), start: "09:00", end: "13:00" }));
-    expect(comingTodaySay(comingToday(s)!)).toBe("Ana is with you until 1 in the afternoon.");
+    expect(comingTodaySay(comingToday(s)!)).toBe("Caregiver is with you until 1 in the afternoon.");
   });
 
   it("falls back to the weekly schedule when there's no rota", () => {
@@ -341,19 +341,19 @@ describe("who is coming today, on Maggie's home (CC-270)", () => {
 });
 
 describe("Shift Patterns demo scenario (CC-271)", () => {
-  it("loads Ana's mornings, Leo's evenings, one moved shift and exactly one gap, on labelled dummy profiles", () => {
+  it("loads Caregiver's mornings, Evening caregiver's evenings, one moved shift and exactly one gap, on labelled dummy profiles", () => {
     const s = noon();
     loadShiftPatternsDemo(s);
     expect(s.demoScenario).toBe("shift-patterns");
-    const leo = s.members.find((m) => m.id === DEMO_CAREGIVER)!;
-    expect(leo).toMatchObject({ name: "Leo Park", demo: true, status: "active" });
-    expect(personTag(s, leo)).toBe(DEMO_LABEL);
+    const evening = s.members.find((m) => m.id === DEMO_CAREGIVER)!;
+    expect(evening).toMatchObject({ name: "Evening caregiver", demo: true, status: "active" });
+    expect(personTag(s, evening)).toBe(DEMO_LABEL);
     expect(personTag(s, s.members.find((m) => m.id === CAREGIVER))).toBe(DEMO_LABEL);
     expect(s.rota!.patterns.filter((p) => p.demo).length).toBe(2);
     expect(coverageGapCount(s)).toBe(1);
     const moved = myShifts(s, CAREGIVER, COVERAGE_DAYS).flatMap((x) => x.tasks).filter((t) => t.movedFrom === DEMO_CAREGIVER);
     expect(moved.length).toBeGreaterThan(0);
-    expect(movedLine(s, moved[0])).toBe("Moved from Leo's shift");
+    expect(movedLine(s, moved[0])).toBe("Moved from Evening caregiver's shift");
     expect(s.audit.at(-1)!.resource).toContain("dummy profiles");
     expect(verifyChain(s.audit).ok).toBe(true);
   });

@@ -36,7 +36,7 @@ export default function Medications() {
   return (
     <div className="page">
       <div className="page-head">
-        <div><p className="page-kicker">Maggie's plan</p><h1>Medicines & routines</h1></div>
+        <div><p className="page-kicker">Elder's plan</p><h1>Medicines & routines</h1></div>
         <button className="btn" onClick={() => setEdit({ med: blank(), isNew: true })}><Plus size={18} /> Add medicine</button>
       </div>
 
@@ -86,7 +86,7 @@ export default function Medications() {
           {state.tasks.filter((t) => t.recurrence !== "once").map((t) => (
             <div key={t.id} className="list-row has-icon">
               <IconTile icon={taskIcons[t.icon]} color="var(--care)" />
-              <span className="grow"><span className="list-title" style={{ display: "block" }}>{t.title}</span><span className="list-sub">{fmtTime(t.time)} · {t.recurrence === "daily" ? "Every day" : t.recurrence === "weekdays" ? "Weekdays" : "Weekends"} · {t.assignee === "caregiver" ? "Caregiver on shift" : t.assignee === "elder" ? "Maggie" : nameOf(state, t.assignee)}</span></span>
+              <span className="grow"><span className="list-title" style={{ display: "block" }}>{t.title}</span><span className="list-sub">{fmtTime(t.time)} · {t.recurrence === "daily" ? "Every day" : t.recurrence === "weekdays" ? "Weekdays" : "Weekends"} · {t.assignee === "caregiver" ? "Caregiver on shift" : t.assignee === "elder" ? "Elder" : nameOf(state, t.assignee)}</span></span>
             </div>
           ))}
         </div>
@@ -188,7 +188,7 @@ function MedForm({ med, isNew, onClose, onSave }: { med: Medication; isNew: bool
           <Toggle checked={m.critical} onChange={(v) => set("critical", v)} label="High priority" />
         </label>
         <button className="btn lg block" disabled={!valid}>{isNew ? (prn ? "Add as needed" : "Add to schedule") : "Save changes"}</button>
-        <p className="hint center">The change is logged and Maggie will see it in “Updates about me”.</p>
+        <p className="hint center">The change is logged and Elder will see it in “Updates about me”.</p>
       </form>
     </Sheet>
   );
@@ -204,7 +204,7 @@ function TaskForm({ onClose, onSave }: { onClose: () => void; onSave: (t: Omit<C
           <div className="field"><label htmlFor="t-time">When</label><input id="t-time" type="time" className="input" value={t.time} onChange={(e) => setT({ ...t, time: e.target.value })} /></div>
           <div className="field"><label htmlFor="t-rec">Repeats</label><select id="t-rec" className="input" value={t.recurrence} onChange={(e) => setT({ ...t, recurrence: e.target.value as CareTask["recurrence"] })}><option value="daily">Every day</option><option value="weekdays">Weekdays</option><option value="weekends">Weekends</option></select></div>
         </div>
-        <div className="field"><label htmlFor="t-who">Who</label><select id="t-who" className="input" value={t.assignee} onChange={(e) => setT({ ...t, assignee: e.target.value })}><option value="caregiver">Caregiver on shift</option><option value="elder">Maggie</option></select></div>
+        <div className="field"><label htmlFor="t-who">Who</label><select id="t-who" className="input" value={t.assignee} onChange={(e) => setT({ ...t, assignee: e.target.value })}><option value="caregiver">Caregiver on shift</option><option value="elder">Elder</option></select></div>
         <div className="field"><span className="label">Icon</span><div className="row wrap" style={{ "--gap": "8px" } as React.CSSProperties}>{Object.entries(taskIcons).map(([k, I]) => <button type="button" key={k} aria-label={k} aria-pressed={t.icon === k} onClick={() => setT({ ...t, icon: k })} className="icon-tile" style={{ background: t.icon === k ? "var(--care)" : "var(--mist)", color: t.icon === k ? "#fff" : "var(--ink-2)", border: 0, cursor: "pointer" }}><I size={20} /></button>)}</div></div>
         <button className="btn lg block" disabled={!t.title.trim()}>Add routine</button>
       </form>

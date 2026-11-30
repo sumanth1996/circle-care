@@ -7,18 +7,18 @@
 import type { Resource } from "./policy";
 
 /**
- * PHI: health information about Maggie, or something that reveals it.
+ * PHI: health information about Elder, or something that reveals it.
  * PII: identifies a person but says nothing about health on its own.
  * Sensitive: financial or identity data (SSNs, bank and card details, credentials).
  * Operational: ids, timestamps, settings and flags needed to run the service.
  *
  * Two rules keep the tags consistent (the test checks both):
  * - In a record that holds PHI, who did it (a member id) and when are PHI too,
- *   because together they say who cared for Maggie, and when. Each nested
+ *   because together they say who cared for Elder, and when. Each nested
  *   object counts as its own record, and a link to another record doesn't make
  *   it one (Chat's read times are Operational though its messages are PHI).
  *   This rule doesn't by itself make an id, status or flag PHI.
- * - Demo ids are readable ("med-lisinopril", "t-bath", "ap-metformin", "s-ana",
+ * - Demo ids are readable ("med-lisinopril", "t-bath", "ap-metformin", "s-caregiver",
  *   "appt-auto-med-lisinopril-…", "b-" + count time), so those ids, and keys
  *   built from them, are PHI. Production should use opaque ids.
  */
@@ -68,7 +68,7 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       "prn.minHours": P, "prn.max24h": P, "prn.by": P, "prn.at": P, "prn.demo": O,
     },
   },
-  // CC-242: one dose of an as-needed medicine, with any label warning. Who gave Maggie a medicine, and when.
+  // CC-242: one dose of an as-needed medicine, with any label warning. Who gave Elder a medicine, and when.
   PrnDose: {
     resource: "doses",
     fields: { id: O, medId: P, by: P, at: P, warnings: P, askedBy: P, askedAt: P, demo: O },
@@ -85,7 +85,7 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
     },
   },
   // CC-243, CC-244: every mark, blocked double mark, undo and correction of a dose. Who and when someone
-  // gave Maggie a medicine, so PHI like the dose record itself.
+  // gave Elder a medicine, so PHI like the dose record itself.
   DoseEvent: {
     resource: "doses",
     fields: {
@@ -97,7 +97,7 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
     resource: "tasks",
     fields: { id: P, title: P, icon: P, time: P, recurrence: P, assignee: P, date: P, apptId: P, callId: P, decisionId: P },
   },
-  // CC-283: who asked to be shown how to do one of Maggie's care tasks says who cares for her, and how.
+  // CC-283: who asked to be shown how to do one of Elder's care tasks says who cares for her, and how.
   TrainingFlag: {
     resource: "tasks",
     fields: { by: P, at: P },
@@ -120,7 +120,7 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
     resource: "schedule",
     fields: { id: P, caregiverId: P, days: P, start: P, end: P, accepted: O },
   },
-  // CC-264 – CC-269: the repeating rota. Like Shift, when and who comes says Maggie gets home care, so the
+  // CC-264 – CC-269: the repeating rota. Like Shift, when and who comes says Elder gets home care, so the
   // pattern, its shifts and their tasks are health data. Ids are random, so they are operational.
   Rota: {
     resource: "schedule",
@@ -148,7 +148,7 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
     resource: "schedule",
     fields: { id: O, type: P, title: P, medicines: P },
   },
-  // CC-267: a day a caregiver can't work. About the caregiver, not Maggie; the reason is shown only to them.
+  // CC-267: a day a caregiver can't work. About the caregiver, not Elder; the reason is shown only to them.
   Unavailable: {
     resource: "schedule",
     fields: { id: O, by: I, date: I, reason: I, at: O },
@@ -211,7 +211,7 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
     resource: null,
     fields: {
       id: O, key: P, at: P, to: O, title: O, detail: P, severity: O, read: O, link: O,
-      urgent: O, held: O, items: P, awayId: O, coverLink: O, movedToSarah: P, breakId: O, planBId: O,
+      urgent: O, held: O, items: P, awayId: O, coverLink: O, movedToGuardian: P, breakId: O, planBId: O,
     },
   },
   // CC-206: how a missed dose was settled (who marked it, when, and why), shown on the earlier alert.
@@ -224,7 +224,7 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
     resource: "doses",
     fields: { date: P, key: P, limit: O, sent: P, nextAt: P, snoozed: P },
   },
-  // CC-209, CC-210: a help request. What, when and the note describe Maggie's care needs, and an
+  // CC-209, CC-210: a help request. What, when and the note describe Elder's care needs, and an
   // appointment link points at her health record, so the request is PHI. Lock screens show none of it.
   HelpRequest: {
     resource: "help",
@@ -238,7 +238,7 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
     resource: "help",
     fields: { at: P, by: P, change: P },
   },
-  // CC-213, CC-214: the Coming Home plan says Maggie left hospital on a given day, so all of it is PHI,
+  // CC-213, CC-214: the Coming Home plan says Elder left hospital on a given day, so all of it is PHI,
   // though it never says why she was there.
   ComingHome: {
     resource: "plan",
@@ -248,7 +248,7 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
     resource: "plan",
     fields: { id: O, kind: P, title: P, assignee: P, helpId: O },
   },
-  // CC-218: what the doctor said and the next steps are about Maggie's health.
+  // CC-218: what the doctor said and the next steps are about Elder's health.
   VisitNotes: {
     resource: "visitNotes",
     fields: { answers: P, summary: P, by: P, at: P, updatedBy: P, updatedAt: P },
@@ -257,7 +257,7 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
     resource: "visitNotes",
     fields: { id: P, text: P, owner: P, date: P, taskId: P, by: P, at: P },
   },
-  // CC-226: which insurer, pharmacy or agency Maggie deals with, and what they agreed, says something about her care.
+  // CC-226: which insurer, pharmacy or agency Elder deals with, and what they agreed, says something about her care.
   CallEntry: {
     resource: ["calls", "calls.admin", "calls.ref"],
     fields: { id: O, org: P, date: P, contact: P, outcome: P, ref: P, by: P, at: P, updatedBy: P, updatedAt: P },
@@ -266,26 +266,26 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
     resource: "calls",
     fields: { text: P, owner: P, date: P, taskId: P },
   },
-  // CC-219: Maggie's routines, food and how she likes to be helped can describe her health and needs.
+  // CC-219: Elder's routines, food and how she likes to be helped can describe her health and needs.
   AboutMe: {
     resource: "aboutMe",
-    fields: { sarahCanEdit: O, elderSeenAt: O },
+    fields: { guardianCanEdit: O, elderSeenAt: O },
   },
   AboutSection: {
     resource: "aboutMe",
     fields: { key: O, text: P, by: P, at: P, sharedWith: O, changedBy: P, changedAt: P, before: P },
   },
-  // CC-229: Sarah's away dates and who covers. About Sarah and James, not Maggie's health; the counts in the
-  // summary are just numbers. Personal, because it says when Sarah's home is empty.
+  // CC-229: Guardian's away dates and who covers. About Guardian and Family member, not Elder's health; the counts in the
+  // summary are just numbers. Personal, because it says when Guardian's home is empty.
   Away: {
     resource: "away",
     fields: {
       id: O, start: I, end: I, backupId: I, status: O, by: I, at: O, updatedAt: O, answeredAt: O, pickReminded: O,
-      maggieAsked: O, startedAt: O, endedAt: O, endedEarly: O, summarySeenAt: O,
+      elderAsked: O, startedAt: O, endedAt: O, endedEarly: O, summarySeenAt: O,
       "summaryFor.alerts": O, "summaryFor.tasksDone": O, "summaryFor.sos": O, "summaryFor.open": O,
     },
   },
-  // CC-279: Sarah's weekly break. Like Away, when Sarah is off is personal, not health. The optional note goes on the
+  // CC-279: Guardian's weekly break. Like Away, when Guardian is off is personal, not health. The optional note goes on the
   // help request, whose note is PHI, so it is PHI here too, and with it who wrote it and when.
   WeeklyBreak: {
     resource: "away",
@@ -300,12 +300,12 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       "summary.alerts": O, "summary.tasksDone": O, "summary.sos": O, "summary.open": O,
     },
   },
-  // CC-300: Sarah's Plan B. Like Away, who covers for Sarah is about Sarah and James, not Maggie's health: personal,
+  // CC-300: Guardian's Plan B. Like Away, who covers for Guardian is about Guardian and Family member, not Elder's health: personal,
   // because it says who stands in for her. The yes times are just times.
   PlanB: {
     resource: "away",
     fields: {
-      id: O, backupId: I, by: I, at: O, backupYesAt: O, maggieYesAt: O, status: O, readyAt: O, endedAt: O, endedBy: I,
+      id: O, backupId: I, by: I, at: O, backupYesAt: O, elderYesAt: O, status: O, readyAt: O, endedAt: O, endedBy: I,
     },
   },
   // CC-301, CC-302: one take-over. Which alerts set it off are ids only, and the summary is just counts.
@@ -317,22 +317,22 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       "summary.alerts": O, "summary.tasksDone": O, "summary.sos": O, "summary.open": O,
     },
   },
-  // CC-297 – CC-299: a family decision is about Maggie's life and care (where she lives, her treatment), so the
-  // question, Maggie's view, each pick, the record and its follow-ups are health information, with who and when.
+  // CC-297 – CC-299: a family decision is about Elder's life and care (where she lives, her treatment), so the
+  // question, Elder's view, each pick, the record and its follow-ups are health information, with who and when.
   FamilyDecision: {
     resource: "decisions",
     fields: {
-      id: O, question: P, by: P, at: P, status: O, "maggie.answer": P, "maggie.at": P, othersToldAt: P,
-      "decided.optionId": P, "decided.at": P, "decided.by": P, "decided.why": P, "decided.maggieView": P,
-      "decided.withoutMaggie": P, reopenedAt: P,
+      id: O, question: P, by: P, at: P, status: O, "elder.answer": P, "elder.at": P, othersToldAt: P,
+      "decided.optionId": P, "decided.at": P, "decided.by": P, "decided.why": P, "decided.elderView": P,
+      "decided.withoutElder": P, reopenedAt: P,
     },
   },
   DecisionOption: { resource: "decisions", fields: { id: O, text: P } },
   DecisionPick: { resource: "decisions", fields: { by: P, optionId: P, at: P } },
   DecisionFollowUp: { resource: "decisions", fields: { taskId: P, owner: P, date: P, text: P, by: P, at: P } },
   DecisionChange: { resource: "decisions", fields: { at: P, by: P, change: P } },
-  // CC-257 – CC-263: a change someone noticed in Maggie (eating, sleep, mood, memory) is health information, and so is
-  // a "Nothing new" check, with who noticed it and when. Its own resource, so Maggie's list decides who reads it.
+  // CC-257 – CC-263: a change someone noticed in Elder (eating, sleep, mood, memory) is health information, and so is
+  // a "Nothing new" check, with who noticed it and when. Its own resource, so Elder's list decides who reads it.
   ChangeNote: {
     resource: "changes",
     fields: {
@@ -341,8 +341,8 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
     },
   },
   // CC-303 – CC-305: a 3-month care check. The check itself is only dates and steps in the flow: no health information.
-  // What people answer about how Maggie is doing, and the next steps Sarah adds, are health information, with who
-  // and when. The counts are worked out when Sarah opens it and never stored.
+  // What people answer about how Elder is doing, and the next steps Guardian adds, are health information, with who
+  // and when. The counts are worked out when Guardian opens it and never stored.
   CareCheck: {
     resource: "careCheck",
     fields: {
@@ -354,15 +354,15 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
     resource: "careCheck",
     fields: { id: O, text: P, to: O, owner: P, date: P, taskId: P, decisionId: O, apptId: P, by: P, at: P },
   },
-  // CC-303: when Maggie paused sharing, kept so the 3-month counts leave those days out. Like dailyLog.sharedSince.
+  // CC-303: when Elder paused sharing, kept so the 3-month counts leave those days out. Like dailyLog.sharedSince.
   SharingPause: { resource: "settings", fields: { from: O, to: O } },
-  // CC-129: Maggie's resting or away days. Personal, not health: no reason is asked or kept, but it says when she
+  // CC-129: Elder's resting or away days. Personal, not health: no reason is asked or kept, but it says when she
   // may not be home.
   QuietDay: {
     resource: "quietDays",
     fields: { id: O, kind: I, from: I, until: I, by: I, at: O, endedAt: O },
   },
-  // CC-138, CC-139: a note to help Maggie remember says something about her memory, so the note, its photo and
+  // CC-138, CC-139: a note to help Elder remember says something about her memory, so the note, its photo and
   // who wrote or read it when are health data.
   MemoryAid: {
     resource: "memoryAids",
@@ -371,8 +371,8 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       hiddenOn: O, spokenAt: P,
     },
   },
-  // CC-132, CC-133: what Maggie shares about a possible scam can hold account or card details, so the note and photo
-  // are sensitive. Guardians and Maggie only; never the audit log. The photo goes 30 days after it's resolved.
+  // CC-132, CC-133: what Elder shares about a possible scam can hold account or card details, so the note and photo
+  // are sensitive. Guardians and Elder only; never the audit log. The photo goes 30 days after it's resolved.
   ScamReport: {
     resource: "scams",
     fields: {
@@ -380,12 +380,12 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       reply: I, elderSeenAt: O, photoRemovedAt: O,
     },
   },
-  // CC-134: which weekly tips Maggie has finished.
+  // CC-134: which weekly tips Elder has finished.
   ScamTips: {
     resource: "tips",
     fields: { "done.id": O, "done.at": O, week: O, notNow: O, hiddenOn: O },
   },
-  // CC-217: questions and observations for a visit describe Maggie's health.
+  // CC-217: questions and observations for a visit describe Elder's health.
   VisitQuestion: {
     resource: "questions",
     // CC-283: a training question names a care task ("t-bath") and who asked to be shown how.

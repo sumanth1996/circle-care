@@ -11,7 +11,7 @@ import { planBTaskCovered } from "./planB";
 
 // Sprint 18: after-visit notes and next steps (CC-218). Whoever went to the visit writes down the answers to the
 // circle's questions, anything else the doctor said and the next steps. Each next step becomes a one-off care
-// task for its owner on its date. Others read the notes only while Maggie shares her appointments with them.
+// task for its owner on its date. Others read the notes only while Elder shares her appointments with them.
 
 export const ANSWER_MAX = 1000;
 export const SUMMARY_MAX = 2000;
@@ -35,12 +35,12 @@ export function hasPassed(s: State, a: Appointment) {
   return takesNotes(a) && visitEnd(a).getTime() <= clock(s).getTime();
 }
 
-/** Reading needs appointment access too, so Maggie's sharing settings decide (criterion 3). */
+/** Reading needs appointment access too, so Elder's sharing settings decide (criterion 3). */
 export function canReadNotes(s: State, viewerId: string) {
   return can(s, viewerId, "read", "visitNotes") && can(s, viewerId, "read", "appointments");
 }
 
-/** Only Maggie, Sarah or the person recorded as going may write (criterion 5). */
+/** Only Elder, Guardian or the person recorded as going may write (criterion 5). */
 export function isWriter(a: Appointment, personId: string) {
   return personId === ELDER || personId === GUARDIAN || (!!a.escortId && a.escortId === personId);
 }
@@ -58,11 +58,11 @@ export function recentVisits(s: State, viewerId: string): Appointment[] {
     .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
 }
 
-/** Who should write the notes: whoever went, or Sarah if no one was recorded. */
+/** Who should write the notes: whoever went, or Guardian if no one was recorded. */
 export const noteTaker = (a: Appointment) => a.escortId ?? GUARDIAN;
 
 /** The visit's questions as part of its notes. Anyone who can read the notes sees them, so whoever went can answer
- *  them even off shift; an item Maggie hid stays with her and Sarah. */
+ *  them even off shift; an item Elder hid stays with her and Guardian. */
 function noteQuestions(s: State, viewerId: string, a: Appointment): VisitQuestion[] {
   const full = viewerId === ELDER || viewerId === GUARDIAN;
   return questionsFor(s, GUARDIAN, a.id).filter((q) => !q.hidden || full);
@@ -117,7 +117,7 @@ export function saveNotes(s: State, by: string, apptId: string, input: { answers
   return true;
 }
 
-/** People a next step can go to: Maggie, Sarah and active members who can see care tasks. */
+/** People a next step can go to: Elder, Guardian and active members who can see care tasks. */
 export function stepOwners(s: State) {
   const unpaused: State = { ...s, settings: { ...s.settings, sharingPaused: false } };
   return s.members.filter((m) => m.status === "active" && (m.id === ELDER || m.id === GUARDIAN || can(unpaused, m.id, "read", "tasks")));
@@ -160,10 +160,10 @@ export function nextStepsFor(s: State, personId: string) {
   const today = todayOf(s);
   const weekOut = ymd(addDays(clock(s), 7));
   const assignee = personId === ELDER ? "elder" : personId;
-  // CC-229: while covering for Sarah, her one-off tasks in the away dates are theirs too, if their role sees them.
+  // CC-229: while covering for Guardian, her one-off tasks in the away dates are theirs too, if their role sees them.
   const away = activeAway(s);
   const covering = away?.backupId === personId ? away : undefined;
-  // CC-280: during Sarah's weekly break, the same goes for her one-off tasks due while it runs.
+  // CC-280: during Guardian's weekly break, the same goes for her one-off tasks due while it runs.
   // CC-301: and while Plan B has taken over, for her one-off tasks due by today.
   const coverable = (t: CareTask) =>
     t.assignee === GUARDIAN && ((!!covering && t.date! <= covering.end) || breakTaskCovered(s, personId, t) || planBTaskCovered(s, personId, t)) &&
@@ -178,12 +178,12 @@ export function nextStepsFor(s: State, personId: string) {
     .sort((a, b) => a.task.date!.localeCompare(b.task.date!));
 }
 
-/** Finishing a next step logs it once, on the day it's done. Only its owner, Sarah or Maggie may. */
+/** Finishing a next step logs it once, on the day it's done. Only its owner, Guardian or Elder may. */
 export function finishNextStep(s: State, by: string, taskId: string) {
   const t = s.tasks.find((x) => x.id === taskId && x.recurrence === "once");
   if (!t || !allowed(s, by, "write", "tasks")) return false;
   const owner = t.assignee === "elder" ? ELDER : t.assignee;
-  // CC-229, CC-280, CC-301: the away backup, whoever covers Sarah's break, or Plan B finishes Sarah's steps.
+  // CC-229, CC-280, CC-301: the away backup, whoever covers Guardian's break, or Plan B finishes Guardian's steps.
   const cover = owner === GUARDIAN && (activeAway(s)?.backupId === by || breakTaskCovered(s, by, t) || planBTaskCovered(s, by, t));
   if (by !== owner && by !== GUARDIAN && by !== ELDER && !cover) { audit(s, by, "denied", "finish someone else's next step"); return false; }
   if (s.taskLogs.some((l) => l.taskId === t.id)) return false;
@@ -204,6 +204,6 @@ export function runVisitNotes(s: State) {
     const who = noteTaker(a);
     const persona = personaOf(who);
     if (!persona || !canReadNotes(s, who)) continue;
-    pushAlert(s, { key: `notes-remind-${a.id}`, to: [persona], severity: "info", title: "You have a reminder from Circle Care", detail: `Add notes from Maggie's visit on ${fmtShortDay(a.date)}.`, link: `/app/${persona}/visit-notes/${a.id}` });
+    pushAlert(s, { key: `notes-remind-${a.id}`, to: [persona], severity: "info", title: "You have a reminder from Circle Care", detail: `Add notes from Elder's visit on ${fmtShortDay(a.date)}.`, link: `/app/${persona}/visit-notes/${a.id}` });
   }
 }

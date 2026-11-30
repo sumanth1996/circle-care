@@ -29,14 +29,14 @@ const demo = () => { const s = noon(); loadCareCheckDemo(s); evaluate(s); return
 /* ---------------- CC-303: the reminder and the review ---------------- */
 
 describe("The 3-month reminder (CC-303)", () => {
-  it("Given a new circle, Then no check is open, and the first falls due 90 days after Maggie's consent", () => {
+  it("Given a new circle, Then no check is open, and the first falls due 90 days after Elder's consent", () => {
     const s = noon();
     expect(currentCheck(s)).toBeUndefined();
     const consent = ymd(new Date(s.settings.consent!.at));
     expect(nextDue(s)).toBe(ymd(addDays(new Date(`${consent}T12:00:00`), CYCLE_DAYS)));
   });
 
-  it("Given 90 days since the circle started, When it falls due outside quiet hours, Then Sarah gets one reminder with the approved words", () => {
+  it("Given 90 days since the circle started, When it falls due outside quiet hours, Then Guardian gets one reminder with the approved words", () => {
     const s = dueToday();
     const c = currentCheck(s)!;
     expect(c).toMatchObject({ due: todayOf(s), from: day(s, -CYCLE_DAYS), to: day(s, -1) });
@@ -51,7 +51,7 @@ describe("The 3-month reminder (CC-303)", () => {
     expect(s.audit.some((e) => e.actorId === "system" && e.resource === "a 3-month care check")).toBe(true);
   });
 
-  it("Given it falls due during Sarah's quiet hours, Then the reminder waits until they end", () => {
+  it("Given it falls due during Guardian's quiet hours, Then the reminder waits until they end", () => {
     const s = dueToday("23:00");
     const c = currentCheck(s)!;
     expect(c.remindedAt).toBeUndefined();
@@ -64,7 +64,7 @@ describe("The 3-month reminder (CC-303)", () => {
     expect(showsReminder(s)).toBe(true);
   });
 
-  it("Given the reminder, Then Maggie and James are asked the questions, and Ana never is", () => {
+  it("Given the reminder, Then Elder and Family member are asked the questions, and Caregiver never is", () => {
     const s = dueToday();
     const [ask] = keyed(s, "carecheck-ask-");
     expect(ask.to.sort()).toEqual(["elder", "family"]);
@@ -97,7 +97,7 @@ describe("The 3-month reminder (CC-303)", () => {
     expect(keyed(s, "carecheck-again-")).toHaveLength(1);
   });
 
-  it("Given anyone but Sarah, Then Later, Continue and Finish are refused and audited", () => {
+  it("Given anyone but Guardian, Then Later, Continue and Finish are refused and audited", () => {
     const s = dueToday();
     const c = currentCheck(s)!;
     expect(laterCareCheck(s, FAMILY, c.id)).toBe(false);
@@ -135,17 +135,17 @@ describe("The plain counts (CC-303)", () => {
     expect(careCounts(s, c)).toEqual({ missed: 4, help: 4, changes: 3 });
     const lines = countLines(careCounts(s, c)).map(([b, rest]) => b + rest);
     expect(lines).toEqual([
-      "4 missed check-ins: days Maggie didn't answer her daily check-in.",
+      "4 missed check-ins: days Elder didn't answer her daily check-in.",
       "4 help requests: times someone in the circle asked for help.",
       "3 changes noticed: things the circle noted, like a change in eating or sleep.",
     ]);
-    expect(HEADING).toBe("Maggie's last 3 months");
-    expect(UNDER_HEADING).toBe("Just counts, no judgments. Days Maggie wasn't sharing aren't counted.");
-    expect(FOOTER).toBe("These counts can't tell you how Maggie is. If something worries you, talk with Maggie and her care team. In an emergency, call 911.");
+    expect(HEADING).toBe("Elder's last 3 months");
+    expect(UNDER_HEADING).toBe("Just counts, no judgments. Days Elder wasn't sharing aren't counted.");
+    expect(FOOTER).toBe("These counts can't tell you how Elder is. If something worries you, talk with Elder and her care team. In an emergency, call 911.");
     expect(showsReminder(s)).toBe(true);
   });
 
-  it("Given days Maggie wasn't sharing, Then neither the check-ins nor the help asked for then are counted", () => {
+  it("Given days Elder wasn't sharing, Then neither the check-ins nor the help asked for then are counted", () => {
     const s = demo();
     const c = currentCheck(s)!;
     s.sharingPauses = [];
@@ -159,7 +159,7 @@ describe("The plain counts (CC-303)", () => {
     expect(careCounts(s, c).missed).toBe(5);
   });
 
-  it("Given Maggie took Sarah off her change-notes list, Then the changes line is left out", () => {
+  it("Given Elder took Guardian off her change-notes list, Then the changes line is left out", () => {
     const s = demo();
     const c = currentCheck(s)!;
     s.settings.changeNotesTo = [CAREGIVER];
@@ -174,7 +174,7 @@ describe("The plain counts (CC-303)", () => {
     expect(NOTHING).toBe("Nothing to count from the last 3 months.");
   });
 
-  it("Given Maggie pauses and resumes sharing, Then those days are remembered as not sharing", () => {
+  it("Given Elder pauses and resumes sharing, Then those days are remembered as not sharing", () => {
     const s = noon();
     applySettings(s, ELDER, { sharingPaused: true });
     expect(s.sharingPauses).toHaveLength(1);
@@ -204,32 +204,32 @@ describe("The plain counts (CC-303)", () => {
 
 /* ---------------- CC-304: the three questions ---------------- */
 
-describe("Maggie's and the circle's answers (CC-304)", () => {
-  it("Given Maggie answers, Then Sarah sees them first, James doesn't until she picks him, and Ana never does", () => {
+describe("Elder's and the circle's answers (CC-304)", () => {
+  it("Given Elder answers, Then Guardian sees them first, Family member doesn't until she picks him, and Caregiver never does", () => {
     const s = dueToday();
     const c = currentCheck(s)!;
     expect(checkToAnswer(s, ELDER)?.id).toBe(c.id);
     expect(answerCareCheck(s, ELDER, c.id, "well", "  My garden  ")).toBe(true);
     expect(answerCareCheck(s, FAMILY, c.id, "harder", "Driving to see her.")).toBe(true);
     expect(answersPeople(s)).toEqual([GUARDIAN]);
-    const [maggie] = c.answers.filter((a) => a.by === ELDER);
-    expect(maggie.text).toBe("My garden");
-    expect(canSeeAnswer(s, GUARDIAN, maggie)).toBe(true);
-    expect(canSeeAnswer(s, FAMILY, maggie)).toBe(false);
-    expect(canSeeAnswer(s, CAREGIVER, maggie)).toBe(false);
+    const [elder] = c.answers.filter((a) => a.by === ELDER);
+    expect(elder.text).toBe("My garden");
+    expect(canSeeAnswer(s, GUARDIAN, elder)).toBe(true);
+    expect(canSeeAnswer(s, FAMILY, elder)).toBe(false);
+    expect(canSeeAnswer(s, CAREGIVER, elder)).toBe(false);
     const groups = answersFor(s, GUARDIAN, c);
     expect(groups.map((g) => g.by)).toEqual([ELDER, FAMILY]);
     expect(groups[0].answers).toEqual([{ question: "well", text: "My garden" }]);
-    expect(groups[1].name).toBe("James");
+    expect(groups[1].name).toBe("Family member");
     expect(answersFor(s, CAREGIVER, c)).toEqual([]);
-    // Maggie picks James too.
+    // Elder picks Family member too.
     expect(setAnswersTo(s, ELDER, [GUARDIAN, FAMILY, CAREGIVER])).toBe(true);
     expect(answersPeople(s)).toEqual([GUARDIAN, FAMILY]);
-    expect(canSeeAnswer(s, FAMILY, maggie)).toBe(true);
+    expect(canSeeAnswer(s, FAMILY, elder)).toBe(true);
     expect(lastAudit(s)).toMatchObject({ actorId: ELDER, action: "updated", resource: "who sees her 3-month check answers" });
   });
 
-  it("Given James answers, Then Sarah and Maggie see it, and his own answers come back as his", () => {
+  it("Given Family member answers, Then Guardian and Elder see it, and his own answers come back as his", () => {
     const s = dueToday();
     const c = currentCheck(s)!;
     answerCareCheck(s, FAMILY, c.id, "help", "A weekly call schedule.");
@@ -262,17 +262,17 @@ describe("Maggie's and the circle's answers (CC-304)", () => {
     expect(MATRIX.careCheck.respond).toEqual(["guardian"]);
   });
 
-  it("Given anyone but Maggie, Then who sees her answers can't be changed, by any route", () => {
+  it("Given anyone but Elder, Then who sees her answers can't be changed, by any route", () => {
     const s = dueToday();
     expect(setAnswersTo(s, GUARDIAN, [GUARDIAN, FAMILY])).toBe(false);
     expect(lastAudit(s)).toMatchObject({ actorId: GUARDIAN, action: "denied" });
     applySettings(s, GUARDIAN, { careCheckAnswersTo: [GUARDIAN, FAMILY] });
     applySettings(s, ELDER, { careCheckAnswersTo: [GUARDIAN, FAMILY] });
     expect(s.settings.careCheckAnswersTo).toBeUndefined();
-    expect(lastAudit(s)).toMatchObject({ actorId: ELDER, action: "denied", resource: "change who sees Maggie's 3-month check answers" });
+    expect(lastAudit(s)).toMatchObject({ actorId: ELDER, action: "denied", resource: "change who sees Elder's 3-month check answers" });
   });
 
-  it("Given Maggie pauses sharing, Then James can't answer or read until she resumes", () => {
+  it("Given Elder pauses sharing, Then Family member can't answer or read until she resumes", () => {
     const s = dueToday();
     const c = currentCheck(s)!;
     applySettings(s, ELDER, { sharingPaused: true });
@@ -292,8 +292,8 @@ describe("Next steps from the review (CC-305)", () => {
     const c = currentCheck(s)!;
     continueCareCheck(s, GUARDIAN, c.id);
     const line = whoSeesLine(s, "visit");
-    expect(line).toMatch(/^It goes on the next visit's question list, which .*Maggie.* can see\.$/);
-    expect(line).toContain("Ana during shifts");
+    expect(line).toMatch(/^It goes on the next visit's question list, which .*Elder.* can see\.$/);
+    expect(line).toContain("Caregiver during shifts");
     const st = addStep(s, GUARDIAN, c.id, { text: "Ask about in-home help", to: "visit" })!;
     expect(st.apptId).toBeDefined();
     const appt = s.appointments.find((a) => a.id === st.apptId)!;
@@ -321,25 +321,25 @@ describe("Next steps from the review (CC-305)", () => {
     const task = s.tasks.find((t) => t.id === st.taskId)!;
     expect(task).toMatchObject({ title: "Set up a weekly call", recurrence: "once", date, assignee: FAMILY });
     expect(keyed(s, `carecheck-task-${task.id}`)[0]).toMatchObject({ to: ["family"], title: "You have a new task in Circle Care" });
-    expect(stepLine(s, st)).toContain("Care task for James");
+    expect(stepLine(s, st)).toContain("Care task for Family member");
     const mine = addStep(s, GUARDIAN, c.id, { text: "Call the agency", to: "task", owner: GUARDIAN, date })!;
     expect(keyed(s, `carecheck-task-${mine.taskId}`)).toHaveLength(0);
     expect(stepLine(s, mine)).toContain("Care task for you");
-    const maggie = addStep(s, GUARDIAN, c.id, { text: "Try the new chair", to: "task", owner: ELDER, date })!;
-    expect(s.tasks.find((t) => t.id === maggie.taskId)!.assignee).toBe("elder");
+    const elder = addStep(s, GUARDIAN, c.id, { text: "Try the new chair", to: "task", owner: ELDER, date })!;
+    expect(s.tasks.find((t) => t.id === elder.taskId)!.assignee).toBe("elder");
   });
 
-  it("Given a decide-together step, Then it opens a family decision with Maggie asked first", () => {
+  it("Given a decide-together step, Then it opens a family decision with Elder asked first", () => {
     const s = dueToday();
     const c = currentCheck(s)!;
-    expect(whoSeesLine(s, "decision")).toMatch(/^It opens a family decision, with Maggie asked first\. .*Maggie.* can see it\.$/);
+    expect(whoSeesLine(s, "decision")).toMatch(/^It opens a family decision, with Elder asked first\. .*Elder.* can see it\.$/);
     const st = addStep(s, GUARDIAN, c.id, { text: "Should we try a day program?", to: "decision", options: ["Try it for a month", "Not yet"] })!;
     const d = s.decisions!.find((x) => x.id === st.decisionId)!;
     expect(d.question).toBe("Should we try a day program?");
     expect(keyed(s, `decision-ask-${d.id}`)[0].to).toEqual(["elder"]);
   });
 
-  it("Given a step that can't be saved, Then it says why, and only Sarah can add one", () => {
+  it("Given a step that can't be saved, Then it says why, and only Guardian can add one", () => {
     const s = dueToday();
     const c = currentCheck(s)!;
     expect(stepProblem(s, { text: " ", to: "visit" })).toBe("Write the step.");

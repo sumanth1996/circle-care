@@ -1,8 +1,8 @@
 /* Sprint 34: Plan B (CC-300 – CC-302) and family decisions (CC-297 – CC-299). Same glass surfaces as the rest of the app. */
 .planb-keep { padding: 10px 12px; border-radius: 14px; background: rgba(0, 122, 255, 0.06); }
 .planb-back { margin-bottom: 4px; }
-.decision-maggie { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 14px; background: rgba(52, 199, 89, 0.1); }
-.decision-maggie.waiting { background: rgba(255, 159, 10, 0.12); }
+.decision-elder { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 14px; background: rgba(52, 199, 89, 0.1); }
+.decision-elder.waiting { background: rgba(255, 159, 10, 0.12); }
 .decision-picks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .decision-picks li { padding: 8px 12px; border-radius: 12px; background: rgba(0, 122, 255, 0.05); }
 .decision-record { padding: 12px 14px; border-radius: 14px; background: rgba(0, 122, 255, 0.05); }

@@ -26,14 +26,14 @@ import { checkToAnswer } from "../../data/careCheck";
 import "./elder.css";
 
 /** CC-68: elder home with three big actions — What's next, SOS, Call my person.
- *  CC-142: optional one-tap check-ins below them. CC-165: the family chat tile, unless Maggie hides it. */
+ *  CC-142: optional one-tap check-ins below them. CC-165: the family chat tile, unless Elder hides it. */
 export default function ElderHome() {
   const { state, actions } = useStore();
   const { speak, supported } = useSpeech();
   const toast = useToast();
   const now = clock(state);
   const n = nextUp(state);
-  // CC-231: while Sarah is away, the person covering is who Maggie calls first.
+  // CC-231: while Guardian is away, the person covering is who Elder calls first.
   // CC-301: so is Plan B, while they've taken over.
   const cover = activeAway(state)?.backupId ?? activeRun(state)?.backupId;
   const favAll = state.members.filter((m) => m.status === "active" && (m.favorite || m.id === cover));
@@ -68,7 +68,7 @@ export default function ElderHome() {
   } else if (n.kind === "task") {
     label = `Up next · ${fmtTime(n.task.time)}`;
     title = n.task.title;
-    sub = n.task.assignee === "caregiver" ? `With ${member(state, "m-ana")?.short ?? "your caregiver"}` : "Just for you";
+    sub = n.task.assignee === "caregiver" ? `With ${member(state, "m-caregiver")?.short ?? "your caregiver"}` : "Just for you";
     art = <IconTile icon={taskIcons[n.task.icon] ?? CheckCircle2} color="var(--care)" size={64} />;
     say = `Next is ${n.task.title} at ${fmtTime(n.task.time)}.`;
   }
@@ -77,19 +77,19 @@ export default function ElderHome() {
     <div className="page stack" style={{ "--gap": "20px" } as React.CSSProperties}>
       <div>
         <p className="elder-date">{fmtDay(now)}</p>
-        <h1 className="elder-hello">{greeting(now)}, Maggie</h1>
+        <h1 className="elder-hello">{greeting(now)}, Elder</h1>
       </div>
 
       {showCheckin && (
         <div className="elder-checkin" role="region" aria-label="Daily check-in">
           <Sun size={40} color="var(--elder)" style={{ flex: "none" }} />
-          <div className="grow"><b>{hour >= 5 && hour < 12 ? "How are you this morning?" : "How are you doing?"}</b><p className="muted" style={{ fontSize: "0.85em" }}>Let Sarah know you're OK.</p></div>
-          <button className="btn lg" style={{ background: "var(--elder)" }} onClick={() => { actions.elderCheckin(); toast("Sarah will see you're OK"); if (state.settings.readAloud) speak("Thank you. Sarah will see you're OK."); }}>I'm OK</button>
+          <div className="grow"><b>{hour >= 5 && hour < 12 ? "How are you this morning?" : "How are you doing?"}</b><p className="muted" style={{ fontSize: "0.85em" }}>Let Guardian know you're OK.</p></div>
+          <button className="btn lg" style={{ background: "var(--elder)" }} onClick={() => { actions.elderCheckin(); toast("Guardian will see you're OK"); if (state.settings.readAloud) speak("Thank you. Guardian will see you're OK."); }}>I'm OK</button>
         </div>
       )}
       {!showCheckin && done && <p className="small muted" style={{ marginTop: -8 }}><CheckCircle2 size={16} color="var(--green)" style={{ verticalAlign: "-3px" }} /> You checked in at {fmtTime(done.at)}</p>}
 
-      {/* CC-244: a large Undo for 10 minutes after Maggie marks a dose. */}
+      {/* CC-244: a large Undo for 10 minutes after Elder marks a dose. */}
       <ElderUndoBanner />
 
       {/* CC-242: "I took one" for a medicine taken as needed. */}
@@ -98,7 +98,7 @@ export default function ElderHome() {
       <ElderCovering />
       <ElderPlanB />
       <ElderDecisionPrompt />
-      {/* CC-304: Sarah's 3-month check asks Maggie three questions. */}
+      {/* CC-304: Guardian's 3-month check asks Elder three questions. */}
       <ElderCareCheckPrompt />
 
       {/* CC-270: who is coming today. */}
@@ -157,7 +157,7 @@ export default function ElderHome() {
         <Link to="/app/elder/chat"><MessageCircleHeart size={20} /> Family</Link>
         <Link to="/app/elder/decisions"><Bell size={20} /> Updates about me {newDecisions > 0 && <span className="new" aria-label={`${newDecisions} new`} />}</Link>
         {decisionsFor(state, ELDER).length > 0 && <Link to="/app/elder/family-decisions"><Scale size={20} /> Family decisions</Link>}
-        {checkToAnswer(state, ELDER) && <Link to="/app/elder/care-check"><CalendarCheck size={20} /> Three questions from Sarah</Link>}
+        {checkToAnswer(state, ELDER) && <Link to="/app/elder/care-check"><CalendarCheck size={20} /> Three questions from Guardian</Link>}
         <Link to="/app/elder/questions"><ListChecks size={20} /> Questions for the doctor</Link>
         <Link to="/app/elder/about-me"><Heart size={20} /> What matters to me</Link>
         {changeNotesFor(state, ELDER).length > 0 && <Link to="/app/elder/change-notes"><Eye size={20} /> Notes about me</Link>}

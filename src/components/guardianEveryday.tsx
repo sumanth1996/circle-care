@@ -80,18 +80,18 @@ export function DailyWeek({ state }: { state: State }) {
   const { actions } = useStore();
   const shared = dailyShared(state);
   const week = sharedWeek(state);
-  // Opening Maggie's check-ins is written to the access log (once per 10 minutes).
+  // Opening Elder's check-ins is written to the access log (once per 10 minutes).
   useEffect(() => { if (shared) actions.logView("daily check-ins"); }, [actions, shared]);
   const goal = state.settings.dailyLog.waterGoal;
   if (!shared) {
     return (
       <section id="wellbeing" className="panel stack" style={{ "--gap": "8px" } as CSSProperties} aria-labelledby="dw-h">
         <h2 id="dw-h" className="hl-name"><EyeOff size={18} aria-hidden="true" /> Daily check-ins · 7 days</h2>
-        <p className="muted">{state.settings.sharingPaused ? "Maggie paused sharing, so her feeling, water and meal check-ins are private until she resumes." : "Maggie isn't sharing her feeling, water and meal check-ins right now."} Her “I'm OK” check-in still reaches you. She can change this in her Privacy Center.</p>
+        <p className="muted">{state.settings.sharingPaused ? "Elder paused sharing, so her feeling, water and meal check-ins are private until she resumes." : "Elder isn't sharing her feeling, water and meal check-ins right now."} Her “I'm OK” check-in still reaches you. She can change this in her Privacy Center.</p>
       </section>
     );
   }
-  // Days Maggie kept private count for nothing either way, so the averages cover shared days only.
+  // Days Elder kept private count for nothing either way, so the averages cover shared days only.
   const seen = week.filter((d) => !d.private);
   const fed = seen.filter((d) => d.meals.length > 0).length;
   const water = seen.length ? Math.round((seen.reduce((a, d) => a + d.water, 0) / seen.length) * 10) / 10 : 0;
@@ -119,12 +119,12 @@ export function DailyWeek({ state }: { state: State }) {
           {week.map((d) => d.private ? <NotShared key={d.date} date={d.date} /> : <span key={d.date} className="cell" role="cell" aria-label={`${fmtShortDay(d.date)}: ${d.meals.length ? d.meals.join(", ") : "no meals logged"}`}><span className="mdots" aria-hidden="true">{MEALS.map((m) => <i key={m.key} className={d.meals.includes(m.key) ? "on" : ""} />)}</span></span>)}
         </div>
       </div>
-      <p className="tiny">Maggie adds these herself when she wants to, so a blank day isn't a problem on its own. Days she kept private show a dash and aren't counted. If she usually logs meals and then logs none for 2 days, you get one gentle note. Water goal: {goal} glasses.</p>
+      <p className="tiny">Elder adds these herself when she wants to, so a blank day isn't a problem on its own. Days she kept private show a dash and aren't counted. If she usually logs meals and then logs none for 2 days, you get one gentle note. Water goal: {goal} glasses.</p>
     </section>
   );
 }
 
-/** A day Maggie kept private: a dash, with no counts to read. */
+/** A day Elder kept private: a dash, with no counts to read. */
 function NotShared({ date }: { date: string }) {
   return <span className="cell" role="cell" aria-label={`${fmtShortDay(date)}: not shared`}><span className="ns" aria-hidden="true">–</span></span>;
 }
@@ -133,7 +133,7 @@ function NotShared({ date }: { date: string }) {
 
 const doseList = (ds: { name: string; time: string }[]) => ds.map((d) => `${d.name}, ${fmtTime(d.time)}`).join("; ");
 
-/** Sarah's calm summary of Maggie's day, on Home from 6 PM. */
+/** Guardian's calm summary of Elder's day, on Home from 6 PM. */
 export function EveningRecap({ state }: { state: State }) {
   const r = recap(state);
   // CC-262: today's change notes, in the app only. The 7 PM update never names them.
@@ -192,7 +192,7 @@ export function EveningRecap({ state }: { state: State }) {
           <div className="recap-cell">
             <span className="k"><EyeOff size={14} aria-hidden="true" /> Her day</span>
             <span className="v">Private</span>
-            <span className="s">Maggie isn't sharing today</span>
+            <span className="s">Elder isn't sharing today</span>
           </div>
         )}
         <div className="recap-cell">

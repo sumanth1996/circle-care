@@ -5,25 +5,25 @@ import { clock, nameOf, personaOf, todayOf } from "./selectors";
 import { fmtShortDay, uid, ymd } from "../lib/time";
 import { ELDER, GUARDIAN } from "./demo";
 
-// Sprint 34: family decisions (CC-297 – CC-299). Sarah posts a question about Maggie with 2 or 3 options. Maggie is
+// Sprint 34: family decisions (CC-297 – CC-299). Guardian posts a question about Elder with 2 or 3 options. Elder is
 // asked first, with large buttons, read aloud. The people she has added in her Privacy Center see it once she has
 // answered, or after 3 days. Her view stays at the top; everyone else's pick shows with their name, never as a
-// count. Sarah marks it decided with a short why, and follow-ups become their owner's care tasks. Maggie can reopen
+// count. Guardian marks it decided with a short why, and follow-ups become their owner's care tasks. Elder can reopen
 // it in one tap. It's a family note, not a legal or medical record.
 
 export const QUESTION_MAX = 200;
 export const OPTION_MAX = 120;
 export const WHY_MAX = 280;
 export const FOLLOW_UP_MAX = 200;
-/** CC-298 criterion 2: how long Maggie has to give her view before Sarah can decide without it. */
-export const MAGGIE_FIRST_DAYS = 3;
+/** CC-298 criterion 2: how long Elder has to give her view before Guardian can decide without it. */
+export const ELDER_FIRST_DAYS = 3;
 export const NOT_SURE = "not-sure";
 export const IN_PERSON = "in-person";
 /** CC-297 criterion 3: the lock-screen title. Nothing about the question. */
 export const DECISION_TITLE = "Circle Care: a family decision needs your view";
 /** CC-299 criterion 4. */
 export const RECORD_NOTE = "A family note, not a legal or medical record.";
-export const WITHOUT_MAGGIE = "Decided without Maggie's view";
+export const WITHOUT_ELDER = "Decided without Elder's view";
 export const OPTIONS_PROBLEM = "Add 2 or 3 options.";
 const STEP_TIME = "10:00";
 const DAY_MS = 86400000;
@@ -32,16 +32,16 @@ const decisionsOf = (s: State) => s.decisions ?? [];
 const iso = (s: State) => clock(s).toISOString();
 const find = (s: State, id: string) => decisionsOf(s).find((d) => d.id === id);
 
-/** CC-297: the people Maggie can add: active family members and paid caregivers. Sarah always sees decisions. */
+/** CC-297: the people Elder can add: active family members and paid caregivers. Guardian always sees decisions. */
 export const decisionCandidates = (s: State) => s.members.filter((m) => m.status === "active" && (m.role === "family" || m.role === "pro"));
 
-/** The people Maggie has added, still in the circle. */
+/** The people Elder has added, still in the circle. */
 export const decisionsPeople = (s: State) => {
   const ok = new Set(decisionCandidates(s).map((m) => m.id));
   return (s.settings.decisionsTo ?? []).filter((id) => ok.has(id));
 };
 
-/** CC-297 criterion 1: who sees family decisions is Maggie's to choose. Only Maggie; audited. */
+/** CC-297 criterion 1: who sees family decisions is Elder's to choose. Only Elder; audited. */
 export function setDecisionsTo(s: State, by: string, ids: string[]) {
   if (by !== ELDER) { audit(s, by, "denied", "change who sees family decisions"); return false; }
   const ok = new Set(decisionCandidates(s).map((m) => m.id));
@@ -50,10 +50,10 @@ export function setDecisionsTo(s: State, by: string, ids: string[]) {
   return true;
 }
 
-/** Whether this person can see family decisions at all: Maggie, Sarah, and those Maggie added (a caregiver on shift). */
+/** Whether this person can see family decisions at all: Elder, Guardian, and those Elder added (a caregiver on shift). */
 export const canSeeDecisions = (s: State, id: string) => can(s, id, "read", "decisions");
 
-/** Maggie and Sarah see a decision from the start; the others once Maggie has answered, or after 3 days. */
+/** Elder and Guardian see a decision from the start; the others once Elder has answered, or after 3 days. */
 export function canSeeDecision(s: State, id: string, d: FamilyDecision) {
   if (!canSeeDecisions(s, id)) return false;
   return id === ELDER || id === GUARDIAN || !!d.othersToldAt;
@@ -77,7 +77,7 @@ function history(s: State, d: FamilyDecision, by: string, change: string) {
   d.history.push({ at: iso(s), by, change });
 }
 
-/** The people besides Maggie and Sarah who are told about a decision. */
+/** The people besides Elder and Guardian who are told about a decision. */
 function others(s: State): Persona[] {
   const out = new Set<Persona>();
   for (const id of decisionsPeople(s)) {
@@ -87,14 +87,14 @@ function others(s: State): Persona[] {
   return [...out];
 }
 
-/** CC-298: once Maggie has answered, or after 3 days, the others she added see it. The alert names nothing. */
+/** CC-298: once Elder has answered, or after 3 days, the others she added see it. The alert names nothing. */
 function tellOthers(s: State, d: FamilyDecision) {
   d.othersToldAt = iso(s);
   const to = others(s);
-  if (to.length) pushAlert(s, { key: `decision-others-${d.id}`, to, severity: "info", title: DECISION_TITLE, detail: "Sarah asked the family for views on a decision.", link: "/app/family-decisions" });
+  if (to.length) pushAlert(s, { key: `decision-others-${d.id}`, to, severity: "info", title: DECISION_TITLE, detail: "Guardian asked the family for views on a decision.", link: "/app/family-decisions" });
 }
 
-/** CC-297: Sarah posts a decision. Only Sarah; 2 or 3 options. Maggie is asked first. Audited. */
+/** CC-297: Guardian posts a decision. Only Guardian; 2 or 3 options. Elder is asked first. Audited. */
 export function postDecision(s: State, by: string, input: DecisionInput): FamilyDecision | null {
   if (by !== GUARDIAN) { audit(s, by, "denied", "post a family decision"); return null; }
   if (!allowed(s, by, "write", "decisions")) return null;
@@ -106,31 +106,31 @@ export function postDecision(s: State, by: string, input: DecisionInput): Family
   history(s, d, by, "Posted");
   s.decisions = [...decisionsOf(s), d];
   audit(s, by, "created", "a family decision");
-  // Criteria 2 and 3: Maggie first, with the generic lock-screen title.
-  pushAlert(s, { key: `decision-ask-${d.id}`, to: ["elder"], severity: "info", title: DECISION_TITLE, detail: `Sarah would like your view: ${d.question}`, link: "/app/elder/family-decisions" });
+  // Criteria 2 and 3: Elder first, with the generic lock-screen title.
+  pushAlert(s, { key: `decision-ask-${d.id}`, to: ["elder"], severity: "info", title: DECISION_TITLE, detail: `Guardian would like your view: ${d.question}`, link: "/app/elder/family-decisions" });
   return d;
 }
 
-/** CC-298: Maggie's view, as everyone reads it. */
-export function maggieLine(d: FamilyDecision) {
-  if (!d.maggie) return "Maggie hasn't said yet";
-  if (d.maggie.answer === NOT_SURE) return "Not sure yet";
-  if (d.maggie.answer === IN_PERSON) return "Talk to me in person";
-  return d.options.find((o) => o.id === d.maggie!.answer)?.text ?? "Maggie hasn't said yet";
+/** CC-298: Elder's view, as everyone reads it. */
+export function elderLine(d: FamilyDecision) {
+  if (!d.elder) return "Elder hasn't said yet";
+  if (d.elder.answer === NOT_SURE) return "Not sure yet";
+  if (d.elder.answer === IN_PERSON) return "Talk to me in person";
+  return d.options.find((o) => o.id === d.elder!.answer)?.text ?? "Elder hasn't said yet";
 }
 
-/** CC-298 criteria 1 and 3: Maggie gives her view: an option, Not sure yet, or Talk to me in person. Only Maggie. */
+/** CC-298 criteria 1 and 3: Elder gives her view: an option, Not sure yet, or Talk to me in person. Only Elder. */
 export function answerDecision(s: State, by: string, id: string, answer: string) {
   const d = find(s, id);
-  if (by !== ELDER) { audit(s, by, "denied", "give Maggie's view on a family decision"); return false; }
+  if (by !== ELDER) { audit(s, by, "denied", "give Elder's view on a family decision"); return false; }
   if (!d || d.status !== "open") return false;
   if (answer !== NOT_SURE && answer !== IN_PERSON && !d.options.some((o) => o.id === answer)) return false;
-  d.maggie = { answer, at: iso(s) };
-  history(s, d, by, `Maggie: ${maggieLine(d)}`);
+  d.elder = { answer, at: iso(s) };
+  history(s, d, by, `Elder: ${elderLine(d)}`);
   audit(s, by, "updated", "her view on a family decision");
   const a = s.alerts.find((x) => x.key === `decision-ask-${d.id}`);
   if (a && !a.read.includes("elder")) a.read.push("elder");
-  pushAlert(s, { key: `decision-maggie-${d.id}-${d.maggie.at}`, to: ["guardian"], severity: "info", title: "Update from Circle Care", detail: `Maggie gave her view on “${d.question}”.`, link: "/app/guardian/family-decisions" });
+  pushAlert(s, { key: `decision-elder-${d.id}-${d.elder.at}`, to: ["guardian"], severity: "info", title: "Update from Circle Care", detail: `Elder gave her view on “${d.question}”.`, link: "/app/guardian/family-decisions" });
   if (!d.othersToldAt) tellOthers(s, d);
   return true;
 }
@@ -150,11 +150,11 @@ export function pickOption(s: State, by: string, id: string, optionId: string) {
 export const picksOf = (s: State, d: FamilyDecision) =>
   d.picks.map((p) => ({ by: p.by, name: nameOf(s, p.by), option: d.options.find((o) => o.id === p.optionId)?.text ?? "" }));
 
-/** When Sarah can mark it decided without Maggie's view. */
-export const maggieDeadline = (d: FamilyDecision) => new Date(new Date(d.at).getTime() + MAGGIE_FIRST_DAYS * DAY_MS);
+/** When Guardian can mark it decided without Elder's view. */
+export const elderDeadline = (d: FamilyDecision) => new Date(new Date(d.at).getTime() + ELDER_FIRST_DAYS * DAY_MS);
 
-/** CC-298 criterion 2: Maggie hasn't answered and 3 days haven't passed. */
-export const waitingForMaggie = (s: State, d: FamilyDecision) => !d.maggie && clock(s).getTime() < maggieDeadline(d).getTime();
+/** CC-298 criterion 2: Elder hasn't answered and 3 days haven't passed. */
+export const waitingForElder = (s: State, d: FamilyDecision) => !d.elder && clock(s).getTime() < elderDeadline(d).getTime();
 
 export type FollowUpInput = { text: string; owner: string; date: string };
 export type DecideInput = { optionId: string; why: string; followUps?: FollowUpInput[] };
@@ -165,7 +165,7 @@ export const followUpOwners = (s: State, d: FamilyDecision) => s.members.filter(
 /** Why a decision can't be marked decided, in plain words, or null. */
 export function decideProblem(s: State, d: FamilyDecision, input: DecideInput): string | null {
   if (d.status !== "open") return "This decision is already decided.";
-  if (waitingForMaggie(s, d)) return `Give Maggie a chance to say first. You can decide without her view from ${fmtShortDay(ymd(maggieDeadline(d)))}.`;
+  if (waitingForElder(s, d)) return `Give Elder a chance to say first. You can decide without her view from ${fmtShortDay(ymd(elderDeadline(d)))}.`;
   if (!d.options.some((o) => o.id === input.optionId)) return "Pick what was decided.";
   const why = input.why.trim();
   if (!why) return "Add a short why.";
@@ -188,18 +188,18 @@ export function whoSeesTasks(s: State) {
 }
 
 /**
- * CC-298, CC-299: Sarah marks it decided. Within 3 days she needs Maggie's view first; after that the record says it
- * was decided without it, and Maggie is told what was decided either way. Follow-ups become care tasks. Audited.
+ * CC-298, CC-299: Guardian marks it decided. Within 3 days she needs Elder's view first; after that the record says it
+ * was decided without it, and Elder is told what was decided either way. Follow-ups become care tasks. Audited.
  */
 export function decide(s: State, by: string, id: string, input: DecideInput) {
   const d = find(s, id);
   if (by !== GUARDIAN) { audit(s, by, "denied", "mark a family decision decided"); return false; }
   if (!d || !allowed(s, by, "write", "decisions") || decideProblem(s, d, input)) return false;
   const now = iso(s);
-  const withoutMaggie = !d.maggie;
+  const withoutElder = !d.elder;
   const option = d.options.find((o) => o.id === input.optionId)!;
   d.status = "decided";
-  d.decided = { optionId: option.id, at: now, by, why: input.why.trim(), maggieView: withoutMaggie ? WITHOUT_MAGGIE : maggieLine(d), ...(withoutMaggie ? { withoutMaggie } : {}) };
+  d.decided = { optionId: option.id, at: now, by, why: input.why.trim(), elderView: withoutElder ? WITHOUT_ELDER : elderLine(d), ...(withoutElder ? { withoutElder } : {}) };
   history(s, d, by, `Decided: ${option.text}`);
   for (const f of input.followUps ?? []) {
     const task: CareTask = { id: uid("t"), title: f.text.trim(), icon: "heart", time: STEP_TIME, recurrence: "once", date: f.date, assignee: f.owner === ELDER ? "elder" : f.owner, decisionId: d.id };
@@ -209,12 +209,12 @@ export function decide(s: State, by: string, id: string, input: DecideInput) {
     if (p && f.owner !== GUARDIAN) pushAlert(s, { key: `decision-task-${task.id}`, to: [p], severity: "info", title: "You have a new task in Circle Care", detail: `From a family decision: ${task.title}, ${fmtShortDay(f.date)}.`, link: p === "elder" ? "/app/elder" : `/app/${p}` });
   }
   audit(s, by, "updated", "a family decision (decided)");
-  // Criterion 5: Maggie is told what was decided.
+  // Criterion 5: Elder is told what was decided.
   pushAlert(s, { key: `decision-done-${d.id}-${now}`, to: ["elder"], severity: "info", title: "Update from Circle Care", detail: `The family decided “${option.text}” for “${d.question}”. You can reopen it if you'd like to talk again.`, link: "/app/elder/family-decisions" });
   return true;
 }
 
-/** CC-299 criterion 3: Maggie reopens a decision in one tap, and Sarah is told. Only Maggie. */
+/** CC-299 criterion 3: Elder reopens a decision in one tap, and Guardian is told. Only Elder. */
 export function reopenDecision(s: State, by: string, id: string) {
   const d = find(s, id);
   if (by !== ELDER) { audit(s, by, "denied", "reopen a family decision"); return false; }
@@ -222,17 +222,17 @@ export function reopenDecision(s: State, by: string, id: string) {
   d.status = "open";
   d.reopenedAt = iso(s);
   d.decided = undefined;
-  history(s, d, by, "Reopened by Maggie");
+  history(s, d, by, "Reopened by Elder");
   audit(s, by, "updated", "a family decision (reopened)");
-  pushAlert(s, { key: `decision-reopen-${d.id}-${d.reopenedAt}`, to: ["guardian"], severity: "info", title: "Update from Circle Care", detail: `Maggie reopened “${d.question}”.`, link: "/app/guardian/family-decisions" });
+  pushAlert(s, { key: `decision-reopen-${d.id}-${d.reopenedAt}`, to: ["guardian"], severity: "info", title: "Update from Circle Care", detail: `Elder reopened “${d.question}”.`, link: "/app/guardian/family-decisions" });
   return true;
 }
 
-/** Runs on every tick: after 3 days without Maggie's view, the others she added are told (CC-298). */
+/** Runs on every tick: after 3 days without Elder's view, the others she added are told (CC-298). */
 export function runDecisions(s: State) {
   if (!s.decisions?.length) return;
   for (const d of s.decisions) {
-    if (d.status === "open" && !d.othersToldAt && !waitingForMaggie(s, d)) tellOthers(s, d);
+    if (d.status === "open" && !d.othersToldAt && !waitingForElder(s, d)) tellOthers(s, d);
   }
 }
 
@@ -243,5 +243,5 @@ export function decisionsFor(s: State, viewerId: string) {
     .sort((a, b) => (a.status === b.status ? b.at.localeCompare(a.at) : a.status === "open" ? -1 : 1));
 }
 
-/** Decisions waiting for Maggie's view, for her home. */
-export const waitingOnMaggie = (s: State) => decisionsOf(s).filter((d) => d.status === "open" && !d.maggie);
+/** Decisions waiting for Elder's view, for her home. */
+export const waitingOnElder = (s: State) => decisionsOf(s).filter((d) => d.status === "open" && !d.elder);

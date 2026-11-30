@@ -44,7 +44,7 @@ export default function Review() {
               </div>
               {d.status === "pending" ? (
                 <div className="row wrap" style={{ "--gap": "8px", justifyContent: "flex-end" } as React.CSSProperties}>
-                  <button className="btn sm" onClick={() => { actions.reviewDoc(d.id, true); toast("Verified — the guardian and Maggie were told"); }}><ShieldCheck size={16} /> Verify</button>
+                  <button className="btn sm" onClick={() => { actions.reviewDoc(d.id, true); toast("Verified — the guardian and Elder were told"); }}><ShieldCheck size={16} /> Verify</button>
                   <button className="btn sm danger-soft" onClick={() => { setRejecting(d); setReason(REASONS[0]); }}><XCircle size={16} /> Reject</button>
                 </div>
               ) : d.status === "verified" ? <span className="badge green"><ShieldCheck size={13} /> Verified</span> : d.status === "rejected" ? <span className="badge red">Rejected</span> : <span className="badge"><Clock3 size={13} /> —</span>}

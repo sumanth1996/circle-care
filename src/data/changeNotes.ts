@@ -8,11 +8,11 @@ import * as questions from "./visitQuestions";
 import { DEMO_LABEL } from "./saferDoses";
 
 // Sprint 29: Noticed a Change (CC-257 – CC-263). At the end of a shift a caregiver says "Nothing new" or notes a change
-// in Maggie: eating, sleeping, getting around, mood, memory or confusion, or something else, with a short note. James
-// can do the same after his own visit. Each note is its own record, so Maggie's list decides who reads it (CC-258):
-// by default Sarah and the caregiver on shift. Sarah sees plain counts, never a trend or a score (CC-259), can put one
+// in Elder: eating, sleeping, getting around, mood, memory or confusion, or something else, with a short note. Family member
+// can do the same after his own visit. Each note is its own record, so Elder's list decides who reads it (CC-258):
+// by default Guardian and the caregiver on shift. Guardian sees plain counts, never a trend or a score (CC-259), can put one
 // on the next visit's question list (CC-260), and she or the writer can mark a note settled (CC-261). Today's notes
-// get one line in Sarah's evening recap, in the app only (CC-262). Nothing here alerts anyone.
+// get one line in Guardian's evening recap, in the app only (CC-262). Nothing here alerts anyone.
 
 export { DEMO_LABEL };
 export type { ChangeArea };
@@ -34,12 +34,12 @@ export const NOTE_MAX = 200;
 export const WHY_MAX = 120;
 /** CC-261 criterion 2: a settled note shows in history this long, then is removed. */
 export const SETTLED_KEEP_DAYS = 90;
-/** CC-257 criterion 6: James notes a change on the day of his visit or within 2 days after. */
+/** CC-257 criterion 6: Family member notes a change on the day of his visit or within 2 days after. */
 export const FAMILY_VISIT_DAYS = 2;
 /** CC-259 criterion 4. */
-export const NOT_SHARING = "Maggie isn't sharing change notes with you right now.";
+export const NOT_SHARING = "Elder isn't sharing change notes with you right now.";
 /** CC-259 criterion 2. */
-export const FOOTER = "These are notes from Maggie's circle, not a medical check. If you're worried, call Maggie's doctor's office. In an emergency, call 911.";
+export const FOOTER = "These are notes from Elder's circle, not a medical check. If you're worried, call Elder's doctor's office. In an emergency, call 911.";
 export const PICK_PROBLEM = "Pick what you noticed, or choose Nothing new.";
 export const OTHER_PROBLEM = "Add a short note about what else you noticed.";
 /** CC-262 criterion 3: the 7 PM lock-screen text never names a change. */
@@ -55,24 +55,24 @@ const plusDays = (date: string, n: number) => ymd(addDays(new Date(`${date}T12:0
 const dayCount = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
 const monthDay = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
-/** "Ana", "Ana and James", "Ana, James and Ruth". */
+/** "Caregiver", "Caregiver and Family member", "Caregiver, Family member and Respite caregiver". */
 export function names(list: string[]) {
   if (list.length <= 1) return list.join("");
   return `${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}`;
 }
 
-/* ---------------- CC-258: Maggie decides who sees change notes ---------------- */
+/* ---------------- CC-258: Elder decides who sees change notes ---------------- */
 
-/** The people Maggie can add or remove: everyone active in her circle but her. */
+/** The people Elder can add or remove: everyone active in her circle but her. */
 export const changeCandidates = (s: State) => s.members.filter((m) => m.status === "active" && m.role !== "elder");
 
-/** Who sees change notes now (besides Maggie, who always does). */
+/** Who sees change notes now (besides Elder, who always does). */
 export const changePeople = (s: State) => changeNotesPeople(s);
 
-/** Whether this person can read change notes at all. Maggie always; everyone else only while on her list. */
+/** Whether this person can read change notes at all. Elder always; everyone else only while on her list. */
 export const canSeeChanges = (s: State, id: string) => can(s, id, "read", "changes");
 
-/** CC-258 criteria 1 and 4: only Maggie changes the list. Audited, and Sarah is told what changed. */
+/** CC-258 criteria 1 and 4: only Elder changes the list. Audited, and Guardian is told what changed. */
 export function setChangeNotesTo(s: State, by: string, ids: string[]) {
   if (by !== ELDER) { audit(s, by, "denied", "change who sees change notes"); return false; }
   const ok = new Set(changeCandidates(s).map((m) => m.id));
@@ -85,10 +85,10 @@ export function setChangeNotesTo(s: State, by: string, ids: string[]) {
   audit(s, by, "updated", "who sees change notes");
   const who = (list: string[]) => names(list.map((id) => (id === GUARDIAN ? "you" : nameOf(s, id))));
   const lines = [
-    added.length ? `Maggie started sharing change notes with ${who(added)}.` : "",
-    removed.length ? `Maggie stopped sharing change notes with ${who(removed)}.` : "",
+    added.length ? `Elder started sharing change notes with ${who(added)}.` : "",
+    removed.length ? `Elder stopped sharing change notes with ${who(removed)}.` : "",
   ].filter(Boolean);
-  // Each change gets its own key, so two changes in the same instant both reach Sarah.
+  // Each change gets its own key, so two changes in the same instant both reach Guardian.
   pushAlert(s, { key: uid(`changes-list-${iso(s)}`), to: ["guardian"], severity: "info", title: "Update from Circle Care", detail: lines.join(" "), link: "/app/guardian/privacy" });
   return true;
 }
@@ -115,7 +115,7 @@ function visitStarted(s: State, r: HelpRequest) {
   return r.date < today || (r.date === today && (r.anyTime || toMin(r.time) <= minutesOfDay(clock(s))));
 }
 
-/** CC-257 criterion 6: James's own visits from the last 2 days, from the Help board. */
+/** CC-257 criterion 6: Family member's own visits from the last 2 days, from the Help board. */
 export function familyVisits(s: State, by: string): HelpRequest[] {
   const today = todayOf(s);
   const from = plusDays(today, -FAMILY_VISIT_DAYS);
@@ -125,7 +125,7 @@ export function familyVisits(s: State, by: string): HelpRequest[] {
     .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 }
 
-/** James's visits still waiting for "Noticed a change" or "Nothing new". */
+/** Family member's visits still waiting for "Noticed a change" or "Nothing new". */
 export function visitsToNote(s: State, by: string) {
   if (roleOf(s, by) !== "family" || !can(s, by, "write", "changes")) return [];
   return familyVisits(s, by).filter((r) => !notesOf(s).some((n) => n.helpId === r.id));
@@ -145,7 +145,7 @@ function save(s: State, by: string, input: ChangeInput, link: Partial<ChangeNote
 }
 
 /**
- * CC-257: a paid caregiver, on shift and on Maggie's list, says what they noticed at hand-off: a change or Nothing
+ * CC-257: a paid caregiver, on shift and on Elder's list, says what they noticed at hand-off: a change or Nothing
  * new. One per visit. Nothing alerts anyone (CC-259 criterion 3).
  */
 export function noteAtHandoff(s: State, by: string, input: ChangeInput): ChangeNote | null {
@@ -156,7 +156,7 @@ export function noteAtHandoff(s: State, by: string, input: ChangeInput): ChangeN
   return save(s, by, input, { visitId: v.id });
 }
 
-/** CC-257 criterion 6: James notes a change the same way, only for his own visit. */
+/** CC-257 criterion 6: Family member notes a change the same way, only for his own visit. */
 export function noteAfterVisit(s: State, by: string, helpId: string, input: ChangeInput): ChangeNote | null {
   if (roleOf(s, by) !== "family") { audit(s, by, "denied", "note a change after a family visit"); return null; }
   if (!allowed(s, by, "write", "changes") || changeProblem(input)) return null;
@@ -181,7 +181,7 @@ export function handoffChange(s: State, viewer: string, handoffId: string, visit
   return notesOf(s).find((n) => n.handoffId === handoffId || (!!visitId && n.visitId === visitId));
 }
 
-/** Every note this person may read, newest first. Maggie reads them all (CC-258 criterion 3). */
+/** Every note this person may read, newest first. Elder reads them all (CC-258 criterion 3). */
 export function changeNotesFor(s: State, viewer: string): ChangeNote[] {
   if (!canSeeChanges(s, viewer)) return [];
   return [...notesOf(s)].sort((a, b) => b.at.localeCompare(a.at));
@@ -211,8 +211,8 @@ function counted(s: State, days: ChangeRange) {
 }
 
 /**
- * CC-259: for each area, on how many days someone noticed it, and who: "Eating: noticed on 3 days", "Noted by Ana
- * (2 days) and James (1 day)". Plain counts in a fixed order, never compared with another week. Null when this
+ * CC-259: for each area, on how many days someone noticed it, and who: "Eating: noticed on 3 days", "Noted by Caregiver
+ * (2 days) and Family member (1 day)". Plain counts in a fixed order, never compared with another week. Null when this
  * person can't see change notes (criterion 4).
  */
 export function changeCounts(s: State, viewer: string, days: ChangeRange = 7): AreaCount[] | null {
@@ -245,7 +245,7 @@ function span(dates: string[]) {
   return `${monthDay(a)} to ${ma === mb ? db : `${mb} ${db}`}`;
 }
 
-/** "Ana and James noticed a change in eating on 3 days (Feb 10 to 16)." It names no one else and no diagnosis. */
+/** "Caregiver and Family member noticed a change in eating on 3 days (Feb 10 to 16)." It names no one else and no diagnosis. */
 export function visitText(c: AreaCount) {
   const what = c.area === "other" ? "something else" : `a change in ${areaWord(c.area)}`;
   return `${names(c.by.map((p) => p.name))} noticed ${what} on ${dayCount(c.days)} (${span(c.dates)}).`;
@@ -290,11 +290,11 @@ export function askChangeAtVisit(s: State, by: string, area: ChangeArea, days: C
 
 /* ---------------- CC-261: mark settled ---------------- */
 
-/** Criterion 3: only Sarah or whoever wrote it, while they can see change notes. */
+/** Criterion 3: only Guardian or whoever wrote it, while they can see change notes. */
 export const canSettle = (s: State, viewer: string, n: ChangeNote) =>
   !n.nothingNew && !n.settledAt && (viewer === GUARDIAN || viewer === n.by) && can(s, viewer, "respond", "changes");
 
-/** CC-261: Sarah or the writer marks a note settled, with an optional short reason. It leaves the counts. Audited. */
+/** CC-261: Guardian or the writer marks a note settled, with an optional short reason. It leaves the counts. Audited. */
 export function settleChange(s: State, by: string, id: string, why = "") {
   const n = notesOf(s).find((x) => x.id === id);
   if (!n || n.nothingNew || n.settledAt) return false;
@@ -309,7 +309,7 @@ export function settleChange(s: State, by: string, id: string, why = "") {
   return true;
 }
 
-/** "Settled by Sarah on Feb 12: she's fine now." */
+/** "Settled by Guardian on Feb 12: she's fine now." */
 export const settledLine = (s: State, n: ChangeNote) =>
   n.settledAt ? `Settled by ${nameOf(s, n.settledBy)} on ${monthDay(ymd(new Date(n.settledAt)))}${n.settledWhy ? `: ${n.settledWhy}` : ""}` : "";
 
@@ -329,7 +329,7 @@ export function runChangeNotes(s: State) {
 /* ---------------- CC-262: the evening recap ---------------- */
 
 /**
- * CC-262: "Ana noticed a change today: eating", one line for each person, for whoever may read change notes. Shown
+ * CC-262: "Caregiver noticed a change today: eating", one line for each person, for whoever may read change notes. Shown
  * in the app only: the 7 PM lock-screen text stays "Your evening recap is ready." and no text message carries it.
  */
 export function recapChanges(s: State, viewer: string): string[] {
@@ -348,9 +348,9 @@ export function recapChanges(s: State, viewer: string): string[] {
 const DEMO_HELP = "help-demo-chg-";
 
 /**
- * CC-263: a week of change notes on dummy profiles. Maggie has added James. Ana and James noticed less interest in
- * eating on 3 days, Ana noticed a sleeping change once, a mood note was settled by Sarah, yesterday's hand-off says
- * eating, and the eating count is already on the next visit's list. James visited today and hasn't noted it yet.
+ * CC-263: a week of change notes on dummy profiles. Elder has added Family member. Caregiver and Family member noticed less interest in
+ * eating on 3 days, Caregiver noticed a sleeping change once, a mood note was settled by Guardian, yesterday's hand-off says
+ * eating, and the eating count is already on the next visit's list. Family member visited today and hasn't noted it yet.
  */
 export function loadNoticedChangeDemo(s: State) {
   s.changeNotes = notesOf(s).filter((n) => !n.demo);
@@ -362,13 +362,13 @@ export function loadNoticedChangeDemo(s: State) {
   const day = (n: number) => plusDays(today, -n);
   const stamp = (n: number, time: string) => atTime(day(n), time).toISOString();
   const visit = (n: number, status: "claimed" | "done", time: string): HelpRequest => ({
-    id: `${DEMO_HELP}${n}`, kind: "visit", note: "Sit with Maggie for the afternoon.", date: day(n), time, audience: [FAMILY],
+    id: `${DEMO_HELP}${n}`, kind: "visit", note: "Sit with Elder for the afternoon.", date: day(n), time, audience: [FAMILY],
     by: GUARDIAN, at: stamp(n + 2, "09:00"), status, claimedBy: FAMILY, claimedAt: stamp(n + 2, "10:00"),
     ...(status === "done" ? { doneBy: FAMILY, closedAt: stamp(n, "17:00") } : {}), rev: 1,
     history: [{ at: stamp(n + 2, "09:00"), by: GUARDIAN, change: "Posted" }],
   });
   const earlier = visit(4, "done", "14:00");
-  // Today's visit started at 9 AM, so James can note it.
+  // Today's visit started at 9 AM, so Family member can note it.
   const todays = visit(0, "claimed", "09:00");
   s.help.push(earlier, todays);
   const lastHandoff = [...s.handoffs].filter((h) => h.by === CAREGIVER).sort((a, b) => b.at.localeCompare(a.at))[0];

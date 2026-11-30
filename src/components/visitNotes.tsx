@@ -12,9 +12,9 @@ import { fmtDay, fmtShortDay, fmtTime } from "../lib/time";
 import "./sprint18.css";
 
 /**
- * CC-218: after-visit notes. Whoever went (or Maggie, or Sarah) writes the answer under each question, anything
+ * CC-218: after-visit notes. Whoever went (or Elder, or Guardian) writes the answer under each question, anything
  * else the doctor said, and the next steps. A next step with an owner and a day becomes a care task for them.
- * Others read the notes while Maggie shares her appointments with them.
+ * Others read the notes while Elder shares her appointments with them.
  */
 export function VisitNotesPage() {
   const { state, actions } = useStore();
@@ -39,7 +39,7 @@ export function VisitNotesPage() {
         <section className="panel stack" style={{ "--gap": "8px" } as CSSProperties}>
           <Lock size={24} color="var(--muted)" />
           <b>Not shared with you</b>
-          <p className="muted small">Maggie's sharing choices keep her appointments private right now, or this visit hasn't happened yet.</p>
+          <p className="muted small">Elder's sharing choices keep her appointments private right now, or this visit hasn't happened yet.</p>
         </section>
       </div>
     );
@@ -50,7 +50,7 @@ export function VisitNotesPage() {
   const save = () => {
     actions.saveVisitNotes(appt.id, { answers, summary });
     setEditing(false);
-    toast("Notes saved. Everyone who can see Maggie's visits can read them");
+    toast("Notes saved. Everyone who can see Elder's visits can read them");
   };
 
   return (
@@ -59,7 +59,7 @@ export function VisitNotesPage() {
       <div className="page-head">
         <div><p className="page-kicker">After the visit</p><h1>{appt.title}</h1></div>
       </div>
-      <p className="muted notes-when">{fmtDay(appt.date)} at {fmtTime(appt.time)}{appt.escortId ? ` · ${appt.escortId === me ? "You" : nameOf(state, appt.escortId)} went with Maggie` : ""}</p>
+      <p className="muted notes-when">{fmtDay(appt.date)} at {fmtTime(appt.time)}{appt.escortId ? ` · ${appt.escortId === me ? "You" : nameOf(state, appt.escortId)} went with Elder` : ""}</p>
 
       {!notes && !canWrite && <section className="panel notes-empty"><ClipboardList size={22} color="var(--muted)" aria-hidden="true" /> <span>No notes yet. {member(state, taker)?.short ?? nameOf(state, taker)} will add them.</span></section>}
 
@@ -76,7 +76,7 @@ export function VisitNotesPage() {
             <textarea className="input" rows={3} maxLength={SUMMARY_MAX} value={summary} onChange={(e) => setSummary(e.target.value)} />
           </label>
           <button className="btn lg">Save notes</button>
-          <p className="tiny">Everyone Maggie shares her appointments with can read these notes.</p>
+          <p className="tiny">Everyone Elder shares her appointments with can read these notes.</p>
         </form>
       ) : notes ? (
         <section className="stack" style={{ "--gap": "12px" } as CSSProperties} aria-label="Visit notes">
@@ -111,7 +111,7 @@ function NextSteps({ apptId, canWrite }: { apptId: string; canWrite: boolean }) 
   const [owner, setOwner] = useState(me);
   const [date, setDate] = useState(todayOf(state));
   const [hint, setHint] = useState<string[] | null>(null);
-  const label = (id: string) => (id === me ? "You" : id === ELDER ? "Maggie" : member(state, id)?.short ?? nameOf(state, id));
+  const label = (id: string) => (id === me ? "You" : id === ELDER ? "Elder" : member(state, id)?.short ?? nameOf(state, id));
 
   const add = () => {
     actions.addNextStep(apptId, { text: text.trim(), owner, date });
@@ -158,7 +158,7 @@ function NextSteps({ apptId, canWrite }: { apptId: string; canWrite: boolean }) 
           <p className="tiny">Each step becomes a task for that person on that day.</p>
         </form>
       )}
-      {hint && <HealthHint text={text.trim()} spotted={hint} canNote={false} onNote={() => undefined} onSend={add} onEdit={() => setHint(null)} sendLabel="Save anyway" intro="This step becomes a task its owner sees in their list. Health details are safer on Maggie's record, where her sharing choices decide who sees them." noNoteText="Edit the step to leave the health detail out, or save it anyway." />}
+      {hint && <HealthHint text={text.trim()} spotted={hint} canNote={false} onNote={() => undefined} onSend={add} onEdit={() => setHint(null)} sendLabel="Save anyway" intro="This step becomes a task its owner sees in their list. Health details are safer on Elder's record, where her sharing choices decide who sees them." noNoteText="Edit the step to leave the health detail out, or save it anyway." />}
     </section>
   );
 }
@@ -178,7 +178,7 @@ export function MyNextSteps() {
         {steps.map((x) => (
           <li key={x.task.id} aria-label={x.task.title}>
             {x.done ? <CheckCircle2 size={20} color="var(--green)" aria-hidden="true" /> : <CalendarCheck size={20} color={x.overdue ? "#9a6700" : "var(--blue)"} aria-hidden="true" />}
-            <span className="grow"><b>{x.task.title}</b><span className="muted small" style={{ display: "block" }}>{x.task.date === today ? "Today" : fmtShortDay(x.task.date!)}{x.covering ? " · Covering for Sarah" : ""}{x.overdue ? " · past its day" : ""}{x.done ? " · Done" : ""}{x.task.apptId ? <> · <Link to={`/app/${state.persona}/visit-notes/${x.task.apptId}`} style={{ textDecoration: "underline" }}>From the visit notes</Link></> : x.task.callId ? <> · <Link to={`/app/${state.persona}/calls`} style={{ textDecoration: "underline" }}>From the call log</Link></> : null}</span></span>
+            <span className="grow"><b>{x.task.title}</b><span className="muted small" style={{ display: "block" }}>{x.task.date === today ? "Today" : fmtShortDay(x.task.date!)}{x.covering ? " · Covering for Guardian" : ""}{x.overdue ? " · past its day" : ""}{x.done ? " · Done" : ""}{x.task.apptId ? <> · <Link to={`/app/${state.persona}/visit-notes/${x.task.apptId}`} style={{ textDecoration: "underline" }}>From the visit notes</Link></> : x.task.callId ? <> · <Link to={`/app/${state.persona}/calls`} style={{ textDecoration: "underline" }}>From the call log</Link></> : null}</span></span>
             {!x.done && <button className="btn secondary sm" onClick={() => { actions.finishNextStep(x.task.id); toast("Marked done"); }}><Check size={16} /> Done</button>}
           </li>
         ))}

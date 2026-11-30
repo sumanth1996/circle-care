@@ -65,27 +65,27 @@ with sync_playwright() as p:
 
     notes_url = {}
 
-    def sarah_writes():
+    def guardian_writes():
         signin("guardian")
         pg.goto(B + "/app/guardian/questions")
         pg.get_by_role("link", name=re.compile(r"^Notes for Blood pressure check")).click()
         pg.wait_for_url("**/visit-notes/**", timeout=5000)
         notes_url["path"] = pg.url.split("#", 1)[1].replace("/app/guardian/", "")
         expect(pg.get_by_role("heading", name="Blood pressure check")).to_be_visible()
-        expect(pg.get_by_text("You went with Maggie", exact=False)).to_be_visible()
+        expect(pg.get_by_text("You went with Elder", exact=False)).to_be_visible()
         pg.get_by_label("Anything else the doctor said").fill("Blood pressure is steady. Come back in three months.")
         pg.get_by_role("button", name="Save notes").click()
         expect(pg.get_by_role("region", name="Visit notes")).to_contain_text("Come back in three months.")
         pg.screenshot(path=f"{OUT}/s18-notes.png", full_page=True)
-    step("CC-218 Sarah opens the visit she went to and writes what the doctor said", sarah_writes)
+    step("CC-218 Guardian opens the visit she went to and writes what the doctor said", guardian_writes)
 
     def next_steps():
         steps = pg.get_by_role("region", name="Next steps", exact=True)
         pg.get_by_label("Next step", exact=True).fill("Book the eye exam")
-        pg.get_by_label("Who", exact=True).select_option(label="James")
+        pg.get_by_label("Who", exact=True).select_option(label="Family member")
         pg.get_by_role("button", name="Add step").click()
         expect(pg.get_by_role("list", name="Next steps list")).to_contain_text("Book the eye exam")
-        expect(pg.get_by_role("list", name="Next steps list")).to_contain_text("James")
+        expect(pg.get_by_role("list", name="Next steps list")).to_contain_text("Family member")
         pg.get_by_label("Next step", exact=True).fill("Ask about the Metformin dose")
         pg.get_by_label("Who", exact=True).select_option(label="You")
         pg.get_by_role("button", name="Add step").click()
@@ -95,9 +95,9 @@ with sync_playwright() as p:
         expect(steps).to_be_visible()
         pg.goto(B + "/app/guardian")
         expect(pg.get_by_role("region", name="Your next steps")).to_contain_text("Ask about the Metformin dose")
-    step("CC-218 Sarah adds next steps; one that names a medicine gets the health-detail hint first", next_steps)
+    step("CC-218 Guardian adds next steps; one that names a medicine gets the health-detail hint first", next_steps)
 
-    def james_does_it():
+    def family_does_it():
         signin("family")
         mine = pg.get_by_role("region", name="Your next steps")
         item = mine.get_by_role("listitem", name="Book the eye exam")
@@ -110,21 +110,21 @@ with sync_playwright() as p:
         expect(pg.get_by_role("button", name="Save notes")).to_have_count(0)
         expect(pg.get_by_role("button", name="Change notes")).to_have_count(0)
         expect(pg.get_by_label("Next step", exact=True)).to_have_count(0)
-    step("CC-218 James sees his step, marks it done, and can read but not change the notes", james_does_it)
+    step("CC-218 Family member sees his step, marks it done, and can read but not change the notes", family_does_it)
 
-    def ana_reads():
+    def caregiver_reads():
         signin("caregiver")
         pg.goto(B + "/app/caregiver/" + notes_url["path"])
         expect(pg.get_by_role("region", name="Visit notes")).to_contain_text("Blood pressure is steady.")
         expect(pg.get_by_role("button", name="Change notes")).to_have_count(0)
-    step("CC-218 Ana didn't go, so she reads the notes but can't change them", ana_reads)
+    step("CC-218 Caregiver didn't go, so she reads the notes but can't change them", caregiver_reads)
 
-    def maggie_reads():
+    def elder_reads():
         signin("elder")
         pg.goto(B + "/app/elder/" + notes_url["path"])
         expect(pg.get_by_role("region", name="Visit notes")).to_contain_text("Come back in three months.")
         expect(pg.get_by_role("button", name="Change notes")).to_be_visible()
-    step("CC-218 Maggie can read and change the notes from her visit", maggie_reads)
+    step("CC-218 Elder can read and change the notes from her visit", elder_reads)
 
     b.close()
 

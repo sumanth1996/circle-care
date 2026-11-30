@@ -23,7 +23,7 @@ DINNER = "Dinner at 6 on Sunday?"
 HEALTH = "Did Mom take her Lisinopril this morning?"
 SPOKEN = "Sounds lovely, see you on Sunday"
 
-# Maggie's microphone, simulated: the page's speech recognition "hears" SPOKEN once and stops.
+# Elder's microphone, simulated: the page's speech recognition "hears" SPOKEN once and stops.
 # Real recognition needs a microphone, which CI doesn't have. The fake says on-device recognition
 # is available unless a test sets window.__speechOnDevice, and records what the page asked for (CC-222).
 FAKE_SPEECH = """
@@ -95,18 +95,18 @@ with sync_playwright() as p:
         expect(sw).to_be_checked(checked=on)
 
     # ---------- Family chat ----------
-    def sarah_sends():
+    def guardian_sends():
         signin("guardian")
         pg.goto(B + "/app/guardian/chat")
         expect(pg.get_by_role("heading", name="Family", exact=True)).to_be_visible()
-        expect(pg.get_by_text("Only Maggie, Sarah and James can read this", exact=False)).to_be_visible()
+        expect(pg.get_by_text("Only Elder, Guardian and Family member can read this", exact=False)).to_be_visible()
         pg.get_by_label("Message", exact=True).fill(DINNER)
         pg.get_by_role("button", name="Send", exact=True).click()
         mine = log().locator(".bubble-row.mine").last
         expect(mine).to_contain_text(DINNER)
         expect(pg.get_by_label("Message", exact=True)).to_have_value("")
-        pg.screenshot(path=f"{OUT}/everyday-sarah-chat.png")
-    step("CC-164 Sarah sends a message to the Family conversation", sarah_sends)
+        pg.screenshot(path=f"{OUT}/everyday-guardian-chat.png")
+    step("CC-164 Guardian sends a message to the Family conversation", guardian_sends)
 
     def health_hint():
         pg.goto(B + "/app/guardian/chat")
@@ -124,19 +124,19 @@ with sync_playwright() as p:
         expect(pg.get_by_text(HEALTH).first).to_be_visible()
     step("CC-164 a medicine name brings up the health-detail sheet; Save as a note keeps it out of the chat", health_hint)
 
-    def maggie_chat():
+    def elder_chat():
         signin("elder")
-        # Someone else in the chat gets Sarah's message as unread (James has no app view in the demo, so Maggie's tile stands in).
+        # Someone else in the chat gets Guardian's message as unread (Family member has no app view in the demo, so Elder's tile stands in).
         tile = pg.locator("section.chat-tile")
         expect(tile).to_be_visible()
         expect(tile).to_have_attribute("aria-label", re.compile(r"^Family chat\. \d+ new messages?$"))
-        expect(tile).to_contain_text(f"Sarah: {DINNER}")
+        expect(tile).to_contain_text(f"Guardian: {DINNER}")
         tile.get_by_role("link", name="Open chat").click()
         expect(pg).to_have_url(B + "/app/elder/chat")
         expect(pg.locator(".page.chat.chat-large")).to_be_visible()
         size = float(log().locator(".bubble").first.evaluate("e => parseFloat(getComputedStyle(e).fontSize)"))
         assert size >= 22, f"chat bubbles are {size}px, expected at least 22px"
-        # Voice reply: the words show in a You said card, and nothing is sent until Maggie taps Send.
+        # Voice reply: the words show in a You said card, and nothing is sent until Elder taps Send.
         pg.locator(".elder-compose").get_by_role("button", name="Tap to talk").click()
         sheet = pg.get_by_role("dialog", name="Talk to your family")
         expect(sheet.get_by_text("You said")).to_be_visible()
@@ -151,7 +151,7 @@ with sync_playwright() as p:
         # CC-222: the page asked for on-device recognition and listened only on the device.
         assert pg.evaluate("window.__availableAsked && window.__availableAsked.processLocally === true"), "voice didn't ask for on-device recognition"
         assert pg.evaluate("window.__startedLocally === true"), "voice started without processLocally"
-        pg.screenshot(path=f"{OUT}/everyday-maggie-chat.png")
+        pg.screenshot(path=f"{OUT}/everyday-elder-chat.png")
         # CC-222: where the device can't listen by itself, the sheet opens for typing and never listens.
         pg.evaluate("window.__speechOnDevice = 'downloadable'; window.__startedLocally = undefined")
         pg.locator(".elder-compose").get_by_role("button", name="Tap to talk").click()
@@ -173,22 +173,22 @@ with sync_playwright() as p:
         flip("Show chat on my home", True)
         pg.goto(B + "/app/elder")
         expect(pg.locator("section.chat-tile")).to_be_visible()
-    step("CC-165 Maggie's large-text chat: unread tile, voice reply read back before sending, home tile switch", maggie_chat)
+    step("CC-165 Elder's large-text chat: unread tile, voice reply read back before sending, home tile switch", elder_chat)
 
-    def ana_not_added():
+    def caregiver_not_added():
         signin("caregiver")
         expect(pg.locator("nav").get_by_role("link", name="Chat")).to_have_count(0)
         pg.goto(B + "/app/caregiver/chat")
-        expect(pg.get_by_role("heading", name="The family chat is for Maggie's family")).to_be_visible()
+        expect(pg.get_by_role("heading", name="The family chat is for Elder's family")).to_be_visible()
         expect(pg.get_by_role("log", name="Messages")).to_have_count(0)
         expect(pg.get_by_text(DINNER)).to_have_count(0)
         expect(pg.get_by_text(SPOKEN)).to_have_count(0)
-    step("CC-164 a caregiver who wasn't added sees no chat messages", ana_not_added)
+    step("CC-164 a caregiver who wasn't added sees no chat messages", caregiver_not_added)
 
     # ---------- Evening recap ----------
     def recap_after_six():
         signin("guardian")
-        expect(pg.get_by_text("Good afternoon, Sarah")).to_be_visible()
+        expect(pg.get_by_text("Good afternoon, Guardian")).to_be_visible()
         expect(recap()).to_have_count(0)
         pg.get_by_role("button", name="Demo mode", exact=False).click()
         pg.get_by_role("button", name="Skip to 7 PM for the evening recap").click()
@@ -205,25 +205,25 @@ with sync_playwright() as p:
     step("CC-191 no recap card before 6 PM; after Skip to 7 PM it shows a headline and all five lines", recap_after_six)
 
     def recap_private():
-        # While Maggie shares, Her day shows her counts, so "Private" below can only come from turning sharing off.
+        # While Elder shares, Her day shows her counts, so "Private" below can only come from turning sharing off.
         signin("guardian")
         cell = recap().locator(".recap-cell", has_text="Her day")
         expect(cell.locator(".v")).not_to_have_text("Private")
         expect(cell).to_contain_text("of 3 meals")
         signin("elder")
         pg.goto(B + "/app/elder/privacy")
-        flip("Share daily check-ins with Sarah", False)
+        flip("Share daily check-ins with Guardian", False)
         signin("guardian")
         expect(cell.locator(".v")).to_have_text("Private")
-        expect(cell).to_contain_text("Maggie isn't sharing today")
+        expect(cell).to_contain_text("Elder isn't sharing today")
         expect(cell).not_to_contain_text("glass")
         expect(cell).not_to_contain_text("meals")
         signin("elder")
         pg.goto(B + "/app/elder/privacy")
-        flip("Share daily check-ins with Sarah", True)
+        flip("Share daily check-ins with Guardian", True)
         signin("guardian")
         expect(cell).to_contain_text("of 3 meals")
-    step("CC-191 Her day shows as private, with no counts, while Maggie isn't sharing", recap_private)
+    step("CC-191 Her day shows as private, with no counts, while Elder isn't sharing", recap_private)
 
     def recap_switch():
         signin("guardian")

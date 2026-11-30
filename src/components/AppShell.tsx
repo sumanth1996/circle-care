@@ -44,7 +44,7 @@ export default function AppShell({ persona }: { persona: Persona }) {
   }, []);
 
   // Session timeout (CC-14): lock after inactivity. Caregiver & guardian always;
-  // the elder app only if she (or Sarah, with her) turns it on.
+  // the elder app only if she (or Guardian, with her) turns it on.
   const lockMin = persona === "elder" ? state.settings.elderLockMin : state.settings.sessionLockMin;
   useEffect(() => {
     let last = Date.now();
@@ -95,16 +95,16 @@ export default function AppShell({ persona }: { persona: Persona }) {
           { to: "/app/guardian/coming-home", label: "Coming home", icon: HousePlus },
           { to: "/app/guardian/questions", label: "Visit questions", icon: ListChecks },
           { to: "/app/guardian/calls", label: "Call log", icon: Phone },
-          { to: "/app/guardian/about-me", label: "What matters to Maggie", icon: Heart },
-          // CC-138: notes on Maggie's home.
+          { to: "/app/guardian/about-me", label: "What matters to Elder", icon: Heart },
+          // CC-138: notes on Elder's home.
           { to: "/app/guardian/memory-aids", label: "Memory aids", icon: NotebookPen },
-          // CC-229: Sarah's away dates and who covers.
+          // CC-229: Guardian's away dates and who covers.
           { to: "/app/guardian/away", label: "Away mode", icon: Plane },
           // CC-279: a regular weekly break, covered by family.
           { to: "/app/guardian/breaks", label: "Weekly break", icon: Coffee },
-          // CC-300: one family member who takes over if Sarah can't be reached.
+          // CC-300: one family member who takes over if Guardian can't be reached.
           { to: "/app/guardian/plan-b", label: "Plan B", icon: LifeBuoy },
-          // CC-297: bigger choices, with Maggie's view first.
+          // CC-297: bigger choices, with Elder's view first.
           { to: "/app/guardian/family-decisions", label: "Family decisions", icon: Scale },
           // CC-303: every 3 months, a short look back.
           { to: "/app/guardian/care-check", label: "3-month check", icon: CalendarCheck },
@@ -121,17 +121,17 @@ export default function AppShell({ persona }: { persona: Persona }) {
             { to: "/app/caregiver/schedule", label: "Schedule", icon: CalendarDays, tab: true },
             { to: "/app/caregiver/notes", label: "Notes", icon: StickyNote, tab: true },
             { to: "/app/caregiver/card", label: "Emergency card", icon: IdCard, tab: true },
-            // CC-165: Ana gets a Chat tab only once Maggie or Sarah adds her.
+            // CC-165: Caregiver gets a Chat tab only once Elder or Guardian adds her.
             ...(inChat(state, meId("caregiver")) ? [{ to: "/app/caregiver/chat", label: "Chat", icon: MessageCircleHeart, badge: unreadChat(state, meId("caregiver")), tab: true }] : []),
             // CC-209: the Help board, under More.
             { to: "/app/caregiver/help", label: "Help board", icon: HandHeart },
             // CC-217: the visit question list, while on shift.
             { to: "/app/caregiver/questions", label: "Visit questions", icon: ListChecks },
-            // CC-219, CC-226: during shifts, what Maggie shares with Ana.
-            { to: "/app/caregiver/about-me", label: "What matters to Maggie", icon: Heart },
+            // CC-219, CC-226: during shifts, what Elder shares with Caregiver.
+            { to: "/app/caregiver/about-me", label: "What matters to Elder", icon: Heart },
             { to: "/app/caregiver/calls", label: "Call log", icon: Phone },
             { to: "/app/caregiver/memory-aids", label: "Memory aids", icon: NotebookPen },
-            // CC-297: only once Maggie adds Ana, and only during her shifts.
+            // CC-297: only once Elder adds Caregiver, and only during her shifts.
             ...(canSeeDecisions(state, meId("caregiver")) ? [{ to: "/app/caregiver/family-decisions", label: "Family decisions", icon: Scale }] : []),
           ]
         : persona === "family"
@@ -143,18 +143,18 @@ export default function AppShell({ persona }: { persona: Persona }) {
               { to: "/app/family/shifts", label: "My shifts", icon: CalendarDays },
               { to: "/app/family/questions", label: "Questions", icon: ListChecks, tab: true },
               { to: "/app/family/card", label: "Emergency card", icon: IdCard, tab: true },
-              { to: "/app/family/about-me", label: "What matters to Maggie", icon: Heart },
+              { to: "/app/family/about-me", label: "What matters to Elder", icon: Heart },
               { to: "/app/family/calls", label: "Call log", icon: Phone },
               { to: "/app/family/memory-aids", label: "Memory aids", icon: NotebookPen },
-              // CC-229: when Sarah asks someone to cover for her.
-              ...(coverView(state, meId("family")) ? [{ to: "/app/family/away", label: "Covering for Sarah", icon: Plane }] : []),
+              // CC-229: when Guardian asks someone to cover for her.
+              ...(coverView(state, meId("family")) ? [{ to: "/app/family/away", label: "Covering for Guardian", icon: Plane }] : []),
               // CC-280: a break they cover, now or one they've taken.
-              ...((() => { const c = myCover(state, meId("family")); return c.active || c.claimed.length || c.last; })() ? [{ to: "/app/family/breaks", label: "Sarah's break", icon: Coffee }] : []),
-              // CC-300: when Sarah asks James to be her Plan B.
+              ...((() => { const c = myCover(state, meId("family")); return c.active || c.claimed.length || c.last; })() ? [{ to: "/app/family/breaks", label: "Guardian's break", icon: Coffee }] : []),
+              // CC-300: when Guardian asks Family member to be her Plan B.
               ...(showsPlanB(state, meId("family")) ? [{ to: "/app/family/plan-b", label: "Plan B", icon: LifeBuoy }] : []),
-              // CC-297: once Maggie adds James to family decisions.
+              // CC-297: once Elder adds Family member to family decisions.
               ...(canSeeDecisions(state, meId("family")) ? [{ to: "/app/family/family-decisions", label: "Family decisions", icon: Scale }] : []),
-              // CC-304: while Sarah's 3-month check asks James three questions.
+              // CC-304: while Guardian's 3-month check asks Family member three questions.
               ...(checkToAnswer(state, meId("family")) ? [{ to: "/app/family/care-check", label: "3-month check", icon: CalendarCheck }] : []),
             ]
           : [];
@@ -200,12 +200,12 @@ export default function AppShell({ persona }: { persona: Persona }) {
         {sos && persona !== "elder" && !loc.pathname.endsWith("/sos") && (
           <button className="sos-bar" onClick={() => nav(`/app/${persona}/sos`)}>
             <Siren size={22} />
-            <span className="grow"><b>{sos.status === "active" ? "Maggie pressed SOS" : `${nameOf(state, sos.responderId)} is responding to Maggie's SOS`}</b> <span className="sos-time">at {fmtTime(sos.startedAt)}</span></span>
+            <span className="grow"><b>{sos.status === "active" ? "Elder pressed SOS" : `${nameOf(state, sos.responderId)} is responding to Elder's SOS`}</b> <span className="sos-time">at {fmtTime(sos.startedAt)}</span></span>
             <span className="sos-cta">{sos.status === "active" ? "Respond" : "View"}</span>
           </button>
         )}
         {state.settings.sharingPaused && persona === "guardian" && (
-          <div className="info-bar"><PauseCircle size={20} /> Maggie has paused sharing. You still have access as her legal guardian; other members only receive emergency alerts.</div>
+          <div className="info-bar"><PauseCircle size={20} /> Elder has paused sharing. You still have access as her legal guardian; other members only receive emergency alerts.</div>
         )}
         {!paused && (npsNow || loc.pathname === `/app/${persona}`) && <div className="page narrow" style={{ paddingBottom: 0 }}><NpsCard persona={persona} force={npsNow} onDone={() => setNpsNow(false)} /></div>}
         {state.demoScenario && <div className="page narrow" style={{ paddingBottom: 0 }}><DemoBanner /></div>}
@@ -261,7 +261,7 @@ export default function AppShell({ persona }: { persona: Persona }) {
         <div className="lock-screen" role="dialog" aria-modal="true" aria-label="Circle Care is locked">
           <Lock size={40} color="var(--blue)" />
           <h2 className="t-lg">Circle Care is locked</h2>
-          <p className="muted center balance" style={{ maxWidth: 360 }}>We lock the app after {lockMin} minute{lockMin === 1 ? "" : "s"} without activity so others can't see {persona === "elder" ? "your" : "Maggie's"} information.</p>
+          <p className="muted center balance" style={{ maxWidth: 360 }}>We lock the app after {lockMin} minute{lockMin === 1 ? "" : "s"} without activity so others can't see {persona === "elder" ? "your" : "Elder's"} information.</p>
           <button className="btn lg" onClick={() => setLocked(false)}><ScanFace size={22} /> Unlock with {persona === "elder" ? "your face" : "Face ID"}</button>
           <p className="tiny">Locked at {fmtTime(clock(state))}</p>
         </div>
@@ -278,7 +278,7 @@ function PausedScreen() {
   return (
     <div className="page center" style={{ paddingTop: 64 }}>
       <PauseCircle size={56} color="var(--elder)" style={{ margin: "0 auto" }} />
-      <h1 className="t-lg" style={{ marginTop: 16 }}>Maggie has paused sharing</h1>
+      <h1 className="t-lg" style={{ marginTop: 16 }}>Elder has paused sharing</h1>
       <p className="lede balance" style={{ maxWidth: 480, margin: "12px auto 0" }}>You'll still get her SOS alerts right away. Everything else will come back when she turns sharing on again.</p>
     </div>
   );

@@ -48,7 +48,7 @@ The results table on the Quality & testing page still showed the v0.4 numbers. I
 ## Left for later stories
 
 - Pin actions to commit SHAs, move to Node 22 and `ubuntu-24.04`, `persist-credentials: false`, and don't cancel in-progress runs on `main`.
-- More acceptance criteria in the browser: Send anyway and Edit on the health-detail sheet, the 1000-character limit, Ana's alerts and access log, adding Ana to the chat, typing when there's no speech recognition, the 7 PM alert, an exact recap headline, and the 22 px floor at Maggie's smallest text size.
+- More acceptance criteria in the browser: Send anyway and Edit on the health-detail sheet, the 1000-character limit, Caregiver's alerts and access log, adding Caregiver to the chat, typing when there's no speech recognition, the 7 PM alert, an exact recap headline, and the 22 px floor at Elder's smallest text size.
 - Check that the unread count goes up by one, check the caregiver tab bar renders before the "no Chat tab" check, and filter console errors by URL.
 - Audit the recap with amber states and the open health-detail and "You said" sheets.
 - Use `flip()` for the four forced switch clicks in `e2e.py`.

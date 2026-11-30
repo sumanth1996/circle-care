@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Feature ID / area** | F-05 · Shift scheduling, visit verification and hand-offs |
-| **Personas** | Ana (professional caregiver), Sarah (guardian), James (family, weekend shifts) |
+| **Personas** | Caregiver (professional), Guardian, Family member (weekend shifts) |
 | **Status** | <span class="cc-badge cc-badge--partial">Partially built</span> — location check is simulated |
 | **Related stories** | CC-38 today's schedule · CC-54 recurring shifts · CC-55 shift swap requests · CC-56 visit check-in / check-out · CC-57 late check-in alert · CC-58 structured end-of-shift hand-off · CC-59 acknowledge hand-off · CC-60 coverage gaps · CC-82 smart hand-off summary (approved addition) |
 | **Last updated** | 2026-10-19 |
@@ -14,7 +14,7 @@
 
 ## Overview
 
-**What.** Sarah sets up **recurring shifts** and assigns caregivers, who **accept** them. Ana **checks in** at Maggie's door, which unlocks the care plan for the shift; the guardian sees *who is with Maggie now*. At the end of the shift Ana sends a **hand-off** — drafted automatically from what she logged — and the next caregiver reads and **acknowledges** it. Late arrivals and uncovered shifts are flagged to the guardian before they become problems.
+**What.** Guardian sets up **recurring shifts** and assigns caregivers, who **accept** them. Caregiver **checks in** at Elder's door, which unlocks the care plan for the shift; the guardian sees *who is with Elder now*. At the end of the shift Caregiver sends a **hand-off** — drafted automatically from what she logged — and the next caregiver reads and **acknowledges** it. Late arrivals and uncovered shifts are flagged to the guardian before they become problems.
 
 **Why.** *"Half my morning is figuring out what happened yesterday."* (caregiver hypothesis, CC-3). Coverage problems are usually discovered too late, and verbal hand-offs lose information.
 
@@ -24,9 +24,9 @@
 
 ### Check in (CC-56)
 
-1. Off shift, Ana's **Today with Maggie** shows *"Not checked in"* and a locked panel: *"Check in to see today's care plan."*
-2. **Check in** opens a sheet: *"Maggie's home — We check your location once, only at check-in and check-out."* → **Check in — I'm here** (*Confirming location…*) → toast *"Checked in — Sarah can see you're here"*.
-3. If location fails: **Location not working? Check in manually** → *Why are you checking in manually?* (required) → **Check in manually**. *"Sarah will see that this check-in was manual."*
+1. Off shift, Caregiver's **Today with Elder** shows *"Not checked in"* and a locked panel: *"Check in to see today's care plan."*
+2. **Check in** opens a sheet: *"Elder's home — We check your location once, only at check-in and check-out."* → **Check in — I'm here** (*Confirming location…*) → toast *"Checked in — Guardian can see you're here"*.
+3. If location fails: **Location not working? Check in manually** → *Why are you checking in manually?* (required) → **Check in manually**. *"Guardian will see that this check-in was manual."*
 
 <figure markdown="span">
   ![Caregiver Today screen before check-in with the shift card, a Check in button and a locked care plan panel](../assets/screens/caregiver-today-checkin.webp){ loading=lazy }
@@ -36,11 +36,11 @@
 ### During the shift (CC-38, CC-59)
 
 4. The shift card turns teal: *"On shift since 8:02 AM · 3 of 3 doses given this shift"* with **End shift**.
-5. If the previous hand-off hasn't been read, it appears first: **Last hand-off from James** — mood, meals, any concern (highlighted), notes — and **I've read this** (*"Hand-off acknowledged"*).
-6. A badge shows whether Maggie has checked in today. Below are **Medicines** and **Care tasks** ([Medications & tasks](medications-and-tasks.md)).
+5. If the previous hand-off hasn't been read, it appears first: **Last hand-off from Family member** — mood, meals, any concern (highlighted), notes — and **I've read this** (*"Hand-off acknowledged"*).
+6. A badge shows whether Elder has checked in today. Below are **Medicines** and **Care tasks** ([Medications & tasks](medications-and-tasks.md)).
 
 <figure markdown="span">
-  ![Caregiver Today screen on shift with the last hand-off from James, medicines and care tasks](../assets/screens/caregiver-today.webp){ loading=lazy }
+  ![Caregiver Today screen on shift with the last hand-off from Family member, medicines and care tasks](../assets/screens/caregiver-today.webp){ loading=lazy }
   <figcaption>On shift: the previous hand-off, then today's plan in time order.</figcaption>
 </figure>
 
@@ -51,36 +51,36 @@
     ```text
     Medicines: 3 given (Lisinopril 8:00 AM, Metformin 8:00 AM, Vitamin D3 12:30 PM).
     Tasks: 4 of 4 done.
-    Maggie checked in at 8:40 AM.
+    Elder checked in at 8:40 AM.
     ```
 
-8. Ana can edit the text or tap **Redo draft**. *"Written on this device from what you checked off. Review and edit before sending."*
-9. She picks **Maggie's mood** (*Cheerful, Calm, Tired, Upset*) and fills **Meals**, **Anything to watch?** and **Notes for the next caregiver**.
-10. **Send hand-off and check out** → *"Hand-off sent — you're checked out"*. The Today screen shows *"Thanks, Ana — your shift is complete."*
+8. Caregiver can edit the text or tap **Redo draft**. *"Written on this device from what you checked off. Review and edit before sending."*
+9. She picks **Elder's mood** (*Cheerful, Calm, Tired, Upset*) and fills **Meals**, **Anything to watch?** and **Notes for the next caregiver**.
+10. **Send hand-off and check out** → *"Hand-off sent — you're checked out"*. The Today screen shows *"Thanks, Caregiver — your shift is complete."*
 11. Alternatively **Skip the hand-off** → *Why are you skipping?* (required) → **Check out without a hand-off**. The activity feed records *"Hand-off skipped — reason"*.
 
 <figure markdown="span">
   ![Hand-off screen with drafted summary, mood selector, meals, anything to watch and notes fields](../assets/screens/caregiver-handoff.webp){ loading=lazy }
-  <figcaption>The draft is generated locally; nothing is sent until Ana confirms.</figcaption>
+  <figcaption>The draft is generated locally; nothing is sent until Caregiver confirms.</figcaption>
 </figure>
 
 ### Schedule, offers and swaps (CC-54, CC-55) {#schedule-offers-and-swaps}
 
-12. Ana's **Your schedule** shows the next two weeks (*Today*, then *Tue, Oct 20*, …) with her accepted shifts or *Off*.
-13. A **New shift offered** card appears when Sarah assigns her a shift → **Accept** (*"Shift accepted"*).
-14. **Swap** on any day → **Ask to swap this shift** — choose another active family member or caregiver, add a reason → **Send request** (*"Request sent to Sarah"*). *"Sarah approves the final swap."*
+12. Caregiver's **Your schedule** shows the next two weeks (*Today*, then *Tue, Oct 20*, …) with her accepted shifts or *Off*.
+13. A **New shift offered** card appears when Guardian assigns her a shift → **Accept** (*"Shift accepted"*).
+14. **Swap** on any day → **Ask to swap this shift** — choose another active family member or caregiver, add a reason → **Send request** (*"Request sent to Guardian"*). *"Guardian approves the final swap."*
 
 <figure markdown="span" class="cc-phone">
   ![Your schedule screen listing the next two weeks with shift times and Swap buttons](../assets/screens/caregiver-schedule.webp){ loading=lazy }
-  <figcaption>Ana's two-week schedule.</figcaption>
+  <figcaption>Caregiver's two-week schedule.</figcaption>
 </figure>
 
 ### Guardian: schedule, late arrivals and gaps (CC-54, CC-57, CC-60)
 
-15. Sarah's **Schedule** shows the next 7 days as columns with shift chips coloured by caregiver; uncovered or unaccepted shifts are striped amber (*Uncovered* or *James (not accepted)*).
+15. Guardian's **Schedule** shows the next 7 days as columns with shift chips coloured by caregiver; uncovered or unaccepted shifts are striped amber (*Uncovered* or *Family member (not accepted)*).
 16. **New shift** (or tapping any chip) opens a sheet: *Repeats on* (day buttons), *Starts*, *Ends*, *Caregiver* (or *Not assigned yet*). *"The caregiver gets a notification to accept."*
 17. **Coverage gaps** lists uncovered shifts in the next 14 days with **Assign**. **Visits today** shows each caregiver's check-in (*"In 8:02 AM · location verified"* or *"(manual)"*), check-out and a status badge (*Expected, On shift, Done*).
-18. If a caregiver is more than 15 minutes late, a banner reads *"Ana hasn't checked in — The 08:00 shift started 25 minutes ago."* with **Call**.
+18. If a caregiver is more than 15 minutes late, a banner reads *"Caregiver hasn't checked in — The 08:00 shift started 25 minutes ago."* with **Call**.
 
 <figure markdown="span">
   ![Guardian schedule with a seven-day grid of shifts, uncovered evening shifts, a coverage gaps list and visits today](../assets/screens/guardian-schedule.webp){ loading=lazy }
@@ -93,8 +93,8 @@
 
 | Shift | Caregiver | Days | Time | Accepted |
 |---|---|---|---|---|
-| `s-ana` | Ana Rivera | Mon–Sat | 08:00–14:00 | Yes |
-| `s-james` | James Lee | Sun | 10:00–16:00 | Yes |
+| `s-caregiver` | Caregiver | Mon–Sat | 08:00–14:00 | Yes |
+| `s-family` | Family member | Sun | 10:00–16:00 | Yes |
 | `s-evening` | — | Mon, Wed, Fri | 17:00–20:00 | No (coverage gap) |
 
 ### Rules
@@ -120,7 +120,7 @@
 | Not given | *name time — skipped/refused, "reason"; …* |
 | Still open | Doses due or overdue with no record |
 | Tasks | *X of Y done; still to do: …* |
-| Check-in | *Maggie checked in at …* or *Maggie hasn't checked in today.* |
+| Check-in | *Elder checked in at …* or *Elder hasn't checked in today.* |
 | SOS today | Outcome of any SOS started today |
 
 ## Permissions & privacy
@@ -139,10 +139,10 @@ The elder cannot read hand-offs in the current matrix (`handoffs` read = guardia
 
 | Trigger | Recipients | Severity | Lock-screen text | In-app detail |
 |---|---|---|---|---|
-| Caregiver > 15 min late | Guardian, caregiver | Warning | Circle Care needs your attention | Ana hasn't checked in for the 08:00 shift. |
-| Shift offered | Caregiver | Info | You have a new shift in Circle Care | Sarah offered you a shift, 17:00–20:00. |
-| Swap requested | Guardian | Info | You have a new request in Circle Care | Ana asked to swap a shift with James. |
-| Swap decided | Caregiver | Info | You have an update in Circle Care | Sarah approved your request: Swap 08:00–14:00 shift to James |
+| Caregiver > 15 min late | Guardian, caregiver | Warning | Circle Care needs your attention | Caregiver hasn't checked in for the 08:00 shift. |
+| Shift offered | Caregiver | Info | You have a new shift in Circle Care | Guardian offered you a shift, 17:00–20:00. |
+| Swap requested | Guardian | Info | You have a new request in Circle Care | Caregiver asked to swap a shift with Family member. |
+| Swap decided | Caregiver | Info | You have an update in Circle Care | Guardian approved your request: Swap 08:00–14:00 shift to Family member |
 
 ## Accessibility
 
@@ -168,7 +168,7 @@ The elder cannot read hand-offs in the current matrix (`handoffs` read = guardia
 | No shift today | *"No shift scheduled today"*; no check-in button |
 | Already checked out | *"Checked out at …"*; the plan stays hidden |
 | Caregiver checks in with no scheduled visit | A visit is created against her first shift |
-| Maggie paused sharing | The caregiver app shows *"Maggie has paused sharing"* (except SOS) |
+| Elder paused sharing | The caregiver app shows *"Elder has paused sharing"* (except SOS) |
 | Saving a shift with no days | **Save shift** disabled |
 
 ## Test coverage

@@ -45,7 +45,7 @@ export function AccessGuard({ resource, children }: { resource: Resource; childr
       <Lock size={48} color="var(--blue)" style={{ margin: "0 auto" }} />
       <h1 className="t-lg" style={{ marginTop: 14 }}>{pro ? "Available during your shift" : "You don't have access to this"}</h1>
       <p className="lede balance" style={{ maxWidth: 460, margin: "10px auto 18px" }}>
-        {pro ? "Caregivers see Maggie's care details only while checked in to a shift. Check in from Today to continue." : "Ask Sarah if you need it."}
+        {pro ? "Caregivers see Elder's care details only while checked in to a shift. Check in from Today to continue." : "Ask Guardian if you need it."}
       </p>
       {pro && <Link className="btn lg" to="/app/caregiver">Go to Today <ArrowRight size={18} /></Link>}
     </div>
@@ -57,24 +57,24 @@ export function AccessGuard({ resource, children }: { resource: Resource; childr
 export const TOURS: Record<Persona, { title: string; body: string }[]> = {
   // CC-238 (Sprint 25, from the dummy-profile POC round): walk through the three big buttons once, and say where text size lives.
   elder: [
-    { title: "Hello, Maggie", body: "Circle Care helps you remember your medicines and lets the people you choose know you're OK. The text starts large. Tap Text size at the bottom of Home to change it." },
+    { title: "Hello, Elder", body: "Circle Care helps you remember your medicines and lets the people you choose know you're OK. The text starts large. Tap Text size at the bottom of Home to change it." },
     { title: "What's next", body: "The top button shows your next medicine or task. Tap it, then tap “I took it” or Done." },
-    { title: "SOS", body: "The SOS button gets help. Tap it, then press and hold for 2 seconds. We call Sarah first, then the next person, until someone answers." },
+    { title: "SOS", body: "The SOS button gets help. Tap it, then press and hold for 2 seconds. We call Guardian first, then the next person, until someone answers." },
     { title: "Call my person", body: "This button calls the people closest to you. Tap it, then tap the person you want." },
     { title: "You're in charge", body: "Tap “I'm OK” each morning. When you tick My day, you'll see Saved. The Privacy Center shows who can see your information." },
   ],
   caregiver: [
-    { title: "Welcome, Ana", body: "Circle Care shows you today's plan for Maggie: medicines, tasks and anything Sarah wants you to know." },
-    { title: "Check in when you arrive", body: "Maggie's care details open when you check in and close again when you leave." },
+    { title: "Welcome, Caregiver", body: "Circle Care shows you today's plan for Elder: medicines, tasks and anything Guardian wants you to know." },
+    { title: "Check in when you arrive", body: "Elder's care details open when you check in and close again when you leave." },
     { title: "Hand off in a minute", body: "At the end of a shift we draft a summary from what you logged. Review it, add a note and send." },
   ],
   family: [
-    { title: "Welcome, James", body: "The Help board shows the small things Sarah asks for, like a ride or groceries for Maggie." },
+    { title: "Welcome, Family member", body: "The Help board shows the small things Guardian asks for, like a ride or groceries for Elder." },
     { title: "Pick up what you can", body: "Tap “I'll do it” and everyone sees you have it. If plans change, tap “Can't anymore” and it opens again." },
   ],
   guardian: [
-    { title: "Welcome, Sarah", body: "Home shows how Maggie's day is going: check-in, medicines, visits and anything that needs you." },
-    { title: "You decide the big things", body: "Changes to medicines, new people and shift swaps come to Approvals. Maggie sees every decision." },
+    { title: "Welcome, Guardian", body: "Home shows how Elder's day is going: check-in, medicines, visits and anything that needs you." },
+    { title: "You decide the big things", body: "Changes to medicines, new people and shift swaps come to Approvals. Elder sees every decision." },
     { title: "Quiet unless it matters", body: "We alert you only for missed doses, missed check-ins, late caregivers and SOS. A weekly digest covers the rest." },
   ],
 };
@@ -146,7 +146,7 @@ export function NpsCard({ persona, force, onDone }: { persona: Persona; force?: 
           <button className="btn" onClick={() => { addNps({ persona, score, comment: comment.trim() || undefined }); toast("Thank you — this helps us improve"); close(); }}>Send feedback</button>
         </>
       )}
-      <p className="tiny">Your answer is stored without your name and kept separate from Maggie's care information.</p>
+      <p className="tiny">Your answer is stored without your name and kept separate from Elder's care information.</p>
     </section>
   );
 }

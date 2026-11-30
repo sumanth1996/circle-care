@@ -23,9 +23,9 @@ export default function Approvals() {
 
       {questions.length > 0 && (
         <section className="panel stack" style={{ "--gap": "8px", background: "var(--elder-soft)", boxShadow: "none" } as React.CSSProperties}>
-          <div className="row"><MessageCircleQuestion color="var(--elder)" /><b>Maggie has a question</b></div>
+          <div className="row"><MessageCircleQuestion color="var(--elder)" /><b>Elder has a question</b></div>
           {questions.map((a) => <p key={a.id}><b>About “{a.title}”:</b> {a.elderQuestion}</p>)}
-          <a className="btn sm" style={{ alignSelf: "flex-start", background: "var(--elder)" }} href={`tel:${member(state, state.elderId)?.phone.replace(/[^+\d]/g, "")}`}>Call Maggie</a>
+          <a className="btn sm" style={{ alignSelf: "flex-start", background: "var(--elder)" }} href={`tel:${member(state, state.elderId)?.phone.replace(/[^+\d]/g, "")}`}>Call Elder</a>
         </section>
       )}
 
@@ -47,7 +47,7 @@ export default function Approvals() {
                   <span className="list-title" style={{ display: "block" }}>{a.title}</span>
                   <span className="list-sub">{a.status === "approved" ? "Approved" : "Declined"} {a.decidedAt && fmtShortDay(a.decidedAt)}{a.note ? ` · “${a.note}”` : ""}</span>
                 </span>
-                <span className={`badge ${a.status === "approved" ? "green" : ""}`}>{a.elderSeen ? "Maggie saw it" : "Maggie notified"}</span>
+                <span className={`badge ${a.status === "approved" ? "green" : ""}`}>{a.elderSeen ? "Elder saw it" : "Elder notified"}</span>
               </div>
             );
           })}
@@ -72,9 +72,9 @@ function Pending({ a }: { a: Approval }) {
         </div>
       </div>
       <p>{a.detail}</p>
-      <input className="input" placeholder="Add a note (optional) — Maggie and the requester will see it" value={note} onChange={(e) => setNote(e.target.value)} aria-label="Note" />
+      <input className="input" placeholder="Add a note (optional) — Elder and the requester will see it" value={note} onChange={(e) => setNote(e.target.value)} aria-label="Note" />
       <div className="row">
-        <button className="btn" onClick={() => { actions.decide(a.id, true, note || undefined); toast("Approved — Maggie has been told"); }}><Check size={18} /> Approve</button>
+        <button className="btn" onClick={() => { actions.decide(a.id, true, note || undefined); toast("Approved — Elder has been told"); }}><Check size={18} /> Approve</button>
         <button className="btn plain" onClick={() => { actions.decide(a.id, false, note || undefined); toast("Declined"); }}><X size={18} /> Decline</button>
       </div>
     </article>

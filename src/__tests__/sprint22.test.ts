@@ -25,13 +25,13 @@ const toDay = (s: State, dow: number, time = "12:00") => { const d = (dow - cloc
 const inDays = (s: State, n: number) => ymd(addDays(clock(s), n));
 const keyed = (s: State, prefix: string) => s.alerts.filter((a) => a.key?.startsWith(prefix));
 const lastAudit = (s: State) => s.audit[s.audit.length - 1];
-/** Maggie hasn't checked in today. */
+/** Elder hasn't checked in today. */
 const noCheckin = (s: State) => { s.checkins = s.checkins.filter((c) => c.date !== todayOf(s)); };
 
 /* ---------------- CC-129 ---------------- */
 
 describe("Elder sets quiet days (CC-129)", () => {
-  it("Resting today pauses the missed check-in prompt and Sarah's alert until midnight", () => {
+  it("Resting today pauses the missed check-in prompt and Guardian's alert until midnight", () => {
     const s = seed(); at(s, "07:30"); noCheckin(s); evaluate(s);
     expect(setQuiet(s, ELDER, "resting")).not.toBeNull();
     at(s, "12:00"); evaluate(s);
@@ -62,15 +62,15 @@ describe("Elder sets quiet days (CC-129)", () => {
     expect(keyed(s, `checkin-${todayOf(s)}`)).toEqual([]);
   });
 
-  it("Sarah sees 'Maggie is resting today' or 'away until' in plain words, with no reason asked", () => {
+  it("Guardian sees 'Elder is resting today' or 'away until' in plain words, with no reason asked", () => {
     const s = noon();
     const r = setQuiet(s, ELDER, "resting")!;
-    expect(quietLine(s, r)).toBe("Maggie is resting today");
+    expect(quietLine(s, r)).toBe("Elder is resting today");
     const told = keyed(s, `quiet-${r.id}`)[0];
     expect(told).toMatchObject({ to: ["guardian"], severity: "info", title: "Update from Circle Care" });
-    expect(told.detail).toBe("Maggie is resting today. Check-in reminders are paused until tonight. Medicine and SOS alerts still come to you.");
+    expect(told.detail).toBe("Elder is resting today. Check-in reminders are paused until tonight. Medicine and SOS alerts still come to you.");
     const a = setQuiet(s, ELDER, "away", inDays(s, 4))!;
-    expect(quietLine(s, a)).toMatch(/^Maggie is away until \w{3}, \w{3} \d+$/);
+    expect(quietLine(s, a)).toMatch(/^Elder is away until \w{3}, \w{3} \d+$/);
     expect(Object.keys(a)).not.toContain("reason");
     // A new choice replaces the one that was on.
     expect(r.endedAt).toBeDefined();
@@ -98,7 +98,7 @@ describe("Elder sets quiet days (CC-129)", () => {
     const lines = feed(s).map((f) => f.text);
     expect(lines.some((t) => t.startsWith("Away until"))).toBe(true);
     expect(lines).toContain("Back. Check-in reminders are on again");
-    expect(keyed(s, "quiet-back-")[0].detail).toBe("Maggie says she's back. Check-in reminders are on again from her next check-in.");
+    expect(keyed(s, "quiet-back-")[0].detail).toBe("Elder says she's back. Check-in reminders are on again from her next check-in.");
   });
 
   it("back after today's window opened: today stays paused, tomorrow counts", () => {
@@ -111,7 +111,7 @@ describe("Elder sets quiet days (CC-129)", () => {
     expect(keyed(s, `checkin-${todayOf(s)}`)).toHaveLength(1);
   });
 
-  it("only Maggie sets or ends quiet days; others are refused and audited", () => {
+  it("only Elder sets or ends quiet days; others are refused and audited", () => {
     const s = noon();
     for (const who of [GUARDIAN, FAMILY, CAREGIVER]) {
       expect(setQuiet(s, who, "resting")).toBeNull();
@@ -132,9 +132,9 @@ describe("Elder sets quiet days (CC-129)", () => {
 describe("Family writes a memory aid (CC-138)", () => {
   it("adds a note of up to 140 characters, always or once at a date and time, audited without its words", () => {
     const s = noon();
-    const a = addAid(s, FAMILY, { text: "Ana comes at 9 tomorrow.", kind: "once", date: inDays(s, 1), time: "08:30" })!;
+    const a = addAid(s, FAMILY, { text: "Caregiver comes at 9 tomorrow.", kind: "once", date: inDays(s, 1), time: "08:30" })!;
     expect(a).toMatchObject({ kind: "once", date: inDays(s, 1), time: "08:30", by: FAMILY });
-    expect(lastAudit(s)).toMatchObject({ actorId: FAMILY, action: "created", resource: "a memory aid for Maggie" });
+    expect(lastAudit(s)).toMatchObject({ actorId: FAMILY, action: "created", resource: "a memory aid for Elder" });
     expect(addAid(s, GUARDIAN, { text: "x".repeat(AID_MAX), kind: "always" })).not.toBeNull();
     expect(addAid(s, GUARDIAN, { text: "x".repeat(AID_MAX + 1), kind: "always" })).toBeNull();
     expect(addAid(s, GUARDIAN, { text: "  ", kind: "always" })).toBeNull();
@@ -144,12 +144,12 @@ describe("Family writes a memory aid (CC-138)", () => {
 
   it("refuses text that looks like a PIN, door code or password", () => {
     for (const t of ["The door code is 4821", "Your PIN: 1234", "wifi password is sunshine", "Lockbox 0915", "Gate code 77412"]) expect(looksLikeCode(t), t).toBe(true);
-    for (const t of ["Your keys are in the blue bowl by the door.", "Ana comes at 9 tomorrow.", "Call Sarah at 555-0177", "Dinner with James in 2026", "Bus 38 at 10:15"]) expect(looksLikeCode(t), t).toBe(false);
+    for (const t of ["Your keys are in the blue bowl by the door.", "Caregiver comes at 9 tomorrow.", "Call Guardian at 555-0177", "Dinner with Family member in 2026", "Bus 38 at 10:15"]) expect(looksLikeCode(t), t).toBe(false);
     const s = noon();
     expect(addAid(s, GUARDIAN, { text: "The door code is 4821", kind: "always" })).toBeNull();
   });
 
-  it("the writer sees when Maggie tapped Got it", () => {
+  it("the writer sees when Elder tapped Got it", () => {
     const s = noon();
     const a = addAid(s, FAMILY, { text: "Dentist at 3 today.", kind: "once", date: todayOf(s), time: "12:00" })!;
     at(s, "15:02");
@@ -157,7 +157,7 @@ describe("Family writes a memory aid (CC-138)", () => {
     expect(new Date(s.memoryAids.find((x) => x.id === a.id)!.seenAt!).getMinutes()).toBe(2);
   });
 
-  it("Maggie can turn any note off and back on; nobody else can", () => {
+  it("Elder can turn any note off and back on; nobody else can", () => {
     const s = noon();
     const keys = s.memoryAids[0];
     expect(aidsDue(s).always.map((a) => a.id)).toContain(keys.id);
@@ -172,8 +172,8 @@ describe("Family writes a memory aid (CC-138)", () => {
     const s = noon();
     s.visits = s.visits.filter((v) => !(v.caregiverId === CAREGIVER && v.date === todayOf(s)));
     expect(canSeeAids(s, CAREGIVER)).toBe(false);
-    // Ana checks in for her shift.
-    s.visits.push({ id: "v-test", shiftId: "s-ana", caregiverId: CAREGIVER, date: todayOf(s), checkIn: clock(s).toISOString() });
+    // Caregiver checks in for her shift.
+    s.visits.push({ id: "v-test", shiftId: "s-caregiver", caregiverId: CAREGIVER, date: todayOf(s), checkIn: clock(s).toISOString() });
     expect(can(s, CAREGIVER, "read", "memoryAids")).toBe(true);
     expect(canSeeAids(s, CAREGIVER)).toBe(true);
     expect(addAid(s, CAREGIVER, { text: "Hello", kind: "always" })).toBeNull();
@@ -183,13 +183,13 @@ describe("Family writes a memory aid (CC-138)", () => {
     expect(canSeeAids(s, CAREGIVER)).toBe(false);
   });
 
-  it("only the writer or Sarah changes or removes a note; a replaced or removed photo is deleted", () => {
+  it("only the writer or Guardian changes or removes a note; a replaced or removed photo is deleted", () => {
     const s = noon();
     const a = addAid(s, FAMILY, { text: "Glasses are on the shelf.", kind: "always", photoId: "photo-1" })!;
     expect(editAid(s, GUARDIAN, a.id, { text: "Glasses are on the hall shelf.", kind: "always", photoId: "photo-2" })).toBe(true);
     expect(s.filesToDelete).toContain("photo-1");
-    const sarahs = s.memoryAids[0];
-    expect(removeAid(s, FAMILY, sarahs.id)).toBe(false);
+    const guardians = s.memoryAids[0];
+    expect(removeAid(s, FAMILY, guardians.id)).toBe(false);
     expect(lastAudit(s)).toMatchObject({ actorId: FAMILY, action: "denied" });
     expect(removeAid(s, FAMILY, a.id)).toBe(true);
     expect(s.filesToDelete).toContain("photo-2");
@@ -199,9 +199,9 @@ describe("Family writes a memory aid (CC-138)", () => {
 /* ---------------- CC-139 ---------------- */
 
 describe("Memory aids shown and read aloud (CC-139)", () => {
-  it("a once note shows from its time, until Maggie taps Got it", () => {
+  it("a once note shows from its time, until Elder taps Got it", () => {
     const s = seed(); at(s, "14:00"); evaluate(s);
-    const a = addAid(s, GUARDIAN, { text: "Ana is here at 3.", kind: "once", date: todayOf(s), time: "15:00" })!;
+    const a = addAid(s, GUARDIAN, { text: "Caregiver is here at 3.", kind: "once", date: todayOf(s), time: "15:00" })!;
     expect(aidsDue(s).once).toEqual([]);
     at(s, "15:00");
     expect(aidsDue(s).once.map((x) => x.id)).toEqual([a.id]);
@@ -241,31 +241,31 @@ describe("Memory aids shown and read aloud (CC-139)", () => {
 /* ---------------- CC-132 ---------------- */
 
 describe("Report a possible scam in one tap (CC-132)", () => {
-  it("Maggie reports a phone call; Sarah gets an urgent in-app alert straight away, without the note", () => {
+  it("Elder reports a phone call; Guardian gets an urgent in-app alert straight away, without the note", () => {
     const s = noon();
     const r = reportScam(s, ELDER, { kind: "call", note: "Said they were from my bank and wanted the code." })!;
     const alert = keyed(s, `scam-${r.id}`)[0];
     expect(alert).toMatchObject({ to: ["guardian"], urgent: true, title: "Circle Care needs your attention", link: `/app/guardian/scams/${r.id}` });
-    expect(alert.detail).toBe('Maggie asked "Is this a scam?" about a phone call. Call her before she sends money or shares a code.');
+    expect(alert.detail).toBe('Elder asked "Is this a scam?" about a phone call. Call her before she sends money or shares a code.');
     expect(alert.detail).not.toContain("bank");
     expect(openScams(s).map((x) => x.id)).toEqual([r.id]);
   });
 
-  it("reaches Sarah even in quiet hours", () => {
+  it("reaches Guardian even in quiet hours", () => {
     const s = seed(); at(s, "23:00"); evaluate(s);
     const r = reportScam(s, ELDER, { kind: "door" })!;
     expect(keyed(s, `scam-${r.id}`)).toHaveLength(1);
   });
 
-  it("Maggie sees what to do at once, or to call someone she trusts when she has no guardian", () => {
+  it("Elder sees what to do at once, or to call someone she trusts when she has no guardian", () => {
     const s = noon();
-    expect(scamSentLine(s)).toBe("Don't send money or share codes. Sarah has been told.");
+    expect(scamSentLine(s)).toBe("Don't send money or share codes. Guardian has been told.");
     s.members = s.members.map((m) => (m.role === "guardian" ? { ...m, status: "revoked" as const } : m));
     expect(hasGuardian(s)).toBe(false);
     expect(scamSentLine(s)).toBe("Don't send money or share codes. Hang up and call someone you trust.");
   });
 
-  it("the note and photo reach Maggie and guardians only, never family or caregivers, and never the audit log", () => {
+  it("the note and photo reach Elder and guardians only, never family or caregivers, and never the audit log", () => {
     const s = noon();
     const note = "Card ending 4417, they asked for the code";
     reportScam(s, ELDER, { kind: "text", note, photoId: "photo-scam" });
@@ -280,7 +280,7 @@ describe("Report a possible scam in one tap (CC-132)", () => {
     expect(JSON.stringify(s.alerts.map((a) => [a.title, a.detail]))).not.toContain("4417");
   });
 
-  it("only Maggie reports, and only the five kinds", () => {
+  it("only Elder reports, and only the five kinds", () => {
     const s = noon();
     expect(reportScam(s, GUARDIAN, { kind: "call" })).toBeNull();
     expect(lastAudit(s)).toMatchObject({ actorId: GUARDIAN, action: "denied" });
@@ -319,22 +319,22 @@ describe("Guardian responds to a scam report (CC-133)", () => {
     expect(SCAM_CHECKLIST.some((c) => /FTC/.test(c.text) && /attorney general/.test(c.text))).toBe(true);
   });
 
-  it("resolving without a note shows Maggie 'Sarah checked this. You're safe.'", () => {
+  it("resolving without a note shows Elder 'Guardian checked this. You're safe.'", () => {
     const s = noon();
     const r = reportScam(s, ELDER, { kind: "call" })!;
     expect(resolveScam(s, GUARDIAN, r.id)).toBe(true);
-    expect(scamAnswer(s, s.scams[0])).toBe("Sarah checked this. You're safe.");
-    expect(keyed(s, `scam-safe-${r.id}`)[0]).toMatchObject({ to: ["elder"], detail: "Sarah checked this. You're safe." });
+    expect(scamAnswer(s, s.scams[0])).toBe("Guardian checked this. You're safe.");
+    expect(keyed(s, `scam-safe-${r.id}`)[0]).toMatchObject({ to: ["elder"], detail: "Guardian checked this. You're safe." });
     expect(elderScams(s)).toHaveLength(1);
     seeScamAnswer(s, ELDER, r.id);
     expect(elderScams(s)).toEqual([]);
   });
 
-  it("resolving with a note shows Maggie Sarah's note", () => {
+  it("resolving with a note shows Elder Guardian's note", () => {
     const s = noon();
     const r = reportScam(s, ELDER, { kind: "text" })!;
     resolveScam(s, GUARDIAN, r.id, "It was a scam. Your card is safe.");
-    expect(scamAnswer(s, s.scams[0])).toBe("Sarah: It was a scam. Your card is safe.");
+    expect(scamAnswer(s, s.scams[0])).toBe("Guardian: It was a scam. Your card is safe.");
     expect(resolveScam(s, GUARDIAN, r.id)).toBe(false);
     expect(resolveScam(s, FAMILY, r.id)).toBe(false);
   });
@@ -352,7 +352,7 @@ describe("Weekly scam-awareness tip (CC-134)", () => {
     }
   });
 
-  it("shows from Monday 8 AM in Maggie's time zone, once a week", () => {
+  it("shows from Monday 8 AM in Elder's time zone, once a week", () => {
     const s = noon();
     toDay(s, 1, "07:30");
     expect(tipCard(s)).toBeUndefined();
@@ -392,7 +392,7 @@ describe("Weekly scam-awareness tip (CC-134)", () => {
     expect(tipCard(s)?.id).toBe("tip-01");
   });
 
-  it("only Maggie answers her tips", () => {
+  it("only Elder answers her tips", () => {
     const s = noon();
     toDay(s, 1, "09:00");
     expect(tipGotIt(s, GUARDIAN)).toBe(false);
@@ -402,7 +402,7 @@ describe("Weekly scam-awareness tip (CC-134)", () => {
 });
 
 describe("Sprint 22 data starts clean", () => {
-  it("the seed has one always note from Sarah, already read aloud, and nothing else", () => {
+  it("the seed has one always note from Guardian, already read aloud, and nothing else", () => {
     const s = noon();
     expect(s.memoryAids).toHaveLength(1);
     expect(s.memoryAids[0]).toMatchObject({ kind: "always", by: GUARDIAN, text: "Your keys are in the blue bowl by the door." });

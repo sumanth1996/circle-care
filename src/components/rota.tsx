@@ -1,5 +1,5 @@
-// Sprint 28 "Shift Patterns & Coverage" screens for caregivers and Maggie: "My shifts" with the tasks that go with
-// each shift (CC-266), days I can't work (CC-267), requests to cover (CC-268) and Maggie's "Coming today" tile (CC-270).
+// Sprint 28 "Shift Patterns & Coverage" screens for caregivers and Elder: "My shifts" with the tasks that go with
+// each shift (CC-266), days I can't work (CC-267), requests to cover (CC-268) and Elder's "Coming today" tile (CC-270).
 
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -34,9 +34,9 @@ export function MyShifts({ empty = false }: { empty?: boolean }) {
 
       {asked.map((sh) => (
         <div key={sh.id} className="panel row wrap" style={{ boxShadow: "0 0 0 2px var(--care), var(--shadow-soft)" }} role="group" aria-label="Request to cover a shift">
-          <span className="grow"><b>Sarah asked if you can cover</b><span className="muted small" style={{ display: "block" }}>{TYPE_LABEL[sh.type]} shift, {fmtShortDay(sh.date)}, {fmtTime(sh.start)} to {fmtTime(sh.end)}</span></span>
+          <span className="grow"><b>Guardian asked if you can cover</b><span className="muted small" style={{ display: "block" }}>{TYPE_LABEL[sh.type]} shift, {fmtShortDay(sh.date)}, {fmtTime(sh.start)} to {fmtTime(sh.end)}</span></span>
           <button className="btn" onClick={() => { actions.answerCover(sh.id, true); toast("You're on that shift"); }}><Check size={16} /> Yes, I'll cover</button>
-          <button className="btn secondary" onClick={() => { actions.answerCover(sh.id, false); toast("Sarah will know you can't"); }}>I can't</button>
+          <button className="btn secondary" onClick={() => { actions.answerCover(sh.id, false); toast("Guardian will know you can't"); }}>I can't</button>
         </div>
       ))}
 
@@ -84,8 +84,8 @@ export function MyShifts({ empty = false }: { empty?: boolean }) {
         </div>
       )}
 
-      {off && <OffSheet onClose={() => setOff(false)} onSave={(dates, reason) => { actions.markUnavailable(dates, reason); setOff(false); toast("Sarah will see you can't work those days"); }} />}
-      {swap && <SwapSheet shift={swap} onClose={() => setSwap(null)} onSend={(to, reason) => { actions.requestRotaSwap(swap.id, to, reason); setSwap(null); toast("Request sent to Sarah"); }} />}
+      {off && <OffSheet onClose={() => setOff(false)} onSave={(dates, reason) => { actions.markUnavailable(dates, reason); setOff(false); toast("Guardian will see you can't work those days"); }} />}
+      {swap && <SwapSheet shift={swap} onClose={() => setSwap(null)} onSend={(to, reason) => { actions.requestRotaSwap(swap.id, to, reason); setSwap(null); toast("Request sent to Guardian"); }} />}
     </section>
   );
 }
@@ -105,7 +105,7 @@ function OffSheet({ onClose, onSave }: { onClose: () => void; onSave: (dates: st
           <div className="field"><label htmlFor="off-until">Until</label><input id="off-until" type="date" className="input" min={from} value={until} onChange={(e) => setUntil(e.target.value)} /></div>
         </div>
         <div className="field"><label htmlFor="off-reason">Reason (optional)</label><input id="off-reason" className="input" maxLength={REASON_MAX} value={reason} onChange={(e) => setReason(e.target.value)} />
-          <span className="hint">Only you see the reason. Sarah sees the days and which shifts need cover.</span></div>
+          <span className="hint">Only you see the reason. Guardian sees the days and which shifts need cover.</span></div>
         <button className="btn lg block" disabled={!dates.length}>Save {dates.length} {dates.length === 1 ? "day" : "days"}</button>
       </form>
     </Sheet>
@@ -120,7 +120,7 @@ function SwapSheet({ shift, onClose, onSend }: { shift: RotaShift; onClose: () =
   return (
     <Sheet title="Ask to swap this shift" onClose={onClose}>
       <form className="stack" onSubmit={(e) => { e.preventDefault(); if (to) onSend(to, reason); }}>
-        <p className="muted">{TYPE_LABEL[shift.type]} shift, {fmtShortDay(shift.date)}, {fmtTime(shift.start)} to {fmtTime(shift.end)}. Sarah approves the final swap, and only this shift changes.</p>
+        <p className="muted">{TYPE_LABEL[shift.type]} shift, {fmtShortDay(shift.date)}, {fmtTime(shift.start)} to {fmtTime(shift.end)}. Guardian approves the final swap, and only this shift changes.</p>
         <fieldset className="list flat" style={{ border: 0, padding: 0 }}>
           <legend className="sr-only">Swap with</legend>
           {others.map((m) => (
@@ -137,7 +137,7 @@ function SwapSheet({ shift, onClose, onSend }: { shift: RotaShift; onClose: () =
   );
 }
 
-/** CC-270: on Maggie's home, who is coming today and when, with a photo. Never blank when a shift is uncovered. */
+/** CC-270: on Elder's home, who is coming today and when, with a photo. Never blank when a shift is uncovered. */
 export function ComingTodayTile() {
   const { state } = useStore();
   const { speak, supported } = useSpeech();
@@ -149,7 +149,7 @@ export function ComingTodayTile() {
       {c.kind === "person" ? <Avatar m={c.person} size={64} /> : <UserRound size={56} aria-hidden="true" color="var(--elder)" />}
       <span className="grow">
         <span className="k" style={{ display: "block" }}>Coming today</span>
-        <span className="v" style={{ display: "block" }}>{c.kind === "arranging" ? "Sarah is arranging someone" : c.here ? `${c.person.short} is here` : `${c.person.short}, ${fmtTime(c.start)}`}</span>
+        <span className="v" style={{ display: "block" }}>{c.kind === "arranging" ? "Guardian is arranging someone" : c.here ? `${c.person.short} is here` : `${c.person.short}, ${fmtTime(c.start)}`}</span>
         <span className="s" style={{ display: "block" }}>{c.kind === "arranging" ? `For ${fmtTime(c.start)} to ${fmtTime(c.end)}` : `${c.here ? "With you" : "Staying"} until ${fmtTime(c.end)}`}</span>
       </span>
       {supported && state.settings.readAloud && (

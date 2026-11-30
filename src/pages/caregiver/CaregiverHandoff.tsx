@@ -14,7 +14,7 @@ const moods = ["Cheerful", "Calm", "Tired", "Upset"] as const;
 
 /**
  * CC-58 structured end-of-shift hand-off + approved feature "Smart hand-off summary":
- * the draft is written on-device from the shift's check-offs. Nothing is sent until Ana confirms.
+ * the draft is written on-device from the shift's check-offs. Nothing is sent until Caregiver confirms.
  */
 export default function CaregiverHandoff() {
   const { state, actions, me } = useStore();
@@ -37,7 +37,7 @@ export default function CaregiverHandoff() {
       notGiven.length ? `Not given: ${notGiven.map((d) => `${d.med.name} ${fmtTime(d.time)} — ${d.log?.status}${d.log?.reason ? `, “${d.log.reason}”` : ""}`).join("; ")}.` : "",
       openNow.length ? `Still open: ${openNow.map((d) => `${d.med.name} ${fmtTime(d.time)}`).join(", ")}.` : "",
       `Tasks: ${doneT.length} of ${tasks.length} done${pendingT.length ? `; still to do: ${pendingT.map((t) => t.task.title.toLowerCase()).join(", ")}` : ""}.`,
-      ci ? `Maggie checked in at ${fmtTime(ci.at)}.` : "Maggie hasn't checked in today.",
+      ci ? `Elder checked in at ${fmtTime(ci.at)}.` : "Elder hasn't checked in today.",
       sosToday.length ? `SOS today: ${sosToday.map((s) => s.outcome ?? s.status).join("; ")}.` : "",
     ];
     return lines.filter(Boolean).join("\n");
@@ -50,7 +50,7 @@ export default function CaregiverHandoff() {
   const [notes, setNotes] = useState("");
   const [skip, setSkip] = useState(false);
   const [skipReason, setSkipReason] = useState("");
-  // CC-257: "Did you notice a change?" Only for a caregiver Maggie lets see change notes, during the shift.
+  // CC-257: "Did you notice a change?" Only for a caregiver Elder lets see change notes, during the shift.
   const [change, setChange] = useState<ChangeDraft>(emptyDraft());
   const [changeError, setChangeError] = useState("");
   const { check, sheet } = useChangeHint();
@@ -73,7 +73,7 @@ export default function CaregiverHandoff() {
       </section>
 
       <div className="panel stack">
-        <div className="field"><span className="label">Maggie's mood</span><Segmented label="Mood" value={mood} onChange={setMood} options={moods.map((m) => ({ value: m, label: m }))} /></div>
+        <div className="field"><span className="label">Elder's mood</span><Segmented label="Mood" value={mood} onChange={setMood} options={moods.map((m) => ({ value: m, label: m }))} /></div>
         <div className="field"><label htmlFor="ho-meals">Meals</label><input id="ho-meals" className="input" value={meals} onChange={(e) => setMeals(e.target.value)} placeholder="e.g. Ate all of lunch, half of breakfast" /></div>
         <div className="field"><label htmlFor="ho-c">Anything to watch?</label><input id="ho-c" className="input" value={concerns} onChange={(e) => setConcerns(e.target.value)} placeholder="Leave blank if nothing" /></div>
         <div className="field"><label htmlFor="ho-n">Notes for the next caregiver</label><textarea id="ho-n" className="input" value={notes} onChange={(e) => setNotes(e.target.value)} /></div>

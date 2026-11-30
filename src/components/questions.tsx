@@ -16,8 +16,8 @@ import { WaitingQuestions } from "./asNeeded";
 import "./sprint17.css";
 
 /**
- * CC-217: the shared question list for an upcoming visit. Sarah, James, Maggie and Ana (on shift) can add to it,
- * and everyone sees who added what. Maggie can hide an item so only she and Sarah see it. Sarah sets the order.
+ * CC-217: the shared question list for an upcoming visit. Guardian, Family member, Elder and Caregiver (on shift) can add to it,
+ * and everyone sees who added what. Elder can hide an item so only she and Guardian see it. Guardian sets the order.
  */
 export function VisitQuestions() {
   const { state, actions } = useStore();
@@ -40,11 +40,11 @@ export function VisitQuestions() {
   if (!canSeeQuestions(state, me)) {
     return (
       <div className="page narrow stack" style={{ "--gap": "16px" } as CSSProperties}>
-        <div className="page-head"><div><p className="page-kicker">Maggie's visits</p><h1>Questions for the doctor</h1></div></div>
+        <div className="page-head"><div><p className="page-kicker">Elder's visits</p><h1>Questions for the doctor</h1></div></div>
         <section className="panel stack" style={{ "--gap": "8px" } as CSSProperties}>
           <Clock size={26} color="var(--muted)" />
           <b>{state.persona === "caregiver" && !onShift(state, me) ? "Available while you're on shift" : "Not shared with you"}</b>
-          <p className="muted small">{state.persona === "caregiver" ? "You can see and add questions once you check in for a visit." : "Maggie's sharing choices keep this list private right now."}</p>
+          <p className="muted small">{state.persona === "caregiver" ? "You can see and add questions once you check in for a visit." : "Elder's sharing choices keep this list private right now."}</p>
         </section>
       </div>
     );
@@ -69,7 +69,7 @@ export function VisitQuestions() {
     <div className="page narrow stack questions" style={{ "--gap": "18px" } as CSSProperties}>
       {isElder && <Link to="/app/elder" className="btn ghost ask-back"><ArrowLeft /> Home</Link>}
       <div className="page-head">
-        <div><p className="page-kicker">Maggie's visits</p><h1>Questions for the doctor</h1></div>
+        <div><p className="page-kicker">Elder's visits</p><h1>Questions for the doctor</h1></div>
         {(isGuardian || isElder) && appt && <button className="btn secondary" onClick={() => nav(`${base}/questions/print/${appt.id}`)}><Printer size={18} /> Print</button>}
       </div>
 
@@ -92,15 +92,15 @@ export function VisitQuestions() {
                 <div className="grow">
                   <p className="q-text">{q.text}</p>
                   {q.taskId
-                    // CC-283: a training question names who asked, and stays with Maggie, Sarah and them unless Maggie shares it.
-                    ? <p className="tiny">{askedByLine(state, q)}{q.hidden ? " · Only Maggie and Sarah see this" : narrowed(q) ? " · Only Maggie, Sarah and who asked see this" : " · Maggie shared this with everyone on the list"}</p>
-                    : <p className="tiny">Added by {q.by === me ? "you" : nameOf(state, q.by)}{q.hidden ? " · Only Maggie and Sarah see this" : ""}</p>}
+                    // CC-283: a training question names who asked, and stays with Elder, Guardian and them unless Elder shares it.
+                    ? <p className="tiny">{askedByLine(state, q)}{q.hidden ? " · Only Elder and Guardian see this" : narrowed(q) ? " · Only Elder, Guardian and who asked see this" : " · Elder shared this with everyone on the list"}</p>
+                    : <p className="tiny">Added by {q.by === me ? "you" : nameOf(state, q.by)}{q.hidden ? " · Only Elder and Guardian see this" : ""}</p>}
                 </div>
                 <div className="q-actions">
                   {isGuardian && <button className="btn plain sm" aria-label="Move up" disabled={i === 0} onClick={() => actions.moveQuestion(appt!.id, q.id, -1)}><ArrowUp size={16} /></button>}
                   {isGuardian && <button className="btn plain sm" aria-label="Move down" disabled={i === list.length - 1} onClick={() => actions.moveQuestion(appt!.id, q.id, 1)}><ArrowDown size={16} /></button>}
-                  {isElder && q.taskId && !q.hidden && <button className="btn secondary sm" onClick={() => { actions.shareTraining(appt!.id, q.id, !q.shared); toast(q.shared ? "Only you, Sarah and who asked see it now" : "Everyone on the list can see it now"); }}>{q.shared ? <><EyeOff size={16} /> Narrow</> : <><Eye size={16} /> Share</>}</button>}
-                  {isElder && <button className="btn secondary sm" onClick={() => { actions.hideQuestion(appt!.id, q.id, !q.hidden); toast(q.hidden ? "Everyone on the list can see it again" : "Only you and Sarah can see it now"); }}>{q.hidden ? <><Eye size={16} /> Show</> : <><EyeOff size={16} /> Hide</>}</button>}
+                  {isElder && q.taskId && !q.hidden && <button className="btn secondary sm" onClick={() => { actions.shareTraining(appt!.id, q.id, !q.shared); toast(q.shared ? "Only you, Guardian and who asked see it now" : "Everyone on the list can see it now"); }}>{q.shared ? <><EyeOff size={16} /> Narrow</> : <><Eye size={16} /> Share</>}</button>}
+                  {isElder && <button className="btn secondary sm" onClick={() => { actions.hideQuestion(appt!.id, q.id, !q.hidden); toast(q.hidden ? "Everyone on the list can see it again" : "Only you and Guardian can see it now"); }}>{q.hidden ? <><Eye size={16} /> Show</> : <><EyeOff size={16} /> Hide</>}</button>}
                   {(q.by === me || isGuardian) && <button className="btn plain sm" aria-label="Remove" onClick={() => { actions.removeQuestion(appt!.id, q.id); toast("Removed"); }}><Trash2 size={16} /></button>}
                 </div>
               </li>
@@ -112,19 +112,19 @@ export function VisitQuestions() {
               <textarea className="input" rows={2} maxLength={QUESTION_MAX} value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. She's been more tired after lunch" />
             </label>
             <button className="btn" disabled={!text.trim()}><ListChecks size={18} /> Add</button>
-            <p className="tiny">Everyone who can see Maggie's visits sees the list{isElder ? ". You can hide an item so only you and Sarah see it." : "."}</p>
+            <p className="tiny">Everyone who can see Elder's visits sees the list{isElder ? ". You can hide an item so only you and Guardian see it." : "."}</p>
           </form>
         </>
       )}
 
       <RecentVisits />
 
-      {hint && <HealthHint text={text.trim()} spotted={hint} canNote={false} onNote={() => undefined} onSend={add} onEdit={() => setHint(null)} sendLabel="Add anyway" intro="Everyone who can see Maggie's visits sees this list. Health details are safer on Maggie's record, where her sharing choices decide who sees them." noNoteText="Edit it to leave the health detail out, or add it anyway." />}
+      {hint && <HealthHint text={text.trim()} spotted={hint} canNote={false} onNote={() => undefined} onSend={add} onEdit={() => setHint(null)} sendLabel="Add anyway" intro="Everyone who can see Elder's visits sees this list. Health details are safer on Elder's record, where her sharing choices decide who sees them." noNoteText="Edit it to leave the health detail out, or add it anyway." />}
     </div>
   );
 }
 
-/** CC-217: the printout. One page, large type, Sarah's order. Hidden items stay off unless Sarah adds them back. */
+/** CC-217: the printout. One page, large type, Guardian's order. Hidden items stay off unless Guardian adds them back. */
 export function QuestionsPrint() {
   const { state } = useStore();
   const me = meId(state.persona);
@@ -136,8 +136,8 @@ export function QuestionsPrint() {
   const all = questionsFor(state, me, id);
   const hid = all.some((q) => q.hidden);
   const training = all.some((q) => !q.hidden && narrowed(q));
-  // The label names only what's there: Maggie's hidden items, training questions she hasn't shared, or both.
-  const includeLabel = hid && training ? "Include hidden items and training questions" : training ? "Include training questions" : me === ELDER ? "Include items you hid" : "Include items Maggie hid";
+  // The label names only what's there: Elder's hidden items, training questions she hasn't shared, or both.
+  const includeLabel = hid && training ? "Include hidden items and training questions" : training ? "Include training questions" : me === ELDER ? "Include items you hid" : "Include items Elder hid";
   if (!appt || (me !== GUARDIAN && me !== ELDER)) return <div className="page narrow"><p className="muted">Nothing to print.</p></div>;
   return (
     <div className="page narrow stack q-print" style={{ "--gap": "16px" } as CSSProperties}>
@@ -145,7 +145,7 @@ export function QuestionsPrint() {
         <button className="btn ghost" onClick={() => nav(-1)}><ArrowLeft /> Back</button>
         <button className="btn" onClick={() => window.print()}><Printer size={18} /> Print</button>
       </div>
-      {/* CC-217, CC-283: hidden items and training questions Maggie hasn't shared stay off unless Sarah or Maggie add them. */}
+      {/* CC-217, CC-283: hidden items and training questions Elder hasn't shared stay off unless Guardian or Elder add them. */}
       {(hid || training) && (
         <div className="row no-print"><span className="grow small">{includeLabel}</span><Toggle checked={withHidden} onChange={setWithHidden} label={includeLabel} /></div>
       )}

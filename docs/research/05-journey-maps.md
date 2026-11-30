@@ -12,7 +12,7 @@ Status: HYPOTHESIS JOURNEYS, v0.6, revised 2026-11-16 in a POC round with dummy 
 
 ---
 
-## Journey 1 — Elder: Maggie, a regular weekday
+## Journey 1 — Elder: Elder, a regular weekday
 
 | Stage | Morning wake-up | Medicines | Aide visit | Afternoon alone | Something goes wrong | Evening |
 |---|---|---|---|---|---|---|
@@ -24,7 +24,7 @@ Status: HYPOTHESIS JOURNEYS, v0.6, revised 2026-11-16 in a POC round with dummy 
 
 ---
 
-## Journey 2 — Professional caregiver: Ana, one shift
+## Journey 2 — Professional caregiver: Caregiver, one shift
 
 | Stage | Before shift | Arrival | Doing the work | Medicines | Communicating | Leaving / hand-off |
 |---|---|---|---|---|---|---|
@@ -36,7 +36,7 @@ Status: HYPOTHESIS JOURNEYS, v0.6, revised 2026-11-16 in a POC round with dummy 
 
 ---
 
-## Journey 3 — Legal guardian: Sarah, a workday
+## Journey 3 — Legal guardian: Guardian, a workday
 
 | Stage | Morning | At work | Problem appears | Decision | Coordinating family | End of week |
 |---|---|---|---|---|---|---|
@@ -55,7 +55,7 @@ Status: HYPOTHESIS JOURNEYS, v0.6, revised 2026-11-16 in a POC round with dummy 
 
 ---
 
-## Journey 4 — Family helper: James, a weekend (POC)
+## Journey 4 — Family helper: Family member, a weekend (POC)
 
 Added in the POC round from two dummy family helpers (DP-F1, DP-F2) and the practice round's PR-C6. A hypothesis journey like the others.
 

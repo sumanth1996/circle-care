@@ -60,7 +60,7 @@ describe("CC-173 sign-up", () => {
     [{ phone: "555-0100" }, "phone", "Enter a 10-digit US phone number"],
     [{ email: "not-an-email" }, "email", "Enter a valid email address"],
     [{ password: "short" }, "password", "At least 12 characters"],
-    [{ email: "sarahlee@example.com", password: "sarahlee-is-great" }, "password", "Doesn't contain your email name"],
+    [{ email: "testguardian@example.com", password: "testguardian-is-great" }, "password", "Doesn't contain your email name"],
     [{ password: "password1234" }, "password", "Isn't a common password"],
     [{ acceptTerms: false }, "acceptTerms", "Please agree to the Terms and Privacy Notice to continue"],
     [{ role: "admin" }, "role", "Choose whether you're the elder, a caregiver or the legal guardian."],
@@ -193,7 +193,7 @@ describe("Lead Architect review fixes", () => {
   });
   it("M4: a bank name with a long digit run is a field error, not a crash", async () => {
     const g = await signedUp(h, "guardian");
-    const r = await g.ag.post("/vault/v1/bank-accounts", { bankName: "Bank 123456789", holderName: "Sarah Lee", routingNumber: "110000000", accountNumber: "000123456789", accountType: "checking" });
+    const r = await g.ag.post("/vault/v1/bank-accounts", { bankName: "Bank 123456789", holderName: "Test Guardian", routingNumber: "110000000", accountNumber: "000123456789", accountType: "checking" });
     expect(r.status).toBe(400);
     expect(r.body.field).toBe("bankName");
   });
@@ -206,9 +206,9 @@ describe("Lead Architect review fixes", () => {
 describe("CC-176 – CC-178 profiles", () => {
   it("updates only my own persona row and audits the field names", async () => {
     const { ag, id } = await signedUp(h, "elder");
-    const r = await ag.patch("/api/me", { firstName: "Maggie", phone: "415-555-0123" });
+    const r = await ag.patch("/api/me", { firstName: "Elder", phone: "415-555-0123" });
     expect(r.status).toBe(200);
-    expect(r.body.me.firstName).toBe("Maggie");
+    expect(r.body.me.firstName).toBe("Elder");
     expect(r.body.me.phone).toBe("+14155550123");
     const ev = (await h.db.query<{ detail: { fields: string[] } }>("SELECT detail FROM audit_events WHERE subject_user_id = $1 AND action = 'profile.updated'", [id])).rows[0];
     expect(ev.detail.fields).toEqual(["first_name", "phone"]);
@@ -360,14 +360,14 @@ describe("CC-186 bank account", () => {
     [{ bankName: "" }, "bankName", "bank's name"],
   ])("rejects %o", async (over, field, msg) => {
     const g = await signedUp(h, "guardian");
-    const r = await g.ag.post("/vault/v1/bank-accounts", { bankName: "Chase", holderName: "Sarah Lee", routingNumber: "110000000", accountNumber: "000123456789", accountType: "checking", ...over });
+    const r = await g.ag.post("/vault/v1/bank-accounts", { bankName: "Chase", holderName: "Test Guardian", routingNumber: "110000000", accountNumber: "000123456789", accountType: "checking", ...over });
     expect(r.status).toBe(400);
     expect(r.body.field).toBe(field);
     expect(r.body.error).toContain(msg);
   });
   it("replaces the bank account without ever leaving the guardian without one, and can't remove it", async () => {
     const g = await completeGuardian(h);
-    const v = await g.ag.post("/vault/v1/bank-accounts", { bankName: "Wells Fargo", holderName: "Sarah Lee", routingNumber: "110000000", accountNumber: "000999888777", accountType: "savings" });
+    const v = await g.ag.post("/vault/v1/bank-accounts", { bankName: "Wells Fargo", holderName: "Test Guardian", routingNumber: "110000000", accountNumber: "000999888777", accountType: "savings" });
     const r = await g.ag.post("/api/me/payment-methods/bank-account", { token: v.body.token });
     expect(r.body.bankAccount).toMatchObject({ bankName: "Wells Fargo", accountLast4: "8777" });
     expect((await h.db.query<{ n: number }>("SELECT count(*)::int AS n FROM bank_accounts WHERE user_id = $1", [g.id])).rows[0].n).toBe(1);
@@ -381,14 +381,14 @@ describe("CC-186 bank account", () => {
   it("won't accept another user's or a used vault token", async () => {
     const a = await signedUp(h, "guardian");
     const b = await signedUp(h, "guardian");
-    const v = await a.ag.post("/vault/v1/bank-accounts", { bankName: "Chase", holderName: "Sarah Lee", routingNumber: "110000000", accountNumber: "000123456789", accountType: "checking" });
+    const v = await a.ag.post("/vault/v1/bank-accounts", { bankName: "Chase", holderName: "Test Guardian", routingNumber: "110000000", accountNumber: "000123456789", accountType: "checking" });
     expect((await b.ag.post("/api/me/payment-methods/bank-account", { token: v.body.token })).status).toBe(400);
     expect((await a.ag.post("/api/me/payment-methods/bank-account", { token: v.body.token })).status).toBe(201);
     expect((await a.ag.post("/api/me/payment-methods/bank-account", { token: v.body.token })).status).toBe(400);
   });
   it("vault tokens expire after 15 minutes", async () => {
     const a = await signedUp(h, "guardian");
-    const v = await a.ag.post("/vault/v1/bank-accounts", { bankName: "Chase", holderName: "Sarah Lee", routingNumber: "110000000", accountNumber: "000123456789", accountType: "checking" });
+    const v = await a.ag.post("/vault/v1/bank-accounts", { bankName: "Chase", holderName: "Test Guardian", routingNumber: "110000000", accountNumber: "000123456789", accountType: "checking" });
     h.clock.t += 16 * 60_000;
     await a.ag.get("/api/me"); // keep the session alive check
     const r = await a.ag.post("/api/me/payment-methods/bank-account", { token: v.body.token });
@@ -397,7 +397,7 @@ describe("CC-186 bank account", () => {
 });
 
 describe("CC-187 / CC-188 cards", () => {
-  const card = (number: string, over: Record<string, unknown> = {}) => ({ holderName: "Sarah Lee", number, expMonth: 12, expYear: 30, cvc: number.startsWith("37") ? "1234" : "123", postalCode: "94114", ...over });
+  const card = (number: string, over: Record<string, unknown> = {}) => ({ holderName: "Test Guardian", number, expMonth: 12, expYear: 30, cvc: number.startsWith("37") ? "1234" : "123", postalCode: "94114", ...over });
   async function addCard(ag: Awaited<ReturnType<typeof signedUp>>["ag"], number: string, makePrimary = false) {
     const v = await ag.post("/vault/v1/cards", card(number));
     expect(v.status).toBe(201);

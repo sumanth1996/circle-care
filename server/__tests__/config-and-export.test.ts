@@ -58,7 +58,7 @@ describe("CC-183 production refuses to start without protection", () => {
     const health = await request(app).get("/api/health");
     expect(health.headers["strict-transport-security"]).toContain("max-age=");
     expect((await request(app).post("/vault/v1/cards").set("X-Requested-With", "circle-care").send({})).status).toBe(404);
-    const r = await request(app).post("/api/auth/signup").set("X-Requested-With", "circle-care").send({ role: "elder", firstName: "Ann", lastName: "Ito", phone: "4155550101", email: "ann@example.com", password: "a-long-enough-password", acceptTerms: true });
+    const r = await request(app).post("/api/auth/signup").set("X-Requested-With", "circle-care").send({ role: "elder", firstName: "Test", lastName: "Elder", phone: "4155550101", email: "test.elder@example.com", password: "a-long-enough-password", acceptTerms: true });
     expect(String(r.headers["set-cookie"])).toContain("Secure");
     await h.db.close();
   });
@@ -68,9 +68,9 @@ describe("CC-184 masked audit export", () => {
   it("writes masked files with a manifest, and nothing sensitive leaks", SLOW_DB, async () => {
     const h = await harness();
     const g = await completeGuardian(h);
-    const v = await g.ag.post("/vault/v1/cards", { holderName: "Sarah Lee", number: "4242424242424242", expMonth: 12, expYear: 30, cvc: "123", postalCode: "94114" });
+    const v = await g.ag.post("/vault/v1/cards", { holderName: "Test Guardian", number: "4242424242424242", expMonth: 12, expYear: 30, cvc: "123", postalCode: "94114" });
     await g.ag.post("/api/me/payment-methods/cards", { token: v.body.token });
-    const e = await signedUp(h, "elder", { email: "margaret.lee@example.com" });
+    const e = await signedUp(h, "elder", { email: "test.elder@example.com" });
     await e.ag.put("/api/me/ssn", { ssn: "900-12-9999" });
 
     const out = mkdtempSync(join(tmpdir(), "cc-export-"));
@@ -79,10 +79,10 @@ describe("CC-184 masked audit export", () => {
 
     const people = readFileSync(join(out, "people.csv"), "utf8");
     expect(people).toContain("•••-••-9999");
-    expect(people).toContain("m•••@example.com");
+    expect(people).toContain("t•••@example.com");
     expect(people).toContain("(•••) •••-");
-    expect(people).toContain("Margaret L.");
-    expect(people).not.toContain("margaret.lee@");
+    expect(people).toContain("Test E.");
+    expect(people).not.toContain("elder.lee@");
     const pm = readFileSync(join(out, "payment_methods.csv"), "utf8");
     expect(pm).toContain("••••6789");
     expect(pm).toContain("•••• 4242");
@@ -100,10 +100,10 @@ describe("CC-184 masked audit export", () => {
   });
   it("can include full names for a legal hold", SLOW_DB, async () => {
     const h = await harness();
-    await signedUp(h, "caregiver", { firstName: "Ana", lastName: "Reyes" });
+    await signedUp(h, "caregiver", { firstName: "Test", lastName: "Caregiver" });
     const out = mkdtempSync(join(tmpdir(), "cc-export-"));
     await runAuditExport(h.db, h.cfg, { out, fullNames: true });
-    expect(readFileSync(join(out, "people.csv"), "utf8")).toContain("Ana Reyes");
+    expect(readFileSync(join(out, "people.csv"), "utf8")).toContain("Test Caregiver");
     await h.db.close();
   });
 });

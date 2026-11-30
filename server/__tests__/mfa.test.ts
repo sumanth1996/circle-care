@@ -63,10 +63,10 @@ describe("CC-200 TOTP implementation (node:crypto only)", () => {
     expect(verifyTotp(key, ` ${hotp(key, c)} `, t)).toBe(c);
   });
   it("builds an otpauth:// URI authenticator apps understand", () => {
-    const u = new URL(otpauthUri("JBSWY3DPEHPK3PXP", "sarah@example.com"));
+    const u = new URL(otpauthUri("JBSWY3DPEHPK3PXP", "guardian@example.com"));
     expect(u.protocol).toBe("otpauth:");
     expect(u.host).toBe("totp");
-    expect(decodeURIComponent(u.pathname)).toBe("/Circle Care:sarah@example.com");
+    expect(decodeURIComponent(u.pathname)).toBe("/Circle Care:guardian@example.com");
     expect(u.searchParams.get("secret")).toBe("JBSWY3DPEHPK3PXP");
     expect(u.searchParams.get("issuer")).toBe("Circle Care");
     expect(u.searchParams.get("digits")).toBe("6");
@@ -90,7 +90,7 @@ describe("CC-200 TOTP implementation (node:crypto only)", () => {
 describe("CC-200 guardians and caregivers must enrol before using their account", () => {
   it.each(["guardian", "caregiver"] as const)("%s: account, payment and vault routes answer 403 mfa_enrolment_required until enrolled", SLOW, async (role) => {
     const u = await signedUp(h, role, {}, { enrol: false });
-    for (const r of [await u.ag.get("/api/me"), await u.ag.get("/api/me/activity"), await u.ag.patch("/api/me", { firstName: "Ann" }), await u.ag.put("/api/me/ssn", { ssn: "900-12-3456" }), await u.ag.get("/api/me/payment-methods"), await u.ag.post("/vault/v1/cards", {})]) {
+    for (const r of [await u.ag.get("/api/me"), await u.ag.get("/api/me/activity"), await u.ag.patch("/api/me", { firstName: "Tess" }), await u.ag.put("/api/me/ssn", { ssn: "900-12-3456" }), await u.ag.get("/api/me/payment-methods"), await u.ag.post("/vault/v1/cards", {})]) {
       expect(r.status).toBe(403);
       expect(r.body.code).toBe("mfa_enrolment_required");
       expect(r.body.error).toBe("Set up two-step sign-in to keep using your account.");

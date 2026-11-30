@@ -43,13 +43,13 @@ describe("all-clear when a missed dose is taken late (CC-206)", () => {
     expect(clock(s).getTime() - new Date(clear[0].at).getTime()).toBeLessThan(60000); // sent at once, well within a minute
     for (const a of missed) {
       expect(a.resolved).toMatchObject({ by: ELDER, outcome: "taken" });
-      expect(resolutionText(s, a)).toMatch(/^Resolved: marked taken at .* by Maggie\.$/);
+      expect(resolutionText(s, a)).toMatch(/^Resolved: marked taken at .* by Elder\.$/);
     }
   });
 
   it("sends only to the people who were alerted", () => {
     const s = noon();
-    const { time, key } = dueAgo(s, "med-metformin", 40); // caregiver alerted at 30 minutes, Sarah not yet at 60
+    const { time, key } = dueAgo(s, "med-metformin", 40); // caregiver alerted at 30 minutes, Guardian not yet at 60
     evaluate(s);
     logDose(s, ELDER, "med-metformin", time, "taken");
     expect(byKey(s, `dose-clear-${todayOf(s)}-${key}`)[0].to).toEqual(["caregiver"]);
@@ -82,18 +82,18 @@ describe("all-clear when a missed dose is taken late (CC-206)", () => {
     logDose(s, ELDER, "med-metformin", time, "refused", "It upsets my stomach");
     const g = byKey(s, `dose-g-${todayOf(s)}-${key}`)[0];
     expect(g.resolved).toMatchObject({ outcome: "refused", by: ELDER, reason: "It upsets my stomach" });
-    expect(resolutionText(s, g)).toMatch(/^Refused: marked by Maggie at .*\. Reason: It upsets my stomach\.$/);
+    expect(resolutionText(s, g)).toMatch(/^Refused: marked by Elder at .*\. Reason: It upsets my stomach\.$/);
     expect(byKey(s, "dose-clear-")).toHaveLength(0);
 
     const t = noon();
     const skip = dueAgo(t, "med-metformin", 70);
     evaluate(t);
     logDose(t, GUARDIAN, "med-metformin", skip.time, "skipped");
-    expect(resolutionText(t, byKey(t, `dose-cg-${todayOf(t)}-${skip.key}`)[0])).toMatch(/^Skipped: marked by Sarah at /);
+    expect(resolutionText(t, byKey(t, `dose-cg-${todayOf(t)}-${skip.key}`)[0])).toMatch(/^Skipped: marked by Guardian at /);
     expect(byKey(t, "dose-clear-")).toHaveLength(0);
   });
 
-  it("clears Maggie's reminder from her screen and stops further reminders", () => {
+  it("clears Elder's reminder from her screen and stops further reminders", () => {
     const s = noon();
     const { time, key } = dueAgo(s, "med-metformin", 0);
     evaluate(s);
@@ -158,9 +158,9 @@ describe("reminders repeat a few times, can be snoozed, then stop (CC-207)", () 
     later(s, 25);
     expect(reminders(s, key)).toHaveLength(3);
     expect(byKey(s, `dose-cg-${todayOf(s)}-${key}`)).toHaveLength(0);
-    later(s, 5); // 30 minutes: Ana, as today
+    later(s, 5); // 30 minutes: Caregiver, as today
     expect(byKey(s, `dose-cg-${todayOf(s)}-${key}`)).toHaveLength(1);
-    later(s, 30); // 60 minutes: Sarah, as today
+    later(s, 30); // 60 minutes: Guardian, as today
     expect(byKey(s, `dose-g-${todayOf(s)}-${key}`)).toHaveLength(1);
     expect(reminders(s, key)).toHaveLength(3);
   });
@@ -185,7 +185,7 @@ describe("reminders repeat a few times, can be snoozed, then stop (CC-207)", () 
     expect(s.audit.some((e) => e.actorId === ELDER && e.resource === "a dose reminder (snoozed 15 minutes)")).toBe(true);
   });
 
-  it("uses Sarah's setting of 1 to 5 from the next dose", () => {
+  it("uses Guardian's setting of 1 to 5 from the next dose", () => {
     const s = noon();
     for (const m of s.meds) m.paused = !["med-metformin", "med-vitd"].includes(m.id);
     const now = clock(s).getTime();
@@ -202,7 +202,7 @@ describe("reminders repeat a few times, can be snoozed, then stop (CC-207)", () 
     expect(reminders(s, `med-vitd@${second}`).some((a) => a.detail.startsWith("Reminder 5 of 5"))).toBe(true);
   });
 
-  it("keeps the setting between 1 and 5, and only Sarah can change it", () => {
+  it("keeps the setting between 1 and 5, and only Guardian can change it", () => {
     const s = noon();
     applySettings(s, FAMILY, { reminderRepeats: 1 });
     expect(s.settings.reminderRepeats).toBe(3);
@@ -253,7 +253,7 @@ describe("quiet hours hold non-urgent alerts for one morning summary (CC-208)", 
     const a = s.alerts.find((x) => x.key === "test-supply")!;
     expect(a.held).toEqual(["guardian"]);
     expect(alertsFor(s, "guardian").some((x) => x.id === a.id)).toBe(false);
-    expect(alertsFor(s, "caregiver").some((x) => x.id === a.id)).toBe(true); // quiet hours are Sarah's
+    expect(alertsFor(s, "caregiver").some((x) => x.id === a.id)).toBe(true); // quiet hours are Guardian's
 
     later(s, 7 * 60 + 59); // 6:59 AM
     expect(byKey(s, "quiet-summary-")).toHaveLength(0);
@@ -270,7 +270,7 @@ describe("quiet hours hold non-urgent alerts for one morning summary (CC-208)", 
 
   it("delivers urgent alerts at once: SOS, high-priority medicines, readings and security notices", () => {
     const s = night();
-    pushAlert(s, { key: "test-sos", to: ["guardian"], severity: "critical", title: "Emergency alert from Circle Care", detail: "Maggie pressed SOS." });
+    pushAlert(s, { key: "test-sos", to: ["guardian"], severity: "critical", title: "Emergency alert from Circle Care", detail: "Elder pressed SOS." });
     pushAlert(s, { key: "test-sec", to: ["guardian"], severity: "warning", urgent: true, title: "Circle Care security notice", detail: "Unusual activity." });
     for (const k of ["test-sos", "test-sec"]) expect(s.alerts.find((x) => x.key === k)!.held).toBeUndefined();
 
@@ -307,7 +307,7 @@ describe("quiet hours hold non-urgent alerts for one morning summary (CC-208)", 
     for (const word of NAMES(s)) expect(summary.title + summary.detail).not.toContain(word);
   });
 
-  it("releases what was held when Sarah turns quiet hours off", () => {
+  it("releases what was held when Guardian turns quiet hours off", () => {
     const s = night();
     pushAlert(s, { ...note, key: "test-turn-off" });
     applySettings(s, GUARDIAN, { quietHours: { ...s.settings.quietHours, on: false } });

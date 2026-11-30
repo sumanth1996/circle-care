@@ -136,11 +136,11 @@ describe("research kit (CC-197)", () => {
     for (const name of low) expect(t7, name).toContain(name);
   });
 
-  it("runs the caregiver's everyday tasks before T3 ends Ana's shift (Review R1-1)", () => {
+  it("runs the caregiver's everyday tasks before T3 ends Caregiver's shift (Review R1-1)", () => {
     const s = setTime(seed(), "10:00");
     expect(can(s, CAREGIVER, "write", "supply")).toBe(true);
     const visit = s.visits.find((v) => v.caregiverId === CAREGIVER && v.date === todayOf(s) && v.checkIn && !v.checkOut);
-    expect(visit, "the seed checks Ana in on a weekday morning").toBeDefined();
+    expect(visit, "the seed checks Caregiver in on a weekday morning").toBeDefined();
     // T3's Send hand-off and check out runs submitHandoff, which checks the caregiver out.
     expect(read("src/data/store.tsx")).toMatch(/submitHandoff:[\s\S]{0,300}?v\.checkOut = clock\(s\)/);
     visit!.checkOut = new Date().toISOString();
@@ -152,7 +152,7 @@ describe("research kit (CC-197)", () => {
   it("holds no real contact details", () => {
     const email = /[\w.+-]+@[\w-]+\.[\w.]+/;
     const phone = /\(?\b\d{3}\)?[-. ]\d{3}[-. ]\d{4}\b/;
-    expect(email.test("ana@example.com") && phone.test("(415) 555-0100")).toBe(true);
+    expect(email.test("caregiver@example.com") && phone.test("(415) 555-0100")).toBe(true);
     for (const [name, doc] of Object.entries(KIT)) {
       expect(doc, name).not.toMatch(email);
       expect(doc, name).not.toMatch(phone);

@@ -51,8 +51,8 @@ export function makeAgent(app: ReturnType<typeof createApp>, ip?: string) {
 let n = 0;
 export const person = (role: "elder" | "caregiver" | "guardian", over: Record<string, unknown> = {}) => ({
   role,
-  firstName: role === "elder" ? "Margaret" : role === "caregiver" ? "Ana" : "Sarah",
-  lastName: role === "elder" ? "Lee" : role === "caregiver" ? "Reyes" : "Lee",
+  firstName: "Test",
+  lastName: role === "elder" ? "Elder" : role === "caregiver" ? "Caregiver" : "Guardian",
   phone: "(415) 555-01" + String(10 + (n % 80)),
   email: `${role}${++n}@example.com`,
   password: "correct-horse-battery-staple",
@@ -116,7 +116,7 @@ export async function signedUp(h: Harness, role: "elder" | "caregiver" | "guardi
 export async function completeGuardian(h: Harness) {
   const g = await signedUp(h, "guardian");
   await g.ag.put("/api/me/ssn", { ssn: "900-45-" + String(1000 + n).slice(-4) });
-  const v = await g.ag.post("/vault/v1/bank-accounts", { bankName: "Bank of America", holderName: "Sarah Lee", routingNumber: "110000000", accountNumber: "000123456789", accountType: "checking" });
+  const v = await g.ag.post("/vault/v1/bank-accounts", { bankName: "Bank of America", holderName: "Test Guardian", routingNumber: "110000000", accountNumber: "000123456789", accountType: "checking" });
   await g.ag.post("/api/me/payment-methods/bank-account", { token: v.body.token });
   return g;
 }

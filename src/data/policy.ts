@@ -41,46 +41,46 @@ export const MATRIX: Record<Resource, Partial<Record<Action, Rule[]>>> = {
   // Sprint 12 — Everyday Care (CC-120 – CC-121, CC-142 – CC-143)
   supply:          { read: ["elder", "guardian", "family", "pro@shift"], write: ["elder", "guardian", "family", "pro@shift"] },
   wellbeing:       { read: ["elder", "guardian"], write: ["elder"] },
-  // CC-164: paid caregivers are in the family chat only once Maggie or Sarah adds them (see can()).
+  // CC-164: paid caregivers are in the family chat only once Elder or Guardian adds them (see can()).
   chat:            { read: ["elder", "guardian", "family", "pro"], write: ["elder", "guardian", "family", "pro"], invite: ["elder", "guardian"] },
-  // Sprint 16 — Help board (CC-209, CC-210). Sarah posts and cancels; the people she picks claim and finish.
+  // Sprint 16 — Help board (CC-209, CC-210). Guardian posts and cancels; the people she picks claim and finish.
   // Who sees each request is narrowed further to its audience (see canSeeHelp in help.ts).
-  // CC-211: Maggie asks for a hand herself ("propose"), to the people she chose in her Privacy Center.
+  // CC-211: Elder asks for a hand herself ("propose"), to the people she chose in her Privacy Center.
   help:            { read: ["elder", "guardian", "family", "pro"], write: ["guardian"], respond: ["guardian", "family", "pro"], propose: ["elder"] },
-  // Sprint 17 — Coming Home plan (CC-213, CC-214). Sarah writes it; others see only items given to them, as help requests.
+  // Sprint 17 — Coming Home plan (CC-213, CC-214). Guardian writes it; others see only items given to them, as help requests.
   plan:            { read: ["elder", "guardian"], write: ["guardian"] },
   // CC-217: the shared question list for an appointment. A paid caregiver only while on shift.
   questions:       { read: ["elder", "guardian", "family", "pro@shift"], write: ["elder", "guardian", "family", "pro@shift"] },
-  // CC-218: reading follows appointment access. Writing is further limited to Maggie, Sarah and whoever went (visitNotes.ts).
+  // CC-218: reading follows appointment access. Writing is further limited to Elder, Guardian and whoever went (visitNotes.ts).
   visitNotes:      { read: ["elder", "guardian", "family", "pro"], write: ["elder", "guardian", "family", "pro"] },
-  // Sprint 19 — Call log (CC-226 – CC-228). Only Maggie and Sarah add or change calls. Everyone else sees the
-  // organization, the date and the next step; the outcome and the person spoken to need Maggie's
-  // "Insurance and admin details" choice (calls.admin), and only Maggie and Sarah reveal a reference number.
+  // Sprint 19 — Call log (CC-226 – CC-228). Only Elder and Guardian add or change calls. Everyone else sees the
+  // organization, the date and the next step; the outcome and the person spoken to need Elder's
+  // "Insurance and admin details" choice (calls.admin), and only Elder and Guardian reveal a reference number.
   calls:           { read: ["elder", "guardian", "family", "pro@shift"], write: ["elder", "guardian"] },
   "calls.admin":   { read: ["elder", "guardian", "family", "pro@shift"] },
   "calls.ref":     { read: ["elder", "guardian"] },
-  // CC-219: Maggie's What matters to me page. Each section is narrowed further to the people she picks (aboutMe.ts).
+  // CC-219: Elder's What matters to me page. Each section is narrowed further to the people she picks (aboutMe.ts).
   aboutMe:         { read: ["elder", "guardian", "family", "pro@shift"], write: ["elder", "guardian"] },
-  // Sprint 20 — Away mode (CC-229 – CC-231). Only Sarah sets her dates; Maggie and family see who covers.
+  // Sprint 20 — Away mode (CC-229 – CC-231). Only Guardian sets her dates; Elder and family see who covers.
   away:            { read: ["elder", "guardian", "family"], write: ["guardian"] },
-  // Sprint 22 — Confident at Home. CC-129: only Maggie says she's resting or away; Sarah and family see it.
+  // Sprint 22 — Confident at Home. CC-129: only Elder says she's resting or away; Guardian and family see it.
   quietDays:       { read: ["elder", "guardian", "family"], write: ["elder"] },
-  // CC-138, CC-139: family write notes for Maggie; a caregiver reads them only while on shift. Maggie turns any off.
+  // CC-138, CC-139: family write notes for Elder; a caregiver reads them only while on shift. Elder turns any off.
   memoryAids:      { read: ["elder", "guardian", "family", "pro@shift"], write: ["guardian", "family"] },
-  // CC-132, CC-133: Maggie's scam reports reach her guardians only, never family or caregivers.
+  // CC-132, CC-133: Elder's scam reports reach her guardians only, never family or caregivers.
   scams:           { read: ["elder", "guardian"], write: ["elder"], respond: ["guardian"] },
-  // CC-134: Maggie's own progress through the tips.
+  // CC-134: Elder's own progress through the tips.
   tips:            { read: ["elder"], write: ["elder"] },
-  // Sprint 34 — Family decisions (CC-297 – CC-299). Sarah posts and decides; Maggie and the people she adds give
-  // their view. Family and caregivers see decisions only once Maggie adds them (see can()).
+  // Sprint 34 — Family decisions (CC-297 – CC-299). Guardian posts and decides; Elder and the people she adds give
+  // their view. Family and caregivers see decisions only once Elder adds them (see can()).
   decisions:       { read: ["elder", "guardian", "family", "pro@shift"], write: ["guardian"], respond: ["elder", "guardian", "family", "pro@shift"] },
   // Sprint 29 — Noticed a Change (CC-257 – CC-263). Caregivers note a change at hand-off and family after their own
-  // visit (changeNotes.ts); Maggie reads every note about her. Everyone else, Sarah included, reads and writes only
-  // while Maggie has them on her list (see can()). Respond means mark settled (only Sarah or the writer).
+  // visit (changeNotes.ts); Elder reads every note about her. Everyone else, Guardian included, reads and writes only
+  // while Elder has them on her list (see can()). Respond means mark settled (only Guardian or the writer).
   changes:         { read: ["elder", "guardian", "family", "pro@shift"], write: ["family", "pro@shift"], respond: ["guardian", "family", "pro@shift"] },
-  // Sprint 35 — 3-Month Care Check (CC-303 – CC-305). Maggie, Sarah and family are asked the three questions (write);
-  // a paid caregiver is never asked and sees nothing. Only Sarah runs the review: Later, Continue and next steps
-  // (respond). Who reads each answer is narrowed further (careCheck.ts): Maggie's go to the people she picks.
+  // Sprint 35 — 3-Month Care Check (CC-303 – CC-305). Elder, Guardian and family are asked the three questions (write);
+  // a paid caregiver is never asked and sees nothing. Only Guardian runs the review: Later, Continue and next steps
+  // (respond). Who reads each answer is narrowed further (careCheck.ts): Elder's go to the people she picks.
   careCheck:       { read: ["elder", "guardian", "family"], write: ["elder", "guardian", "family"], respond: ["guardian"] },
 };
 
@@ -95,7 +95,7 @@ export function roleOf(s: State, actorId: string): Rule | null {
 }
 
 /**
- * CC-258: who Maggie lets see change notes about her. Until she chooses, Sarah and the paid caregivers (only while
+ * CC-258: who Elder lets see change notes about her. Until she chooses, Guardian and the paid caregivers (only while
  * they're on shift, by the matrix). Only active members count.
  */
 export function changeNotesPeople(s: State): string[] {
@@ -117,19 +117,19 @@ export function can(s: State, actorId: string, action: Action, resource: Resourc
   if (!allowed) return false;
   // The elder's "Pause sharing" switch (CC-81) limits family and caregivers to emergencies.
   if (s.settings.sharingPaused && (role === "family" || role === "pro") && !ALWAYS_SHARED.includes(resource)) return false;
-  // Health readings reach the guardian only while Maggie chooses to share them (CC-87).
+  // Health readings reach the guardian only while Elder chooses to share them (CC-87).
   if (resource === "vitals" && role === "guardian" && action === "read" && !s.settings.vitals.shareWithGuardian) return false;
-  // Feeling, water and meals reach the guardian only while Maggie shares them (CC-143).
+  // Feeling, water and meals reach the guardian only while Elder shares them (CC-143).
   // Pausing all sharing hides them too: only emergency alerts are shared then.
   if (resource === "wellbeing" && role === "guardian" && (!s.settings.dailyLog.shareWithGuardian || s.settings.sharingPaused)) return false;
   // CC-164: a paid caregiver reads and writes in the family chat only after someone adds them.
   if (resource === "chat" && role === "pro" && !s.chat.pros.includes(actorId)) return false;
-  // CC-226: insurance and admin details reach family and caregivers only when Maggie picks them.
+  // CC-226: insurance and admin details reach family and caregivers only when Elder picks them.
   if (resource === "calls.admin" && (role === "family" || role === "pro") && !(s.settings.adminTo ?? []).includes(actorId)) return false;
-  // CC-297: family decisions reach family and caregivers only when Maggie adds them.
+  // CC-297: family decisions reach family and caregivers only when Elder adds them.
   if (resource === "decisions" && (role === "family" || role === "pro") && !(s.settings.decisionsTo ?? []).includes(actorId)) return false;
-  // CC-258: change notes reach Sarah, family and caregivers only while Maggie has them on her list, and pausing all
-  // sharing pauses them for Sarah too (the CC-143 rule).
+  // CC-258: change notes reach Guardian, family and caregivers only while Elder has them on her list, and pausing all
+  // sharing pauses them for Guardian too (the CC-143 rule).
   if (resource === "changes" && role !== "elder" && !changeNotesPeople(s).includes(actorId)) return false;
   if (resource === "changes" && role === "guardian" && s.settings.sharingPaused) return false;
   return true;

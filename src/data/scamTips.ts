@@ -19,7 +19,7 @@ export const SCAM_TIPS: ScamTip[] = [
   {
     id: "tip-02", title: "Gift cards are for gifts",
     text: "No company, court or government office takes payment in gift cards. Anyone asking you to buy them and read out the numbers is stealing. Stop and call someone you trust first.",
-    example: "\"Officer Dale\" says you missed jury duty and must pay a $400 fine in store gift cards today.",
+    example: "A caller posing as a police officer says you missed jury duty and must pay a $400 fine in store gift cards today.",
   },
   {
     id: "tip-03", title: "Rushing you is the trick",
@@ -54,7 +54,7 @@ export const SCAM_TIPS: ScamTip[] = [
   {
     id: "tip-09", title: "New friends who need money",
     text: "Someone you met online who quickly becomes close and then needs money is a warning sign. They often can't meet in person or on video. Talk to family before you send anything.",
-    example: "\"Robert\" says he works on an oil rig, loves you, and needs $900 for a plane ticket home.",
+    example: "Someone you met online says he works on an oil rig, loves you, and needs $900 for a plane ticket home.",
   },
   {
     id: "tip-10", title: "Calls about Medicare or benefits",

@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Feature ID / area** | F-06 · Guardian home, approvals, activity, weekly digest and settings |
-| **Personas** | Sarah (legal guardian); Maggie sees the outcome of every decision |
+| **Personas** | Legal guardian; Elder sees the outcome of every decision |
 | **Status** | <span class="cc-badge cc-badge--built">Built in prototype</span> — notification channels and quiet hours are stored but not delivered |
 | **Related stories** | CC-61 today at a glance · CC-62 activity feed · CC-63 alert channels & quiet hours · CC-64 approve / decline requests (+ 24-hour reminder) · CC-65 elder sees decisions · CC-83 weekly family digest (approved addition) · CC-14, CC-42, CC-50, CC-52 settings |
 | **Last updated** | 2026-10-19 |
@@ -14,7 +14,7 @@
 
 ## Overview
 
-**What.** The guardian's command centre. **Home** answers "Is Mom OK today?" in seconds and lists only the things that need Sarah. **Approvals** is where medicine changes, new members and shift swaps wait for her decision. **Activity** is the full history; the **Weekly digest** is the summary; **Settings** controls how and when she is alerted.
+**What.** The guardian's command centre. **Home** answers "Is Mom OK today?" in seconds and lists only the things that need Guardian. **Approvals** is where medicine changes, new members and shift swaps wait for her decision. **Activity** is the full history; the **Weekly digest** is the summary; **Settings** controls how and when she is alerted.
 
 **Why.** *"I find out about problems days later, from someone else."* (guardian hypothesis, CC-4). Remote decision-makers need signal, not noise — and the elder must be able to see what was decided about her.
 
@@ -24,7 +24,7 @@
 
 ### Home — today at a glance (CC-61) {#home}
 
-1. Sarah opens **Home**: *"Good afternoon, Sarah"* and a headline that counts what needs her — *"Maggie's day is on track."*, *"One thing needs you."* or *"3 things need you."* — plus the **North Star**: *"68 verified care tasks completed on time."*
+1. Guardian opens **Home**: *"Good afternoon, Guardian"* and a headline that counts what needs her — *"Elder's day is on track."*, *"One thing needs you."* or *"3 things need you."* — plus the **North Star**: *"68 verified care tasks completed on time."*
 2. Seven tiles, each linking to detail:
 
     | Tile | Shows |
@@ -32,17 +32,17 @@
     | Check-in | *I'm OK 😊 at 8:40 AM · 4-day streak*, or *Not yet* / *Missed* with the window |
     | Medicines | Ring *3/3*, *3 given*, *2 still to come today* |
     | Tasks | *5 of 6 done* and the next two open tasks |
-    | With Maggie now | The checked-in caregiver and check-in time, or *No one* |
-    | Health | Latest heart rate · blood oxygen and *N unusual readings today* (only while Maggie shares readings) |
+    | With Elder now | The checked-in caregiver and check-in time, or *No one* |
+    | Health | Latest heart rate · blood oxygen and *N unusual readings today* (only while Elder shares readings) |
     | Next appointment | Title and *Today at 4:30 PM* |
     | Alerts | *4 new* — *Notifications never show health details* |
 
 3. **Needs your attention** lists, in priority order: an active SOS · late or overdue doses · a missed check-in · a caregiver who hasn't arrived · hand-offs nobody has read (last 3 days) · pending approvals · uncovered shifts this week.
 4. **Latest activity** shows the six most recent events with **See all**.
-5. **Evening recap** (CC-191), from 6 PM: a headline (*"A calm day for Maggie."*, *"1 dose needs a look."*, *"1 dose is due now."*, *"Maggie didn't check in today."*, *"Maggie's check-in is still to come."*, *"One refill to sort out."* or *"2 refills to sort out."*) and five cells. **Medicines** gives doses given so far, names each dose not confirmed, skipped or refused with its time and any dose due now, or gives the next dose on a calm day. **Check-in** gives the time, *Not yet* while the window is open or *Missed* after it, and routines done. **Visits** lists today's caregiver visits. **Her day** shows Maggie's feeling, water and meals only while she shares them, otherwise **Private**. **Tomorrow** shows the first appointment and its prep note, else the first caregiver visit, else *Nothing booked*. Under it: a refill line for each low medicine (with its Calendar date, or *Not on the Calendar yet*), **Review medicines** on a day with a dose that needs a look, a dose due now or a refill, **See the week** (weekly digest) and a chat chip when there are new messages.
+5. **Evening recap** (CC-191), from 6 PM: a headline (*"A calm day for Elder."*, *"1 dose needs a look."*, *"1 dose is due now."*, *"Elder didn't check in today."*, *"Elder's check-in is still to come."*, *"One refill to sort out."* or *"2 refills to sort out."*) and five cells. **Medicines** gives doses given so far, names each dose not confirmed, skipped or refused with its time and any dose due now, or gives the next dose on a calm day. **Check-in** gives the time, *Not yet* while the window is open or *Missed* after it, and routines done. **Visits** lists today's caregiver visits. **Her day** shows Elder's feeling, water and meals only while she shares them, otherwise **Private**. **Tomorrow** shows the first appointment and its prep note, else the first caregiver visit, else *Nothing booked*. Under it: a refill line for each low medicine (with its Calendar date, or *Not on the Calendar yet*), **Review medicines** on a day with a dose that needs a look, a dose due now or a refill, **See the week** (weekly digest) and a chat chip when there are new messages.
 
 <figure markdown="span">
-  ![Guardian home with headline 3 things need you, seven status tiles and a Needs your attention list](../assets/screens/guardian-home.webp){ loading=lazy }
+  ![Guardian home with headline 4 things need you, seven status tiles and a Needs your attention list](../assets/screens/guardian-home.webp){ loading=lazy }
   <figcaption>Home on a desktop: status tiles and a short attention list.</figcaption>
 </figure>
 
@@ -53,14 +53,14 @@
 
 ### Approvals (CC-64, CC-65) {#approvals}
 
-5. **Approvals** has three parts: a **Maggie has a question** panel (if she asked one) with **Call Maggie**; **Waiting for you**; and **Decided**.
-6. Each pending request shows its type icon, title, requester and age (*"Requested by Ana · 7 hr ago"*), the reason, a note box (*"Add a note (optional) — Maggie and the requester will see it"*), **Approve** and **Decline**.
-7. **Approve** → *"Approved — Maggie has been told"*. The change is applied immediately (medicine schedule, member activated, or shift reassigned).
-8. **Decided** lists past decisions with the date and note, and a badge **Maggie notified** or **Maggie saw it** once she taps *OK, got it*.
+5. **Approvals** has three parts: a **Elder has a question** panel (if she asked one) with **Call Elder**; **Waiting for you**; and **Decided**.
+6. Each pending request shows its type icon, title, requester and age (*"Requested by Caregiver · 7 hr ago"*), the reason, a note box (*"Add a note (optional) — Elder and the requester will see it"*), **Approve** and **Decline**.
+7. **Approve** → *"Approved — Elder has been told"*. The change is applied immediately (medicine schedule, member activated, or shift reassigned).
+8. **Decided** lists past decisions with the date and note, and a badge **Elder notified** or **Elder saw it** once she taps *OK, got it*.
 
 <figure markdown="span">
-  ![Approvals page with two pending requests, Move evening Metformin to 6:30 PM and Add Ruth Okafor as respite caregiver, each with Approve and Decline, and a Decided section](../assets/screens/guardian-approvals.webp){ loading=lazy }
-  <figcaption>Two pending requests from the demo seed, and one decided request Maggie hasn't opened yet.</figcaption>
+  ![Approvals page with two pending requests, Move evening Metformin to 6:30 PM and Add Respite caregiver for 2 weeks, each with Approve and Decline, and a Decided section](../assets/screens/guardian-approvals.webp){ loading=lazy }
+  <figcaption>Two pending requests from the demo seed, and one decided request Elder hasn't opened yet.</figcaption>
 </figure>
 
 ### Activity (CC-62)
@@ -74,22 +74,22 @@
 
 ### Weekly digest (CC-83)
 
-10. **Maggie's week** shows the past 7 days: a ring with the percentage of doses taken (green at 90% or above, orange below), *doses taken*, *caregiver visits completed*, *check-in streak* and the North Star.
+10. **Elder's week** shows the past 7 days: a ring with the percentage of doses taken (green at 90% or above, orange below), *doses taken*, *caregiver visits completed*, *check-in streak* and the North Star.
 11. **Doses taken each day** charts daily adherence; days below 90% are highlighted.
 12. **Worth knowing** lists every dose not taken (with the reason) and any SOS that week.
-13. **The email Sarah receives** previews the PHI-free email: *"Maggie's weekly update is ready. This week: 85% of scheduled items completed, 6 visits, and a 4-day check-in streak. Open Circle Care to see the details."* — *"To protect Maggie's privacy, this email never includes medicine names, conditions or notes."*
+13. **The email Guardian receives** previews the PHI-free email: *"Elder's weekly update is ready. This week: 85% of scheduled items completed, 6 visits, and a 4-day check-in streak. Open Circle Care to see the details."* — *"To protect Elder's privacy, this email never includes medicine names, conditions or notes."*
 
 <figure markdown="span">
-  ![Maggie's week with 85 percent of doses taken, 6 caregiver visits, a 4-day streak, a daily chart and a Worth knowing list](../assets/screens/guardian-weekly-digest.webp){ loading=lazy }
+  ![Elder's week with 85 percent of doses taken, 6 caregiver visits, a 4-day streak, a daily chart and a Worth knowing list](../assets/screens/guardian-weekly-digest.webp){ loading=lazy }
   <figcaption>Weekly digest. In this capture a notification banner overlaps the date range and the daily bar chart rendered as a narrow column; the numbers are correct.</figcaption>
 </figure>
 
 ### Settings {#settings}
 
-14. **Settings** groups everything Sarah controls:
+14. **Settings** groups everything Guardian controls:
 
 <figure markdown="span">
-  ![Guardian settings with sections How we reach you, Maggie's daily check-in, When a dose isn't confirmed, Health readings, Security and Maggie's agreement](../assets/screens/guardian-settings.webp){ loading=lazy }
+  ![Guardian settings with sections How we reach you, Elder's daily check-in, When a dose isn't confirmed, Health readings, Security and Elder's agreement](../assets/screens/guardian-settings.webp){ loading=lazy }
   <figcaption>Guardian settings.</figcaption>
 </figure>
 
@@ -103,24 +103,24 @@
 | | Quiet hours — *"Non-urgent alerts wait until morning"* | On, 22:00–07:00 | Any times |
 | | Emergencies break through silent mode — *"SOS and missed high-priority doses always alert you"* | On | On, off |
 | Evening recap | Update at 7 PM — *"One notification with no health details"* (skipped for the evening when quiet hours cover 7 PM; the card shows either way) | On | On, off |
-| Maggie's daily check-in | Window | 08:00–10:00 | Any times |
+| Elder's daily check-in | Window | 08:00–10:00 | Any times |
 | When a dose isn't confirmed | Alert the caregiver after | 30 minutes | 15, 30, 45 |
 | | Alert you after | 60 minutes | 45, 60, 90, 120 |
 | | SOS: next person after | 2 minutes | 1, 2, 3, 5 |
 | Health readings | See [Health insights](health-insights.md#alert-settings) | | |
 | Security | Lock the app after | 15 minutes | 1, 5, 15 |
 | | Two-step sign-in | Always on | — |
-| Maggie's agreement | Shows version, date and who agreed; **Agree on Maggie's behalf** (verified guardian only, reason ≥ 10 characters) | | |
+| Elder's agreement | Shows version, date and who agreed; **Agree on Elder's behalf** (verified guardian only, reason ≥ 10 characters) | | |
 
 ### Approval types
 
 | Kind | Example (seed) | Requested by | On approve |
 |---|---|---|---|
-| `med-change` | *Move evening Metformin to 6:30 PM* | Ana (caregiver on shift) | Time 18:00 → 18:30; history entry *"(requested by Ana)"* |
-| `member` | *Add Ruth Okafor as respite caregiver for 2 weeks* | James (family) | Ruth's status pending → active |
-| `shift-swap` | *Swap 08:00–14:00 shift to James* | Caregiver or family | Shift reassigned |
+| `med-change` | *Move evening Metformin to 6:30 PM* | Caregiver (on shift) | Time 18:00 → 18:30; history entry *"(requested by Caregiver)"* |
+| `member` | *Add Respite caregiver for 2 weeks* | Family member | Respite caregiver's status pending → active |
+| `shift-swap` | *Swap 08:00–14:00 shift to Family member* | Caregiver or family | Shift reassigned |
 
-Direct guardian edits also create an **already-approved** record so that Maggie sees them in *Updates about me*.
+Direct guardian edits also create an **already-approved** record so that Elder sees them in *Updates about me*.
 
 ### Attention list rules
 
@@ -153,7 +153,7 @@ Direct guardian edits also create an **already-approved** record so that Maggie 
 | `settings` | elder, guardian | guardian (elder only for her own display, lock, sharing and emergency-card fields) |
 
 !!! note "The elder sees every decision"
-    Each decision sets `elderSeen = false`, which puts a **New** badge and a red dot on Maggie's *Updates about me*. She can ask a question about any decision.
+    Each decision sets `elderSeen = false`, which puts a **New** badge and a red dot on Elder's *Updates about me*. She can ask a question about any decision.
 
 Viewing Home, Approvals, Activity and the Digest each writes a *"viewed …"* entry to the access log (at most once every 10 minutes per screen).
 
@@ -161,10 +161,10 @@ Viewing Home, Approvals, Activity and the Digest each writes a *"viewed …"* en
 
 | Trigger | Recipient | Lock-screen text | In-app detail |
 |---|---|---|---|
-| New request | Guardian | You have a new request in Circle Care | Ana asked to move evening Metformin to 6:30 PM. |
+| New request | Guardian | You have a new request in Circle Care | Caregiver asked to move evening Metformin to 6:30 PM. |
 | Request waiting > 24 hours (CC-64) | Guardian | You have a reminder from Circle Care | "*title*" has been waiting for your decision for over a day. |
-| Request decided | Caregiver | You have an update in Circle Care | Sarah approved your request: *title* |
-| Maggie asks a question | Guardian | You have a new message in Circle Care | Maggie has a question about "*title*": *question* |
+| Request decided | Caregiver | You have an update in Circle Care | Guardian approved your request: *title* |
+| Elder asks a question | Guardian | You have a new message in Circle Care | Elder has a question about "*title*": *question* |
 
 ## Accessibility
 
@@ -187,10 +187,10 @@ Viewing Home, Approvals, Activity and the Digest each writes a *"viewed …"* en
 |---|---|
 | Nothing pending | *"Nothing to approve right now."* |
 | No activity for a filter | *"Nothing here for these filters."* |
-| Guardian not verified | **Agree on Maggie's behalf** disabled — *"Available once your legal authority is verified."* |
+| Guardian not verified | **Agree on Elder's behalf** disabled — *"Available once your legal authority is verified."* |
 | Health sharing off | Home hides the Health tile |
-| Maggie paused sharing | Banner: *"Maggie has paused sharing. You still have access as her legal guardian; other members only receive emergency alerts."* |
-| Request decided by James's approval | The decision alert is sent to the caregiver view (the demo has no family app) |
+| Elder paused sharing | Banner: *"Elder has paused sharing. You still have access as her legal guardian; other members only receive emergency alerts."* |
+| Request decided by Family member's approval | The decision alert is sent to the caregiver view (the demo has no family app) |
 
 ## Test coverage
 

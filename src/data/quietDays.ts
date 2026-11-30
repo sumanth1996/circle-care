@@ -4,25 +4,25 @@ import { clock, currentQuiet, todayOf } from "./selectors";
 import { addDays, fmtShortDay, uid, ymd } from "../lib/time";
 import { ELDER } from "./demo";
 
-// Sprint 22: quiet days (CC-129). Maggie taps "Resting today" or "Away until…" so her family isn't alarmed. Missed
+// Sprint 22: quiet days (CC-129). Elder taps "Resting today" or "Away until…" so her family isn't alarmed. Missed
 // check-in prompts, the guardian's missed check-in alert, the 7 PM "nothing logged" nudge and the no-meals note
 // pause until the end of that day. Medicine, SOS and late-caregiver alerts never pause. No reason is asked or kept.
 
-/** How far ahead Maggie can say she's away, in days. */
+/** How far ahead Elder can say she's away, in days. */
 export const QUIET_MAX_DAYS = 14;
 
-/** The last day Maggie can pick for "Away until…". */
+/** The last day Elder can pick for "Away until…". */
 export const quietMaxDay = (s: State) => ymd(addDays(clock(s), QUIET_MAX_DAYS));
 
-/** What Sarah and the family see instead of an alert: "Maggie is resting today", "Maggie is away until Fri, Dec 4". */
+/** What Guardian and the family see instead of an alert: "Elder is resting today", "Elder is away until Fri, Dec 4". */
 export function quietLine(s: State, q: QuietDay) {
-  if (q.kind === "resting" || q.until === todayOf(s)) return q.kind === "resting" ? "Maggie is resting today" : "Maggie is away today";
-  return `Maggie is away until ${fmtShortDay(q.until)}`;
+  if (q.kind === "resting" || q.until === todayOf(s)) return q.kind === "resting" ? "Elder is resting today" : "Elder is away today";
+  return `Elder is away until ${fmtShortDay(q.until)}`;
 }
 
-/** CC-129: Maggie starts a resting day (today only) or an away period (today until `until`). Only Maggie; audited. */
+/** CC-129: Elder starts a resting day (today only) or an away period (today until `until`). Only Elder; audited. */
 export function setQuiet(s: State, by: string, kind: QuietDay["kind"], until?: string): QuietDay | null {
-  if (by !== ELDER) { audit(s, by, "denied", "set Maggie's resting or away days"); return null; }
+  if (by !== ELDER) { audit(s, by, "denied", "set Elder's resting or away days"); return null; }
   if (!allowed(s, by, "write", "quietDays")) return null;
   const today = todayOf(s);
   const last = kind === "resting" ? today : until;
@@ -42,13 +42,13 @@ export function setQuiet(s: State, by: string, kind: QuietDay["kind"], until?: s
   return q;
 }
 
-/** CC-129: Maggie is back. Check-ins count again from her next window. Only Maggie. */
+/** CC-129: Elder is back. Check-ins count again from her next window. Only Elder. */
 export function endQuiet(s: State, by: string) {
   const q = currentQuiet(s);
   if (!q) return false;
-  if (by !== ELDER) { audit(s, by, "denied", "end Maggie's resting or away days"); return false; }
+  if (by !== ELDER) { audit(s, by, "denied", "end Elder's resting or away days"); return false; }
   q.endedAt = clock(s).toISOString();
   audit(s, by, "updated", q.kind === "resting" ? "resting day ended" : "away days ended (I'm back)");
-  pushAlert(s, { key: `quiet-back-${q.id}`, to: ["guardian"], severity: "info", title: "Update from Circle Care", detail: "Maggie says she's back. Check-in reminders are on again from her next check-in.", link: "/app/guardian" });
+  pushAlert(s, { key: `quiet-back-${q.id}`, to: ["guardian"], severity: "info", title: "Update from Circle Care", detail: "Elder says she's back. Check-in reminders are on again from her next check-in.", link: "/app/guardian" });
   return true;
 }

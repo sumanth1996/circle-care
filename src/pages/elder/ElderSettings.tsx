@@ -72,12 +72,12 @@ export default function ElderSettings() {
       <ol className="list" style={{ paddingLeft: 0, listStyle: "none" }}>
         {s.escalation.map((id, i) => <li key={id} className="list-row" style={{ minHeight: 64 }}><b style={{ width: 28 }}>{i + 1}.</b><span className="grow">{nameOf(state, id)}</span></li>)}
       </ol>
-      <form className="stack" style={{ "--gap": "10px" } as React.CSSProperties} onSubmit={(e) => { e.preventDefault(); if (!suggest.trim()) return; actions.elderSuggest(suggest.trim()); setSuggest(""); toast("Sent to Sarah"); }}>
-        <label htmlFor="suggest" style={{ fontWeight: 600 }}>Want a change? Tell Sarah.</label>
-        <textarea id="suggest" className="input" style={{ fontSize: "inherit" }} placeholder="For example: call Ruth before James" value={suggest} onChange={(e) => setSuggest(e.target.value)} />
+      <form className="stack" style={{ "--gap": "10px" } as React.CSSProperties} onSubmit={(e) => { e.preventDefault(); if (!suggest.trim()) return; actions.elderSuggest(suggest.trim()); setSuggest(""); toast("Sent to Guardian"); }}>
+        <label htmlFor="suggest" style={{ fontWeight: 600 }}>Want a change? Tell Guardian.</label>
+        <textarea id="suggest" className="input" style={{ fontSize: "inherit" }} placeholder="For example: call Respite caregiver before Family member" value={suggest} onChange={(e) => setSuggest(e.target.value)} />
         <button className="btn lg block" disabled={!suggest.trim()}>Send suggestion</button>
       </form>
-      {/* CC-138: Maggie can turn any note off. */}
+      {/* CC-138: Elder can turn any note off. */}
       <ElderAidSettings />
     </div>
   );

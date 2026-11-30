@@ -15,7 +15,7 @@ export default function GuardianSettings() {
   const verified = member(state, state.members.find((m) => m.role === "guardian")?.id ?? "")?.verification === "verified";
   return (
     <div className="page narrow stack" style={{ "--gap": "22px" } as React.CSSProperties}>
-      <div className="page-head"><div><p className="page-kicker">Sarah</p><h1>Settings</h1></div></div>
+      <div className="page-head"><div><p className="page-kicker">Guardian</p><h1>Settings</h1></div></div>
 
       <section className="stack" style={{ "--gap": "8px" } as React.CSSProperties}>
         <h2 className="section-title">How we reach you</h2>
@@ -31,7 +31,7 @@ export default function GuardianSettings() {
             </div>
           )}
           <label className="list-row" style={row}>
-            <span className="grow">Reminder repeats<span className="list-sub" style={{ display: "block" }}>Reminders Maggie gets for one dose, 10 minutes apart. Your missed-dose alerts keep their own timing.</span></span>
+            <span className="grow">Reminder repeats<span className="list-sub" style={{ display: "block" }}>Reminders Elder gets for one dose, 10 minutes apart. Your missed-dose alerts keep their own timing.</span></span>
             <select className="input" style={{ width: 90 }} value={s.reminderRepeats ?? 3} onChange={(e) => actions.settings({ reminderRepeats: Number(e.target.value) })} aria-label="Reminder repeats">
               {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}
             </select>
@@ -49,7 +49,7 @@ export default function GuardianSettings() {
       </section>
 
       <section className="stack" style={{ "--gap": "8px" } as React.CSSProperties}>
-        <h2 className="section-title">Maggie's daily check-in</h2>
+        <h2 className="section-title">Elder's daily check-in</h2>
         <div className="list">
           <div className="list-row" style={row}>
             <span className="grow">Window</span>
@@ -58,7 +58,7 @@ export default function GuardianSettings() {
             <input type="time" className="input" style={{ width: 130 }} value={s.checkinWindow.end} onChange={(e) => actions.settings({ checkinWindow: { ...s.checkinWindow, end: e.target.value } })} aria-label="Check-in window end" />
           </div>
         </div>
-        <p className="tiny">If Maggie hasn't checked in by the end of the window, you'll get an alert.</p>
+        <p className="tiny">If Elder hasn't checked in by the end of the window, you'll get an alert.</p>
       </section>
 
       <section className="stack" style={{ "--gap": "8px" } as React.CSSProperties}>
@@ -75,14 +75,14 @@ export default function GuardianSettings() {
       <section id="health" className="stack" style={{ "--gap": "8px" } as React.CSSProperties}>
         <h2 className="section-title">Health readings</h2>
         <div className="list">
-          <label className="list-row" style={row}><span className="grow">New reading every<span className="list-sub" style={{ display: "block" }}>From Maggie's watch</span></span><select className="input" style={{ width: 140 }} value={s.vitals.intervalMin} onChange={(e) => actions.settings({ vitals: { ...s.vitals, intervalMin: +e.target.value } })}>{[15, 30, 60].map((n) => <option key={n} value={n}>{n} minutes</option>)}</select></label>
+          <label className="list-row" style={row}><span className="grow">New reading every<span className="list-sub" style={{ display: "block" }}>From Elder's watch</span></span><select className="input" style={{ width: 140 }} value={s.vitals.intervalMin} onChange={(e) => actions.settings({ vitals: { ...s.vitals, intervalMin: +e.target.value } })}>{[15, 30, 60].map((n) => <option key={n} value={n}>{n} minutes</option>)}</select></label>
           <label className="list-row" style={row}><span className="grow">Alert if heart rate is above</span><select className="input" style={{ width: 140 }} value={s.vitals.thresholds.hrHigh} onChange={(e) => actions.settings({ vitals: { ...s.vitals, thresholds: { ...s.vitals.thresholds, hrHigh: +e.target.value } } })}>{[100, 110, 120, 130].map((n) => <option key={n} value={n}>{n} bpm</option>)}</select></label>
           <label className="list-row" style={row}><span className="grow">…or below (while awake)</span><select className="input" style={{ width: 140 }} value={s.vitals.thresholds.hrLow} onChange={(e) => actions.settings({ vitals: { ...s.vitals, thresholds: { ...s.vitals.thresholds, hrLow: +e.target.value } } })}>{[40, 45, 50, 55].map((n) => <option key={n} value={n}>{n} bpm</option>)}</select></label>
           <label className="list-row" style={row}><span className="grow">Sudden heart-rate change<span className="list-sub" style={{ display: "block" }}>Between two readings</span></span><select className="input" style={{ width: 140 }} value={s.vitals.thresholds.hrJump} onChange={(e) => actions.settings({ vitals: { ...s.vitals, thresholds: { ...s.vitals.thresholds, hrJump: +e.target.value } } })}>{[15, 20, 25, 30, 40].map((n) => <option key={n} value={n}>{n}+ bpm</option>)}</select></label>
           <label className="list-row" style={row}><span className="grow">Alert if blood oxygen is below</span><select className="input" style={{ width: 140 }} value={s.vitals.thresholds.spo2Low} onChange={(e) => actions.settings({ vitals: { ...s.vitals, thresholds: { ...s.vitals.thresholds, spo2Low: +e.target.value } } })}>{[88, 90, 92, 94].map((n) => <option key={n} value={n}>{n}%</option>)}</select></label>
           <label className="list-row" style={row}><span className="grow">Sudden oxygen drop</span><select className="input" style={{ width: 140 }} value={s.vitals.thresholds.spo2Drop} onChange={(e) => actions.settings({ vitals: { ...s.vitals, thresholds: { ...s.vitals.thresholds, spo2Drop: +e.target.value } } })}>{[3, 4, 5, 6].map((n) => <option key={n} value={n}>{n}+ points</option>)}</select></label>
         </div>
-        <p className="tiny">Ask Maggie's doctor what range is right for her. Maggie decides whether readings are shared with you — {s.vitals.shareWithGuardian ? "she's sharing them now" : "she has turned sharing off"}.</p>
+        <p className="tiny">Ask Elder's doctor what range is right for her. Elder decides whether readings are shared with you — {s.vitals.shareWithGuardian ? "she's sharing them now" : "she has turned sharing off"}.</p>
       </section>
 
       <section className="stack" style={{ "--gap": "8px" } as React.CSSProperties}>
@@ -93,19 +93,19 @@ export default function GuardianSettings() {
         </div>
       </section>
       <section className="stack" style={{ "--gap": "8px" } as React.CSSProperties}>
-        <h2 className="section-title">Maggie's agreement</h2>
+        <h2 className="section-title">Elder's agreement</h2>
         <div className="panel flat small">
-          {s.consent ? <p>Version {s.consent.version} agreed {fmtShortDay(s.consent.at)} by {nameOf(state, s.consent.by)}{s.consent.onBehalfReason ? ` on Maggie's behalf — “${s.consent.onBehalfReason}”` : ""}.</p> : <p>Maggie hasn't agreed to how her information is shared yet.</p>}
-          <p className="muted" style={{ marginTop: 6 }}>If Maggie can't review the agreement herself, you can accept it for her as her verified legal guardian. Your reason is recorded and Maggie can see it.</p>
+          {s.consent ? <p>Version {s.consent.version} agreed {fmtShortDay(s.consent.at)} by {nameOf(state, s.consent.by)}{s.consent.onBehalfReason ? ` on Elder's behalf — “${s.consent.onBehalfReason}”` : ""}.</p> : <p>Elder hasn't agreed to how her information is shared yet.</p>}
+          <p className="muted" style={{ marginTop: 6 }}>If Elder can't review the agreement herself, you can accept it for her as her verified legal guardian. Your reason is recorded and Elder can see it.</p>
         </div>
-        <button className="btn secondary" style={{ alignSelf: "flex-start" }} disabled={!verified} onClick={() => setBehalf(true)}>Agree on Maggie's behalf</button>
+        <button className="btn secondary" style={{ alignSelf: "flex-start" }} disabled={!verified} onClick={() => setBehalf(true)}>Agree on Elder's behalf</button>
         {!verified && <p className="tiny">Available once your legal authority is verified.</p>}
       </section>
       {behalf && (
-        <Sheet title="Agree on Maggie's behalf" onClose={() => setBehalf(false)}>
+        <Sheet title="Agree on Elder's behalf" onClose={() => setBehalf(false)}>
           <form className="stack" onSubmit={(e) => { e.preventDefault(); if (why.trim().length < 10) return; actions.acceptConsent(why.trim()); setBehalf(false); setWhy(""); toast("Recorded"); }}>
-            <p>Only do this if Maggie can't take part herself. She'll still be able to read the agreement, see who agreed and change her privacy choices.</p>
-            <label className="field"><span>Why is Maggie unable to agree herself?</span><textarea className="input" value={why} onChange={(e) => setWhy(e.target.value)} placeholder="At least 10 characters" /></label>
+            <p>Only do this if Elder can't take part herself. She'll still be able to read the agreement, see who agreed and change her privacy choices.</p>
+            <label className="field"><span>Why is Elder unable to agree herself?</span><textarea className="input" value={why} onChange={(e) => setWhy(e.target.value)} placeholder="At least 10 characters" /></label>
             <button className="btn lg block" disabled={why.trim().length < 10}>Agree as her guardian</button>
           </form>
         </Sheet>

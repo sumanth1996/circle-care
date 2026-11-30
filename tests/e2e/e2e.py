@@ -61,8 +61,8 @@ with sync_playwright() as p:
             expect(pg.get_by_role("heading", level=1)).to_be_visible()
             assert pg.url.endswith(path), pg.url
         pg.goto(B + "/features")
-        pg.get_by_role("button", name="For Ana").click()
-        expect(pg.get_by_role("button", name="For Ana")).to_have_attribute("aria-pressed", "true")
+        pg.get_by_role("button", name="For Caregiver").click()
+        expect(pg.get_by_role("button", name="For Caregiver")).to_have_attribute("aria-pressed", "true")
         pg.goto(B + "/pilot")
         pg.get_by_label("Your name").fill("Test Person")
         pg.get_by_label("Email or phone").fill("test@example.com")
@@ -84,11 +84,11 @@ with sync_playwright() as p:
         pg.goto(B + "/")
         expect(pg.get_by_role("heading", level=1)).to_contain_text("Care that comes")
         expect(pg.get_by_text("Everyone shown is a fictional demo profile.")).to_be_visible()
-        pg.get_by_role("tab", name="Ana").click()
-        expect(pg.get_by_role("tab", name="Ana")).to_have_attribute("aria-selected", "true")
+        pg.get_by_role("tab", name="Caregiver").click()
+        expect(pg.get_by_role("tab", name="Caregiver")).to_have_attribute("aria-selected", "true")
         expect(pg.get_by_role("tabpanel")).to_contain_text("Know what this")
-        pg.get_by_role("tab", name="Ana").press("ArrowRight")
-        expect(pg.get_by_role("tab", name="Sarah")).to_have_attribute("aria-selected", "true")
+        pg.get_by_role("tab", name="Caregiver").press("ArrowRight")
+        expect(pg.get_by_role("tab", name="Guardian")).to_have_attribute("aria-selected", "true")
         expect(pg.get_by_role("tabpanel")).to_contain_text("Peace of mind")
         aa = pg.get_by_role("button", name="Larger text")
         aa.click()
@@ -100,12 +100,12 @@ with sync_playwright() as p:
     step("Website: Full Circle homepage tabs, larger text and pilot link", site_home_full_circle)
 
     def signin_guardian():
-        pg.goto(B + "/app"); pg.get_by_role("button", name="Sarah").click()
+        pg.goto(B + "/app"); pg.get_by_role("button", name="Guardian").click()
         pg.get_by_role("button", name="Continue").click()
         pg.get_by_label("6-digit code").fill("482913")
         pg.get_by_role("button", name="Sign in").click()
         assert tour(finish=True), "tour did not show on first visit"
-        expect(pg.get_by_text("Good morning, Sarah").or_(pg.get_by_text("Good afternoon, Sarah")).or_(pg.get_by_text("Good evening, Sarah")).or_(pg.get_by_text("Hello, Sarah"))).to_be_visible()
+        expect(pg.get_by_text("Good morning, Guardian").or_(pg.get_by_text("Good afternoon, Guardian")).or_(pg.get_by_text("Good evening, Guardian")).or_(pg.get_by_text("Hello, Guardian"))).to_be_visible()
     step("Guardian sign-in with MFA", signin_guardian)
 
     def mfa_lockout():
@@ -131,11 +131,11 @@ with sync_playwright() as p:
 
     def guardian_responds():
         pg.goto(B + "/app/guardian")
-        expect(pg.get_by_text("Maggie pressed SOS").first).to_be_visible()
+        expect(pg.get_by_text("Elder pressed SOS").first).to_be_visible()
         pg.goto(B + "/app/guardian/sos")
         pg.get_by_role("button", name="I'm on my way").click()
         pg.goto(B + "/app/elder/sos")
-        expect(pg.get_by_text("Sarah is coming")).to_be_visible()
+        expect(pg.get_by_text("Guardian is coming")).to_be_visible()
         pg.screenshot(path=f"{OUT}/e2e-elder-coming.png")
         pg.get_by_role("button", name="I'm OK now").click()
         expect(pg.get_by_text("Call my person")).to_be_visible()
@@ -197,7 +197,7 @@ with sync_playwright() as p:
         pg.goto(B + "/app/elder/privacy")
         pg.get_by_role("switch", name="Pause sharing").check(force=True)
         pg.goto(B + "/app/caregiver")
-        expect(pg.get_by_text("Maggie has paused sharing")).to_be_visible()
+        expect(pg.get_by_text("Elder has paused sharing")).to_be_visible()
         pg.goto(B + "/app/elder/privacy")
         pg.get_by_role("switch", name="Pause sharing").uncheck(force=True)
     step("Elder pauses sharing; caregiver view is blocked", privacy_pause)
@@ -205,10 +205,10 @@ with sync_playwright() as p:
     def invite():
         pg.goto(B + "/app/guardian/circle")
         pg.get_by_role("button", name="Invite someone").click()
-        pg.get_by_label("Name", exact=True).fill("Lena Park")
+        pg.get_by_label("Name", exact=True).fill("Test Helper")
         pg.get_by_label("Mobile number or email").fill("+1 415 555 0100")
         pg.get_by_role("button", name="Send invite").click()
-        expect(pg.locator(".list-title", has_text="Lena Park")).to_have_count(1)
+        expect(pg.locator(".list-title", has_text="Test Helper")).to_have_count(1)
     step("Guardian invites a new member", invite)
 
     def digest():
@@ -226,7 +226,7 @@ with sync_playwright() as p:
         pg.get_by_test_id("doc-upload").set_input_files(files=[{"name": "court-order.png", "mimeType": "image/png", "buffer": PNG}])
         expect(pg.get_by_text("court-order.png")).to_be_visible()
         pg.get_by_role("button", name="View court-order.png").click()
-        expect(pg.locator(".watermark span").first).to_contain_text("Sarah")
+        expect(pg.locator(".watermark span").first).to_contain_text("Guardian")
         expect(pg.locator(".doc-view img")).to_be_visible()
         pg.keyboard.press("Escape")
     step("CC-67 upload checks file type, encrypts, watermarked viewer", doc_upload)
@@ -263,7 +263,7 @@ with sync_playwright() as p:
     def integrity_export():
         pg.goto(B + "/app/guardian/privacy")
         expect(pg.get_by_text("Access log is intact")).to_be_visible()
-        pg.get_by_role("button", name="Download Maggie's data", exact=False).click()
+        pg.get_by_role("button", name="Download Elder's data", exact=False).click()
         pg.get_by_role("button", name="Confirm with Face ID").click()
         pg.get_by_label("Passphrase (at least 8 characters)").fill("blue-harbor-42")
         pg.get_by_label("Type it again").fill("blue-harbor-42")
@@ -285,25 +285,25 @@ with sync_playwright() as p:
 
     def storage_encrypted():
         raw = pg.evaluate("localStorage.getItem('circle-care-demo')")
-        assert raw.startswith("enc:v1:") and "Maggie" not in raw, raw[:60]
+        assert raw.startswith("enc:v1:") and "Elder" not in raw, raw[:60]
     step("CC-26 data at rest in the browser is encrypted", storage_encrypted)
 
     def consent_behalf():
         pg.goto(B + "/app/guardian/settings")
-        pg.get_by_role("button", name="Agree on Maggie's behalf").click()
-        pg.get_by_label("Why is Maggie unable to agree herself?").fill("Maggie is in hospital after surgery this week")
+        pg.get_by_role("button", name="Agree on Elder's behalf").click()
+        pg.get_by_label("Why is Elder unable to agree herself?").fill("Elder is in hospital after surgery this week")
         pg.get_by_role("button", name="Agree as her guardian").click()
-        expect(pg.get_by_text("Maggie is in hospital", exact=False)).to_be_visible()
+        expect(pg.get_by_text("Elder is in hospital", exact=False)).to_be_visible()
     step("CC-22 guardian consents on the elder's behalf with a reason", consent_behalf)
 
     def elder_settings():
         pg.goto(B + "/app/elder/settings")
         pg.get_by_role("radio", name="After 5 minutes").click()
         expect(pg.get_by_role("radio", name="After 5 minutes")).to_have_attribute("aria-checked", "true")
-        pg.get_by_label("Want a change? Tell Sarah.").fill("Call Ruth before James")
+        pg.get_by_label("Want a change? Tell Guardian.").fill("Call Respite caregiver before Family member")
         pg.get_by_role("button", name="Send suggestion").click()
         pg.goto(B + "/app/guardian/alerts")
-        expect(pg.get_by_text("Call Ruth before James").first).to_be_visible()
+        expect(pg.get_by_text("Call Respite caregiver before Family member").first).to_be_visible()
     step("CC-14 elder lock option; CC-48 elder suggests SOS-list change", elder_settings)
 
     def nps():
@@ -336,7 +336,7 @@ with sync_playwright() as p:
         pg.get_by_role("button", name="Previous day").click()
         expect(pg.get_by_text("Yesterday")).to_be_visible()
         pg.get_by_role("button", name="Activity").click()
-        expect(pg.get_by_text("How Maggie spent", exact=False)).to_be_visible()
+        expect(pg.get_by_text("How Elder spent", exact=False)).to_be_visible()
         expect(pg.get_by_text("Mental well-being", exact=False)).to_be_visible()
     step("CC-84/85/86/89-92 guardian Health: summary, vitals, table, activity", health)
 
@@ -351,14 +351,14 @@ with sync_playwright() as p:
 
     def health_sharing():
         pg.goto(B + "/app/elder/privacy")
-        pg.get_by_role("switch", name="Share health readings with Sarah").uncheck(force=True)
+        pg.get_by_role("switch", name="Share health readings with Guardian").uncheck(force=True)
         pg.goto(B + "/app/guardian/health")
-        expect(pg.get_by_text("Maggie isn't sharing health readings")).to_be_visible()
+        expect(pg.get_by_text("Elder isn't sharing health readings")).to_be_visible()
         pg.goto(B + "/app/elder/privacy")
-        pg.get_by_role("switch", name="Share health readings with Sarah").check(force=True)
+        pg.get_by_role("switch", name="Share health readings with Guardian").check(force=True)
         pg.goto(B + "/app/guardian/health")
         expect(pg.get_by_role("heading", name="Health", exact=True)).to_be_visible()
-    step("CC-87 Maggie controls whether Sarah sees health readings", health_sharing)
+    step("CC-87 Elder controls whether Guardian sees health readings", health_sharing)
 
     def calendar():
         pg.goto(B + "/app/guardian/calendar")
@@ -368,7 +368,7 @@ with sync_playwright() as p:
         pg.get_by_role("button", name="Today", exact=True).click()
         pg.get_by_role("button", name="Add appointment").click()
         pg.get_by_label("What").fill("Blood pressure recheck")
-        pg.get_by_label("With (doctor, lab or pharmacy)").fill("Dr. Hannah Brooks")
+        pg.get_by_label("With (doctor, lab or pharmacy)").fill("Primary care doctor")
         pg.locator(".pill-check", has_text="Lisinopril").click()
         pg.get_by_role("button", name="Add to calendar").click()
         expect(pg.locator(".appt", has_text="Blood pressure recheck")).to_be_visible()
@@ -384,7 +384,7 @@ with sync_playwright() as p:
     step("CC-27 sign out everywhere", sign_out_all)
 
     def close_circle():
-        signin("guardian", "Sarah"); tour()
+        signin("guardian", "Guardian"); tour()
         pg.goto(B + "/app/guardian/privacy")
         pg.get_by_role("button", name="Close this circle and delete its data").click()
         pg.get_by_label("Type DELETE to confirm").fill("delete")

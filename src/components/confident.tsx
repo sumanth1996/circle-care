@@ -64,7 +64,7 @@ function PhotoPicker({ value, onChange, label }: { value?: string; onChange: (id
 
 /* ---------------- CC-129: resting and away days ---------------- */
 
-/** Maggie's home: "Resting today", "Away until…", and "I'm back" while one is on. */
+/** Elder's home: "Resting today", "Away until…", and "I'm back" while one is on. */
 export function ElderQuietDays() {
   const { state, actions } = useStore();
   const toast = useToast();
@@ -90,11 +90,11 @@ export function ElderQuietDays() {
     <section className="panel stack cc22-quiet" style={{ "--gap": "12px" } as CSSProperties} aria-label="Resting or away">
       <p style={{ margin: 0 }}><b>Taking a quiet day?</b> <span className="muted small">Your family won't worry about a missed check-in. You don't need to say why.</span></p>
       <div className="row wrap" style={{ "--gap": "10px" } as CSSProperties}>
-        <button className="btn secondary lg" onClick={() => { actions.setQuiet("resting"); toast("Resting today. Sarah has been told"); }}><BedDouble size={22} /> Resting today</button>
+        <button className="btn secondary lg" onClick={() => { actions.setQuiet("resting"); toast("Resting today. Guardian has been told"); }}><BedDouble size={22} /> Resting today</button>
         {!picking && <button className="btn secondary lg" onClick={() => setPicking(true)}><Plane size={22} /> Away until…</button>}
       </div>
       {picking && (
-        <form className="row wrap" style={{ "--gap": "10px" } as CSSProperties} onSubmit={(e) => { e.preventDefault(); if (!until) return; actions.setQuiet("away", until); setPicking(false); toast(`Away until ${fmtShortDay(until)}. Sarah has been told`); }}>
+        <form className="row wrap" style={{ "--gap": "10px" } as CSSProperties} onSubmit={(e) => { e.preventDefault(); if (!until) return; actions.setQuiet("away", until); setPicking(false); toast(`Away until ${fmtShortDay(until)}. Guardian has been told`); }}>
           <label className="stack" style={{ "--gap": "4px" } as CSSProperties}>
             <span className="small">Back on</span>
             <input type="date" className="input" min={today} max={max} value={until} onChange={(e) => setUntil(e.target.value)} required />
@@ -107,13 +107,13 @@ export function ElderQuietDays() {
   );
 }
 
-/** What Sarah and the family see instead of missed check-in alerts. */
+/** What Guardian and the family see instead of missed check-in alerts. */
 export function QuietNotice() {
   const { state } = useStore();
   const q = currentQuiet(state);
   if (!q) return null;
   return (
-    <section className="panel cc22-quiet-notice" aria-label="Maggie's quiet day" aria-live="polite">
+    <section className="panel cc22-quiet-notice" aria-label="Elder's quiet day" aria-live="polite">
       {q.kind === "resting" ? <BedDouble size={28} aria-hidden="true" /> : <Plane size={28} aria-hidden="true" />}
       <div className="grow">
         <b>{quietLine(state, q)}</b>
@@ -125,7 +125,7 @@ export function QuietNotice() {
 
 /* ---------------- CC-138, CC-139: memory aids ---------------- */
 
-/** Maggie's home: notes that are due, large, read aloud once, with Read again and Got it. More than 3 rotate. */
+/** Elder's home: notes that are due, large, read aloud once, with Read again and Got it. More than 3 rotate. */
 export function ElderMemoryAids() {
   const { state, actions } = useStore();
   const { speak, supported } = useSpeech();
@@ -163,7 +163,7 @@ export function ElderMemoryAids() {
   );
 }
 
-/** Maggie's Settings: every note, with a switch to turn any of them off (CC-138 criterion 4). */
+/** Elder's Settings: every note, with a switch to turn any of them off (CC-138 criterion 4). */
 export function ElderAidSettings() {
   const { state, actions } = useStore();
   const aids = state.memoryAids ?? [];
@@ -186,7 +186,7 @@ export function ElderAidSettings() {
 
 const blankAid = (): AidInput => ({ text: "", kind: "always" });
 
-/** Sarah's and the family's Memory aids page. Caregivers on shift read them. */
+/** Guardian's and the family's Memory aids page. Caregivers on shift read them. */
 export function MemoryAidsPage() {
   const { state, actions } = useStore();
   const nav = useNavigate();
@@ -203,7 +203,7 @@ export function MemoryAidsPage() {
       <div className="page narrow stack" style={{ "--gap": "16px" } as CSSProperties}>
         <button className="btn ghost notes-back" onClick={() => nav(-1)}><ArrowLeft /> Back</button>
         <h1>Memory aids</h1>
-        <p className="muted">You can read Maggie's notes while you're on shift.</p>
+        <p className="muted">You can read Elder's notes while you're on shift.</p>
       </div>
     );
   }
@@ -219,15 +219,15 @@ export function MemoryAidsPage() {
     setTried(true);
     if (!ok) return;
     if (editing) { actions.editAid(editing, { ...form, text }); toast("Note updated"); }
-    else { actions.addAid({ ...form, text }); toast("Note added to Maggie's home"); }
+    else { actions.addAid({ ...form, text }); toast("Note added to Elder's home"); }
     setForm(blankAid()); setEditing(null); setTried(false);
   };
 
   return (
     <div className="page narrow stack" style={{ "--gap": "18px" } as CSSProperties}>
       <button className="btn ghost notes-back" onClick={() => nav(-1)}><ArrowLeft /> Back</button>
-      <div className="page-head"><div><p className="page-kicker">Memory aids</p><h1>Notes for Maggie</h1></div></div>
-      <p className="muted small">Short notes show large on Maggie's home and are read aloud once. Never put a PIN, door code or password in a note: anyone near her phone could see it.</p>
+      <div className="page-head"><div><p className="page-kicker">Memory aids</p><h1>Notes for Elder</h1></div></div>
+      <p className="muted small">Short notes show large on Elder's home and are read aloud once. Never put a PIN, door code or password in a note: anyone near her phone could see it.</p>
 
       {canWrite && (
         <form className="panel stack" style={{ "--gap": "12px" } as CSSProperties} aria-label={editing ? "Change note" : "New note"} onSubmit={(e) => { e.preventDefault(); submit(); }}>
@@ -256,17 +256,17 @@ export function MemoryAidsPage() {
           </div>
         </form>
       )}
-      {!canWrite && <p className="small muted" role="note">You can read these notes while you're on shift. Sarah and the family write them.</p>}
+      {!canWrite && <p className="small muted" role="note">You can read these notes while you're on shift. Guardian and the family write them.</p>}
 
-      <section className="stack" style={{ "--gap": "10px" } as CSSProperties} aria-label="Notes on Maggie's home">
-        <h2 className="section-title">On Maggie's home</h2>
+      <section className="stack" style={{ "--gap": "10px" } as CSSProperties} aria-label="Notes on Elder's home">
+        <h2 className="section-title">On Elder's home</h2>
         {(state.memoryAids ?? []).length === 0 && <p className="muted">No notes yet.</p>}
         {(state.memoryAids ?? []).map((a) => (
           <article key={a.id} className="panel cc22-aid-row">
             {a.photoId && <StoredPhoto id={a.photoId} alt="Photo with this note" size={56} />}
             <div className="grow">
               <b>{a.text}</b>
-              <p className="muted small" style={{ margin: 0 }}>{aidWhen(a)} · from {nameOf(state, a.by)}{a.offAt ? " · Maggie turned this off" : ""}</p>
+              <p className="muted small" style={{ margin: 0 }}>{aidWhen(a)} · from {nameOf(state, a.by)}{a.offAt ? " · Elder turned this off" : ""}</p>
               {a.seenAt && <p className="small cc22-seen" style={{ margin: 0 }}><CheckCircle2 size={14} aria-hidden="true" /> Seen at {fmtTime(new Date(a.seenAt))}{ymd(new Date(a.seenAt)) !== today ? ` on ${fmtShortDay(new Date(a.seenAt))}` : ""}</p>}
             </div>
             {canWrite && mine(a) && (
@@ -284,7 +284,7 @@ export function MemoryAidsPage() {
 
 /* ---------------- CC-132 – CC-134: scam help ---------------- */
 
-/** Maggie's home: the "Is this a scam?" tile. */
+/** Elder's home: the "Is this a scam?" tile. */
 export function ElderScamTile() {
   return (
     <Link to="/app/elder/scam" className="elder-tile cc22-scam-tile">
@@ -294,7 +294,7 @@ export function ElderScamTile() {
   );
 }
 
-/** Maggie's home: reports she sent. Open ones remind her what to do; resolved ones show Sarah's answer once. */
+/** Elder's home: reports she sent. Open ones remind her what to do; resolved ones show Guardian's answer once. */
 export function ElderScamUpdates() {
   const { state, actions } = useStore();
   const list = elderScams(state);
@@ -317,7 +317,7 @@ export function ElderScamUpdates() {
   );
 }
 
-/** Maggie: "Is this a scam?" Pick what it was, optionally add a note or photo, and send it to Sarah. */
+/** Elder: "Is this a scam?" Pick what it was, optionally add a note or photo, and send it to Guardian. */
 export function ElderScamPage() {
   const { state, actions } = useStore();
   const nav = useNavigate();
@@ -367,14 +367,14 @@ export function ElderScamPage() {
   );
 }
 
-/** Sarah's home: reports waiting for her. */
+/** Guardian's home: reports waiting for her. */
 export function GuardianScams() {
   const { state } = useStore();
   const open = openScams(state);
   if (!open.length) return null;
   return (
     <section className="panel stack cc22-guardian-scams" style={{ "--gap": "10px" } as CSSProperties} aria-label="Scam checks">
-      <h2 className="section-title" style={{ margin: 0 }}><ShieldAlert size={20} aria-hidden="true" /> Maggie asked "Is this a scam?"</h2>
+      <h2 className="section-title" style={{ margin: 0 }}><ShieldAlert size={20} aria-hidden="true" /> Elder asked "Is this a scam?"</h2>
       {open.map((r) => (
         <Link key={r.id} className="list-row" to={`/app/guardian/scams/${r.id}`}>
           <span className="grow"><b>{SCAM_KINDS.find((k) => k.kind === r.kind)?.label}</b><span className="list-sub" style={{ display: "block" }}>{fmtWhen(r.at)} · {r.checked.length} of {SCAM_CHECKLIST.length} done</span></span>
@@ -385,7 +385,7 @@ export function GuardianScams() {
   );
 }
 
-/** Sarah's view of one report: what Maggie shared, Call Maggie, the checklist and Mark resolved (CC-133). */
+/** Guardian's view of one report: what Elder shared, Call Elder, the checklist and Mark resolved (CC-133). */
 export function ScamReportPage() {
   const { state, actions } = useStore();
   const nav = useNavigate();
@@ -401,7 +401,7 @@ export function ScamReportPage() {
       <div className="page narrow stack" style={{ "--gap": "16px" } as CSSProperties}>
         <button className="btn ghost notes-back" onClick={() => nav(-1)}><ArrowLeft /> Back</button>
         <h1>Scam check</h1>
-        <p className="muted">{r ? "Only Maggie's guardians can open this." : "This report isn't here any more."}</p>
+        <p className="muted">{r ? "Only Elder's guardians can open this." : "This report isn't here any more."}</p>
       </div>
     );
   }
@@ -411,17 +411,17 @@ export function ScamReportPage() {
       <button className="btn ghost notes-back" onClick={() => nav("/app/guardian")}><ArrowLeft /> Home</button>
       <div className="page-head"><div><p className="page-kicker">Scam check</p><h1>{kind}</h1></div>{r.status === "resolved" ? <span className="badge green">Resolved</span> : <span className="badge orange">Open</span>}</div>
 
-      <section className="panel stack" style={{ "--gap": "10px" } as CSSProperties} aria-label="What Maggie shared">
-        <p className="muted small" style={{ margin: 0 }}>Maggie asked {fmtWhen(r.at)}</p>
+      <section className="panel stack" style={{ "--gap": "10px" } as CSSProperties} aria-label="What Elder shared">
+        <p className="muted small" style={{ margin: 0 }}>Elder asked {fmtWhen(r.at)}</p>
         {r.note ? <p className="cc22-note">"{r.note}"</p> : <p className="muted" style={{ margin: 0 }}>She didn't add a note.</p>}
-        {r.photoId && <StoredPhoto id={r.photoId} alt="Photo Maggie shared" size={200} />}
+        {r.photoId && <StoredPhoto id={r.photoId} alt="Photo Elder shared" size={200} />}
         {r.photoRemovedAt && <p className="muted small" style={{ margin: 0 }}>The photo was deleted 30 days after this was resolved.</p>}
-        <a href={telOf(elder?.phone)} className="btn lg block"><Phone size={20} /> Call Maggie</a>
+        <a href={telOf(elder?.phone)} className="btn lg block"><Phone size={20} /> Call Elder</a>
       </section>
 
       <section className="panel stack" style={{ "--gap": "8px" } as CSSProperties} aria-label="Checklist">
         <h2 className="section-title" style={{ margin: 0 }}>Checklist</h2>
-        <p className="muted small" style={{ margin: 0 }}>Every guardian sees the same ticks. Circle Care doesn't fill in or send anything for Maggie.</p>
+        <p className="muted small" style={{ margin: 0 }}>Every guardian sees the same ticks. Circle Care doesn't fill in or send anything for Elder.</p>
         {SCAM_CHECKLIST.map((c) => (
           <label key={c.id} className="row cc22-check" style={{ "--gap": "10px" } as CSSProperties}>
             <input type="checkbox" checked={r.checked.includes(c.id)} disabled={r.status === "resolved"} onChange={(e) => actions.checkScam(r.id, c.id, e.target.checked)} />
@@ -431,25 +431,25 @@ export function ScamReportPage() {
       </section>
 
       {r.status === "open" ? (
-        <form className="panel stack" style={{ "--gap": "10px" } as CSSProperties} aria-label="Mark resolved" onSubmit={(e) => { e.preventDefault(); actions.resolveScam(r.id, reply.trim() || undefined); toast("Maggie will see it's resolved"); }}>
+        <form className="panel stack" style={{ "--gap": "10px" } as CSSProperties} aria-label="Mark resolved" onSubmit={(e) => { e.preventDefault(); actions.resolveScam(r.id, reply.trim() || undefined); toast("Elder will see it's resolved"); }}>
           <label className="stack" style={{ "--gap": "6px" } as CSSProperties}>
-            <b>A note for Maggie <span className="muted small">(optional)</span></b>
+            <b>A note for Elder <span className="muted small">(optional)</span></b>
             <textarea className="input" rows={2} maxLength={SCAM_NOTE_MAX} value={reply} onChange={(e) => setReply(e.target.value)} placeholder="It was a scam. I called the bank and your card is safe." />
           </label>
-          <p className="muted small" style={{ margin: 0 }}>Without a note, Maggie sees "{nameOf(state, me)} checked this. You're safe."</p>
+          <p className="muted small" style={{ margin: 0 }}>Without a note, Elder sees "{nameOf(state, me)} checked this. You're safe."</p>
           <button className="btn" type="submit">Mark resolved</button>
         </form>
       ) : (
         <section className="panel cc22-scam-safe" aria-label="Resolved">
           <CheckCircle2 size={24} aria-hidden="true" />
-          <p className="grow" style={{ margin: 0 }}>Resolved by {nameOf(state, r.resolvedBy)}. Maggie sees: "{scamAnswer(state, r)}"</p>
+          <p className="grow" style={{ margin: 0 }}>Resolved by {nameOf(state, r.resolvedBy)}. Elder sees: "{scamAnswer(state, r)}"</p>
         </section>
       )}
     </div>
   );
 }
 
-/** CC-134: this week's tip on Maggie's home. */
+/** CC-134: this week's tip on Elder's home. */
 export function ElderTipCard() {
   const { state, actions } = useStore();
   const { speak, supported } = useSpeech();

@@ -29,7 +29,7 @@ export default function GuardianHome() {
   const tasksDone = tasks.filter((t) => t.done).length;
   const ci = checkinToday(state);
   const ciLastNight = checkinMissedLastNight(state);
-  // CC-143: today's feeling, water and meals, only while Maggie shares them.
+  // CC-143: today's feeling, water and meals, only while Elder shares them.
   const log = sharedLogFor(state);
   const feeling = feelingOf(log?.feeling);
   const cg = caregiverOnShift(state);
@@ -51,12 +51,12 @@ export default function GuardianHome() {
 
   type Attn = { key: string; icon: typeof AlertTriangle; color: string; title: string; sub: string; to: string };
   const attention: Attn[] = [];
-  if (sos) attention.push({ key: "sos", icon: Siren, color: "var(--red)", title: "Maggie pressed SOS", sub: `${fmtTime(sos.startedAt)} · ${sos.status === "active" ? "No one has responded yet" : `${nameOf(state, sos.responderId)} is responding`}`, to: "/app/guardian/sos" });
+  if (sos) attention.push({ key: "sos", icon: Siren, color: "var(--red)", title: "Elder pressed SOS", sub: `${fmtTime(sos.startedAt)} · ${sos.status === "active" ? "No one has responded yet" : `${nameOf(state, sos.responderId)} is responding`}`, to: "/app/guardian/sos" });
   // CC-199: last night's doses still being followed up after midnight come first, labelled as from last night.
   for (const d of lastNightDoses(state).filter((d) => d.state === "escalated" || d.state === "late")) attention.push({ key: `${d.date}-${d.key}`, icon: Pill, color: d.state === "escalated" ? "var(--red)" : "var(--elder)", title: `${d.med.name} not confirmed`, sub: `Due last night at ${fmtTime(d.time)}${d.med.critical ? " · high priority" : ""}`, to: "/app/guardian/feed" });
   for (const d of dosesFor(state).filter((d) => d.state === "escalated" || d.state === "late")) attention.push({ key: d.key, icon: Pill, color: d.state === "escalated" ? "var(--red)" : "var(--elder)", title: `${d.med.name} not confirmed`, sub: `Due ${fmtTime(d.time)} · ${d.minutesLate} min ago${d.med.critical ? " · high priority" : ""}`, to: "/app/guardian/feed" });
-  if (ciLastNight) attention.push({ key: "ci-last-night", icon: Sun, color: "var(--elder)", title: "Maggie didn't check in last night", sub: `Window ended at ${fmtTime(state.settings.checkinWindow.end)} — consider calling`, to: "/app/guardian/feed" });
-  if (checkinMissed(state)) attention.push({ key: "ci", icon: Sun, color: "var(--elder)", title: "Maggie hasn't checked in", sub: `Window ended at ${fmtTime(state.settings.checkinWindow.end)} — consider calling`, to: "/app/guardian/feed" });
+  if (ciLastNight) attention.push({ key: "ci-last-night", icon: Sun, color: "var(--elder)", title: "Elder didn't check in last night", sub: `Window ended at ${fmtTime(state.settings.checkinWindow.end)} — consider calling`, to: "/app/guardian/feed" });
+  if (checkinMissed(state)) attention.push({ key: "ci", icon: Sun, color: "var(--elder)", title: "Elder hasn't checked in", sub: `Window ended at ${fmtTime(state.settings.checkinWindow.end)} — consider calling`, to: "/app/guardian/feed" });
   for (const s of lateCheckins(state)) attention.push({ key: `late-${s.id}`, icon: Clock3, color: "var(--elder)", title: `${nameOf(state, s.caregiverId)} hasn't arrived`, sub: `Shift started at ${fmtTime(s.start)}`, to: "/app/guardian/schedule" });
   // CC-59: hand-offs nobody has read yet.
   for (const h of state.handoffs.filter((h) => !h.acknowledgedAt && now.getTime() - new Date(h.at).getTime() < 3 * 86400000)) attention.push({ key: `ho-${h.id}`, icon: ClipboardList, color: "var(--care)", title: `${nameOf(state, h.by)}'s hand-off hasn't been read`, sub: `Sent ${relative(h.at, now)} · the next caregiver will see it when they check in`, to: "/app/guardian/feed" });
@@ -71,8 +71,8 @@ export default function GuardianHome() {
       <div className="g-hero">
         <Avatar m={elder} size={76} />
         <div className="grow">
-          <p className="page-kicker">{greeting(now)}, Sarah</p>
-          <h1 className="g-hero-title">{attention.length === 0 ? "Maggie's day is on track." : attention.length === 1 ? "One thing needs you." : `${attention.length} things need you.`}</h1>
+          <p className="page-kicker">{greeting(now)}, Guardian</p>
+          <h1 className="g-hero-title">{attention.length === 0 ? "Elder's day is on track." : attention.length === 1 ? "One thing needs you." : `${attention.length} things need you.`}</h1>
           <p className="muted">North Star this week: <b style={{ color: "var(--ink)" }}>{northStar(state)}</b> verified care tasks completed on time.</p>
         </div>
       </div>
@@ -110,7 +110,7 @@ export default function GuardianHome() {
           <span className="tile-sub">{tasks.filter((t) => !t.done).slice(0, 2).map((t) => t.task.title).join(", ") || "All done"}</span>
         </Link>
         <Link to="/app/guardian/schedule" className="tile-s">
-          <span className="tile-k"><UserRound size={16} /> With Maggie now</span>
+          <span className="tile-k"><UserRound size={16} /> With Elder now</span>
           {cg ? <span className="row"><Avatar m={cg} size={34} /><span className="tile-v">{cg.short}</span></span> : <span className="tile-v">No one</span>}
           <span className="tile-sub">{cg ? `Checked in at ${fmtTime(state.visits.find((v) => v.caregiverId === cg.id && !v.checkOut)?.checkIn ?? now)}` : "Next shift on the schedule"}</span>
         </Link>

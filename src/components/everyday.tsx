@@ -34,7 +34,7 @@ export function Face({ feeling, size = 44 }: { feeling: Feeling; size?: number }
 
 const MEAL_ICON: Record<Meal, typeof Coffee> = { breakfast: Coffee, lunch: Sandwich, dinner: Soup };
 
-/* ---------------- CC-142: Maggie's one-tap check-ins ---------------- */
+/* ---------------- CC-142: Elder's one-tap check-ins ---------------- */
 
 /** Three optional rows. Every tap saves; there's no Submit button. */
 export function DailyCheckins() {
@@ -94,7 +94,7 @@ export function DailyCheckins() {
           })}
         </div>
       </div>
-      <p className="daily-foot">{!dailyShared(state) ? "Only you can see this." : log.private ? "Today stays private, because you started it while not sharing." : "Sarah can see this. Change it in My privacy."}</p>
+      <p className="daily-foot">{!dailyShared(state) ? "Only you can see this." : log.private ? "Today stays private, because you started it while not sharing." : "Guardian can see this. Change it in My privacy."}</p>
     </section>
   );
 }

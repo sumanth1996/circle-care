@@ -8,11 +8,11 @@ This repository is a working product prototype built from the Circle Care roadma
 
 - **A Keynote-style website** that introduces the product, the three people it serves, and its privacy promise.
 - **One installable app with three experiences:**
-  - **Maggie (elder)** — three big buttons (What's next, SOS, Call my person), spoken reminders, and a Privacy Center.
-  - **Ana (caregiver)** — shift check-in, today's doses and tasks, and a hand-off note that drafts itself.
-  - **Sarah (legal guardian)** — today at a glance, approvals, care circle, schedule, activity and a weekly digest.
+  - **Elder** — three big buttons (What's next, SOS, Call my person), spoken reminders, and a Privacy Center.
+  - **Caregiver** — shift check-in, today's doses and tasks, and a hand-off note that drafts itself.
+  - **Legal guardian** — today at a glance, approvals, care circle, schedule, activity and a weekly digest.
 
-> **Demo data only.** Everyone in the app is fictional. All data lives in your browser's local storage and is never sent anywhere. No real health information should be entered.
+> **Demo data only.** Everyone in the app is a fictional dummy profile, named by role rather than by person: Elder, Legal guardian (Guardian for short), Caregiver, Family member and Respite caregiver (Sprint 36, `CC-306` – `CC-312`). All data lives in your browser's local storage and is never sent anywhere. No real health information should be entered.
 
 ---
 
@@ -33,12 +33,12 @@ Presenter controls let you skip time ahead, simulate a missed dose, a missed che
 
 **A good 3-minute demo:**
 
-1. **Maggie:** press and hold **SOS**.
-2. **Sarah:** switch to her, tap **I'm on my way**.
-3. **Maggie:** switch back — she sees "Sarah is coming".
+1. **Elder:** press and hold **SOS**.
+2. **Guardian:** switch to her, tap **I'm on my way**.
+3. **Elder:** switch back — she sees "Guardian is coming".
 4. **Presenter controls:** *Simulate a missed dose*.
-5. **Sarah's dashboard:** it flags the dose.
-6. **Ana:** marks it given, then taps **End shift** to see the auto-drafted hand-off.
+5. **Guardian's dashboard:** it flags the dose.
+6. **Caregiver:** marks it given, then taps **End shift** to see the auto-drafted hand-off.
 
 ### Install on a phone
 
@@ -143,7 +143,7 @@ Guardians and caregivers must set up two-step sign-in (an authenticator app) bef
 - **Guardian verification:** a review team approves or rejects legal-authority documents with a reason.
 - **Session lock:** caregiver and guardian apps lock after inactivity; the elder can opt in.
 - **Content Security Policy** on production builds; voice confirmation uses on-device speech only.
-- **Health readings are the elder's to share:** heart rate, blood oxygen, activity and sleep reach the guardian only while Maggie keeps "Share health readings with Sarah" on.
+- **Health readings are the elder's to share:** heart rate, blood oxygen, activity and sleep reach the guardian only while Elder keeps "Share health readings with Guardian" on.
 - **Accessible:** 0 axe-core WCAG 2.1 AA violations across 47 screens.
 
 ### What a production build still needs
@@ -173,15 +173,17 @@ Four features were added beyond the original backlog during the build:
 - Smart hand-off summary (`CC-82`)
 - Weekly family digest (`CC-83`)
 
-Sprint 35, *3-Month Care Check* (`CC-303` – `CC-305`), gives Sarah one reminder every 3 months, outside her quiet hours, for a short look back: plain counts of missed check-ins, help requests and changes noticed, never a score, with the days Maggie wasn't sharing left out. Later asks once more 7 days on. Maggie, Sarah and family answer three questions (what's going well, what's getting harder, what would help); Maggie's answers come first and go only to the people she picks. Next steps go to the next visit's questions, a care task or a family decision, and the app says who will see each one before it saves. A paid caregiver is never asked. Try it from presenter controls: **Load the 3-Month Care Check scenario**, then open `/#/app/guardian/care-check`. All of its data is dummy.
+Sprint 36, *Role Names Everywhere* (`CC-306` – `CC-312`), replaces every personal name in the demo with the role it stands for: Elder, Legal guardian (Guardian for short), Caregiver, Family member and Respite caregiver, plus role names for the doctors, call contacts and examples. The app, website, tests, wiki, README, wiki screenshots and the Notion backlog all use the role names, and a unit test (`src/__tests__/role-names.test.ts`) fails if an old name comes back.
 
-Sprint 34, *Plan B & Family Decisions* (`CC-297` – `CC-302`), lets Sarah pick a family member as her Plan B, with their yes and Maggie's. If Sarah taps "I can't right now", or two urgent alerts sit unopened for 30 minutes, Plan B is asked to take over her alerts until she taps I'm back, then she gets one summary. Family decisions let Sarah ask the family a question with 2 or 3 options: Maggie is asked first, the people she adds pick by name, and Sarah records the decision with follow-up tasks; Maggie can reopen it. Try it at `/#/app/guardian/plan-b` and `/#/app/guardian/family-decisions`.
+Sprint 35, *3-Month Care Check* (`CC-303` – `CC-305`), gives Guardian one reminder every 3 months, outside her quiet hours, for a short look back: plain counts of missed check-ins, help requests and changes noticed, never a score, with the days Elder wasn't sharing left out. Later asks once more 7 days on. Elder, Guardian and family answer three questions (what's going well, what's getting harder, what would help); Elder's answers come first and go only to the people she picks. Next steps go to the next visit's questions, a care task or a family decision, and the app says who will see each one before it saves. A paid caregiver is never asked. Try it from presenter controls: **Load the 3-Month Care Check scenario**, then open `/#/app/guardian/care-check`. All of its data is dummy.
 
-Sprint 32, *Covered Breaks & Training* (`CC-279` – `CC-284`), lets Sarah set a weekly break that family can take from the Help board, sends them her alerts while it runs and gives her one summary after, and reminds her the evening before if nobody has taken it. Care tasks get steps Sarah adds, a way to ask to be shown how (it goes on the next doctor visit's questions) and a record of who was shown. Try it at `/#/app/guardian/breaks` and `/#/app/guardian/tasks`.
+Sprint 34, *Plan B & Family Decisions* (`CC-297` – `CC-302`), lets Guardian pick a family member as her Plan B, with their yes and Elder's. If Guardian taps "I can't right now", or two urgent alerts sit unopened for 30 minutes, Plan B is asked to take over her alerts until she taps I'm back, then she gets one summary. Family decisions let Guardian ask the family a question with 2 or 3 options: Elder is asked first, the people she adds pick by name, and Guardian records the decision with follow-up tasks; Elder can reopen it. Try it at `/#/app/guardian/plan-b` and `/#/app/guardian/family-decisions`.
 
-Sprint 29, *Noticed a Change* (`CC-257` – `CC-263`), adds one question to the hand-off and to family visits: did you notice a change in Maggie? Ana or James picks Nothing new, or what they noticed (eating, sleeping, getting around, mood, memory) with a short note. Sarah sees plain counts such as "Eating: noticed on 3 days", can put one on the next doctor visit's questions, and can mark a note settled. Nothing raises an alert, and Maggie chooses who sees the notes and can read them all. Try it from presenter controls: **Load the Noticed a Change scenario**, then open `/#/app/guardian/health`.
+Sprint 32, *Covered Breaks & Training* (`CC-279` – `CC-284`), lets Guardian set a weekly break that family can take from the Help board, sends them her alerts while it runs and gives her one summary after, and reminds her the evening before if nobody has taken it. Care tasks get steps Guardian adds, a way to ask to be shown how (it goes on the next doctor visit's questions) and a record of who was shown. Try it at `/#/app/guardian/breaks` and `/#/app/guardian/tasks`.
 
-Sprint 28, *Shift Patterns & Coverage* (`CC-264` – `CC-271`), adds repeating rotas, four weeks of coverage with gaps first, tasks that follow a shift to whoever covers it, days a caregiver can't work, and "Coming today" on Maggie's home. Try it from presenter controls: **Load the Shift Patterns scenario**, then open `/#/app/guardian/rota`. Leo Park in that scenario is a made-up dummy profile.
+Sprint 29, *Noticed a Change* (`CC-257` – `CC-263`), adds one question to the hand-off and to family visits: did you notice a change in Elder? Caregiver or Family member picks Nothing new, or what they noticed (eating, sleeping, getting around, mood, memory) with a short note. Guardian sees plain counts such as "Eating: noticed on 3 days", can put one on the next doctor visit's questions, and can mark a note settled. Nothing raises an alert, and Elder chooses who sees the notes and can read them all. Try it from presenter controls: **Load the Noticed a Change scenario**, then open `/#/app/guardian/health`.
+
+Sprint 28, *Shift Patterns & Coverage* (`CC-264` – `CC-271`), adds repeating rotas, four weeks of coverage with gaps first, tasks that follow a shift to whoever covers it, days a caregiver can't work, and "Coming today" on Elder's home. Try it from presenter controls: **Load the Shift Patterns scenario**, then open `/#/app/guardian/rota`. Evening caregiver in that scenario is a made-up dummy profile.
 
 Sprint 12, *Everyday Care*, ships one pull request per feature. Feature 1 is the refill tracker and low-supply alerts (`CC-120`, `CC-121`). Feature 2 is one-tap daily check-ins for feeling, water and meals (`CC-142`, `CC-143`). Mockups are in [docs/design/sprint-12](docs/design/sprint-12/README.md).
 

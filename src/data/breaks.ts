@@ -7,21 +7,21 @@ import { GUARDIAN } from "./demo";
 import { activeAway, backupCandidates, coverRule } from "./away";
 import { canSeeHelp, cancelHelp, helpCandidates } from "./help";
 
-// Sprint 32: a regular break, covered (CC-279 – CC-281). Sarah sets a weekly break and picks family to ask. Seven
-// days before each one, a help request "Sarah's break" goes to them on the Help board. Whoever claims it covers:
-// while the break runs, the alerts Sarah would get that their own role can see go to them (the same routing as
+// Sprint 32: a regular break, covered (CC-279 – CC-281). Guardian sets a weekly break and picks family to ask. Seven
+// days before each one, a help request "Guardian's break" goes to them on the Help board. Whoever claims it covers:
+// while the break runs, the alerts Guardian would get that their own role can see go to them (the same routing as
 // away mode), SOS reaches both of them, and her one-off tasks due in the break show for them too. At the end it
-// all comes back to Sarah with one short summary. If nobody has claimed it by 6 PM the day before, Sarah gets one
-// note to keep it, move it or skip that week. The break is only Sarah's own time off: no reason, nothing about
-// Maggie's health, and covering never widens what anyone can see.
+// all comes back to Guardian with one short summary. If nobody has claimed it by 6 PM the day before, Guardian gets one
+// note to keep it, move it or skip that week. The break is only Guardian's own time off: no reason, nothing about
+// Elder's health, and covering never widens what anyone can see.
 
 export const BREAK_NOTE_MAX = 280;
 /** CC-279: each week's request goes out this many days before the break. */
 export const ASK_AHEAD_DAYS = 7;
-/** CC-281: the day before, at this time, Sarah hears if nobody has claimed it. */
+/** CC-281: the day before, at this time, Guardian hears if nobody has claimed it. */
 export const NUDGE_TIME = "18:00";
 export const BREAK_MAX_HOURS = 12;
-export const BREAK_TITLE = "Sarah's break";
+export const BREAK_TITLE = "Guardian's break";
 export const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const DAY_MS = 86400000;
 
@@ -29,7 +29,7 @@ const breaksOf = (s: State) => s.breaks ?? [];
 const weeksOf = (s: State) => s.breakWeeks ?? [];
 const helpOf = (s: State, w: BreakWeek) => (s.help ?? []).find((r) => r.id === w.helpId);
 
-/** Sarah's weekly break that's still on, if any. One at a time. */
+/** Guardian's weekly break that's still on, if any. One at a time. */
 export const liveBreak = (s: State): WeeklyBreak | undefined => [...breaksOf(s)].reverse().find((b) => !b.endedAt);
 
 /** CC-279 criterion 3: only family can cover, the same rule as an away backup (CC-229). Paid caregivers aren't offered. */
@@ -66,7 +66,7 @@ export function breakProblem(s: State, input: BreakInput): string | null {
   return null;
 }
 
-/** The people a request goes to: those Sarah picked who are still family in the circle and can see help requests. */
+/** The people a request goes to: those Guardian picked who are still family in the circle and can see help requests. */
 function audienceOf(s: State, b: WeeklyBreak) {
   const family = new Set(breakCandidates(s).map((m) => m.id));
   const help = new Set(helpCandidates(s).map((m) => m.id));
@@ -102,7 +102,7 @@ function reopen(s: State, r: HelpRequest, why: string) {
   tellPeople(s, r, [had], `help-break-reopen-${r.id}-${r.rev}`, why, "Update from Circle Care");
 }
 
-/** CC-279: posts one week's request to the people Sarah picked. Run by the scheduler 7 days ahead. */
+/** CC-279: posts one week's request to the people Guardian picked. Run by the scheduler 7 days ahead. */
 function postWeek(s: State, b: WeeklyBreak, date: string) {
   const audience = audienceOf(s, b);
   if (!audience.length) return undefined;
@@ -117,8 +117,8 @@ function postWeek(s: State, b: WeeklyBreak, date: string) {
   w.helpId = r.id;
   s.help = [...(s.help ?? []), r];
   s.breakWeeks = [...weeksOf(s), w];
-  audit(s, "system", "created", "a help request for Sarah's weekly break");
-  tellPeople(s, r, audience, `help-new-${r.id}`, `Sarah asked you to cover her break: ${breakWhen(w)}.`);
+  audit(s, "system", "created", "a help request for Guardian's weekly break");
+  tellPeople(s, r, audience, `help-new-${r.id}`, `Guardian asked you to cover her break: ${breakWhen(w)}.`);
   return w;
 }
 
@@ -135,11 +135,11 @@ function closeWeek(s: State, w: BreakWeek, by: string) {
 }
 
 /**
- * CC-279: Sarah sets her weekly break, or changes it. Only Sarah; audited. On a change, requests that are out
+ * CC-279: Guardian sets her weekly break, or changes it. Only Guardian; audited. On a change, requests that are out
  * update (a new time opens the claim again) or close (a new day), and the next weeks go out with the new details.
  */
 export function setBreak(s: State, by: string, input: BreakInput): WeeklyBreak | null {
-  if (by !== GUARDIAN) { audit(s, by, "denied", "set Sarah's weekly break"); return null; }
+  if (by !== GUARDIAN) { audit(s, by, "denied", "set Guardian's weekly break"); return null; }
   if (!allowed(s, by, "write", "away")) return null;
   if (breakProblem(s, input)) return null;
   const now = clock(s).toISOString();
@@ -164,10 +164,10 @@ export function setBreak(s: State, by: string, input: BreakInput): WeeklyBreak |
       r.audience = audience;
       r.rev += 1;
       history(s, r, by, "Changed");
-      if (timeChanged) reopen(s, r, `Sarah changed her break to ${breakWhen(w)}, so it's open again. Claim it if you can still cover.`);
-      else if (removed) reopen(s, r, `Sarah changed who she asked to cover her break, ${breakWhen(w)}. You don't need to cover it.`);
-      if (timeChanged) tellPeople(s, r, audience, `help-break-change-${r.id}-${r.rev}`, `Sarah changed her break: ${breakWhen(w)}.`);
-      else if (added.length) tellPeople(s, r, added, `help-new-${r.id}-${r.rev}`, `Sarah asked you to cover her break: ${breakWhen(w)}.`);
+      if (timeChanged) reopen(s, r, `Guardian changed her break to ${breakWhen(w)}, so it's open again. Claim it if you can still cover.`);
+      else if (removed) reopen(s, r, `Guardian changed who she asked to cover her break, ${breakWhen(w)}. You don't need to cover it.`);
+      if (timeChanged) tellPeople(s, r, audience, `help-break-change-${r.id}-${r.rev}`, `Guardian changed her break: ${breakWhen(w)}.`);
+      else if (added.length) tellPeople(s, r, added, `help-new-${r.id}-${r.rev}`, `Guardian asked you to cover her break: ${breakWhen(w)}.`);
     }
   } else {
     b = { id: uid("wbrk"), day: input.day, start: input.start, end: input.end, askIds, note, by, at: now };
@@ -178,9 +178,9 @@ export function setBreak(s: State, by: string, input: BreakInput): WeeklyBreak |
   return b;
 }
 
-/** CC-279 criterion 4: Sarah deletes her weekly break. Requests that are out close, and whoever had one is told. */
+/** CC-279 criterion 4: Guardian deletes her weekly break. Requests that are out close, and whoever had one is told. */
 export function deleteBreak(s: State, by: string) {
-  if (by !== GUARDIAN) { audit(s, by, "denied", "delete Sarah's weekly break"); return false; }
+  if (by !== GUARDIAN) { audit(s, by, "denied", "delete Guardian's weekly break"); return false; }
   const b = liveBreak(s);
   if (!b || !allowed(s, by, "write", "away")) return false;
   b.endedAt = clock(s).toISOString();
@@ -206,7 +206,7 @@ function settleNudge(s: State, w: BreakWeek) {
 
 /** Keep: the break stays as it is, still asked. */
 export function keepWeek(s: State, by: string, weekId: string) {
-  const w = ownWeek(s, by, weekId, "keep Sarah's break");
+  const w = ownWeek(s, by, weekId, "keep Guardian's break");
   if (!w) return false;
   w.kept = true;
   settleNudge(s, w);
@@ -228,7 +228,7 @@ export function moveProblem(s: State, input: MoveInput): string | null {
 
 /** Move: this week only, to a new time. The request goes out again for the new time. Next week is unchanged. */
 export function moveWeek(s: State, by: string, weekId: string, input: MoveInput) {
-  const w = ownWeek(s, by, weekId, "move Sarah's break");
+  const w = ownWeek(s, by, weekId, "move Guardian's break");
   const r = w && helpOf(s, w);
   if (!w || !r || moveProblem(s, input)) return false;
   Object.assign(w, { date: input.date, start: input.start, end: input.end, moved: true });
@@ -237,16 +237,16 @@ export function moveWeek(s: State, by: string, weekId: string, input: MoveInput)
   r.until = input.end;
   r.rev += 1;
   history(s, r, by, "Moved");
-  reopen(s, r, `Sarah moved her break to ${breakWhen(w)}, so it's open again. Claim it if you can still cover.`);
+  reopen(s, r, `Guardian moved her break to ${breakWhen(w)}, so it's open again. Claim it if you can still cover.`);
   settleNudge(s, w);
   audit(s, by, "updated", "this week's break (moved)");
-  tellPeople(s, r, r.audience, `help-break-moved-${r.id}-${r.rev}`, `Sarah moved her break and asked you to cover it: ${breakWhen(w)}.`);
+  tellPeople(s, r, r.audience, `help-break-moved-${r.id}-${r.rev}`, `Guardian moved her break and asked you to cover it: ${breakWhen(w)}.`);
   return true;
 }
 
 /** Skip: this week's request closes. Next week's break is unchanged. */
 export function skipWeek(s: State, by: string, weekId: string) {
-  const w = ownWeek(s, by, weekId, "skip Sarah's break");
+  const w = ownWeek(s, by, weekId, "skip Guardian's break");
   if (!w) return false;
   w.status = "skipped";
   cancelHelp(s, by, w.helpId);
@@ -268,16 +268,16 @@ export const coveringBreak = (s: State, personId: string) => {
   return w && w.coverId === personId ? w : undefined;
 };
 
-/** Sarah's one-off tasks due during the break show for whoever covers it (criterion 1). */
+/** Guardian's one-off tasks due during the break show for whoever covers it (criterion 1). */
 export const breakTaskCovered = (s: State, personId: string, t: { date?: string; time: string }) => {
   const w = coveringBreak(s, personId);
   return !!w && t.date === w.date && t.time >= w.start && t.time < w.end;
 };
 
 /**
- * CC-280: called by pushAlert after away mode. While someone covers Sarah's break, an alert meant for Sarah that
+ * CC-280: called by pushAlert after away mode. While someone covers Guardian's break, an alert meant for Guardian that
  * their role can read goes to them instead, the same way as away mode. An SOS or other urgent alert reaches both of
- * them at once. Anything else (approvals, the recap, help board notices) stays with Sarah.
+ * them at once. Anything else (approvals, the recap, help board notices) stays with Guardian.
  */
 export function routeForBreak(s: State, a: Omit<Alert, "id" | "at" | "read">): Omit<Alert, "id" | "at" | "read"> {
   if (!a.to.includes("guardian") || activeAway(s)) return a;
@@ -292,7 +292,7 @@ export function routeForBreak(s: State, a: Omit<Alert, "id" | "at" | "read">): O
   const to: Persona[] = a.to.filter((p) => p !== "guardian");
   if (!to.includes(persona)) to.push(persona);
   const link = rule.prefix === "call-overdue-" ? rule.link(persona) : `/app/${persona}/breaks`;
-  return { ...a, to, detail: `Covering Sarah's break. ${a.detail}`, link, breakId: w.id, coverLink: a.link };
+  return { ...a, to, detail: `Covering Guardian's break. ${a.detail}`, link, breakId: w.id, coverLink: a.link };
 }
 
 /** What the cover did during the break, within their own role. The same counts as the away-mode summary. */
@@ -305,7 +305,7 @@ export function breakSummary(s: State, w: BreakWeek) {
   return { alerts, tasksDone, sos };
 }
 
-/** The summary as Sarah reads it: what went to the person who covered. */
+/** The summary as Guardian reads it: what went to the person who covered. */
 export function breakLines(sum: { alerts: Alert[]; tasksDone: number; sos: number }, cover: string) {
   const n = sum.alerts.length;
   return [
@@ -315,14 +315,14 @@ export function breakLines(sum: { alerts: Alert[]; tasksDone: number; sos: numbe
   ];
 }
 
-/** CC-280 criterion 3: the break ends. Open alerts move to Sarah, she gets one short summary, and the cover is thanked. */
+/** CC-280 criterion 3: the break ends. Open alerts move to Guardian, she gets one short summary, and the cover is thanked. */
 function endCover(s: State, w: BreakWeek, early: boolean) {
   const now = clock(s).toISOString();
   w.endedAt = now;
   const cover = w.coverId!;
   const persona = personaOf(cover);
   const open = s.alerts.filter((x) => x.breakId === w.id && !x.resolved && !!persona && !x.read.includes(persona) && !x.to.includes("guardian"));
-  for (const x of open) { x.to.push("guardian"); x.movedToSarah = now; }
+  for (const x of open) { x.to.push("guardian"); x.movedToGuardian = now; }
   const sum = breakSummary(s, w);
   w.summary = { alerts: sum.alerts.length, tasksDone: sum.tasksDone, sos: sum.sos, open: open.length };
   const r = helpOf(s, w);
@@ -333,17 +333,17 @@ function endCover(s: State, w: BreakWeek, early: boolean) {
     r.rev += 1;
     history(s, r, "system", "Done");
   }
-  audit(s, "system", "updated", early ? "Sarah's break cover ended early" : "Sarah's break cover ended");
+  audit(s, "system", "updated", early ? "Guardian's break cover ended early" : "Guardian's break cover ended");
   const who = nameOf(s, cover);
   pushAlert(s, {
     key: `break-back-${w.id}`, to: ["guardian"], severity: "info", title: "Update from Circle Care",
     detail: early ? `${who} can't cover the rest of your break, so your alerts come to you again.` : `Your break is over. ${who} covered it.${open.length ? ` ${open.length === 1 ? "One alert that was still open is" : `${open.length} alerts that were still open are`} yours now.` : ""}`,
     items: breakLines(sum, who), link: "/app/guardian/breaks",
   });
-  if (persona && !early) pushAlert(s, { key: `break-thanks-${w.id}`, to: [persona], severity: "info", title: "Update from Circle Care", detail: "Thank you for covering Sarah's break. Her alerts go to her again.", link: `/app/${persona}/breaks` });
+  if (persona && !early) pushAlert(s, { key: `break-thanks-${w.id}`, to: [persona], severity: "info", title: "Update from Circle Care", detail: "Thank you for covering Guardian's break. Her alerts go to her again.", link: `/app/${persona}/breaks` });
 }
 
-/** Sarah has read the summary of her last break. */
+/** Guardian has read the summary of her last break. */
 export function seenBreakSummary(s: State, by: string, weekId: string) {
   if (by !== GUARDIAN) return false;
   const w = weeksOf(s).find((x) => x.id === weekId);
@@ -352,7 +352,7 @@ export function seenBreakSummary(s: State, by: string, weekId: string) {
   return true;
 }
 
-/** The last covered break whose summary Sarah hasn't read. */
+/** The last covered break whose summary Guardian hasn't read. */
 export const unseenSummary = (s: State) => [...weeksOf(s)].reverse().find((w) => !!w.endedAt && !!w.summary && !w.summarySeenAt);
 
 /* ---------------- The scheduler ---------------- */
@@ -360,7 +360,7 @@ export const unseenSummary = (s: State) => [...weeksOf(s)].reverse().find((w) =>
 /**
  * Runs on every tick: posts each week's request 7 days ahead (CC-279), sends the day-before note when nobody has
  * claimed it (CC-281), starts cover when the break starts and someone has it, and hands back when it ends (CC-280).
- * An uncovered break changes nothing: Sarah's alerts work as usual (CC-281 criterion 4).
+ * An uncovered break changes nothing: Guardian's alerts work as usual (CC-281 criterion 4).
  */
 export function runBreaks(s: State) {
   if (!s.breaks?.length) return;
@@ -396,9 +396,9 @@ export function runBreaks(s: State) {
     if (!w.startedAt && now >= startOf(w) && now < endOf(w) && r?.status === "claimed" && r.claimedBy) {
       w.startedAt = nowDate.toISOString();
       w.coverId = r.claimedBy;
-      audit(s, "system", "updated", "Sarah's break cover started");
+      audit(s, "system", "updated", "Guardian's break cover started");
       const p = personaOf(r.claimedBy);
-      if (p) pushAlert(s, { key: `break-start-${w.id}`, to: [p], severity: "info", title: "Update from Circle Care", detail: `You're covering Sarah's break until ${fmtTime(w.end)}. Alerts for her that you can see come to you until then.`, link: `/app/${p}/breaks` });
+      if (p) pushAlert(s, { key: `break-start-${w.id}`, to: [p], severity: "info", title: "Update from Circle Care", detail: `You're covering Guardian's break until ${fmtTime(w.end)}. Alerts for her that you can see come to you until then.`, link: `/app/${p}/breaks` });
       continue;
     }
     if (w.startedAt && !w.endedAt) {
@@ -414,8 +414,8 @@ export function runBreaks(s: State) {
 
 export type WeekView = { week: BreakWeek; cover?: string; open: boolean; nudged: boolean; started: boolean; over: boolean };
 
-/** Sarah's upcoming weeks, soonest first, with who has each one. */
-export function sarahWeeks(s: State): WeekView[] {
+/** Guardian's upcoming weeks, soonest first, with who has each one. */
+export function guardianWeeks(s: State): WeekView[] {
   const now = clock(s).getTime();
   return weeksOf(s)
     .filter((w) => endOf(w) > now && w.status === "asked")
