@@ -136,7 +136,7 @@ with sync_playwright() as p:
         c.get_by_role("button", name="Ask at the visit about sleeping").click()
         expect(c.get_by_text("On the visit list")).to_have_count(2)
         go("/app/guardian/questions")
-        sel = pg.get_by_label("Visit")
+        sel = pg.get_by_label("Visit", exact=True)
         # On a Tuesday the next doctor visit is Thursday's eye exam.
         sel.select_option(sel.locator("option", has_text="Eye exam").get_attribute("value"))
         expect(pg.get_by_role("listitem", name=re.compile(r"^Ana noticed a change in sleeping on 1 day \("))).to_be_visible()

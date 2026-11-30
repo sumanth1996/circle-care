@@ -16,3 +16,5 @@
 .recap-changes { display: flex; flex-direction: column; gap: 4px; padding: 8px 12px; border-radius: 14px; background: rgba(0, 122, 255, 0.05); }
 .elder-changes .elder-change-line { margin: 0; font-size: 1.2em; font-weight: 600; line-height: 1.35; }
 .elder-changes .panel { font-size: 1.05em; }
+/* A link inside a sentence needs more than colour to stand out (WCAG 1.4.1). */
+.elder-changes p a { text-decoration: underline; }
