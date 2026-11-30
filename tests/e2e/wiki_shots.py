@@ -43,7 +43,11 @@ def shot(pg, name, full=False, prep=None):
         pg.screenshot(path=os.path.join(OUT, f"{name}.png"), full_page=full)
         done.append(name)
     except Exception as e:  # keep going: one screen shouldn't stop the rest
-        failed.append(f"{name}: {str(e).splitlines()[0][:160]}")
+        failed.append(f"{name}: {(str(e).splitlines() or [type(e).__name__])[0][:160]}")
+        try:
+            pg.screenshot(path=os.path.join(OUT, f"fail-{name}.png"))
+        except Exception:
+            pass
 
 
 def skip_tour(pg):
@@ -71,6 +75,11 @@ def sign_in(pg, persona, tour=False):
 def go(pg, path):
     pg.goto(B + path)
     settle(pg, 500)
+
+
+def home(pg, persona):
+    go(pg, f"/app/{persona}")
+    skip_tour(pg)
 
 
 with sync_playwright() as p:
@@ -124,10 +133,11 @@ with sync_playwright() as p:
     # ---------- Caregiver, on a desktop ----------
     pg = page(b, DESKTOP)
     sign_in(pg, "caregiver")
-    shot(pg, "caregiver-today-checkin", prep=lambda: go(pg, "/app/caregiver"))
+    shot(pg, "caregiver-today-checkin", prep=lambda: home(pg, "caregiver"))
 
     def check_in():
-        pg.get_by_role("button", name="Check in").first.click()
+        skip_tour(pg)
+        pg.get_by_role("button", name="Check in", exact=True).click()
         pg.get_by_role("button", name="Check in — I'm here").click()
         pg.wait_for_timeout(1500)
     shot(pg, "caregiver-today", True, prep=check_in)
@@ -143,13 +153,13 @@ with sync_playwright() as p:
     # ---------- Phone: Legal guardian, then Elder and an SOS ----------
     pg = page(b, PHONE)
     sign_in(pg, "guardian")
-    shot(pg, "guardian-home-mobile", prep=lambda: go(pg, "/app/guardian"))
+    shot(pg, "guardian-home-mobile", prep=lambda: home(pg, "guardian"))
     shot(pg, "health-summary-mobile", prep=lambda: go(pg, "/app/guardian/health"))
     shot(pg, "calendar-mobile", True, prep=lambda: go(pg, "/app/guardian/calendar"))
     sign_in(pg, "elder")
 
     def elder_home():
-        go(pg, "/app/elder")
+        home(pg, "elder")
         ok = pg.get_by_role("button", name="I'm OK", exact=True)
         if ok.count():
             ok.click()
@@ -177,6 +187,24 @@ with sync_playwright() as p:
     shot(pg, "elder-sos-sent", prep=send_now)
     shot(pg, "sos-responder-mobile", prep=lambda: go(pg, "/app/guardian/sos"))
     pg.context.close()
+
+    # ---------- Sprint 12 design boards: the SVGs drawn at 2x, as generate_mockups.py did with cairosvg ----------
+    design = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "design", "sprint-12")
+    os.makedirs(os.path.join(OUT, "design"), exist_ok=True)
+    for f in sorted(os.listdir(design)):
+        if not f.endswith(".svg"):
+            continue
+        name = f[:-4]
+        try:
+            ctx = b.new_context(viewport={"width": 1600, "height": 1080}, device_scale_factor=2)
+            q = ctx.new_page()
+            q.goto("file://" + os.path.abspath(os.path.join(design, f)))
+            q.wait_for_timeout(300)
+            q.screenshot(path=os.path.join(OUT, "design", f"{name}.png"))
+            ctx.close()
+            done.append(f"design/{name}")
+        except Exception as e:
+            failed.append(f"design/{name}: {str(e).splitlines()[0][:160]}")
     b.close()
 
 print(f"Saved {len(done)} wiki screenshots to {OUT}")

@@ -60,6 +60,34 @@ jobs:
           mkdir -p tests/e2e/out/wiki
           cp docs/wiki/assets/screens/account-*.webp tests/e2e/out/wiki/
 
+      - name: Print the screenshots into the log
+        # Some environments can read job logs but not artifacts, so each picture is also printed as base64
+        # between BEGIN/END lines: app screens as .webp (quality 82, as accounts.py saves them), design boards as .png.
+        if: always()
+        run: |
+          python - <<'PY'
+          import base64, io, os
+          from PIL import Image
+          root = "tests/e2e/out/wiki"
+          for dirpath, _, files in os.walk(root):
+              for f in sorted(files):
+                  src = os.path.join(dirpath, f)
+                  rel = os.path.relpath(src, root)
+                  if f.endswith(".png") and not rel.startswith("design"):
+                      buf = io.BytesIO(); Image.open(src).convert("RGB").save(buf, "WEBP", quality=82)
+                      data, rel = buf.getvalue(), rel[:-4] + ".webp"
+                  elif f.endswith(".png"):
+                      buf = io.BytesIO(); Image.open(src).save(buf, "PNG", optimize=True)
+                      data = buf.getvalue()
+                  else:
+                      data = open(src, "rb").read()
+                  b64 = base64.b64encode(data).decode()
+                  print(f"=====BEGIN {rel}=====")
+                  for i in range(0, len(b64), 4000):
+                      print(b64[i:i + 4000])
+                  print(f"=====END {rel}=====")
+          PY
+
       - name: Keep the screenshots
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

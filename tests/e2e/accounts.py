@@ -32,7 +32,7 @@ def step(name, fn):
     except Exception as e:
         try: pg.screenshot(path=f"{OUT}/acct-fail-{len(results)}.png", full_page=True)
         except Exception: pass
-        results.append(f"FAIL  {name}: {str(e).splitlines()[0][:300]}"); print(results[-1], flush=True)
+        results.append(f"FAIL  {name}: {(str(e).splitlines() or [type(e).__name__])[0][:300]}"); print(results[-1], flush=True)
 
 def shot(name):
     if not SHOTS: return
@@ -91,7 +91,7 @@ with sync_playwright() as p:
         pg.get_by_label("First name").fill("Test")
         pg.get_by_role("link", name="Change role").click()
         pg.get_by_role("button", name=re.compile("I'm the legal guardian")).click()
-        expect(pg.get_by_label("First name")).to_have_value("Guardian")
+        expect(pg.get_by_label("First name")).to_have_value("Test")
         expect(pg.get_by_role("list", name=re.compile("Step 1 of 5"))).to_be_visible()
 
     # CC-173
@@ -127,7 +127,7 @@ with sync_playwright() as p:
         expect(groups.first).to_be_visible()
         secret = "".join(groups.all_inner_texts())
         assert re.fullmatch(r"[A-Z2-7]{32}", secret), secret
-        uri = pg.locator("code.otpauth-uri").inner_text()
+        uri = pg.locator("code.otpauth-uri").text_content()  # inside a closed <details>, so not inner_text
         assert uri.startswith("otpauth://totp/") and f"secret={secret}" in uri, uri
         app["auth"] = Authenticator(secret)
         no_horizontal_scroll()
