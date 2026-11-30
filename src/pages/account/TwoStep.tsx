@@ -6,16 +6,17 @@ import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import { Logo } from "../../components/Logo";
 import { useToast } from "../../components/ui";
 import { useAccount } from "../../data/account";
+import { signInPath } from "../../lib/signOutNotice";
 import { TwoStepSetup } from "./security";
 import "./account.css";
 
 export default function TwoStep() {
   const nav = useNavigate();
   const toast = useToast();
-  const { me, needsSetup, ready, available, refresh, signOut } = useAccount();
+  const { me, needsSetup, ready, available, refresh, signOut, signedOutReason } = useAccount();
   if (!ready) return <main className="acct-shell"><p className="muted" role="status">Loading your account…</p></main>;
   if (!available) return <Navigate to="/app" replace />;
-  if (!me && !needsSetup) return <Navigate to="/app/login" replace />;
+  if (!me && !needsSetup) return <Navigate to={signInPath(signedOutReason)} replace />;
 
   const required = !!needsSetup;
   return (

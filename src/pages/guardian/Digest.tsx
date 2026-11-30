@@ -38,12 +38,12 @@ export default function Digest() {
 
       <section className="panel">
         <h2 className="t-sm">Doses taken each day</h2>
-        <div className="bars" role="img" aria-label={`Daily adherence: ${days.map((d) => `${dayNames[new Date(d.date + "T12:00").getDay()]} ${d.pct}%`).join(", ")}`}>
+        <div className="dose-bars" role="img" aria-label={`Daily adherence: ${days.map((d) => `${dayNames[new Date(d.date + "T12:00").getDay()]} ${d.pct}%`).join(", ")}`}>
           {days.map((d) => (
-            <div key={d.date} className="bar">
-              <span className="bar-val">{d.pct}%</span>
-              <span className={`bar-fill ${d.pct < 90 ? "low" : ""}`} style={{ height: `${Math.max(6, d.pct) * 0.75}%` }} />
-              <span className="bar-label">{d.date === ymd(now) ? "Today" : dayNames[new Date(d.date + "T12:00").getDay()]}</span>
+            <div key={d.date} className="dose-bar">
+              <span className="dose-bar-val">{d.pct}%</span>
+              <span className={`dose-bar-fill ${d.pct < 90 ? "low" : ""}`} style={{ height: `${Math.max(6, d.pct) * 0.7}%` }} />
+              <span className="dose-bar-label">{d.date === ymd(now) ? "Today" : dayNames[new Date(d.date + "T12:00").getDay()]}</span>
             </div>
           ))}
         </div>

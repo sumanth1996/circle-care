@@ -1,5 +1,7 @@
 """End-to-end tests for Sprint 11 — Accounts, Identity & Payments (CC-172 – CC-190),
-plus two-step sign-in (CC-200) and sign out everywhere, password change and reset (CC-201).
+plus two-step sign-in (CC-200), sign out everywhere, password change and reset (CC-201), and the
+sign-in page's message after sign out everywhere or an expired session (CC-313). Runs in the Browser
+tests workflow on every pull request since Sprint 37.
 
 Runs against the real server (API + PostgreSQL/PGlite), not the static preview:
 
@@ -400,6 +402,23 @@ with sync_playwright() as p:
         pg.goto(B + "/app")
         expect(pg.get_by_role("link", name="Go to my account")).to_be_visible()
 
+    # CC-313: the reason has to survive My account's own redirect to sign-in. An expired session takes
+    # the same path as sign out everywhere; the server's 401 is what fires this event in real use.
+    # Runs last and doesn't sign in again: the lockout step has paused sign-in for this account.
+    def expired_session():
+        pg.goto(B + "/app/account")
+        expect(pg.get_by_role("heading", name="Test Guardian", level=1)).to_be_visible()
+        ctx.clear_cookies()  # the server forgets this browser, as it does when a session runs out
+        pg.evaluate("window.dispatchEvent(new Event('cc:session-expired'))")
+        expect(pg).to_have_url(re.compile(r"/app/login\?expired=1$"))
+        expect(pg.get_by_text("For your security we signed you out. Please sign in again.")).to_be_visible()
+        # Opening sign-in another way afterwards shows no message: the reason isn't stuck to the page.
+        pg.goto(B + "/")
+        pg.goto(B + "/app/login")
+        expect(pg.get_by_role("button", name="Sign in")).to_be_visible()
+        expect(pg.get_by_text("For your security we signed you out")).to_have_count(0)
+        expect(pg.get_by_text("You've been signed out on every device.")).to_have_count(0)
+
     for name, fn in [
         ("CC-172 role picker, change role keeps details", role_picker),
         ("CC-173 account step validation and focus", account_step_validation),
@@ -421,6 +440,7 @@ with sync_playwright() as p:
         ("CC-172/177 elder: 3 steps, skip photo, no payments", elder_flow),
         ("CC-173 duplicate email gives a generic message", duplicate_email),
         ("Welcome page links to my account", welcome_links),
+        ("CC-313 an expired session on My account keeps its message", expired_session),
     ]:
         step(name, fn)
 

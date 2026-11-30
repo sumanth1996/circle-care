@@ -46,7 +46,7 @@
 9. Bars for **NPS by person**, **Sign-ups by role** and **Weekly active circles**. Any group with fewer than 5 responses shows *"Fewer than 5 — hidden"*.
 
 <figure markdown="span">
-  ![Internal pilot dashboard with KPI tiles for NPS, sign-ups, active circles, doses confirmed, daily check-ins and alert answer time, and bar charts by persona and role](../assets/screens/internal-pilot-dashboard.webp){ loading=lazy }
+  ![Internal pilot dashboard with KPI tiles for NPS, sign-ups, active circles, doses confirmed, daily check-ins and alert answer time, and bar charts by person, role and week](../assets/screens/internal-pilot-dashboard.webp){ loading=lazy }
   <figcaption>The internal pilot dashboard (sample cohort — not real results).</figcaption>
 </figure>
 

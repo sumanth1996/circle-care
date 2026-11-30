@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, ApiError, auth, MFA_ENROLMENT_REQUIRED, SESSION_EXPIRED_EVENT, type AppConfig, type Me, type Role } from "../lib/api";
+import { signInPath, type SignOutReason } from "../lib/signOutNotice";
 
 interface AccountCtx {
   me: Me | null;
@@ -19,6 +20,14 @@ interface AccountCtx {
   needsSetup: Role | null;
   refresh: () => Promise<Me | null>;
   signOut: () => Promise<void>;
+  /**
+   * CC-313: why this person was just signed out (everywhere, or an expired session), until they
+   * sign in again. Account pages redirect to signInPath(signedOutReason) so the sign-in page can
+   * still say why after their own redirect runs first.
+   */
+  signedOutReason: SignOutReason | null;
+  /** CC-313: sign this person out here for a reason the sign-in page explains. The caller then navigates to signInPath(reason). */
+  endSession: (reason: SignOutReason) => void;
   /** Cache-busting key for the profile photo URL. */
   photoKey: number;
   bumpPhoto: () => void;
@@ -34,12 +43,14 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [available, setAvailable] = useState(true);
   const [photoKey, setPhotoKey] = useState(() => Date.now());
+  const [signedOutReason, setSignedOutReason] = useState<SignOutReason | null>(null);
 
   const refresh = useCallback(async () => {
     try {
       const r = await api<{ me: Me }>("/api/me");
       setMe(r.me);
       setNeedsSetup(null);
+      setSignedOutReason(null);
       return r.me;
     } catch (e) {
       setMe(null);
@@ -66,18 +77,24 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     return () => { alive = false; };
   }, [refresh]);
 
+  const endSession = useCallback((reason: SignOutReason) => {
+    setSignedOutReason(reason);
+    setMe(null);
+    setNeedsSetup(null);
+  }, []);
+
   useEffect(() => {
-    const onExpired = () => { setMe(null); setNeedsSetup(null); nav("/app/login?expired=1"); };
+    const onExpired = () => { endSession("expired"); nav(signInPath("expired")); };
     window.addEventListener(SESSION_EXPIRED_EVENT, onExpired);
     return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired);
-  }, [nav]);
+  }, [nav, endSession]);
 
   const signOut = useCallback(async () => {
-    try { await api("/api/auth/signout", { method: "POST", body: {} }); } finally { setMe(null); setNeedsSetup(null); }
+    try { await api("/api/auth/signout", { method: "POST", body: {} }); } finally { setMe(null); setNeedsSetup(null); setSignedOutReason(null); }
   }, []);
 
   return (
-    <Ctx.Provider value={{ me, config, ready, available, setMe, needsSetup, refresh, signOut, photoKey, bumpPhoto: () => setPhotoKey(Date.now()) }}>
+    <Ctx.Provider value={{ me, config, ready, available, setMe, needsSetup, refresh, signOut, signedOutReason, endSession, photoKey, bumpPhoto: () => setPhotoKey(Date.now()) }}>
       {children}
     </Ctx.Provider>
   );
