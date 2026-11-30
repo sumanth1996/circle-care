@@ -1,0 +1,18 @@
+/* Sprint 35: 3-Month Care Check (CC-303 – CC-305). Same glass surfaces as the rest of the app. */
+.cc-demo { margin: 0; padding: 8px 14px; border-radius: 12px; background: #fff4d6; color: #5c4300; font-size: 14px; border: 1px solid #f0d58a; }
+.cc-counts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.cc-counts li { padding: 10px 12px; border-radius: 14px; background: rgba(0, 122, 255, 0.05); line-height: 1.4; }
+.cc-footer { margin: 0; padding: 10px 12px; border-radius: 14px; background: rgba(255, 159, 10, 0.1); color: var(--ink-2); }
+.cc-later { margin: 0; color: var(--ink-2); }
+.cc-answers { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 14px; background: rgba(0, 122, 255, 0.05); }
+.cc-answers.maggie { background: rgba(52, 199, 89, 0.1); }
+.cc-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.cc-steps li { display: flex; gap: 8px; align-items: flex-start; padding: 8px 12px; border-radius: 12px; background: rgba(52, 199, 89, 0.08); }
+.cc-steps li svg { flex: none; margin-top: 3px; }
+.cc-options { border: 0; padding: 0; margin: 0; }
+.cc-who { margin: 0; padding: 8px 12px; border-radius: 12px; background: rgba(94, 92, 230, 0.07); color: var(--ink-2); }
+.cc-home { gap: 12px; align-items: center; }
+.cc-elder-intro { margin: 0; font-size: 1.1em; }
+.elder-cc-list .btn.lg, .elder-cc-question .btn.lg { width: 100%; justify-content: center; }
+.elder-cc-question .covering-line { margin: 0; font-size: 1.25em; font-weight: 600; line-height: 1.35; }
+.elder-cc-text { font-size: 1.15em; min-height: 96px; }

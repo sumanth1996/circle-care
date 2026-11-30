@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useEffect } from "react";
-import { Phone, Volume2, Shield, Type, Bell, IdCard, Sun, CheckCircle2, MessageCircleHeart, HandHeart, ListChecks, Heart, PhoneCall, Scale, Eye } from "lucide-react";
+import { Phone, Volume2, Shield, Type, Bell, IdCard, Sun, CheckCircle2, MessageCircleHeart, HandHeart, ListChecks, Heart, PhoneCall, Scale, Eye, CalendarCheck } from "lucide-react";
 import { useStore } from "../../data/store";
 import { DailyCheckins } from "../../components/everyday";
 import { ElderChatTile } from "../../components/chat";
@@ -21,6 +21,8 @@ import { ElderUndoBanner } from "../../components/saferDoses";
 import { ComingTodayTile } from "../../components/rota";
 import { ElderPrn } from "../../components/asNeeded";
 import { changeNotesFor } from "../../data/changeNotes";
+import { ElderCareCheckPrompt } from "../../components/careCheck";
+import { checkToAnswer } from "../../data/careCheck";
 import "./elder.css";
 
 /** CC-68: elder home with three big actions — What's next, SOS, Call my person.
@@ -96,6 +98,8 @@ export default function ElderHome() {
       <ElderCovering />
       <ElderPlanB />
       <ElderDecisionPrompt />
+      {/* CC-304: Sarah's 3-month check asks Maggie three questions. */}
+      <ElderCareCheckPrompt />
 
       {/* CC-270: who is coming today. */}
       <ComingTodayTile />
@@ -153,6 +157,7 @@ export default function ElderHome() {
         <Link to="/app/elder/chat"><MessageCircleHeart size={20} /> Family</Link>
         <Link to="/app/elder/decisions"><Bell size={20} /> Updates about me {newDecisions > 0 && <span className="new" aria-label={`${newDecisions} new`} />}</Link>
         {decisionsFor(state, ELDER).length > 0 && <Link to="/app/elder/family-decisions"><Scale size={20} /> Family decisions</Link>}
+        {checkToAnswer(state, ELDER) && <Link to="/app/elder/care-check"><CalendarCheck size={20} /> Three questions from Sarah</Link>}
         <Link to="/app/elder/questions"><ListChecks size={20} /> Questions for the doctor</Link>
         <Link to="/app/elder/about-me"><Heart size={20} /> What matters to me</Link>
         {changeNotesFor(state, ELDER).length > 0 && <Link to="/app/elder/change-notes"><Eye size={20} /> Notes about me</Link>}

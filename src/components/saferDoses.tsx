@@ -13,7 +13,7 @@ import { fmtTime } from "../lib/time";
 /** CC-248: every screen says the Safer Doses story is made up. */
 export function DemoBanner() {
   const { state } = useStore();
-  const name = state.demoScenario === "safer-doses" ? "Safer Doses" : state.demoScenario === "circle-messages" ? "Circle Messages" : state.demoScenario === "shift-patterns" ? "Shift Patterns" : state.demoScenario === "noticed-change" ? "Noticed a Change" : null;
+  const name = state.demoScenario === "safer-doses" ? "Safer Doses" : state.demoScenario === "circle-messages" ? "Circle Messages" : state.demoScenario === "shift-patterns" ? "Shift Patterns" : state.demoScenario === "noticed-change" ? "Noticed a Change" : state.demoScenario === "care-check" ? "3-Month Care Check" : null;
   if (!name) return null;
   return (
     <p className="demo-banner" role="note">

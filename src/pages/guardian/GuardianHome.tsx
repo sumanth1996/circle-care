@@ -15,6 +15,7 @@ import { MyNextSteps } from "../../components/visitNotes";
 import { AwayHome } from "../../components/away";
 import { BreakHome } from "../../components/breaks";
 import { PlanBHome } from "../../components/planB";
+import { GuardianCareCheckCard } from "../../components/careCheck";
 import { GuardianScams, QuietNotice } from "../../components/confident";
 
 /** CC-61 "today at a glance" dashboard. Sprint 12: low supply (CC-121). */
@@ -79,6 +80,8 @@ export default function GuardianHome() {
       <AwayHome />
       <BreakHome />
       <PlanBHome />
+      {/* CC-303: the 3-month check reminder. */}
+      <GuardianCareCheckCard />
 
       {/* CC-132, CC-133: scam checks. CC-129: resting or away. */}
       <GuardianScams />
