@@ -17,6 +17,7 @@ import { BreakCoverCard } from "./breaks";
 import { PlanBCard } from "./planB";
 import { MyNextSteps } from "./visitNotes";
 import { FamilyVisitChanges, MyChangeNotes } from "./changes";
+import { FamilyCareCheckCard } from "./careCheck";
 
 const KIND_ICON: Record<HelpKind, typeof Car> = { ride: Car, groceries: ShoppingBasket, company: Coffee, visit: Home, phone: Smartphone, other: Sparkles };
 const STATUS_LABEL: Record<HelpRequest["status"], string> = { open: "Open", claimed: "Taken", done: "Done", cancelled: "Cancelled" };
@@ -76,6 +77,8 @@ export function HelpBoard() {
       {state.persona === "family" && <MyNextSteps />}
       {/* CC-257: after his own visit, James notes a change or Nothing new, if Maggie lets him see change notes. */}
       {state.persona === "family" && <FamilyVisitChanges />}
+      {/* CC-304: Sarah's 3-month check asks James three questions. */}
+      {state.persona === "family" && <FamilyCareCheckCard />}
       {state.persona === "family" && <MyChangeNotes />}
 
       {paused ? (

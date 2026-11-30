@@ -11,7 +11,7 @@ export type Resource =
   | "handoffs" | "vitals" | "appointments" | "circle" | "schedule" | "history" | "digest" | "audit" | "settings" | "emergencyCard" | "sos" | "data"
   | "supply" | "wellbeing" | "chat" | "help" | "plan" | "questions" | "visitNotes"
   | "calls" | "calls.admin" | "calls.ref" | "aboutMe" | "away"
-  | "quietDays" | "memoryAids" | "scams" | "tips" | "decisions" | "changes";
+  | "quietDays" | "memoryAids" | "scams" | "tips" | "decisions" | "changes" | "careCheck";
 export type Action = "read" | "write" | "propose" | "approve" | "invite" | "revoke" | "export" | "delete" | "review" | "respond";
 
 /** A rule is a role, or "pro@shift": a professional caregiver currently checked in. */
@@ -78,6 +78,10 @@ export const MATRIX: Record<Resource, Partial<Record<Action, Rule[]>>> = {
   // visit (changeNotes.ts); Maggie reads every note about her. Everyone else, Sarah included, reads and writes only
   // while Maggie has them on her list (see can()). Respond means mark settled (only Sarah or the writer).
   changes:         { read: ["elder", "guardian", "family", "pro@shift"], write: ["family", "pro@shift"], respond: ["guardian", "family", "pro@shift"] },
+  // Sprint 35 — 3-Month Care Check (CC-303 – CC-305). Maggie, Sarah and family are asked the three questions (write);
+  // a paid caregiver is never asked and sees nothing. Only Sarah runs the review: Later, Continue and next steps
+  // (respond). Who reads each answer is narrowed further (careCheck.ts): Maggie's go to the people she picks.
+  careCheck:       { read: ["elder", "guardian", "family"], write: ["elder", "guardian", "family"], respond: ["guardian"] },
 };
 
 /** Even when sharing is paused, these stay available to family and caregivers. */

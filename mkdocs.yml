@@ -101,6 +101,7 @@ nav:
       - Plan B: wiki/features/plan-b.md
       - Family decisions: wiki/features/family-decisions.md
       - Noticed a change: wiki/features/noticed-a-change.md
+      - 3-month care check: wiki/features/care-check.md
   - Architecture & Security:
       - System overview: wiki/architecture/system-overview.md
       - Data model: wiki/architecture/data-model.md

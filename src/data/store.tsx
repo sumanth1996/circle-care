@@ -31,6 +31,7 @@ import * as training from "./training";
 import * as planB from "./planB";
 import * as decisions from "./decisions";
 import * as noticed from "./changeNotes";
+import * as careCheck from "./careCheck";
 import type { ChangeInput } from "./changeNotes";
 import type { PatternInput, ShiftChange } from "./rota";
 import type { ShiftType } from "./types";
@@ -154,6 +155,8 @@ export function applySettings(s: State, who: string, patch: Partial<Settings>) {
   if (patch.decisionsTo !== undefined) { audit(s, who, "denied", "change who sees family decisions"); return; }
   // CC-258: who sees change notes is hers to choose, through setChangeNotesTo (which tells Sarah).
   if (patch.changeNotesTo !== undefined) { audit(s, who, "denied", "change who sees change notes"); return; }
+  // CC-304: who sees Maggie's 3-month check answers is hers to choose, through setAnswersTo.
+  if (patch.careCheckAnswersTo !== undefined) { audit(s, who, "denied", "change who sees Maggie's 3-month check answers"); return; }
   const elderOnly = Object.keys(patch).every((k) => ELDER_SETTINGS.includes(k as keyof Settings));
   if (!(elderOnly && who === ELDER) && !allowed(s, who, "write", "settings")) return;
   const wasPaused = s.settings.sharingPaused;
@@ -163,6 +166,8 @@ export function applySettings(s: State, who: string, patch: Partial<Settings>) {
   if (patch.sharingPaused !== undefined && patch.sharingPaused !== wasPaused) {
     pushAlert(s, { to: ["guardian", "caregiver"], severity: "info", title: "Update from Circle Care", detail: patch.sharingPaused ? "Maggie paused sharing. Only emergency alerts are shared until she resumes." : "Maggie resumed sharing with the circle." });
     audit(s, who, "updated", patch.sharingPaused ? "sharing (paused)" : "sharing (resumed)");
+    // CC-303: the 3-month counts leave out the days she wasn't sharing.
+    careCheck.notePause(s, patch.sharingPaused);
   }
 }
 
@@ -201,6 +206,9 @@ export function evaluate(s: State) {
 
   // CC-261: settled change notes are removed 90 days after they were settled.
   noticed.runChangeNotes(s);
+
+  // CC-303: a 3-month care check falls due every 90 days, with one reminder outside Sarah's quiet hours.
+  careCheck.runCareChecks(s);
 
   // CC-252: scheduled family chat messages go out when they're due.
   circle.runScheduled(s);
@@ -885,6 +893,14 @@ function useStoreState(initial: State) {
       askChangeAtVisit: (area: noticed.ChangeArea, days: noticed.ChangeRange) => update((s) => { noticed.askChangeAtVisit(s, actor(s), area, days); }),
       settleChange: (id: string, why: string) => update((s) => { noticed.settleChange(s, actor(s), id, why); }),
       loadNoticedChange: () => update((s) => { noticed.loadNoticedChangeDemo(s); }),
+      // Sprint 35: 3-Month Care Check (CC-303 to CC-305)
+      laterCareCheck: (id: string) => update((s) => { careCheck.laterCareCheck(s, actor(s), id); }),
+      continueCareCheck: (id: string) => update((s) => { careCheck.continueCareCheck(s, actor(s), id); }),
+      finishCareCheck: (id: string) => update((s) => { careCheck.finishCareCheck(s, actor(s), id); }),
+      answerCareCheck: (id: string, question: careCheck.CareQuestionKey, text: string) => update((s) => { careCheck.answerCareCheck(s, actor(s), id, question, text); }),
+      setCareCheckAnswersTo: (ids: string[]) => update((s) => { careCheck.setAnswersTo(s, actor(s), ids); }),
+      addCareCheckStep: (id: string, input: careCheck.StepInput) => update((s) => { careCheck.addStep(s, actor(s), id, input); }),
+      loadCareCheck: () => update((s) => { careCheck.loadCareCheckDemo(s); }),
       setQuiet: (kind: "resting" | "away", until?: string) => update((s) => { quiet.setQuiet(s, actor(s), kind, until); }),
       endQuiet: () => update((s) => { quiet.endQuiet(s, actor(s)); }),
       addAid: (input: aids.AidInput) => update((s) => { aids.addAid(s, actor(s), input); }),

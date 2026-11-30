@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { FastForward, Pill, Sun, Clock3, Siren, Lock, RotateCcw, Globe, Check, ShieldAlert, MessageSquareHeart, BarChart3, FileCheck2, Hourglass, HeartPulse, Droplets, PackageOpen, Utensils, Moon, Sunset, ShieldCheck, MessageCircle, CalendarRange, Eye } from "lucide-react";
+import { FastForward, Pill, Sun, Clock3, Siren, Lock, RotateCcw, Globe, Check, ShieldAlert, MessageSquareHeart, BarChart3, FileCheck2, Hourglass, HeartPulse, Droplets, PackageOpen, Utensils, Moon, Sunset, ShieldCheck, MessageCircle, CalendarRange, Eye, CalendarCheck } from "lucide-react";
 import { useStore } from "../data/store";
 import { member, meId, clock } from "../data/selectors";
 import type { Persona } from "../data/types";
@@ -47,7 +47,7 @@ export default function PersonaSheet({ onClose }: { onClose: () => void }) {
         </div>
 
         <h3 className="section-title" style={{ fontSize: 17 }}>Presenter controls</h3>
-        <p className="tiny" style={{ marginTop: -10 }}>Demo time: {fmtTime(clock(state))}{state.clockOffsetMin ? ` (+${state.clockOffsetMin} min)` : ""}</p>
+        <p className="tiny" style={{ marginTop: -10 }}>Demo time: {fmtTime(clock(state))}{state.clockOffsetMin ? ` (+${state.clockOffsetMin >= 1440 ? `${Math.floor(state.clockOffsetMin / 1440)} days ${state.clockOffsetMin % 1440} min` : `${state.clockOffsetMin} min`})` : ""}</p>
         <div className="list">
           <button className="list-row has-icon" onClick={() => run("Skipped ahead 30 minutes", () => actions.skipAhead(30))}><FastForward size={22} color="var(--blue)" /><span className="grow">Skip ahead 30 minutes</span></button>
           <button className="list-row has-icon" onClick={() => run("A dose is now 70 minutes late", () => actions.simulate("missed-dose"))}><Pill size={22} color="var(--blue)" /><span className="grow">Simulate a missed dose</span></button>
@@ -68,6 +68,8 @@ export default function PersonaSheet({ onClose }: { onClose: () => void }) {
           <button className="list-row has-icon" onClick={() => run("Shift Patterns scenario loaded (dummy profiles)", () => actions.loadShiftPatterns())}><CalendarRange size={22} color="var(--care)" /><span className="grow">Load the Shift Patterns scenario</span></button>
           {/* CC-263: Sprint 29's change-notes story, on labelled dummy profiles. */}
           <button className="list-row has-icon" onClick={() => run("Noticed a Change scenario loaded (dummy profiles)", () => actions.loadNoticedChange())}><Eye size={22} color="var(--blue)" /><span className="grow">Load the Noticed a Change scenario</span></button>
+          {/* CC-303: Sprint 35's 3-month check, 90 days ahead over dummy data. */}
+          <button className="list-row has-icon" onClick={() => run("3-Month Care Check scenario loaded (dummy profiles, 90 days ahead)", () => actions.loadCareCheck())}><CalendarCheck size={22} color="var(--guard)" /><span className="grow">Load the 3-Month Care Check scenario</span></button>
           <button className="list-row has-icon" onClick={() => run("James opened 9 records in a minute", () => actions.simulate("suspicious-access"))}><ShieldAlert size={22} color="var(--orange, #ff9f0a)" /><span className="grow">Simulate suspicious access</span></button>
           <button className="list-row has-icon" onClick={() => { onClose(); window.dispatchEvent(new Event("cc:lock")); }}><Lock size={22} color="var(--blue)" /><span className="grow">Lock the app now</span></button>
           <button className="list-row has-icon" onClick={() => { onClose(); window.dispatchEvent(new Event("cc:nps")); }}><MessageSquareHeart size={22} color="var(--blue)" /><span className="grow">Show the feedback survey</span></button>
