@@ -17,7 +17,8 @@ pages = ["/", "/how-it-works", "/features", "/who-its-for", "/privacy", "/pilot"
          "/app/guardian/rota", "/app/family/shifts", "/app/caregiver/schedule",  # Sprint 28: rota & coverage
          "/app/guardian/breaks", "/app/family/breaks", "/app/guardian/tasks", "/app/guardian/tasks/t-bath",  # Sprint 32: breaks & training
          "/app/guardian/plan-b", "/app/family/plan-b", "/app/guardian/family-decisions", "/app/elder/family-decisions",  # Sprint 34
-         "/app/caregiver/handoff", "/app/elder/change-notes"]  # Sprint 29: Noticed a Change
+         "/app/caregiver/handoff", "/app/elder/change-notes",  # Sprint 29: Noticed a Change
+         "/app/guardian/care-check", "/app/elder/care-check", "/app/family/care-check"]  # Sprint 35: 3-Month Care Check
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH") or None)
     ctx = b.new_context(viewport={"width": 1280, "height": 900}, timezone_id="America/New_York", bypass_csp=True)

@@ -54,6 +54,7 @@ import { AwayPage } from "./components/away";
 import { BreaksPage } from "./components/breaks";
 import { PlanBPage } from "./components/planB";
 import { FamilyDecisionsPage } from "./components/decisions";
+import { CareCheckPage } from "./components/careCheck";
 import { TaskPage, CareTasksPage } from "./components/training";
 import { ElderScamPage, MemoryAidsPage, ScamReportPage } from "./components/confident";
 import ElderAsk from "./pages/elder/ElderAsk";
@@ -118,6 +119,8 @@ export default function App() {
               <Route path="calls" element={<CallLogPage />} />
               <Route path="about-me" element={<AboutMePage />} />
               <Route path="family-decisions" element={<FamilyDecisionsPage />} />
+              {/* Sprint 35: 3-Month Care Check (CC-303 – CC-305). */}
+              <Route path="care-check" element={<CareCheckPage />} />
               <Route path="change-notes" element={<ElderChangeNotesPage />} />
               <Route path="questions/print/:id" element={<QuestionsPrint />} />
             </Route>
@@ -155,6 +158,8 @@ export default function App() {
               <Route path="away" element={<AwayPage />} />
               <Route path="plan-b" element={<PlanBPage />} />
               <Route path="family-decisions" element={<FamilyDecisionsPage />} />
+              {/* Sprint 35: 3-Month Care Check (CC-303 – CC-305). */}
+              <Route path="care-check" element={<CareCheckPage />} />
               <Route path="memory-aids" element={<MemoryAidsPage />} />
               <Route path="doses" element={<FamilyDoses />} />
               {/* CC-266, CC-267: Family member's rota shifts, if Guardian puts him on one. */}
@@ -190,6 +195,8 @@ export default function App() {
               <Route path="away" element={<AwayPage />} />
               <Route path="plan-b" element={<PlanBPage />} />
               <Route path="family-decisions" element={<FamilyDecisionsPage />} />
+              {/* Sprint 35: 3-Month Care Check (CC-303 – CC-305). */}
+              <Route path="care-check" element={<CareCheckPage />} />
               <Route path="memory-aids" element={<MemoryAidsPage />} />
               <Route path="scams/:id" element={<ScamReportPage />} />
               <Route path="questions/print/:id" element={<QuestionsPrint />} />
@@ -198,6 +205,7 @@ export default function App() {
             <Route path="/app/chat" element={<SosRedirect to="chat" />} />
             <Route path="/app/help" element={<SosRedirect to="help" />} />
             <Route path="/app/family-decisions" element={<SosRedirect to="family-decisions" />} />
+            <Route path="/app/care-check" element={<SosRedirect to="care-check" />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
           </AccountProvider>
@@ -209,9 +217,11 @@ export default function App() {
 
 import { useStore } from "./data/store";
 /** Alert links like /app/sos, /app/chat and /app/help open the same page for whoever is signed in. */
-function SosRedirect({ to = "sos" }: { to?: "sos" | "chat" | "help" | "family-decisions" }) {
+function SosRedirect({ to = "sos" }: { to?: "sos" | "chat" | "help" | "family-decisions" | "care-check" }) {
   const { state } = useStore();
   const p = state.persona ?? "guardian";
   // Family member's Help board is his home page.
+  // A paid caregiver is never part of the 3-month check (CC-304).
+  if (to === "care-check" && p === "caregiver") return <Navigate to="/app/caregiver" replace />;
   return <Navigate to={p === "family" && to === "help" ? "/app/family" : `/app/${p}/${to}`} replace />;
 }

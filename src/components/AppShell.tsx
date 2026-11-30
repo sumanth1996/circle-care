@@ -3,7 +3,7 @@ import { NavLink, Navigate, Outlet, useLocation, useNavigate, Link } from "react
 import {
   Bell, Home, Pill, CheckCircle2, Users, CalendarDays, Activity, BarChart3, StickyNote, Shield, Settings, MoreHorizontal, IdCard, Siren, Lock, ScanFace, PauseCircle, ChevronDown, HeartPulse, CalendarHeart, MessageCircleHeart, HandHeart, type LucideIcon,
   HousePlus, ListChecks, Phone, Heart, Plane, NotebookPen,
-  CalendarRange, Coffee, ClipboardCheck, LifeBuoy, Scale,
+  CalendarRange, Coffee, ClipboardCheck, LifeBuoy, Scale, CalendarCheck,
 } from "lucide-react";
 import { useStore } from "../data/store";
 import { activeSos, alertsFor, alertLink, member, meId, nameOf, pendingApprovals, unreadCount, clock } from "../data/selectors";
@@ -18,6 +18,7 @@ import { coverView } from "../data/away";
 import { myCover } from "../data/breaks";
 import { showsPlanB } from "../data/planB";
 import { canSeeDecisions } from "../data/decisions";
+import { checkToAnswer } from "../data/careCheck";
 import { DemoBanner, DoseConflictToasts } from "./saferDoses";
 import "./shell.css";
 
@@ -105,6 +106,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
           { to: "/app/guardian/plan-b", label: "Plan B", icon: LifeBuoy },
           // CC-297: bigger choices, with Elder's view first.
           { to: "/app/guardian/family-decisions", label: "Family decisions", icon: Scale },
+          // CC-303: every 3 months, a short look back.
+          { to: "/app/guardian/care-check", label: "3-month check", icon: CalendarCheck },
           // CC-282 – CC-284: each care task's steps and training.
           { to: "/app/guardian/tasks", label: "Care tasks", icon: ClipboardCheck },
           { to: "/app/guardian/notes", label: "Notes & documents", icon: StickyNote },
@@ -151,6 +154,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
               ...(showsPlanB(state, meId("family")) ? [{ to: "/app/family/plan-b", label: "Plan B", icon: LifeBuoy }] : []),
               // CC-297: once Elder adds Family member to family decisions.
               ...(canSeeDecisions(state, meId("family")) ? [{ to: "/app/family/family-decisions", label: "Family decisions", icon: Scale }] : []),
+              // CC-304: while Guardian's 3-month check asks Family member three questions.
+              ...(checkToAnswer(state, meId("family")) ? [{ to: "/app/family/care-check", label: "3-month check", icon: CalendarCheck }] : []),
             ]
           : [];
 

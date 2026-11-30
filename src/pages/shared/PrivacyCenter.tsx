@@ -13,6 +13,7 @@ import { helpCandidates, helpFromPeople } from "../../data/help";
 import { PrivacyAboutAndAdmin } from "../../components/aboutMe";
 import { PrivacyPlanB } from "../../components/planB";
 import { PrivacyDecisions } from "../../components/decisions";
+import { PrivacyCareCheck } from "../../components/careCheck";
 import { PrivacyChanges } from "../../components/changes";
 import { encryptWithPassphrase, decryptWithPassphrase } from "../../lib/secureStorage";
 
@@ -134,6 +135,8 @@ export default function PrivacyCenter() {
 
       {/* CC-297, CC-300: family decisions, and Plan B, which Elder can say no to later. */}
       <PrivacyDecisions />
+      {/* CC-304: who sees Elder's 3-month check answers. */}
+      <PrivacyCareCheck />
       <PrivacyPlanB />
 
       {/* CC-258: who sees the changes people notice about Elder. */}

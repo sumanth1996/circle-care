@@ -45,7 +45,7 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
   State: {
     resource: null,
     fields: {
-      version: O, persona: O, signedIn: O, clockOffsetMin: O, lastRunAt: O, elderId: O, filesToDelete: O, demoScenario: O,
+      version: O, persona: O, signedIn: O, clockOffsetMin: O, lastRunAt: O, elderId: O, filesToDelete: O, demoScenario: O, careCheckStart: O,
       "health.heightCm": P, "health.birthYear": I, "health.device": O,
       "health.overrides.at": P, "health.overrides.hr": P, "health.overrides.spo2": P, "health.overrides.addedAt": P,
     },
@@ -340,6 +340,22 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       settledAt: P, settledBy: P, settledWhy: P, demo: O,
     },
   },
+  // CC-303 – CC-305: a 3-month care check. The check itself is only dates and steps in the flow: no health information.
+  // What people answer about how Elder is doing, and the next steps Guardian adds, are health information, with who
+  // and when. The counts are worked out when Guardian opens it and never stored.
+  CareCheck: {
+    resource: "careCheck",
+    fields: {
+      id: O, due: O, from: O, to: O, remindedAt: O, laterAt: O, againOn: O, remindedAgainAt: O, continuedAt: O, doneAt: O, demo: O,
+    },
+  },
+  CareCheckAnswer: { resource: "careCheck", fields: { by: P, question: O, text: P, at: P } },
+  CareCheckStep: {
+    resource: "careCheck",
+    fields: { id: O, text: P, to: O, owner: P, date: P, taskId: P, decisionId: O, apptId: P, by: P, at: P },
+  },
+  // CC-303: when Elder paused sharing, kept so the 3-month counts leave those days out. Like dailyLog.sharedSince.
+  SharingPause: { resource: "settings", fields: { from: O, to: O } },
   // CC-129: Elder's resting or away days. Personal, not health: no reason is asked or kept, but it says when she
   // may not be home.
   QuietDay: {
@@ -397,7 +413,7 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       "vitals.thresholds.spo2Low": P, "vitals.thresholds.spo2Drop": P,
       "vitals.shareWithGuardian": O, refillAlertDays: O,
       "dailyLog.shareWithGuardian": O, "dailyLog.waterGoal": O, "dailyLog.sharedSince": O,
-      recapNotify: O, elderChatOnHome: O, elderShowsRead: O, elderChatReading: O, helpFrom: O, adminTo: O, decisionsTo: O, changeNotesTo: O,
+      recapNotify: O, elderChatOnHome: O, elderShowsRead: O, elderChatReading: O, helpFrom: O, adminTo: O, decisionsTo: O, changeNotesTo: O, careCheckAnswersTo: O,
       "emergencyCard.allergies": P, "emergencyCard.conditions": P, "emergencyCard.directives": P,
       "emergencyCard.bloodType": P, "emergencyCard.approvedByElder": O, "emergencyCard.approvedAt": P,
     },

@@ -624,6 +624,8 @@ export interface Settings {
   decisionsTo?: string[];
   /** CC-258: who sees change notes about Elder. Unset means Guardian and paid caregivers (on shift). Only Elder changes it. */
   changeNotesTo?: string[];
+  /** CC-304: who sees Elder's answers in the 3-month check: Guardian and family she picks. Unset means Guardian only. */
+  careCheckAnswersTo?: string[];
   emergencyCard: {
     allergies: string;
     conditions: string;
@@ -652,7 +654,7 @@ export interface State {
   /** CC-247: questions for the next visit, waiting because no visit is booked yet. They join the next one booked. */
   waitingQuestions: VisitQuestion[];
   /** CC-248: a demo scenario the presenter loaded, shown with a "Dummy profile (demo)" banner. */
-  demoScenario?: "safer-doses" | "circle-messages" | "shift-patterns" | "noticed-change";
+  demoScenario?: "safer-doses" | "circle-messages" | "shift-patterns" | "noticed-change" | "care-check";
   tasks: CareTask[];
   taskLogs: TaskLog[];
   shifts: Shift[];
@@ -702,6 +704,12 @@ export interface State {
   decisions?: FamilyDecision[];
   /** CC-257 – CC-263: changes the circle noticed in Elder, and hand-offs with nothing new, newest last. */
   changeNotes?: ChangeNote[];
+  /** CC-303 – CC-305: Guardian's 3-month care checks, newest last. */
+  careChecks?: CareCheck[];
+  /** CC-303: the day the 3-month checks count from when it isn't the circle start (the demo sets it). YYYY-MM-DD. */
+  careCheckStart?: string;
+  /** CC-303: each time Elder paused sharing, so the 3-month counts leave those days out. Newest last. */
+  sharingPauses?: SharingPause[];
   /** CC-129: Elder's resting and away days, newest last. */
   quietDays: QuietDay[];
   /** CC-138, CC-139: notes from family shown on Elder's home. */
@@ -1071,4 +1079,66 @@ export interface ChangeNote {
   settledWhy?: string;
   /** CC-263: part of the demo scenario. */
   demo?: boolean;
+}
+
+/* ---------------- Sprint 35: 3-Month Care Check (CC-303 – CC-305) ---------------- */
+
+/** CC-304: What's going well? What's getting harder? What would help? */
+export type CareQuestion = "well" | "harder" | "help";
+
+/** CC-304: one person's answer to one question. A skipped question has no answer, so nothing shows. */
+export interface CareCheckAnswer {
+  by: string;
+  question: CareQuestion;
+  text: string;
+  at: string;
+}
+
+/** CC-305: a next step Guardian adds from the review, and where it went. */
+export interface CareCheckStep {
+  id: string;
+  text: string;
+  /** The next visit's question list (CC-217), a care task, or a family decision (CC-297). */
+  to: "visit" | "task" | "decision";
+  /** A care task's owner and day. */
+  owner?: string;
+  date?: string;
+  taskId?: string;
+  decisionId?: string;
+  /** The visit it was added to; unset while it waits for the next visit to be booked. */
+  apptId?: string;
+  by: string;
+  at: string;
+}
+
+/**
+ * CC-303 – CC-305: one 3-month care check. Guardian looks back over plain counts from the last 3 months, reads what
+ * Elder and the circle said, and adds next steps. Never a score, a label or a diagnosis.
+ */
+export interface CareCheck {
+  id: string;
+  /** The day it fell due, YYYY-MM-DD: 90 days after the last one, or after the circle started. */
+  due: string;
+  /** The days it looks back on, YYYY-MM-DD, both included. */
+  from: string;
+  to: string;
+  /** CC-303 criterion 1: the reminder went to Guardian, outside her quiet hours. */
+  remindedAt?: string;
+  /** CC-303 criterion 3: Guardian tapped Later, so it asks once more on `againOn`. */
+  laterAt?: string;
+  againOn?: string;
+  remindedAgainAt?: string;
+  /** Guardian tapped Continue after the counts. */
+  continuedAt?: string;
+  doneAt?: string;
+  answers: CareCheckAnswer[];
+  steps: CareCheckStep[];
+  /** CC-303 criterion 4: part of the demo, with dummy data. */
+  demo?: boolean;
+}
+
+/** CC-303: a time Elder paused sharing. `to` is unset while it's still paused. ISO times. */
+export interface SharingPause {
+  from: string;
+  to?: string;
 }
