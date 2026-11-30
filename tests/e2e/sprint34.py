@@ -165,13 +165,14 @@ with sync_playwright() as p:
         expect(your_plan_b()).to_contain_text("Asked James to take over")
         pg.clock.set_system_time(LAPSED)
         go("/app/guardian/plan-b")
-        fail = pg.get_by_role("region", name="Plan B couldn't take over")
+        # The note is a live status message, so it is found by that role rather than as a region.
+        fail = pg.get_by_role("status", name="Plan B couldn't take over")
         expect(fail).to_contain_text("James couldn't take over", timeout=20000)
         expect(fail).to_contain_text("Your alerts are still with you.")
         expect(your_plan_b()).to_contain_text("James is your Plan B")
         axe("Sarah told that James couldn't take over")
         fail.get_by_role("button", name="Got it").click()
-        expect(pg.get_by_role("region", name="Plan B couldn't take over")).to_have_count(0)
+        expect(pg.get_by_role("status", name="Plan B couldn't take over")).to_have_count(0)
 
     step("CC-301 Sarah taps I can't right now; with no answer in 30 minutes it stays with her, and she's told", nobody_answers)
 
