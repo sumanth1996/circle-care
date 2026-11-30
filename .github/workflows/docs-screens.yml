@@ -1,0 +1,70 @@
+# CC-310: retakes the product wiki's screenshots from the demo, on demand only.
+# It changes nothing in the repository: the pictures come back as the `wiki-screenshots` artifact
+# for someone to check and commit to docs/wiki/assets/screens/ (PNG files are converted to .webp then).
+# Every outside action is pinned to a full commit SHA, as in browser-tests.yml (CC-198).
+name: Wiki screenshots
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [sprint-36]  # TEMP: lets the branch run it before it reaches main; removed before merge
+    paths: ["tests/e2e/wiki_shots.py", ".github/workflows/docs-screens.yml", "src/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  wiki-screenshots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Production build
+        run: npm run build
+
+      - name: Install Playwright and Chromium
+        run: |
+          python -m pip install playwright==1.49.1 pillow==11.0.0
+          python -m playwright install --with-deps chromium
+
+      - name: Serve the production build
+        run: |
+          npx vite preview --port 4173 --strictPort > preview.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:4173/ > /dev/null && exit 0; sleep 1; done
+          cat preview.log; exit 1
+
+      - name: App and website screenshots (wiki_shots.py)
+        run: python tests/e2e/wiki_shots.py
+
+      - name: Account screenshots (accounts.py against the test server)
+        continue-on-error: true
+        run: |
+          APP_ENV=test PORT=4180 npx tsx server/index.ts > server.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:4180/ > /dev/null && break; sleep 1; done
+          SHOTS=1 E2E_BASE=http://127.0.0.1:4180 python tests/e2e/accounts.py
+          mkdir -p tests/e2e/out/wiki
+          cp docs/wiki/assets/screens/account-*.webp tests/e2e/out/wiki/
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wiki-screenshots
+          path: tests/e2e/out/wiki/
+          retention-days: 7
+          if-no-files-found: error
