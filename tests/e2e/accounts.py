@@ -33,6 +33,7 @@ def step(name, fn):
         try: pg.screenshot(path=f"{OUT}/acct-fail-{len(results)}.png", full_page=True)
         except Exception: pass
         results.append(f"FAIL  {name}: {(str(e).splitlines() or [type(e).__name__])[0][:300]}"); print(results[-1], flush=True)
+        print("      " + str(e)[:800].replace("\n", "\n      "), flush=True)  # the locator and call log, to see what was missing
 
 def shot(name):
     if not SHOTS: return

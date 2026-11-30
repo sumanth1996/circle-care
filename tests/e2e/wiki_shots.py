@@ -35,11 +35,20 @@ def settle(pg, ms=700):
     pg.wait_for_timeout(ms)
 
 
+def no_banner(pg):
+    """Waits out a phone-style notification banner (it hides itself after 7 seconds) so it isn't in the picture."""
+    try:
+        pg.locator(".banner-stack").wait_for(state="hidden", timeout=9000)
+    except Exception:
+        pass
+
+
 def shot(pg, name, full=False, prep=None):
     try:
         if prep:
             prep()
         settle(pg)
+        no_banner(pg)
         pg.screenshot(path=os.path.join(OUT, f"{name}.png"), full_page=full)
         done.append(name)
     except Exception as e:  # keep going: one screen shouldn't stop the rest
@@ -133,14 +142,9 @@ with sync_playwright() as p:
     # ---------- Caregiver, on a desktop ----------
     pg = page(b, DESKTOP)
     sign_in(pg, "caregiver")
+    # The seed has Caregiver on shift since 8:02 AM: the top of Today, then the whole page.
     shot(pg, "caregiver-today-checkin", prep=lambda: home(pg, "caregiver"))
-
-    def check_in():
-        skip_tour(pg)
-        pg.get_by_role("button", name="Check in", exact=True).click()
-        pg.get_by_role("button", name="Check in — I'm here").click()
-        pg.wait_for_timeout(1500)
-    shot(pg, "caregiver-today", True, prep=check_in)
+    shot(pg, "caregiver-today", True)
     shot(pg, "caregiver-schedule", prep=lambda: go(pg, "/app/caregiver/schedule"))
 
     def end_shift():
