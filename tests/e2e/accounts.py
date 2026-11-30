@@ -37,6 +37,8 @@ def step(name, fn):
 
 def shot(name):
     if not SHOTS: return
+    try: pg.locator(".toast").wait_for(state="hidden", timeout=4000)  # a toast fades after 2.6 s; keep it out of the picture
+    except Exception: pass
     png = pg.screenshot(full_page=True)
     Image.open(io.BytesIO(png)).convert("RGB").save(os.path.join(SHOT_DIR, f"{name}.webp"), "WEBP", quality=82)
 

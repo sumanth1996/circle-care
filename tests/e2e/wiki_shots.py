@@ -38,11 +38,12 @@ def settle(pg, ms=700):
 
 
 def no_banner(pg):
-    """Waits out a phone-style notification banner (it hides itself after 7 seconds) so it isn't in the picture."""
-    try:
-        pg.locator(".banner-stack").wait_for(state="hidden", timeout=9000)
-    except Exception:
-        pass
+    """Waits out a phone-style notification banner (hides after 7 s) and a toast (2.6 s) so neither is in the picture."""
+    for sel, ms in ((".banner-stack", 9000), (".toast", 4000)):
+        try:
+            pg.locator(sel).wait_for(state="hidden", timeout=ms)
+        except Exception:
+            pass
 
 
 def shot(pg, name, full=False, prep=None):
