@@ -108,7 +108,7 @@ Most change actions in the store go through `guard()` in `src/data/store.tsx` (r
 ### Notable design choices to review
 
 1. **The elder cannot read guardian-only notes** (`notes.private` read = guardian only). This conflicts with "the elder owns her data" and may conflict with a right of access where HIPAA applies (CC-8 Q13). Product decision needed.
-2. **The elder can read but not write circle settings** (`settings` write = guardian). The store makes an explicit exception: the elder may change her own fields in `ELDER_SETTINGS` (`textSize`, `highContrast`, `readAloud`, `sharingPaused`, `elderLockMin`, `emergencyCard`, `toured`) without the matrix check. Confirm whether she should also control things like her check-in window and quiet hours.
+2. **The elder can read but not write circle settings** (`settings` write = guardian). The store makes an explicit exception: the elder may change her own fields in `ELDER_SETTINGS` (`textSize`, `highContrast`, `readAloud`, `sharingPaused`, `elderLockMin`, `emergencyCard`, `toured`, the chat settings from Sprint 12 and Sprint 27, and `elderHiddenTiles` from Sprint 30) without the matrix check, and only she may. Sprint 30's suggested home layout (`elderTileSuggestion`) can't be written through settings at all: Guardian suggests it with `suggestHomeLayout()` (her `settings` write) and only Elder accepts or keeps it (`src/data/homeTiles.ts`). Confirm whether she should also control things like her check-in window and quiet hours.
 3. **Family can write doses**, i.e., confirm a dose remotely. Consider requiring presence or limiting to "taken with me".
 4. **Approvals are proposable by an off-shift pro** (`"pro"` listed explicitly), unlike meds/tasks.
 
