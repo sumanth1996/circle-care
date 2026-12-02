@@ -57,7 +57,9 @@
 /* Sprint 30: Easier for Elder. */
 /* CC-274: Elder's large confirmation, on screen for 4 seconds. Taps pass through it, so it never covers a button. */
 .elder-say-wrap { position: fixed; left: 16px; right: 16px; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 95; display: flex; justify-content: center; pointer-events: none; }
-.elder-say { display: flex; align-items: center; gap: 14px; width: min(560px, 100%); padding: 18px 22px; border-radius: 24px; background: #1d1d1f; color: #fff; font-size: calc(var(--text-base) * 1.05); font-weight: 700; line-height: 1.3; box-shadow: var(--shadow-lift); animation: rise 0.25s var(--ease); }
+.elder-say { display: flex; align-items: center; gap: 14px; width: min(560px, 100%); padding: 18px 22px; border-radius: 24px; background: #1d1d1f; color: #fff; font-size: calc(var(--text-base) * 1.05); font-weight: 700; line-height: 1.3; box-shadow: var(--shadow-lift); animation: say-in 0.25s var(--ease); }
+/* Slides in without fading, so the words are at full contrast from the first frame. */
+@keyframes say-in { from { transform: translateY(24px); } to { transform: none; } }
 .elder-say svg { flex: none; }
 .elder-say.problem { background: #fff; color: #1d1d1f; border: 3px solid #c4271c; }
 .elder-say.problem svg { color: #c4271c; }

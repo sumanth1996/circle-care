@@ -291,20 +291,40 @@ with sync_playwright() as p:
         else:
             go(how[0], q); how[1](q); q.wait_for_timeout(500)
 
+    SIGN_IN = "/app/sign-in/elder"
+
+    def screen_count():
+        return len(screens()) + 1  # her screens, plus her sign-in screen
+
     def each_screen(fn, viewport, scale=1):
         c = b.new_context(viewport=viewport, device_scale_factor=scale, timezone_id="America/Los_Angeles", locale="en-US", bypass_csp=True)
         c.add_init_script(SPEECH); c.add_init_script(JS_HELPERS)
         q = c.new_page(); q.clock.set_system_time(WEDNESDAY)
-        # Same signed-in Elder as the main page.
-        q.goto(B + "/app"); q.evaluate("s => Object.entries(s).forEach(([k, v]) => localStorage.setItem(k, v))", pg.evaluate("() => Object.fromEntries(Object.entries(localStorage))"))
         bad = {}
-        for label, how in screens():
+        def check(label, how):
             try:
                 open_screen(q, label, how)
                 found = fn(q, label)
             except Exception as e:
                 found = [f"couldn't check: {str(e).splitlines()[0][:160]}"]
             if found: bad[label] = found
+        # Her sign-in screen, signed out. Then she signs in with Face ID in this window (the saved state is encrypted
+        # with a key kept in the browser, so it can't be copied from the main window) and every screen is checked.
+        check(SIGN_IN, None)
+        try:
+            go(SIGN_IN, q)
+            q.get_by_role("button", name="Sign in with Face ID").click()
+            q.wait_for_url("**/app/elder", timeout=8000)
+            dlg = q.get_by_role("dialog", name="Getting started")
+            try:
+                dlg.wait_for(timeout=1500); dlg.get_by_role("button", name="Skip").click()
+            except Exception:
+                pass
+        except Exception as e:
+            c.close()
+            return {"sign in": [f"couldn't sign in as Elder: {str(e).splitlines()[0][:160]}"]}
+        for label, how in screens():
+            check(label, how)
         c.close()
         return bad
 
@@ -312,7 +332,7 @@ with sync_playwright() as p:
         lines = []
         for viewport, scale, what in [({"width": 320, "height": 700}, 1, "320 px wide"), ({"width": 640, "height": 450}, 2, "200% zoom (1280 by 900 at 200%)")]:
             bad = each_screen(lambda q, label: q.evaluate(REFLOW), viewport, scale)
-            report.append(f"CC-273 reflow at {what}: {len(screens()) - len(bad)} of {len(screens())} screens OK")
+            report.append(f"CC-273 reflow at {what}: {screen_count() - len(bad)} of {screen_count()} screens OK")
             for label, found in bad.items():
                 report.append(f"   {label}: " + "; ".join(found))
                 lines.append(f"{what} {label}: {found[0]}")
@@ -323,7 +343,7 @@ with sync_playwright() as p:
         def check(q, label):
             return [x for x in q.evaluate(TAPS) if not excepted(label, x)]
         bad = each_screen(check, {"width": 390, "height": 844})
-        report.append(f"CC-275 tap targets of at least 44 by 44 px: {len(screens()) - len(bad)} of {len(screens())} screens OK, {len(EXCEPTIONS)} documented exception(s)")
+        report.append(f"CC-275 tap targets of at least 44 by 44 px: {screen_count() - len(bad)} of {screen_count()} screens OK, {len(EXCEPTIONS)} documented exception(s)")
         lines = []
         for label, found in bad.items():
             for x in found:
@@ -352,7 +372,7 @@ with sync_playwright() as p:
             problems += [f'{m["el"]} "{m["name"]}" can\'t be reached with Tab' for m in missed]
             return sorted(set(problems))
         bad = each_screen(check, {"width": 390, "height": 844})
-        report.append(f"CC-276 keyboard reach and visible focus: {len(screens()) - len(bad)} of {len(screens())} screens OK")
+        report.append(f"CC-276 keyboard reach and visible focus: {screen_count() - len(bad)} of {screen_count()} screens OK")
         lines = []
         for label, found in bad.items():
             for x in found:
@@ -365,6 +385,13 @@ with sync_playwright() as p:
     def task_paths():
         assert sorted(PATHS) == ["coming", "dose", "help", "message", "tile", "undo"], f"tasks read from the model: {PATHS}"
         counted = {}
+        # Start from Elder's full home, whatever the steps above left.
+        signin("elder")
+        go("/app/elder/my-home")
+        for sw in pg.get_by_role("region", name="You choose").get_by_role("switch").all():
+            if not sw.is_checked():
+                sw.check(); pg.wait_for_timeout(150)
+        expect(pg.get_by_text(f"Your home shows {ALL_TILES} tiles.")).to_be_visible()
         go("/app/elder")
         # See who's coming: it's on the home, no taps.
         expect(pg.get_by_role("region", name="Coming today")).to_contain_text("Caregiver")

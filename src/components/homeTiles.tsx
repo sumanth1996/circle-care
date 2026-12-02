@@ -50,8 +50,8 @@ export function GuardianHomeLayout() {
         <p className="muted">Elder chooses what's on her home. You can suggest a layout, and nothing changes until she accepts it. Her medicines and SOS always stay.</p>
       </div>
       {sug ? (
-        <div className="panel flat small row wrap" style={{ "--gap": "10px" } as CSSProperties} role="status">
-          <span className="grow">Waiting for Elder to look at your suggestion: {HOME_TILES.length - sug.hidden.length} tiles.</span>
+        <div className="panel flat small row wrap" style={{ "--gap": "10px" } as CSSProperties}>
+          <span className="grow" role="status">Waiting for Elder to look at your suggestion: {HOME_TILES.length - sug.hidden.length} tiles.</span>
           <button className="btn secondary" onClick={() => { actions.withdrawHomeLayout(); toast("Suggestion taken back"); }}>Take it back</button>
         </div>
       ) : (

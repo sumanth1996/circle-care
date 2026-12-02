@@ -47,7 +47,8 @@ with sync_playwright() as p:
         d = pg.get_by_role("dialog", name="Getting started")
         if d.count(): d.get_by_role("button", name="Skip").click()
     if not ACCOUNTS_ONLY:
-        pg.goto(B + "/app/sign-in/elder"); pg.get_by_role("button", name="Sign in with Face ID").click(); pg.wait_for_timeout(1500)
+        # Face ID finishes 1.7 seconds after the tap. Wait for Elder's home, or every Elder screen below is the sign-in page.
+        pg.goto(B + "/app/sign-in/elder"); pg.get_by_role("button", name="Sign in with Face ID").click(); pg.wait_for_url("**/app/elder", timeout=8000); pg.wait_for_timeout(600)
         d = pg.get_by_role("dialog", name="Getting started")
         if d.count(): d.get_by_role("button", name="Skip").click()
     out = []
@@ -77,7 +78,8 @@ with sync_playwright() as p:
             q.goto(B + "/app/login"); q.wait_for_timeout(300)
             email = f"a11y.cg.{stamp}@example.com"
             q.evaluate(POST, ["/api/auth/signup", {"role": "caregiver", "firstName": "Test", "lastName": "Caregiver", "phone": "4155550190", "email": email, "password": "kettle-and-compass-9", "acceptTerms": True}])
-            q.goto(B + "/app/two-step"); q.get_by_role("button", name="Set up two-step sign-in").wait_for(); audit(q, "/app/two-step (start)")
+            # A hash-only change keeps the page that loaded signed out; load it fresh so it sees the new account.
+            q.goto("about:blank"); q.goto(B + "/app/two-step"); q.get_by_role("button", name="Set up two-step sign-in").wait_for(); audit(q, "/app/two-step (start)")
             q.get_by_role("button", name="Set up two-step sign-in").click(); q.locator(".key-groups").wait_for(); audit(q, "/app/two-step (key)")
             app = Authenticator("".join(q.locator(".key-groups span").all_inner_texts()))
             q.get_by_label("6-digit code").fill(app.wrong_code()); q.get_by_role("button", name="Turn on two-step sign-in").click()
