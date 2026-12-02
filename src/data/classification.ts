@@ -414,6 +414,8 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       "vitals.shareWithGuardian": O, refillAlertDays: O,
       "dailyLog.shareWithGuardian": O, "dailyLog.waterGoal": O, "dailyLog.sharedSince": O,
       recapNotify: O, elderChatOnHome: O, elderShowsRead: O, elderChatReading: O, helpFrom: O, adminTo: O, decisionsTo: O, changeNotesTo: O, careCheckAnswersTo: O,
+      // CC-272: which tiles Elder shows on her home, and a layout Guardian suggested.
+      elderHiddenTiles: O, "elderTileSuggestion.hidden": O, "elderTileSuggestion.by": O, "elderTileSuggestion.at": O,
       "emergencyCard.allergies": P, "emergencyCard.conditions": P, "emergencyCard.directives": P,
       "emergencyCard.bloodType": P, "emergencyCard.approvedByElder": O, "emergencyCard.approvedAt": P,
     },

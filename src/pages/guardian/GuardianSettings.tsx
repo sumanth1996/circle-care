@@ -3,6 +3,7 @@ import { useStore } from "../../data/store";
 import { Toggle, Sheet, useToast } from "../../components/ui";
 import { member, nameOf } from "../../data/selectors";
 import { fmtShortDay } from "../../lib/time";
+import { GuardianHomeLayout } from "../../components/homeTiles";
 
 /** CC-191 evening recap · CC-63 alert channels & quiet hours (CC-208 morning summary) · CC-207 reminder repeats · CC-52 check-in window · CC-42 dose escalation timers · CC-14 session lock · CC-50 critical alerts. */
 export default function GuardianSettings() {
@@ -84,6 +85,9 @@ export default function GuardianSettings() {
         </div>
         <p className="tiny">Ask Elder's doctor what range is right for her. Elder decides whether readings are shared with you — {s.vitals.shareWithGuardian ? "she's sharing them now" : "she has turned sharing off"}.</p>
       </section>
+
+      {/* CC-272: Guardian can suggest a layout for Elder's home; she accepts it or not. */}
+      <GuardianHomeLayout />
 
       <section className="stack" style={{ "--gap": "8px" } as React.CSSProperties}>
         <h2 className="section-title">Security</h2>

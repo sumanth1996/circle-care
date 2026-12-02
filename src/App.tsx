@@ -22,6 +22,7 @@ import ElderCall from "./pages/elder/ElderCall";
 import PrivacyCenter from "./pages/shared/PrivacyCenter";
 import ElderSettings from "./pages/elder/ElderSettings";
 import ElderDecisions from "./pages/elder/ElderDecisions";
+import ElderMyHome from "./pages/elder/ElderMyHome";
 import CaregiverToday from "./pages/caregiver/CaregiverToday";
 import CaregiverHandoff from "./pages/caregiver/CaregiverHandoff";
 import CaregiverSchedule from "./pages/caregiver/CaregiverSchedule";
@@ -108,6 +109,8 @@ export default function App() {
               <Route path="call" element={<ElderCall />} />
               <Route path="privacy" element={<PrivacyCenter />} />
               <Route path="settings" element={<ElderSettings />} />
+              {/* Sprint 30: Easier for Elder. CC-272: Elder picks the tiles on her home. */}
+              <Route path="my-home" element={<ElderMyHome />} />
               <Route path="decisions" element={<ElderDecisions />} />
               <Route path="card" element={<EmergencyCard />} />
               <Route path="chat" element={<ChatView large />} />

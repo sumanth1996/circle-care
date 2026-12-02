@@ -18,7 +18,20 @@ pages = ["/", "/how-it-works", "/features", "/who-its-for", "/privacy", "/pilot"
          "/app/guardian/breaks", "/app/family/breaks", "/app/guardian/tasks", "/app/guardian/tasks/t-bath",  # Sprint 32: breaks & training
          "/app/guardian/plan-b", "/app/family/plan-b", "/app/guardian/family-decisions", "/app/elder/family-decisions",  # Sprint 34
          "/app/caregiver/handoff", "/app/elder/change-notes",  # Sprint 29: Noticed a Change
-         "/app/guardian/care-check", "/app/elder/care-check", "/app/family/care-check"]  # Sprint 35: 3-Month Care Check
+         "/app/guardian/care-check", "/app/elder/care-check", "/app/family/care-check",  # Sprint 35: 3-Month Care Check
+         # Sprint 30, CC-276: every other screen in the app, so the sweep covers all of them.
+         "/app/elder/sos", "/app/elder/call", "/app/elder/decisions", "/app/elder/card", "/app/elder/my-home",
+         "/app/caregiver/notes", "/app/caregiver/card", "/app/caregiver/alerts", "/app/caregiver/sos", "/app/caregiver/chat", "/app/caregiver/questions",
+         "/app/caregiver/calls", "/app/caregiver/about-me", "/app/caregiver/tasks/t-bath", "/app/caregiver/family-decisions",
+         "/app/family/chat", "/app/family/card", "/app/family/alerts", "/app/family/sos", "/app/family/calls", "/app/family/about-me",
+         "/app/family/tasks/t-bath", "/app/family/family-decisions", "/app/family/doses",
+         "/app/guardian/schedule", "/app/guardian/feed", "/app/guardian/card", "/app/guardian/alerts", "/app/guardian/sos"]
+# CC-276: screens seen signed out, in a context of their own.
+signed_out = ["/app/sign-in/guardian", "/app/sign-in/elder", "/app/invite/m-family"]
+# CC-276: account and recovery screens need the real server. CI runs them in a second pass with E2E_BASE set.
+ACCOUNTS_ONLY = ACCOUNTS and os.environ.get("A11Y_ACCOUNTS_ONLY") == "1"
+if ACCOUNTS_ONLY:
+    pages, signed_out = [], []
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH") or None)
     ctx = b.new_context(viewport={"width": 1280, "height": 900}, timezone_id="America/New_York", bypass_csp=True)
@@ -29,13 +42,15 @@ with sync_playwright() as p:
     pg = new_page()
     pg.goto(B + "/app"); pg.wait_for_timeout(500)
     # sign in all three via UI
-    for who in ["guardian", "caregiver", "family"]:
+    for who in ([] if ACCOUNTS_ONLY else ["guardian", "caregiver", "family"]):
         pg.goto(B + f"/app/sign-in/{who}"); pg.get_by_role("button", name="Continue").click(); pg.get_by_label("6-digit code").fill("482913"); pg.get_by_role("button", name="Sign in").click(); pg.wait_for_timeout(800)
         d = pg.get_by_role("dialog", name="Getting started")
         if d.count(): d.get_by_role("button", name="Skip").click()
-    pg.goto(B + "/app/sign-in/elder"); pg.get_by_role("button", name="Sign in with Face ID").click(); pg.wait_for_timeout(1500)
-    d = pg.get_by_role("dialog", name="Getting started")
-    if d.count(): d.get_by_role("button", name="Skip").click()
+    if not ACCOUNTS_ONLY:
+        # Face ID finishes 1.7 seconds after the tap. Wait for Elder's home, or every Elder screen below is the sign-in page.
+        pg.goto(B + "/app/sign-in/elder"); pg.get_by_role("button", name="Sign in with Face ID").click(); pg.wait_for_url("**/app/elder", timeout=8000); pg.wait_for_timeout(600)
+        d = pg.get_by_role("dialog", name="Getting started")
+        if d.count(): d.get_by_role("button", name="Skip").click()
     out = []
     WCAG = "{runOnly: {type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa']}}"
     def audit(page, label):
@@ -49,7 +64,8 @@ with sync_playwright() as p:
     if ACCOUNTS:
         import time
         stamp = int(time.time())
-        pages += ["/app/join", "/app/join/guardian", "/app/login", "/app/forgot-password", "/app/reset-password"]
+        pages += ["/app/join", "/app/join/guardian", "/app/login", "/app/forgot-password", "/app/reset-password",
+                  "/app/recover-two-step", "/app/recover-two-step/cancel"]  # CC-276: the lost-phone recovery screens (Sprint 21)
         pg.evaluate(POST, ["/api/auth/signup", {"role": "guardian", "firstName": "Test", "lastName": "Guardian", "phone": "4155550142", "email": f"a11y.{stamp}@example.com", "password": "blue-heron-sunrise-42", "acceptTerms": True}])
         # CC-200: a guardian sets up an authenticator app before the account page opens.
         setup = pg.evaluate(POST, ["/api/auth/mfa/enrol/start", {}])
@@ -62,7 +78,8 @@ with sync_playwright() as p:
             q.goto(B + "/app/login"); q.wait_for_timeout(300)
             email = f"a11y.cg.{stamp}@example.com"
             q.evaluate(POST, ["/api/auth/signup", {"role": "caregiver", "firstName": "Test", "lastName": "Caregiver", "phone": "4155550190", "email": email, "password": "kettle-and-compass-9", "acceptTerms": True}])
-            q.goto(B + "/app/two-step"); q.get_by_role("button", name="Set up two-step sign-in").wait_for(); audit(q, "/app/two-step (start)")
+            # A hash-only change keeps the page that loaded signed out; load it fresh so it sees the new account.
+            q.goto("about:blank"); q.goto(B + "/app/two-step"); q.get_by_role("button", name="Set up two-step sign-in").wait_for(); audit(q, "/app/two-step (start)")
             q.get_by_role("button", name="Set up two-step sign-in").click(); q.locator(".key-groups").wait_for(); audit(q, "/app/two-step (key)")
             app = Authenticator("".join(q.locator(".key-groups span").all_inner_texts()))
             q.get_by_label("6-digit code").fill(app.wrong_code()); q.get_by_role("button", name="Turn on two-step sign-in").click()
@@ -93,34 +110,53 @@ with sync_playwright() as p:
         out.append(f"{path}: {'OK' if not r else ''}")
         out += ["   " + x for x in r]
         pg.close()
-    # CC-194: the evening recap card on Guardian's Home, after the demo's Skip to 7 PM.
-    pg = new_page()
-    try:
-        pg.goto(B + "/app/guardian"); pg.wait_for_timeout(900)
-        pg.get_by_role("button", name="Demo mode", exact=False).click()
-        pg.get_by_role("button", name="Skip to 7 PM for the evening recap").click()
-        pg.goto(B + "/app/guardian"); pg.locator("#recap").wait_for(timeout=5000); pg.wait_for_timeout(600)
-        pg.add_script_tag(path=AXE)
-        r = pg.evaluate("axe.run('#recap', {runOnly: {type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa']}}).then(r => r.violations.map(v => v.impact + ' ' + v.id + ' (' + v.nodes.length + '): ' + v.nodes.map(n => n.target.join(' ')).join(' | ')))")
-        out.append(f"/app/guardian (evening recap card): {'OK' if not r else ''}")
-        out += ["   " + x for x in r]
-    except Exception as e:
-        out.append(f"/app/guardian (evening recap card): ERR {str(e).splitlines()[0][:120]}")
-    pg.close()
-    # CC-218: the after-visit notes screen, opened from the newest past visit (its address carries the visit's id).
-    pg = new_page()
-    try:
-        pg.goto(B + "/app/guardian/questions"); pg.wait_for_timeout(900)
-        pg.get_by_role("link", name="Notes for", exact=False).first.click(); pg.wait_for_url("**/visit-notes/**", timeout=5000); pg.wait_for_timeout(600)
-        pg.add_script_tag(path=AXE)
-        r = pg.evaluate("axe.run(document, {runOnly: {type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa']}}).then(r => r.violations.map(v => v.impact + ' ' + v.id + ' (' + v.nodes.length + '): ' + v.nodes.map(n => n.target.join(' ')).join(' | ')))")
-        out.append(f"/app/guardian/visit-notes (after-visit notes): {'OK' if not r else ''}")
-        out += ["   " + x for x in r]
-    except Exception as e:
-        out.append(f"/app/guardian/visit-notes (after-visit notes): ERR {str(e).splitlines()[0][:120]}")
-    pg.close()
+    def audit_by_link(label, start, go):
+        """A screen whose address carries an id: open it the way a person would, then audit it."""
+        q = new_page()
+        try:
+            q.goto(B + start); q.wait_for_timeout(900)
+            go(q); q.wait_for_timeout(600)
+            audit(q, label)
+        except Exception as e:
+            out.append(f"{label}: ERR {str(e).splitlines()[0][:120]}")
+        q.close()
+    def recap(q):
+        q.get_by_role("button", name="Demo mode", exact=False).click()
+        q.get_by_role("button", name="Skip to 7 PM for the evening recap").click()
+        q.goto(B + "/app/guardian"); q.locator("#recap").wait_for(timeout=5000)
+    def notes(q):  # CC-218: the newest past visit's notes
+        q.get_by_role("link", name="Notes for", exact=False).first.click(); q.wait_for_url("**/visit-notes/**", timeout=5000)
+    def printed(q):  # CC-216: the printable question list
+        q.get_by_role("button", name="Print").first.click(); q.wait_for_url("**/questions/print/**", timeout=5000)
+    def scam(q):  # CC-133: Elder asks "Is this a scam?", then Guardian opens the report
+        q.get_by_role("radio", name="Phone call").click()
+        q.get_by_role("button", name="Tell Guardian").click(); q.get_by_role("status", name="Report sent").wait_for(timeout=5000)
+        q.goto(B + "/app/guardian"); q.wait_for_timeout(900)
+        q.get_by_role("region", name="Scam checks").get_by_role("link", name="Phone call").click(); q.wait_for_url("**/scams/**", timeout=5000)
+    linked = 0
+    if not ACCOUNTS_ONLY:
+        # CC-194: the evening recap card on Guardian's Home, after the demo's Skip to 7 PM.
+        audit_by_link("/app/guardian (evening recap card)", "/app/guardian", recap)
+        audit_by_link("/app/guardian/visit-notes/:id", "/app/guardian/questions", notes)
+        audit_by_link("/app/elder/visit-notes/:id", "/app/elder/questions", notes)
+        audit_by_link("/app/caregiver/visit-notes/:id", "/app/caregiver/questions", notes)
+        audit_by_link("/app/family/visit-notes/:id", "/app/family/questions", notes)
+        audit_by_link("/app/guardian/questions/print/:id", "/app/guardian/questions", printed)
+        audit_by_link("/app/elder/questions/print/:id", "/app/elder/questions", printed)
+        audit_by_link("/app/guardian/scams/:id", "/app/elder/scam", scam)
+        linked = 8
+        # Signed out: the sign-in and invitation screens.
+        so = b.new_context(viewport={"width": 1280, "height": 900}, timezone_id="America/New_York", bypass_csp=True)
+        for path in signed_out:
+            q = so.new_page(); q.clock.set_system_time(T0)
+            try:
+                q.goto(B + path); q.wait_for_timeout(900); audit(q, path)
+            except Exception as e:
+                out.append(f"{path}: ERR {str(e).splitlines()[0][:120]}")
+            q.close()
+        so.close()
     print("\n".join(out))
     b.close()
     bad = [x for x in out if x.startswith("   ") or ": ERR" in x]
-    print(f"\n{len(pages) + 2 + extra} screens audited, {len(bad)} problem line(s)")
+    print(f"\n{len(pages) + len(signed_out) + linked + extra} screens audited, {len(bad)} problem line(s)")
     sys.exit(1 if bad else 0)

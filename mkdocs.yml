@@ -102,6 +102,7 @@ nav:
       - Family decisions: wiki/features/family-decisions.md
       - Noticed a change: wiki/features/noticed-a-change.md
       - 3-month care check: wiki/features/care-check.md
+      - Easier for Elder: wiki/features/easier-for-elder.md
   - Architecture & Security:
       - System overview: wiki/architecture/system-overview.md
       - Data model: wiki/architecture/data-model.md
@@ -122,6 +123,7 @@ nav:
           - CC-1 Outreach kit: research/08-outreach-kit.md
           - CC-2 to CC-4 Fieldwork plan: research/10-fieldwork-plan.md
           - CC-5 Synthesis kit: research/11-synthesis-kit.md
+          - CC-277 Unassisted task test (synthetic): research/14-unassisted-task-test.md
       - Compliance:
           - CC-8 Regulatory memo: compliance/08-regulatory-memo.md
           - CC-9 Data inventory: compliance/09-data-inventory.md

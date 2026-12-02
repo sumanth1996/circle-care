@@ -23,7 +23,7 @@ concurrency:
 jobs:
   browser-tests:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -46,6 +46,10 @@ jobs:
 
       - name: Production build
         run: npm run build
+
+      # CC-278: words on Elder's screens above grade 6 show as warnings on the run. It never fails the build.
+      - name: Reading level of Elder's words (warning only)
+        run: npm run reading-level
 
       - name: Install Playwright and Chromium
         run: |
@@ -134,6 +138,10 @@ jobs:
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
         run: python tests/e2e/sprint35.py
 
+      - name: Easier for Elder (sprint30.py)
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: python tests/e2e/sprint30.py
+
       # CC-313: accounts.py needs the real server (API and an in-memory database), not the static preview.
       # It wasn't run here before, which is how the sign out everywhere message went missing unnoticed.
       - name: Accounts, two-step sign-in and sign out everywhere (accounts.py)
@@ -146,6 +154,16 @@ jobs:
       - name: Accessibility audit (a11y.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
         run: python tests/e2e/a11y.py
+
+      # CC-276: the account, two-step and lost-phone recovery screens need the real server, so they get a pass of their own.
+      - name: Accessibility audit of account screens (a11y.py with the server)
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: |
+          if ! curl -sf http://127.0.0.1:4180/ > /dev/null; then
+            APP_ENV=test PORT=4180 npx tsx server/index.ts >> server.log 2>&1 &
+            for i in $(seq 1 60); do curl -sf http://127.0.0.1:4180/ > /dev/null && break; sleep 1; done
+          fi
+          E2E_BASE=http://127.0.0.1:4180 A11Y_ACCOUNTS_ONLY=1 python tests/e2e/a11y.py
 
       - name: Server logs
         if: failure()

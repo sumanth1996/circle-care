@@ -10,7 +10,9 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.server.json",
     "test": "vitest run",
     "audit:export": "tsx server/cli/audit-export.ts",
-    "db:migrate": "tsx server/cli/migrate.ts"
+    "db:migrate": "tsx server/cli/migrate.ts",
+    "reading-level": "tsx server/cli/reading-level.ts",
+    "unassisted-test": "tsx server/cli/unassisted-test.ts"
   },
   "license": "MIT",
   "dependencies": {

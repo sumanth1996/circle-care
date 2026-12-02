@@ -567,6 +567,9 @@ export interface VisitQuestion {
   shared?: boolean;
 }
 
+/** CC-272: the tiles on Elder's home screen. */
+export type HomeTileId = "next" | "sos" | "call" | "hand" | "scam" | "coming" | "chat" | "day" | "steps" | "tips" | "quiet";
+
 export interface Settings {
   checkinWindow: { start: string; end: string };
   escalation: string[]; // ordered member ids
@@ -626,6 +629,10 @@ export interface Settings {
   changeNotesTo?: string[];
   /** CC-304: who sees Elder's answers in the 3-month check: Guardian and family she picks. Unset means Guardian only. */
   careCheckAnswersTo?: string[];
+  /** CC-272: the tiles Elder has taken off her home. Unset shows them all. Medicines and SOS can't be hidden. Only Elder changes it. */
+  elderHiddenTiles?: HomeTileId[];
+  /** CC-272: a home layout Guardian suggested. Nothing changes until Elder accepts it. */
+  elderTileSuggestion?: { hidden: HomeTileId[]; by: string; at: string };
   emergencyCard: {
     allergies: string;
     conditions: string;
