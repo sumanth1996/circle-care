@@ -117,7 +117,7 @@ export function Empty({ children }: { children: ReactNode }) {
 }
 
 /* ---------- Toasts ---------- */
-const ToastCtx = createContext<(msg: string) => void>(() => {});
+export const ToastCtx = createContext<(msg: string) => void>(() => {});
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [msg, setMsg] = useState<string | null>(null);
   useEffect(() => {

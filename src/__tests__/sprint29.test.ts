@@ -246,6 +246,10 @@ describe("Guardian sees this week's change notes as plain counts (CC-259)", () =
 
   it("Given any count, When it changes, Then no alert or push is sent", () => {
     const s = week();
+    // The hour moved on below can cross a dose time. Whether that dose is still open depends on the real time of
+    // day the demo was seeded, so dose reminders are paused here: this test is only about change notes.
+    for (const m of s.meds) m.paused = true;
+    evaluate(s);
     const before = s.alerts.length;
     noteAtHandoff(s, CAREGIVER, { areas: ["eating"] });
     later(s, 0, "13:00");

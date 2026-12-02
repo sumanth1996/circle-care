@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import type { State, Persona, Alert, DoseStatus, Medication, Approval, Member, CareTask, Shift, Handoff, AuditEvent, Settings, CareDoc, Appointment, AboutKey } from "./types";
+import type { State, Persona, Alert, DoseStatus, Medication, Approval, Member, CareTask, Shift, Handoff, AuditEvent, Settings, CareDoc, Appointment, AboutKey, HomeTileId } from "./types";
 import { seed, STATE_VERSION, ELDER, GUARDIAN, CAREGIVER, FAMILY } from "./demo";
 import { clock, dosesFor, doseThresholds, meId, nameOf, lateCheckins, todayOf, yesterdayOf, activeSos, member, todayVisit, tasksFor, followUpDoses, checkinFollowUps, currentQuiet } from "./selectors";
 import { append } from "./audit";
@@ -32,6 +32,7 @@ import * as planB from "./planB";
 import * as decisions from "./decisions";
 import * as noticed from "./changeNotes";
 import * as careCheck from "./careCheck";
+import * as homeTiles from "./homeTiles";
 import type { ChangeInput } from "./changeNotes";
 import type { PatternInput, ShiftChange } from "./rota";
 import type { ShiftType } from "./types";
@@ -144,6 +145,9 @@ export function applySettings(s: State, who: string, patch: Partial<Settings>) {
   if (patch.sharingPaused !== undefined && who !== ELDER) { audit(s, who, "denied", "change paused sharing"); return; }
   // What shows on Elder's home is her choice (CC-165).
   if (patch.elderChatOnHome !== undefined && who !== ELDER) { audit(s, who, "denied", "change Elder's home screen"); return; }
+  // CC-272: so are the other tiles. Guardian can only suggest a layout, through suggestHomeLayout, and Elder accepts it or not.
+  if (patch.elderHiddenTiles !== undefined && who !== ELDER) { audit(s, who, "denied", "change Elder's home screen"); return; }
+  if (patch.elderTileSuggestion !== undefined) { audit(s, who, "denied", "suggest a home layout for Elder"); return; }
   // CC-250, CC-254: only Elder decides whether others see when she's read, and how much the chat reads aloud to her.
   if (patch.elderShowsRead !== undefined && who !== ELDER) { audit(s, who, "denied", "change whether Elder shares when she's read"); return; }
   if (patch.elderChatReading !== undefined && who !== ELDER) { audit(s, who, "denied", "change how the chat reads aloud to Elder"); return; }
@@ -179,7 +183,7 @@ export function leaveChat(s: State, id: string) {
 }
 
 /** The elder may change her own display, privacy and emergency-card preferences. */
-const ELDER_SETTINGS: (keyof Settings)[] = ["textSize", "highContrast", "readAloud", "sharingPaused", "elderLockMin", "emergencyCard", "toured", "elderChatOnHome", "elderShowsRead", "elderChatReading"];
+const ELDER_SETTINGS: (keyof Settings)[] = ["textSize", "highContrast", "readAloud", "sharingPaused", "elderLockMin", "emergencyCard", "toured", "elderChatOnHome", "elderShowsRead", "elderChatReading", "elderHiddenTiles"];
 
 /**
  * The rules engine. In production these run server-side on a scheduler;
@@ -901,6 +905,12 @@ function useStoreState(initial: State) {
       setCareCheckAnswersTo: (ids: string[]) => update((s) => { careCheck.setAnswersTo(s, actor(s), ids); }),
       addCareCheckStep: (id: string, input: careCheck.StepInput) => update((s) => { careCheck.addStep(s, actor(s), id, input); }),
       loadCareCheck: () => update((s) => { careCheck.loadCareCheckDemo(s); }),
+      // Sprint 30: Easier for Elder. CC-272: Elder picks her home tiles; Guardian can only suggest a layout.
+      setHomeTile: (id: HomeTileId, show: boolean) => update((s) => { homeTiles.setHomeTile(s, actor(s), id, show); }),
+      suggestHomeLayout: (hidden: HomeTileId[]) => update((s) => { homeTiles.suggestHomeLayout(s, actor(s), hidden); }),
+      withdrawHomeLayout: () => update((s) => { homeTiles.withdrawSuggestion(s, actor(s)); }),
+      acceptHomeLayout: () => update((s) => { homeTiles.acceptSuggestion(s, actor(s)); }),
+      declineHomeLayout: () => update((s) => { homeTiles.declineSuggestion(s, actor(s)); }),
       setQuiet: (kind: "resting" | "away", until?: string) => update((s) => { quiet.setQuiet(s, actor(s), kind, until); }),
       endQuiet: () => update((s) => { quiet.endQuiet(s, actor(s)); }),
       addAid: (input: aids.AidInput) => update((s) => { aids.addAid(s, actor(s), input); }),

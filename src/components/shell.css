@@ -53,3 +53,25 @@
 .app-elder .page { width: min(600px, 100%); }
 .app-elder.hc { --muted: #3a3a3c; --faint: #3a3a3c; --line: #8e8e93; --ink-2: #000; --ink: #000; }
 .app-elder.hc .panel, .app-elder.hc .list, .app-elder.hc .elder-tile { box-shadow: none; border: 2px solid #1d1d1f; }
+
+/* Sprint 30: Easier for Elder. */
+/* CC-274: Elder's large confirmation, on screen for 4 seconds. Taps pass through it, so it never covers a button. */
+.elder-say-wrap { position: fixed; left: 16px; right: 16px; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 95; display: flex; justify-content: center; pointer-events: none; }
+.elder-say { display: flex; align-items: center; gap: 14px; width: min(560px, 100%); padding: 18px 22px; border-radius: 24px; background: #1d1d1f; color: #fff; font-size: calc(var(--text-base) * 1.05); font-weight: 700; line-height: 1.3; box-shadow: var(--shadow-lift); animation: rise 0.25s var(--ease); }
+.elder-say svg { flex: none; }
+.elder-say.problem { background: #fff; color: #1d1d1f; border: 3px solid #c4271c; }
+.elder-say.problem svg { color: #c4271c; }
+
+/* CC-273: at 320px wide or 200% zoom nothing is cut off and the page never scrolls sideways. A long word wraps
+   instead of widening its box, and a button's label wraps instead of running past the screen. */
+.app-elder .app-main { overflow-wrap: anywhere; }
+.app-elder .btn { white-space: normal; text-align: center; }
+.app-elder img, .app-elder svg, .app-elder video { max-width: 100%; }
+
+/* CC-275: every control Elder can tap is at least 44 by 44 pixels. */
+.app-elder .app-brand, .app-elder .demo-pill { min-height: 44px; height: auto; }
+.app-elder .btn.sm, .app-elder .segmented button { min-height: 44px; }
+.app-elder .btn.ghost { min-width: 44px; }
+.app-elder .switch { width: 72px; height: 44px; }
+.app-elder .switch .knob { width: 40px; height: 40px; }
+.app-elder .switch input:checked + .track + .knob { transform: translateX(28px); }

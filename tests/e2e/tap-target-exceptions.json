@@ -1,0 +1,4 @@
+{
+  "about": "CC-275: tap targets on Elder's screens smaller than 44 by 44 px that are allowed, each with its reason. sprint30.py fails on any other. 'screen' is an Elder route or * for every screen; 'element' is how the test names it (tag#id.class); 'name' narrows it to one control. Inline links inside a sentence are allowed without an entry (WCAG 2.5.8's inline exception).",
+  "exceptions": []
+}

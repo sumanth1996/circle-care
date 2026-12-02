@@ -1,10 +1,10 @@
 import { Link } from "react-router-dom";
 import { useEffect } from "react";
-import { Phone, Volume2, Shield, Type, Bell, IdCard, Sun, CheckCircle2, MessageCircleHeart, HandHeart, ListChecks, Heart, PhoneCall, Scale, Eye, CalendarCheck } from "lucide-react";
+import { Phone, Volume2, Shield, Type, Bell, IdCard, Sun, CheckCircle2, MessageCircleHeart, HandHeart, ListChecks, Heart, PhoneCall, Scale, Eye, CalendarCheck, LayoutGrid } from "lucide-react";
 import { useStore } from "../../data/store";
 import { DailyCheckins } from "../../components/everyday";
 import { ElderChatTile } from "../../components/chat";
-import { nextUp, clock, checkinToday, checkinButtonShows, member, isOpen, todayOf } from "../../data/selectors";
+import { nextUp, clock, checkinToday, checkinButtonShows, member, isOpen, todayOf, currentQuiet } from "../../data/selectors";
 import { Avatar, PillArt, taskIcons, IconTile, useSpeech, useToast } from "../../components/ui";
 import { fmtTime, fmtDay, greeting } from "../../lib/time";
 import { elderHelpLines } from "../../data/help";
@@ -23,10 +23,14 @@ import { ElderPrn } from "../../components/asNeeded";
 import { changeNotesFor } from "../../data/changeNotes";
 import { ElderCareCheckPrompt } from "../../components/careCheck";
 import { checkToAnswer } from "../../data/careCheck";
+import { showsTile } from "../../data/homeTiles";
+import { ElderLayoutPrompt } from "../../components/homeTiles";
+import type { HomeTileId } from "../../data/types";
 import "./elder.css";
 
 /** CC-68: elder home with three big actions — What's next, SOS, Call my person.
- *  CC-142: optional one-tap check-ins below them. CC-165: the family chat tile, unless Elder hides it. */
+ *  CC-142: optional one-tap check-ins below them. CC-165: the family chat tile, unless Elder hides it.
+ *  CC-272: Elder picks the other tiles on "My home". Medicines and SOS always show; so do prompts that are due. */
 export default function ElderHome() {
   const { state, actions } = useStore();
   const { speak, supported } = useSpeech();
@@ -45,6 +49,7 @@ export default function ElderHome() {
   const done = checkinToday(state);
   const hour = now.getHours();
   const asked = elderHelpLines(state);
+  const show = (id: HomeTileId) => showsTile(state, id);
 
   useEffect(() => { actions.logView("her home screen"); }, [actions]);
 
@@ -100,9 +105,11 @@ export default function ElderHome() {
       <ElderDecisionPrompt />
       {/* CC-304: Guardian's 3-month check asks Elder three questions. */}
       <ElderCareCheckPrompt />
+      {/* CC-272: Guardian suggested a home layout; Elder decides on "My home". */}
+      <ElderLayoutPrompt />
 
       {/* CC-270: who is coming today. */}
-      <ComingTodayTile />
+      {show("coming") && <ComingTodayTile />}
 
       {/* CC-138, CC-139: notes from family. CC-132: answers to "Is this a scam?". */}
       <ElderMemoryAids />
@@ -123,17 +130,17 @@ export default function ElderHome() {
           )}
         </div>
         <Link to="/app/elder/sos" className="elder-tile sos" aria-label="SOS. Get help now">SOS</Link>
-        <Link to="/app/elder/call" className="elder-tile call">
+        {show("call") && <Link to="/app/elder/call" className="elder-tile call">
           {first ? <Avatar m={first} size={64} /> : <Phone />}
           <span className="grow"><span className="k" style={{ display: "block", color: "#1a7f37" }}>Call my person</span><span className="v" style={{ display: "block" }}>{first?.short ?? "Family"}{favorites.length > 1 ? ` and ${favorites.length - 1} more` : ""}</span></span>
           <Phone size={32} />
-        </Link>
+        </Link>}
         {/* CC-211: ask the circle for a hand. */}
-        <ElderScamTile />
-        <Link to="/app/elder/ask" className="elder-tile hand">
+        {show("scam") && <ElderScamTile />}
+        {show("hand") && <Link to="/app/elder/ask" className="elder-tile hand">
           <HandHeart size={56} aria-hidden="true" />
           <span className="grow"><span className="v" style={{ display: "block" }}>I could use a hand</span><span className="s" style={{ display: "block" }}>Groceries, a ride, company</span></span>
-        </Link>
+        </Link>}
       </div>
 
       {asked.length > 0 && (
@@ -142,16 +149,16 @@ export default function ElderHome() {
         </section>
       )}
 
-      <ElderTipCard />
+      {show("tips") && <ElderTipCard />}
 
-      <MyNextSteps />
+      {show("steps") && <MyNextSteps />}
 
       <ElderChatTile />
 
-      <DailyCheckins />
+      {show("day") && <DailyCheckins />}
 
-      {/* CC-129 */}
-      <ElderQuietDays />
+      {/* CC-129. While Elder is resting or away, "I'm back" stays even if she hid the tile. */}
+      {(show("quiet") || currentQuiet(state)) && <ElderQuietDays />}
 
       <nav className="elder-links" aria-label="More">
         <Link to="/app/elder/chat"><MessageCircleHeart size={20} /> Family</Link>
@@ -164,6 +171,7 @@ export default function ElderHome() {
         <Link to="/app/elder/calls"><PhoneCall size={20} /> Calls about my care</Link>
         <Link to="/app/elder/privacy"><Shield size={20} /> My privacy</Link>
         <Link to="/app/elder/card"><IdCard size={20} /> Emergency card</Link>
+        <Link to="/app/elder/my-home"><LayoutGrid size={20} /> My home</Link>
         <Link to="/app/elder/settings"><Type size={20} /> Text size</Link>
       </nav>
     </div>

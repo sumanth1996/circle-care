@@ -20,6 +20,7 @@ import { showsPlanB } from "../data/planB";
 import { canSeeDecisions } from "../data/decisions";
 import { checkToAnswer } from "../data/careCheck";
 import { DemoBanner, DoseConflictToasts } from "./saferDoses";
+import { ElderSayProvider } from "./elderSay";
 import "./shell.css";
 
 type NavItem = { to: string; label: string; icon: LucideIcon; badge?: number; tab?: boolean };
@@ -210,7 +211,7 @@ export default function AppShell({ persona }: { persona: Persona }) {
         {!paused && (npsNow || loc.pathname === `/app/${persona}`) && <div className="page narrow" style={{ paddingBottom: 0 }}><NpsCard persona={persona} force={npsNow} onDone={() => setNpsNow(false)} /></div>}
         {state.demoScenario && <div className="page narrow" style={{ paddingBottom: 0 }}><DemoBanner /></div>}
         <DoseConflictToasts />
-        {paused ? <PausedScreen /> : <Outlet />}
+        {paused ? <PausedScreen /> : persona === "elder" ? <ElderSayProvider readAloud={state.settings.readAloud}><Outlet /></ElderSayProvider> : <Outlet />}
       </main>
 
       {tabs.length > 0 && (
