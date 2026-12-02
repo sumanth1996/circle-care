@@ -170,10 +170,12 @@ button.list-row:hover, a.list-row:hover { background: #fafafa; }
 .field > span:first-child { font-size: 14px; font-weight: 600; color: var(--ink-2); }
 .input, select.input, textarea.input {
   width: 100%; min-height: 48px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line);
-  background: #fff; font: inherit; font-size: 17px; color: var(--ink); transition: border-color 0.15s, box-shadow 0.15s;
+  background: #fff; font: inherit; font-size: 17px; color: var(--ink); transition: border-color 0.15s;
 }
 textarea.input { min-height: 96px; resize: vertical; line-height: 1.4; }
-.input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px var(--blue-soft); }
+.input:focus, .input:focus-within { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px var(--blue-soft); }
+/* Sprint 30, CC-276: the ring shows the moment focus lands (no fade-in), and a date or time field shows it while
+   any part of it (month, day, year) has focus. */
 .hint { font-size: 13px; color: var(--muted); }
 
 /* Sheet (modal) */

@@ -75,5 +75,6 @@
 .app-elder .btn.sm, .app-elder .segmented button { min-height: 44px; }
 .app-elder .btn.ghost { min-width: 44px; }
 .app-elder .switch { width: 72px; height: 44px; }
+.app-elder button.chip { min-height: 44px; padding: 10px 16px; }
 .app-elder .switch .knob { width: 40px; height: 40px; }
 .app-elder .switch input:checked + .track + .knob { transform: translateX(28px); }
