@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { seed, GUARDIAN, ELDER, FAMILY, CAREGIVER } from "../data/demo";
 import { evaluate, pushAlert } from "../data/store";
 import { clock, todayOf } from "../data/selectors";
@@ -21,6 +21,17 @@ import { addDays, minutesOfDay, toMin, ymd } from "../lib/time";
 import type { State } from "../data/types";
 
 // Sprint 34: Plan B (CC-300 – CC-302) and family decisions (CC-297 – CC-299). Times are pinned to noon.
+
+// Sprint 38: the demo seed decides which of today's doses are already taken from the real time of day, so a run
+// before 9 AM (UTC on CI, 4 PM to 1 AM Pacific) left the 8 AM high-priority dose open, and moving the demo clock to
+// noon raised a third urgent alert. The real clock is now frozen at 2 PM today, after the morning and lunch doses,
+// so the seed is the same whenever the tests run.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  const n = new Date();
+  vi.setSystemTime(new Date(n.getFullYear(), n.getMonth(), n.getDate(), 14, 0));
+});
+afterEach(() => { vi.useRealTimers(); });
 
 const at = (s: State, time: string) => { s.clockOffsetMin += toMin(time) - minutesOfDay(clock(s)); };
 const wait = (s: State, minutes: number) => { s.clockOffsetMin += minutes; evaluate(s); };
