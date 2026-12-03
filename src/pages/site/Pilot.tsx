@@ -55,7 +55,7 @@ export default function Pilot() {
               <span className="small">I agree to be contacted about the pilot. Please don't include any health information here.</span>
             </label>
             <button className="btn lg block" disabled={!f.consent}>Send</button>
-            <p className="tiny">Demo: your answers stay in this browser. Only your role, state and whether a caregiver visits are kept, for the pilot dashboard.</p>
+            <p className="fine-print">Demo: your answers stay in this browser. Only your role, state and whether a caregiver visits are kept, for the pilot dashboard.</p>
           </form>
         )}
       </section>

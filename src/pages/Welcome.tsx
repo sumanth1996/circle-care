@@ -52,7 +52,7 @@ export default function Welcome() {
       {/* CC-209, CC-210: Family member, Elder's grandson, sees the Help board. */}
       <button className="link" onClick={() => go("family")}>Or see the Help board as Family member (Elder's grandson)</button>
       <div className="welcome-foot">
-        <p className="muted small"><ShieldCheck size={16} style={{ verticalAlign: "-3px" }} /> Fictional demo data, stored only in this browser.</p>
+        <p className="fine-print welcome-demo-note"><ShieldCheck size={13} aria-hidden="true" style={{ verticalAlign: "-2px" }} /> Fictional demo data, stored only in this browser.</p>
         <button className="link" onClick={() => setSignup(true)}>Start a new care circle</button>
       </div>
       {signup && <SignUp onClose={() => setSignup(false)} />}

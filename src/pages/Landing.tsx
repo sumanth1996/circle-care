@@ -103,7 +103,7 @@ export default function Landing() {
               <li><Lock size={17} aria-hidden="true" />Elder-controlled sharing</li>
               <li><Eye size={17} aria-hidden="true" />Every view logged</li>
             </ul>
-            <p className="home-demo-note">Everyone shown is a fictional demo profile.</p>
+            <p className="fine-print home-demo-note">Everyone shown is a fictional demo profile.</p>
           </div>
 
           <figure className="home-ringfig" aria-label="Elder's day as a ring of four moments: morning check-in, medication, caregiver visit and evening recap. Three of four are closed.">

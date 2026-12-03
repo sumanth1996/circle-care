@@ -48,7 +48,9 @@
 .home-trust { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: calc(15px * var(--hs)); color: var(--ink-2); }
 .home-trust li { display: flex; align-items: center; gap: 7px; }
 .home-trust svg { color: #5E5CE6; }
-.home-demo-note { font-size: 13px !important; color: var(--faint); }
+/* CC-315: .home p (17px) used to outrank .small and .tiny, so the footer disclaimer and photo credits showed at body size here.
+   Fine print keeps its 12px and grows with Larger text, like every other line on the page. */
+.home .fine-print { font-size: calc(12px * var(--hs)); }
 
 .aur-blue { width: 620px; height: 620px; right: -120px; top: -140px; background: #DCE6FF; opacity: 0.85; }
 .aur-peach { width: 480px; height: 480px; right: 260px; top: 300px; background: #FFE2CC; opacity: 0.75; }

@@ -50,8 +50,9 @@ export function SiteFooter() {
           {links.map((l) => <Link key={l.to} to={l.to}>{l.label}</Link>)}
           <Link to="/app">Open the app</Link>
         </div>
-        <p className="small"><b>Circle Care</b> is a product concept. The demo uses fictional people and runs entirely in your browser. Accounts are stored in Circle Care's database with Social Security numbers encrypted and payment details tokenized; test environments accept test data only.</p>
-        <p className="tiny">
+        {/* CC-315: the disclaimer and photo credits are fine print (12px, grey), as on apple.com and Google. */}
+        <p className="fine-print foot-disclaimer"><b>Circle Care</b> is a product concept. The demo uses fictional people and runs entirely in your browser. Accounts are stored in Circle Care's database with Social Security numbers encrypted and payment details tokenized; test environments accept test data only.</p>
+        <p className="fine-print foot-credits">
           Photos from Unsplash, used under the Unsplash License:{" "}
           {Object.values(photos).map((p, i, arr) => (
             <span key={p.page}><a href={p.page} target="_blank" rel="noreferrer">{p.credit}</a>{i < arr.length - 1 ? ", " : "."}</span>
