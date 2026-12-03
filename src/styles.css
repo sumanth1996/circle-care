@@ -79,6 +79,11 @@ p { margin: 0; }
 .muted { color: var(--muted); }
 .small { font-size: 14px; line-height: 1.43; }
 .tiny { font-size: 12px; line-height: 1.33; color: var(--faint); }
+/* CC-315: disclaimers and photo credits are fine print, set the way apple.com and Google set theirs:
+   12px on a 16px line in secondary grey (#6e6e73, 4.5:1 or better on the light canvas). One style everywhere;
+   home.css keeps it at this size inside the homepage and lets the Larger text toggle scale it. */
+.fine-print { font-size: 12px; line-height: 1.3333; color: var(--faint); font-weight: 400; letter-spacing: -0.01em; }
+.fine-print b { font-weight: 600; }
 .center { text-align: center; }
 .balance { text-wrap: balance; }
 
