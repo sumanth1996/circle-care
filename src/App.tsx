@@ -1,5 +1,7 @@
+// Sprint 41, CC-327: every stylesheet first, in the order the single bundle had (see appStyles.ts).
+import "./appStyles";
 import { HashRouter, Routes, Route, Navigate } from "react-router-dom";
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { useLocation, useParams } from "react-router-dom";
 import { StoreProvider } from "./data/store";
 import { ToastProvider } from "./components/ui";
@@ -9,75 +11,89 @@ import Features from "./pages/site/Features";
 import WhoItsFor from "./pages/site/WhoItsFor";
 import Privacy from "./pages/site/Privacy";
 import Pilot from "./pages/site/Pilot";
-import Welcome from "./pages/Welcome";
+// Sprint 41, CC-326: the page for a link that doesn't exist.
+import NotFound from "./pages/site/NotFound";
 import { DemoNotice, DemoTourCoach } from "./components/demoTour/DemoTour";
-import SignIn from "./pages/SignIn";
-import TwoStep from "./pages/account/TwoStep";
-import { ForgotPassword, ResetPassword } from "./pages/account/PasswordReset";
-import { CancelTwoStepReset, RecoverTwoStep } from "./pages/account/RecoverTwoStep";
-import AppShell from "./components/AppShell";
-import ElderHome from "./pages/elder/ElderHome";
-import ElderNext from "./pages/elder/ElderNext";
-import ElderSos from "./pages/elder/ElderSos";
-import ElderCall from "./pages/elder/ElderCall";
-import PrivacyCenter from "./pages/shared/PrivacyCenter";
-import ElderSettings from "./pages/elder/ElderSettings";
-import ElderDecisions from "./pages/elder/ElderDecisions";
-import ElderMyHome from "./pages/elder/ElderMyHome";
-import CaregiverToday from "./pages/caregiver/CaregiverToday";
-import CaregiverHandoff from "./pages/caregiver/CaregiverHandoff";
-import CaregiverSchedule from "./pages/caregiver/CaregiverSchedule";
-import CaregiverHours from "./pages/caregiver/CaregiverHours"; // Sprint 41, CC-152
-import GuardianHome from "./pages/guardian/GuardianHome";
-import Medications from "./pages/guardian/Medications";
-import Approvals from "./pages/guardian/Approvals";
-import Circle from "./pages/guardian/Circle";
-import Schedule from "./pages/guardian/Schedule";
-import Rota from "./pages/guardian/Rota";
-import { MyShifts } from "./components/rota";
-import Feed from "./pages/guardian/Feed";
-import FamilyDoses from "./pages/shared/FamilyDoses";
-import Digest from "./pages/guardian/Digest";
-import GuardianSettings from "./pages/guardian/GuardianSettings";
-import Health from "./pages/guardian/Health";
-import Calendar from "./pages/guardian/Calendar";
-import GuardianTools from "./pages/guardian/Tools";
-import Notes from "./pages/shared/Notes";
-import EmergencyCard from "./pages/shared/EmergencyCard";
-import SosResponder from "./pages/shared/SosResponder";
-import Alerts from "./pages/shared/Alerts";
-import Invite from "./pages/Invite";
-import { ChatView } from "./components/chat";
-import { HelpBoard } from "./components/help";
-import { ElderChangeNotesPage } from "./components/changes";
-import { VisitQuestions, QuestionsPrint } from "./components/questions";
-import { CallLogPage } from "./components/callLog";
-import { AboutMePage } from "./components/aboutMe";
-import { VisitNotesPage } from "./components/visitNotes";
-import { AwayPage } from "./components/away";
-import { BreaksPage } from "./components/breaks";
-import { PlanBPage } from "./components/planB";
-import { CareSuppliesPage } from "./components/careSupplies";
-import { CredentialsPage } from "./components/credentials";
-import { CheckinCallPage } from "./components/checkinCalls";
-import { FamilyDecisionsPage } from "./components/decisions";
-import { CareCheckPage } from "./components/careCheck";
-import { TaskPage, CareTasksPage } from "./components/training";
-import { ElderScamPage, MemoryAidsPage, ScamReportPage } from "./components/confident";
-import { CallCheckAnswerPage, ElderCallCheckPage, SafeWordPage, ScamHelpPage } from "./components/safeWord";
-import { PowerPage } from "./components/powerOut";
-// Sprint 41: practice spotting a scam (CC-135) and weekly calls (CC-141).
-import { ElderScamPracticePage } from "./components/scamPractice";
-import { WeeklyCallPage } from "./components/weeklyCalls";
-import ElderAsk from "./pages/elder/ElderAsk";
-import ComingHome from "./pages/guardian/ComingHome";
-import Review from "./pages/internal/Review";
-import PilotDashboard from "./pages/internal/PilotDashboard";
-import { AccessGuard } from "./components/Extras";
 import { AccountProvider } from "./data/account";
-import Join from "./pages/account/Join";
-import Login from "./pages/account/Login";
-import MyAccount from "./pages/account/MyAccount";
+// Sprint 41, CC-327: the website above is in the first download. Every screen below is under /app and downloads
+// the first time it's needed: one appPage line per screen (src/components/lazyRoutes.tsx says how).
+import { AppScreensWarmer, RouteWait, ScreenLoadBoundary, appPage } from "./components/lazyRoutes";
+const Welcome = appPage(() => import("./pages/Welcome"));
+const SignIn = appPage(() => import("./pages/SignIn"));
+const TwoStep = appPage(() => import("./pages/account/TwoStep"));
+const ForgotPassword = appPage(() => import("./pages/account/PasswordReset").then((m) => ({ default: m.ForgotPassword })));
+const ResetPassword = appPage(() => import("./pages/account/PasswordReset").then((m) => ({ default: m.ResetPassword })));
+const CancelTwoStepReset = appPage(() => import("./pages/account/RecoverTwoStep").then((m) => ({ default: m.CancelTwoStepReset })));
+const RecoverTwoStep = appPage(() => import("./pages/account/RecoverTwoStep").then((m) => ({ default: m.RecoverTwoStep })));
+const AppShell = appPage(() => import("./components/AppShell"));
+const ElderHome = appPage(() => import("./pages/elder/ElderHome"));
+const ElderNext = appPage(() => import("./pages/elder/ElderNext"));
+const ElderSos = appPage(() => import("./pages/elder/ElderSos"));
+const ElderCall = appPage(() => import("./pages/elder/ElderCall"));
+const PrivacyCenter = appPage(() => import("./pages/shared/PrivacyCenter"));
+const ElderSettings = appPage(() => import("./pages/elder/ElderSettings"));
+const ElderDecisions = appPage(() => import("./pages/elder/ElderDecisions"));
+const ElderMyHome = appPage(() => import("./pages/elder/ElderMyHome"));
+const CaregiverToday = appPage(() => import("./pages/caregiver/CaregiverToday"));
+const CaregiverHandoff = appPage(() => import("./pages/caregiver/CaregiverHandoff"));
+const CaregiverSchedule = appPage(() => import("./pages/caregiver/CaregiverSchedule"));
+const GuardianHome = appPage(() => import("./pages/guardian/GuardianHome"));
+const Medications = appPage(() => import("./pages/guardian/Medications"));
+const Approvals = appPage(() => import("./pages/guardian/Approvals"));
+const Circle = appPage(() => import("./pages/guardian/Circle"));
+const Schedule = appPage(() => import("./pages/guardian/Schedule"));
+const Rota = appPage(() => import("./pages/guardian/Rota"));
+const MyShifts = appPage(() => import("./components/rota").then((m) => ({ default: m.MyShifts })));
+const Feed = appPage(() => import("./pages/guardian/Feed"));
+const FamilyDoses = appPage(() => import("./pages/shared/FamilyDoses"));
+const Digest = appPage(() => import("./pages/guardian/Digest"));
+const GuardianSettings = appPage(() => import("./pages/guardian/GuardianSettings"));
+const Health = appPage(() => import("./pages/guardian/Health"));
+const Calendar = appPage(() => import("./pages/guardian/Calendar"));
+const GuardianTools = appPage(() => import("./pages/guardian/Tools"));
+const Notes = appPage(() => import("./pages/shared/Notes"));
+const EmergencyCard = appPage(() => import("./pages/shared/EmergencyCard"));
+const SosResponder = appPage(() => import("./pages/shared/SosResponder"));
+const Alerts = appPage(() => import("./pages/shared/Alerts"));
+const Invite = appPage(() => import("./pages/Invite"));
+const ChatView = appPage(() => import("./components/chat").then((m) => ({ default: m.ChatView })));
+const HelpBoard = appPage(() => import("./components/help").then((m) => ({ default: m.HelpBoard })));
+const ElderChangeNotesPage = appPage(() => import("./components/changes").then((m) => ({ default: m.ElderChangeNotesPage })));
+const VisitQuestions = appPage(() => import("./components/questions").then((m) => ({ default: m.VisitQuestions })));
+const QuestionsPrint = appPage(() => import("./components/questions").then((m) => ({ default: m.QuestionsPrint })));
+const CallLogPage = appPage(() => import("./components/callLog").then((m) => ({ default: m.CallLogPage })));
+const AboutMePage = appPage(() => import("./components/aboutMe").then((m) => ({ default: m.AboutMePage })));
+const VisitNotesPage = appPage(() => import("./components/visitNotes").then((m) => ({ default: m.VisitNotesPage })));
+const AwayPage = appPage(() => import("./components/away").then((m) => ({ default: m.AwayPage })));
+const BreaksPage = appPage(() => import("./components/breaks").then((m) => ({ default: m.BreaksPage })));
+const PlanBPage = appPage(() => import("./components/planB").then((m) => ({ default: m.PlanBPage })));
+const CareSuppliesPage = appPage(() => import("./components/careSupplies").then((m) => ({ default: m.CareSuppliesPage })));
+const CheckinCallPage = appPage(() => import("./components/checkinCalls").then((m) => ({ default: m.CheckinCallPage })));
+const FamilyDecisionsPage = appPage(() => import("./components/decisions").then((m) => ({ default: m.FamilyDecisionsPage })));
+const CareCheckPage = appPage(() => import("./components/careCheck").then((m) => ({ default: m.CareCheckPage })));
+const TaskPage = appPage(() => import("./components/training").then((m) => ({ default: m.TaskPage })));
+const CareTasksPage = appPage(() => import("./components/training").then((m) => ({ default: m.CareTasksPage })));
+const ElderScamPage = appPage(() => import("./components/confident").then((m) => ({ default: m.ElderScamPage })));
+const MemoryAidsPage = appPage(() => import("./components/confident").then((m) => ({ default: m.MemoryAidsPage })));
+const ScamReportPage = appPage(() => import("./components/confident").then((m) => ({ default: m.ScamReportPage })));
+const CallCheckAnswerPage = appPage(() => import("./components/safeWord").then((m) => ({ default: m.CallCheckAnswerPage })));
+const ElderCallCheckPage = appPage(() => import("./components/safeWord").then((m) => ({ default: m.ElderCallCheckPage })));
+const SafeWordPage = appPage(() => import("./components/safeWord").then((m) => ({ default: m.SafeWordPage })));
+const ScamHelpPage = appPage(() => import("./components/safeWord").then((m) => ({ default: m.ScamHelpPage })));
+const PowerPage = appPage(() => import("./components/powerOut").then((m) => ({ default: m.PowerPage })));
+// Sprint 41: caregiver hours (CC-152), credentials (CC-171), scam practice (CC-135) and weekly calls (CC-141).
+const CaregiverHours = appPage(() => import("./pages/caregiver/CaregiverHours"));
+const CredentialsPage = appPage(() => import("./components/credentials").then((m) => ({ default: m.CredentialsPage })));
+const ElderScamPracticePage = appPage(() => import("./components/scamPractice").then((m) => ({ default: m.ElderScamPracticePage })));
+const WeeklyCallPage = appPage(() => import("./components/weeklyCalls").then((m) => ({ default: m.WeeklyCallPage })));
+const ElderAsk = appPage(() => import("./pages/elder/ElderAsk"));
+const ComingHome = appPage(() => import("./pages/guardian/ComingHome"));
+const Review = appPage(() => import("./pages/internal/Review"));
+const PilotDashboard = appPage(() => import("./pages/internal/PilotDashboard"));
+const AccessGuard = appPage(() => import("./components/Extras").then((m) => ({ default: m.AccessGuard })));
+const Join = appPage(() => import("./pages/account/Join"));
+const Login = appPage(() => import("./pages/account/Login"));
+const MyAccount = appPage(() => import("./pages/account/MyAccount"));
 
 function ScrollTop() {
   const { pathname } = useLocation();
@@ -92,6 +108,10 @@ export default function App() {
         <HashRouter>
           <ScrollTop />
           <AccountProvider>
+          {/* Sprint 41, CC-327: app screens download when first shown; the rest follow once someone opens /app. */}
+          <AppScreensWarmer />
+          <ScreenLoadBoundary>
+          <Suspense fallback={<RouteWait />}>
           {/* CC-333: the fictional-demo line on every demo screen, and the guided demo's coach over the demo apps. */}
           <DemoNotice />
           <Routes>
@@ -266,9 +286,12 @@ export default function App() {
             <Route path="/app/care-check" element={<SosRedirect to="care-check" />} />
             <Route path="/app/safe-word" element={<SosRedirect to="safe-word" />} />
             <Route path="/app/call-check/:id" element={<SosRedirect to="call-check" />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
+            {/* Sprint 41, CC-326: a link that doesn't exist says so, instead of jumping to Home without a word. */}
+            <Route path="*" element={<NotFound />} />
           </Routes>
           <DemoTourCoach />
+          </Suspense>
+          </ScreenLoadBoundary>
           </AccountProvider>
         </HashRouter>
       </ToastProvider>

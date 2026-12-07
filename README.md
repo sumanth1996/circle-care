@@ -88,6 +88,9 @@ E2E_BASE=http://127.0.0.1:4180 python3 tests/e2e/sprint41_guardian.py   # caregi
 E2E_BASE=http://127.0.0.1:4180 python3 tests/e2e/sprint41_caregiver.py   # Sprint 41: ask the circle to cover a task, My hours
 E2E_BASE=http://127.0.0.1:4180 python3 tests/e2e/sprint41_elder.py   # scam practice, voice calls, weekly calls
 E2E_BASE=http://127.0.0.1:4180 python3 tests/e2e/a11y.py       # axe accessibility audit
+E2E_BASE=http://127.0.0.1:4180 python3 tests/e2e/sprint41_platform.py   # page for unknown links, app screens download when needed, slow 4G
+E2E_BASE=http://127.0.0.1:4180 python3 tests/e2e/sprint41_longtext.py   # longer translated text and 200% text size on every a11y.py page
+node scripts/check-bundle-size.mjs   # homepage size against scripts/bundle-budget.json
 ```
 
 Requires Node 22 or later (the same version CI uses).

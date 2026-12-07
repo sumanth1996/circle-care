@@ -15,6 +15,10 @@ python tests/e2e/sprint32.py  # Sprint 32: weekly break covered by family, steps
 python tests/e2e/sprint38.py  # Sprint 38: disclaimers and photo credits are 12px fine print on every site page, the welcome screen, Larger text and 320px (6 scenarios)
 python tests/e2e/sprint41_guardian.py  # Sprint 41: caregiver credentials and the shift block, document renewal dates, reminders and the Calendar entry (9 scenarios)
 python tests/e2e/sprint41_caregiver.py  # Sprint 41: Caregiver asks the circle to cover a task; My hours, a missing check-out corrected, a week sent to Guardian (7 scenarios)
+python tests/e2e/sprint41_elder.py  # Sprint 41: Elder practices spotting a scam, calls by voice, and weekly calls from Guardian or a family member
+node scripts/check-bundle-size.mjs           # Sprint 41, CC-327: the homepage's first download against scripts/bundle-budget.json (after npm run build)
+python tests/e2e/sprint41_platform.py  # Sprint 41: the page for unknown links, website pages that skip the app's screens, a deep link, Home on slow 4G (9 scenarios)
+python tests/e2e/sprint41_longtext.py  # Sprint 41, CC-111: every a11y.py page with 40% longer text at 390px and 1280px, and main buttons at 200% text size
 python tests/e2e/a11y.py       # axe-core WCAG 2.1 A/AA audit of 36 screens (including after-visit notes) plus the evening recap card
 ```
 
