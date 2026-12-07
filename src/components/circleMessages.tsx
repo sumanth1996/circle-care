@@ -10,6 +10,8 @@ import {
 import { clock, nameOf } from "../data/selectors";
 import { Sheet, useToast } from "./ui";
 import { HealthHint } from "./chat";
+import { SafeWordWarning } from "./safeWord";
+import { matchesSafeWord } from "../data/safeWord";
 import { addDays, fmtShortDay, fmtTime, hm, ymd } from "../lib/time";
 
 // Sprint 27 "Circle Messages" (CC-249 – CC-256): pinned notes with "Seen by", edit or take back within
@@ -57,6 +59,7 @@ type Step =
   | { kind: "menu" }
   | { kind: "edit"; text: string }
   | { kind: "edit-hint"; text: string; spotted: string[] }
+  | { kind: "edit-word"; text: string }
   | { kind: "pin-hint"; spotted: string[] }
   | { kind: "pin-full" }
   | { kind: "take-back" };
@@ -80,11 +83,13 @@ export function MessageOptions({ m, me, large, onClose }: { m: ChatMessage; me: 
     const t = text.trim();
     if (!t || t.length > CHAT_MAX) return;
     if (t === m.text) return onClose();
+    if (matchesSafeWord(state, t)) return setStep({ kind: "edit-word", text: t });
     const spotted = phiHint(state, t);
     if (spotted.length) return setStep({ kind: "edit-hint", text: t, spotted });
     save(t);
   };
 
+  if (step.kind === "edit-word") return <SafeWordWarning onEdit={() => setStep({ kind: "edit", text: step.text })} />;
   if (step.kind === "edit-hint") {
     return <HealthHint text={step.text} spotted={step.spotted} canNote={false} sendLabel="Save anyway" noNoteText="Edit the message, or save it anyway." onEdit={() => setStep({ kind: "edit", text: step.text })} onSend={() => save(step.text)} onNote={() => undefined} />;
   }
@@ -166,6 +171,7 @@ export function ScheduleSheet({ initial, edit, onClose, onScheduled }: { initial
   const [text, setText] = useState(initial);
   const [at, setAt] = useState(edit ? localInput(new Date(edit.sendAt)) : localInput(morning));
   const [hint, setHint] = useState<string[] | null>(null);
+  const [wordHit, setWordHit] = useState(false);
   const t = text.trim();
   const sendAt = at ? new Date(at) : null;
   const past = !sendAt || Number.isNaN(sendAt.getTime()) || sendAt <= now;
@@ -178,6 +184,7 @@ export function ScheduleSheet({ initial, edit, onClose, onScheduled }: { initial
     onScheduled?.();
     onClose();
   };
+  if (wordHit) return <SafeWordWarning onEdit={() => setWordHit(false)} />;
   if (hint) return <HealthHint text={t} spotted={hint} canNote={false} sendLabel="Schedule anyway" noNoteText="Edit the message, or schedule it anyway." onEdit={() => setHint(null)} onSend={save} onNote={() => undefined} />;
   return (
     <Sheet title={edit ? "Change scheduled message" : "Send later"} onClose={onClose}>
@@ -190,7 +197,7 @@ export function ScheduleSheet({ initial, edit, onClose, onScheduled }: { initial
         </label>
         {past && <p className="small" role="alert" style={{ color: "var(--red)" }}>Pick a time later than now.</p>}
         {over && <p className="small" role="alert" style={{ color: "var(--red)" }}>Messages can be up to {CHAT_MAX} characters.</p>}
-        <button type="button" className="btn lg" disabled={!t || past || over} onClick={() => { const spotted = phiHint(state, t); if (spotted.length) setHint(spotted); else save(); }}><Clock size={18} /> {edit ? "Save" : "Schedule"}</button>
+        <button type="button" className="btn lg" disabled={!t || past || over} onClick={() => { if (matchesSafeWord(state, t)) return setWordHit(true); const spotted = phiHint(state, t); if (spotted.length) setHint(spotted); else save(); }}><Clock size={18} /> {edit ? "Save" : "Schedule"}</button>
         <p className="tiny">Only you can see it until it's sent. In this demo it goes out while Circle Care is open on this device.</p>
       </div>
     </Sheet>

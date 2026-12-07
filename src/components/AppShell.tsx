@@ -4,6 +4,7 @@ import {
   Bell, Home, Pill, CheckCircle2, Users, CalendarDays, Activity, BarChart3, StickyNote, Shield, Settings, MoreHorizontal, IdCard, Siren, Lock, ScanFace, PauseCircle, ChevronDown, HeartPulse, CalendarHeart, MessageCircleHeart, HandHeart, type LucideIcon,
   HousePlus, ListChecks, Phone, Heart, Plane, NotebookPen, Package, PhoneIncoming,
   CalendarRange, Coffee, ClipboardCheck, LifeBuoy, Scale, CalendarCheck,
+  ShieldQuestion, KeyRound, CloudLightning, PhoneIncoming,
 } from "lucide-react";
 import { useStore } from "../data/store";
 import { activeSos, alertsFor, alertLink, member, meId, nameOf, pendingApprovals, unreadCount, clock } from "../data/selectors";
@@ -21,6 +22,8 @@ import { lowCount, showsSupplies } from "../data/careSupplies";
 import { callView } from "../data/checkinCalls";
 import { canSeeDecisions } from "../data/decisions";
 import { checkToAnswer } from "../data/careCheck";
+import { checksToAnswer, hasSafeWord } from "../data/safeWord";
+import { powerShows } from "../data/powerOut";
 import { DemoBanner, DoseConflictToasts } from "./saferDoses";
 import { ElderSayProvider } from "./elderSay";
 import "./shell.css";
@@ -117,6 +120,11 @@ export default function AppShell({ persona }: { persona: Persona }) {
           { to: "/app/guardian/care-check", label: "3-month check", icon: CalendarCheck },
           // CC-282 – CC-284: each care task's steps and training.
           { to: "/app/guardian/tasks", label: "Care tasks", icon: ClipboardCheck },
+          // CC-317, CC-318: "Is this really them?" checks and scam reports.
+          { to: "/app/guardian/scam-help", label: "Scam help", icon: ShieldQuestion, badge: checksToAnswer(state, meId("guardian")).length },
+          // CC-316: the family safe word. CC-319 – CC-321: storms and outages.
+          { to: "/app/guardian/safe-word", label: "Family safe word", icon: KeyRound },
+          { to: "/app/guardian/power", label: "Power & weather", icon: CloudLightning },
           { to: "/app/guardian/notes", label: "Notes & documents", icon: StickyNote },
           { to: "/app/guardian/card", label: "Emergency card", icon: IdCard },
           { to: "/app/guardian/privacy", label: "Privacy Center", icon: Shield },
@@ -142,6 +150,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
             { to: "/app/caregiver/memory-aids", label: "Memory aids", icon: NotebookPen },
             // CC-297: only once Elder adds Caregiver, and only during her shifts.
             ...(canSeeDecisions(state, meId("caregiver")) ? [{ to: "/app/caregiver/family-decisions", label: "Family decisions", icon: Scale }] : []),
+            // CC-319, CC-321: Elder's power plan, during shifts, once there's one.
+            ...(powerShows(state, meId("caregiver")) ? [{ to: "/app/caregiver/power", label: "Power plan", icon: CloudLightning }] : []),
           ]
         : persona === "family"
           ? [
@@ -169,6 +179,11 @@ export default function AppShell({ persona }: { persona: Persona }) {
               ...(canSeeDecisions(state, meId("family")) ? [{ to: "/app/family/family-decisions", label: "Family decisions", icon: Scale }] : []),
               // CC-304: while Guardian's 3-month check asks Family member three questions.
               ...(checkToAnswer(state, meId("family")) ? [{ to: "/app/family/care-check", label: "3-month check", icon: CalendarCheck }] : []),
+              // CC-317: "Did you just call Elder?", while a check waits for Family member.
+              ...((() => { const c = checksToAnswer(state, meId("family"))[0]; return c ? [{ to: `/app/family/call-check/${c.id}`, label: "Did you just call Elder?", icon: PhoneIncoming }] : []; })()),
+              // CC-316: once Elder has a family safe word. CC-319, CC-321: once there's a power plan.
+              ...(hasSafeWord(state) ? [{ to: "/app/family/safe-word", label: "Family safe word", icon: KeyRound }] : []),
+              ...(powerShows(state, meId("family")) ? [{ to: "/app/family/power", label: "Power plan", icon: CloudLightning }] : []),
             ]
           : [];
 

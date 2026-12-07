@@ -1,6 +1,6 @@
 import { HashRouter, Routes, Route, Navigate } from "react-router-dom";
 import { useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import { StoreProvider } from "./data/store";
 import { ToastProvider } from "./components/ui";
 import Landing from "./pages/Landing";
@@ -60,6 +60,8 @@ import { FamilyDecisionsPage } from "./components/decisions";
 import { CareCheckPage } from "./components/careCheck";
 import { TaskPage, CareTasksPage } from "./components/training";
 import { ElderScamPage, MemoryAidsPage, ScamReportPage } from "./components/confident";
+import { CallCheckAnswerPage, ElderCallCheckPage, SafeWordPage, ScamHelpPage } from "./components/safeWord";
+import { PowerPage } from "./components/powerOut";
 import ElderAsk from "./pages/elder/ElderAsk";
 import ComingHome from "./pages/guardian/ComingHome";
 import Review from "./pages/internal/Review";
@@ -123,6 +125,10 @@ export default function App() {
               <Route path="help" element={<HelpBoard />} />
               <Route path="ask" element={<ElderAsk />} />
               <Route path="scam" element={<ElderScamPage />} />
+              {/* Sprint 39: Safe Word & Power-Out (CC-316 – CC-321). */}
+              <Route path="safe-word" element={<SafeWordPage />} />
+              <Route path="call-check" element={<ElderCallCheckPage />} />
+              <Route path="power" element={<PowerPage />} />
               <Route path="questions" element={<VisitQuestions />} />
               <Route path="visit-notes/:id" element={<VisitNotesPage />} />
               <Route path="calls" element={<CallLogPage />} />
@@ -152,6 +158,9 @@ export default function App() {
               <Route path="tasks/:id" element={<TaskPage />} />
               <Route path="memory-aids" element={<MemoryAidsPage />} />
               <Route path="family-decisions" element={<FamilyDecisionsPage />} />
+              {/* Sprint 39: the safe word line only, and the power plan during shifts. */}
+              <Route path="safe-word" element={<SafeWordPage />} />
+              <Route path="power" element={<PowerPage />} />
             </Route>
             {/* CC-209, CC-210: Family member. The Help board is his home. */}
             <Route path="/app/family" element={<AppShell persona="family" />}>
@@ -177,6 +186,10 @@ export default function App() {
               <Route path="care-check" element={<CareCheckPage />} />
               <Route path="memory-aids" element={<MemoryAidsPage />} />
               <Route path="doses" element={<FamilyDoses />} />
+              {/* Sprint 39: Safe Word & Power-Out (CC-316, CC-317, CC-319 – CC-321). */}
+              <Route path="safe-word" element={<SafeWordPage />} />
+              <Route path="call-check/:id" element={<CallCheckAnswerPage />} />
+              <Route path="power" element={<PowerPage />} />
               {/* CC-266, CC-267: Family member's rota shifts, if Guardian puts him on one. */}
               <Route path="shifts" element={<div className="page narrow stack"><div className="page-head"><div><p className="page-kicker">Next two weeks</p><h1>My shifts</h1></div></div><MyShifts empty /></div>} />
             </Route>
@@ -218,6 +231,11 @@ export default function App() {
               <Route path="care-check" element={<CareCheckPage />} />
               <Route path="memory-aids" element={<MemoryAidsPage />} />
               <Route path="scams/:id" element={<ScamReportPage />} />
+              {/* Sprint 39: Safe Word & Power-Out (CC-316 – CC-321). */}
+              <Route path="scam-help" element={<ScamHelpPage />} />
+              <Route path="safe-word" element={<SafeWordPage />} />
+              <Route path="call-check/:id" element={<CallCheckAnswerPage />} />
+              <Route path="power" element={<PowerPage />} />
               <Route path="questions/print/:id" element={<QuestionsPrint />} />
             </Route>
             <Route path="/app/sos" element={<SosRedirect />} />
@@ -225,6 +243,8 @@ export default function App() {
             <Route path="/app/help" element={<SosRedirect to="help" />} />
             <Route path="/app/family-decisions" element={<SosRedirect to="family-decisions" />} />
             <Route path="/app/care-check" element={<SosRedirect to="care-check" />} />
+            <Route path="/app/safe-word" element={<SosRedirect to="safe-word" />} />
+            <Route path="/app/call-check/:id" element={<SosRedirect to="call-check" />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
           </AccountProvider>
@@ -236,11 +256,14 @@ export default function App() {
 
 import { useStore } from "./data/store";
 /** Alert links like /app/sos, /app/chat and /app/help open the same page for whoever is signed in. */
-function SosRedirect({ to = "sos" }: { to?: "sos" | "chat" | "help" | "family-decisions" | "care-check" }) {
+function SosRedirect({ to = "sos" }: { to?: "sos" | "chat" | "help" | "family-decisions" | "care-check" | "safe-word" | "call-check" }) {
   const { state } = useStore();
+  const { id } = useParams();
   const p = state.persona ?? "guardian";
   // Family member's Help board is his home page.
   // A paid caregiver is never part of the 3-month check (CC-304).
   if (to === "care-check" && p === "caregiver") return <Navigate to="/app/caregiver" replace />;
+  // CC-317: "Did you just call Elder?" opens the answer page. Elder's own checks are on her home; a caregiver is never asked.
+  if (to === "call-check") return <Navigate to={p === "elder" || p === "caregiver" ? `/app/${p}` : `/app/${p}/call-check/${id}`} replace />;
   return <Navigate to={p === "family" && to === "help" ? "/app/family" : `/app/${p}/${to}`} replace />;
 }

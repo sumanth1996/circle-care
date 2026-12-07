@@ -33,6 +33,8 @@ const LINKS = {
   "State.careSupplies": "CareSupply", "State.supplyCosts": "SupplyCost",
   "State.checkinCall": "CheckinCall", "State.callAttempts": "CallAttempt",
   "State.careChecks": "CareCheck", "CareCheck.answers": "CareCheckAnswer", "CareCheck.steps": "CareCheckStep", "State.sharingPauses": "SharingPause",
+  "State.safeWord": "SafeWord", "State.safeWordSuggestion": "SafeWordSuggestion", "State.callChecks": "CallCheck",
+  "State.power": "PowerPlan", "PowerPlan.items": "PowerItem", "PowerPlan.backup": "BackupLine", "State.weatherChecks": "WeatherCheck",
   "CareTask.trainingFlags": "TrainingFlag", "CareTask.shownHow": "ShownHow", "CareTask.howTo": "HowTo",
   "State.settings": "Settings",
 };

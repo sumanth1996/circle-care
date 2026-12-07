@@ -103,6 +103,7 @@ nav:
       - Noticed a change: wiki/features/noticed-a-change.md
       - 3-month care check: wiki/features/care-check.md
       - Easier for Elder: wiki/features/easier-for-elder.md
+      - Safe word & power-out: wiki/features/safe-word-and-power-out.md
       - Care supplies: wiki/features/care-supplies.md
       - Phone check-in: wiki/features/phone-check-in.md
   - Architecture & Security:
