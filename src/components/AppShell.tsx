@@ -240,7 +240,7 @@ export default function AppShell({ persona }: { persona: Persona }) {
         <Link to={persona === "elder" ? "/app/elder" : `/app/${persona}`} className="app-brand" aria-label="Circle Care home"><Logo size={26} /><span>Circle Care</span></Link>
         <div className="row" style={{ "--gap": "8px" } as CSSProperties}>
           <button className="demo-pill" onClick={() => setSwitcher(true)} aria-label={`Demo mode. Viewing as ${me?.short}. Switch person`}>
-            <span className="demo-dot" /> <span className="demo-pill-text">Demo · {me?.short}</span> <ChevronDown size={16} />
+            <span className="demo-dot" /> Demo · {me?.short} <ChevronDown size={16} />
           </button>
           {persona !== "elder" && (
             <NavLink to={`/app/${persona}/alerts`} className="icon-btn" aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}>
