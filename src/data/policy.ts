@@ -17,7 +17,9 @@ export type Resource =
   | "safeWord" | "callChecks" | "power" | "weatherCheck"
   // Sprint 41, CC-171 and CC-157.
   | "careCredentials" | "docs.renewals"
-  | "hours"; // Sprint 41, CC-152
+  | "hours" // Sprint 41, CC-152
+  // Sprint 41, CC-141
+  | "weeklyCalls";
 // Sprint 41, CC-149: "ask" is its own action, so asking the circle to cover never widens who may write help requests.
 export type Action = "read" | "write" | "propose" | "approve" | "invite" | "revoke" | "export" | "delete" | "review" | "respond" | "ask";
 
@@ -122,6 +124,9 @@ export const MATRIX: Record<Resource, Partial<Record<Action, Rule[]>>> = {
   // Sprint 41, CC-152: a paid caregiver's own hours from check-in and check-out. Only that caregiver (her own week,
   // see hours.ts) and Guardian read them; only the caregiver corrects a time or sends a week. Hours only, no pay.
   hours:           { read: ["guardian", "pro"], write: ["pro"] },
+  // Sprint 41, CC-141: a regular weekly call to Elder. Guardian or a family member sets up their own; only its owner
+  // changes, skips or stops it (weeklyCalls.ts). Elder sees it on her home. Caregivers don't.
+  weeklyCalls:     { read: ["elder", "guardian", "family"], write: ["guardian", "family"] },
 };
 
 /**

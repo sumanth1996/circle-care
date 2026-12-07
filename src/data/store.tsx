@@ -43,6 +43,9 @@ import * as credentials from "./credentials";
 import * as renewals from "./docRenewals";
 import type { CredentialName } from "./types";
 import * as hours from "./hours"; // Sprint 41, CC-152
+// Sprint 41: scam practice (CC-135) and weekly calls (CC-141).
+import * as practice from "./scamPractice";
+import * as weekly from "./weeklyCalls";
 import type { ChangeInput } from "./changeNotes";
 import type { PatternInput, ShiftChange } from "./rota";
 import type { ShiftType } from "./types";
@@ -426,6 +429,8 @@ export function evaluate(s: State) {
 
   // Sprint 41, CC-157: calm reminders 60, 30 and 7 days before a document's renewal date.
   renewals.runRenewals(s);
+  // Sprint 41, CC-141: 10 minutes before a weekly call, its caller gets a reminder (it waits for quiet hours).
+  weekly.runWeeklyCalls(s);
 
   // CC-208: when quiet hours end, what waited overnight goes out as one morning summary.
   releaseHeld(s);
@@ -1023,6 +1028,14 @@ function useStoreState(initial: State) {
       seeScamAnswer: (id: string) => update((s) => { scams.seeScamAnswer(s, actor(s), id); }),
       tipGotIt: () => update((s) => { scams.tipGotIt(s, actor(s)); }),
       tipNotNow: () => update((s) => { scams.tipNotNow(s, actor(s)); }),
+      // Sprint 41, CC-135: practice spotting a scam. Only today's count is kept; nothing is logged.
+      practiceScam: () => update((s) => { practice.practiceOne(s, actor(s)); }),
+      tellGuardianPracticed: () => update((s) => { practice.tellGuardianPracticed(s, actor(s)); }),
+      // Sprint 41, CC-141: a regular weekly call to Elder.
+      setWeeklyCall: (input: weekly.WeeklyInput) => update((s) => { weekly.setWeeklyCall(s, actor(s), input); }),
+      skipWeeklyCall: (id: string) => update((s) => { weekly.skipWeek(s, actor(s), id); }),
+      unskipWeeklyCall: (id: string) => update((s) => { weekly.unskipWeek(s, actor(s), id); }),
+      stopWeeklyCall: (id: string) => update((s) => { weekly.stopWeeklyCall(s, actor(s), id); }),
       readChat: () => update((s) => everyday.readChat(s, actor(s))),
       setChatPro: (memberId: string, on: boolean) => update((s) => everyday.setChatPro(s, actor(s), memberId, on)),
       // Sprint 27: Circle Messages (CC-249 to CC-256)

@@ -35,6 +35,8 @@ const LINKS = {
   "State.careChecks": "CareCheck", "CareCheck.answers": "CareCheckAnswer", "CareCheck.steps": "CareCheckStep", "State.sharingPauses": "SharingPause",
   "State.safeWord": "SafeWord", "State.safeWordSuggestion": "SafeWordSuggestion", "State.callChecks": "CallCheck",
   "State.power": "PowerPlan", "PowerPlan.items": "PowerItem", "PowerPlan.backup": "BackupLine", "State.weatherChecks": "WeatherCheck",
+  // Sprint 41, CC-135, CC-141
+  "State.scamPractice": "ScamPractice", "State.weeklyCalls": "WeeklyCall",
   "CareTask.trainingFlags": "TrainingFlag", "CareTask.shownHow": "ShownHow", "CareTask.howTo": "HowTo",
   // Sprint 41, CC-171 and CC-157.
   "State.credentials": "Credential", "State.docRenewals": "DocRenewal",

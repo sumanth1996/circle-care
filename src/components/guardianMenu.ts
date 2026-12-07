@@ -73,6 +73,8 @@ export const GUARDIAN_TOOLS: Readonly<Record<string, ToolInfo>> = {
   "/app/guardian/plan-b": { group: "plan", hint: "Who takes over if you can't be reached", words: "backup cover" },
   "/app/guardian/family-decisions": { group: "plan", hint: "Bigger choices, with Elder's view first", words: "decide" },
   "/app/guardian/care-check": { group: "plan", hint: "A short look back every 3 months", words: "review three months" },
+  // Sprint 41, CC-141
+  "/app/guardian/weekly-call": { group: "plan", hint: "Your regular call with Elder each week", words: "phone sunday calendar" },
 
   "/app/guardian/questions": { group: "more", hint: "Questions for the doctor", words: "visit appointment ask" },
   "/app/guardian/calls": { group: "more", hint: "Calls about Elder's care", words: "phone" },

@@ -41,6 +41,7 @@ Every feature area in the Circle Care prototype has its own page. All pages use 
 | F-33 | [Caregiver credentials & renewal dates](caregiver-credentials-and-renewals.md) | Guardian, caregiver | <span class="cc-badge cc-badge--built">Built in prototype</span> | CC-171, CC-157 |
 | F-34 | [Ask the circle](ask-the-circle.md) | Caregiver, guardian, family, elder | <span class="cc-badge cc-badge--built">Built in prototype</span> | CC-149 |
 | F-35 | [My hours](caregiver-hours.md) | Caregiver, guardian | <span class="cc-badge cc-badge--built">Built in prototype</span> | CC-152 |
+| F-36 | [Scam practice, voice calls & weekly calls](elder-practice-and-calls.md) | Elder, guardian, family | <span class="cc-badge cc-badge--built">Built in prototype</span> | CC-135, CC-137, CC-141 |
 
 ### Status definitions
 

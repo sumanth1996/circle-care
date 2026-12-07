@@ -248,6 +248,8 @@ export function seed(now = new Date()): State {
     scams: [],
     scamTips: { done: [], notNow: 0 },
     filesToDelete: [],
+    // Sprint 41, CC-141: Family member calls Elder every Sunday at 5 PM.
+    weeklyCalls: [{ id: "wc-family", by: FAMILY, day: 0, time: "17:00", at: iso(ymd(addDays(now, -21)), "18:10"), skipped: [], demo: true }],
     health: { heightCm: 163, birthYear: 1946, device: "Elder's watch", overrides: [] },
     audit,
     alerts: [

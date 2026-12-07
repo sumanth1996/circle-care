@@ -1,0 +1,177 @@
+/* Sprint 41: practice spotting a scam (CC-135), call or confirm by voice (CC-137) and weekly calls (CC-141).
+   Elder's sizes are multiples of her text size (--text-base), from the list in tests/e2e/type-scale.json.
+   Green is for calls, as on her call screen; blue is for listening; red stays for SOS only. */
+
+/* ---------- CC-137: Speak, on Elder's home ---------- */
+.vc-speak-wrap { display: grid; gap: 8px; }
+.vc-speak {
+  display: flex; align-items: center; gap: 16px; width: 100%;
+  min-height: 76px; padding: 10px 22px 10px 10px;
+  border-radius: 38px; border: 1px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.68);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: var(--shadow-soft);
+  color: var(--ink); text-align: left; cursor: pointer;
+  transition: transform 0.15s var(--ease);
+}
+.vc-speak:active { transform: scale(0.98); }
+.vc-speak:focus-visible { border-radius: 38px; outline-offset: 3px; }
+.vc-speak-txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.vc-speak-txt .k { font-size: calc(var(--text-base) * 1.2); font-weight: 800; letter-spacing: -0.01em; }
+.vc-speak-txt .v { font-size: calc(var(--text-base) * 0.85); font-weight: 500; color: var(--muted); overflow-wrap: anywhere; }
+.vc-mic {
+  position: relative; flex: none; width: 56px; height: 56px; border-radius: 50%;
+  display: grid; place-items: center; color: var(--blue); background: var(--blue-soft);
+}
+/* While it listens, a soft ring breathes out from the microphone. */
+.vc-mic.on { color: #fff; background: var(--blue); }
+.vc-mic.on::after {
+  content: ""; position: absolute; inset: -8px; border-radius: 50%;
+  border: 3px solid var(--blue); opacity: 0;
+  animation: vc-breathe 1.6s var(--ease) infinite;
+}
+@keyframes vc-breathe { 0% { transform: scale(0.85); opacity: 0.55; } 100% { transform: scale(1.35); opacity: 0; } }
+.vc-note { margin: 0; font-size: calc(var(--text-base) * 0.9); color: var(--ink-2); }
+
+.vc-listen {
+  display: grid; justify-items: center; gap: 10px; padding: 24px 20px; text-align: center;
+  border-radius: 32px; border: 1px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.68);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: var(--shadow-soft);
+}
+.vc-listen-k { margin: 6px 0 0; font-size: calc(var(--text-base) * 1.3); font-weight: 800; }
+.vc-listen-v { margin: 0; font-size: calc(var(--text-base) * 0.95); color: var(--ink-2); }
+.vc-quiet {
+  min-height: 56px; padding: 0 24px; border-radius: 99px; border: 0; cursor: pointer;
+  background: var(--mist); color: var(--ink); font-size: var(--text-base); font-weight: 700;
+}
+
+/* ---------- CC-137: Calling, with the countdown and Stop ---------- */
+.vc-backdrop {
+  position: fixed; inset: 0; z-index: 85;
+  display: grid; place-items: center; padding: 20px;
+  background: rgba(251, 251, 253, 0.72);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6);
+  animation: fade 0.2s var(--ease);
+}
+.vc-calling {
+  width: min(440px, 100%); display: flex; flex-direction: column; align-items: center; gap: 14px;
+  padding: 28px 22px 22px; text-align: center;
+  border-radius: 38px; border: 1px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: var(--shadow-lift);
+  animation: rise 0.3s var(--ease);
+}
+.vc-calling-h { margin: 0; font-size: calc(var(--text-base) * 1.6); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; overflow-wrap: anywhere; }
+.vc-ring { width: 132px; height: 132px; }
+.vc-count { font-size: calc(var(--text-base) * 2.6); font-weight: 800; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
+.vc-calling-n { margin: 0; font-size: calc(var(--text-base) * 0.95); color: var(--ink-2); }
+.vc-stop {
+  width: 100%; min-height: 80px; border: 0; border-radius: 28px; cursor: pointer;
+  background: var(--ink); color: #fff;
+  font-size: calc(var(--text-base) * 1.4); font-weight: 800; letter-spacing: 0.01em;
+}
+.vc-stop:focus-visible { border-radius: 28px; outline: 4px solid var(--blue); outline-offset: 4px; }
+
+/* CC-137 AC4, on her call screen. */
+.vc-heard { margin: 0; padding: 16px 20px; border-radius: 22px; background: var(--blue-soft); color: var(--ink); font-weight: 600; }
+
+/* ---------- CC-141: a weekly call on Elder's home ---------- */
+.wc-elder { display: grid; gap: 12px; }
+.wc-line { min-height: 112px; }
+.wc-line.soon { background: var(--green-soft); box-shadow: inset 0 0 0 2px rgba(30, 127, 54, 0.35), var(--shadow-soft); }
+.wc-line.skipped { background: var(--mist); }
+.wc-line .v { overflow-wrap: anywhere; }
+.wc-phone { flex: none; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--green); color: #fff; }
+.wc-line.skipped .wc-phone { background: var(--paper); color: var(--green); }
+@media (max-width: 359px) { .wc-phone { display: none; } }
+
+/* ---------- CC-141: Guardian's and Family member's page ---------- */
+.wc-rule-icon { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--green-soft); color: var(--green); }
+.wc-rule-v { display: block; font-size: 19px; }
+.wc-preview { margin: 0; display: grid; gap: 8px; padding: 14px 16px; border-radius: 22px; background: var(--mist); }
+.wc-preview figcaption { margin: 0; }
+.wc-preview-line { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 20px; background: var(--paper); box-shadow: var(--shadow-soft); font-size: 22px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+.wc-preview-dot { flex: none; width: 34px; height: 34px; border-radius: 50%; background: color-mix(in srgb, var(--blue) 14%, #fff); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--blue) 40%, #fff); }
+.wc-weeks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.wc-week { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 12px; padding: 14px 16px; border-radius: 18px; }
+.wc-week > svg { color: var(--green); flex: none; }
+.wc-week .grow { min-width: 0; }
+.wc-week-t { display: block; }
+.wc-week.skipped { background: var(--mist); }
+.wc-week.skipped > svg { color: var(--muted); }
+.wc-other { align-items: center; gap: 10px; padding: 12px 14px; }
+.wc-warn { color: #9a6700; margin: 0; }
+
+/* CC-141 AC1: a weekly call on Guardian's calendar, beside her break. */
+.chip-call { background: rgba(30, 127, 54, 0.12); color: var(--green); }
+.cal-call { background: rgba(30, 127, 54, 0.07); }
+
+/* ---------- CC-135: practice spotting a scam ---------- */
+.sp-tile { background: var(--paper); }
+.sp-head { display: grid; gap: 10px; justify-items: start; }
+.sp-h1 { margin: 0; font-size: calc(var(--text-base) * 1.8); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+.sp-count { margin: 0; padding: 8px 16px; border-radius: 99px; background: var(--green-soft); color: #1a6b2e; font-size: calc(var(--text-base) * 0.9); font-weight: 700; }
+.sp-of { margin: 0; font-size: calc(var(--text-base) * 0.9); font-weight: 600; color: var(--muted); }
+
+.sp-card { --sp: var(--blue); --sp-soft: var(--blue-soft); padding: 22px; border-radius: 30px; background: var(--paper); box-shadow: var(--shadow-soft); }
+.sp-card.call { --sp: var(--green); --sp-soft: var(--green-soft); }
+.sp-card.email { --sp: var(--guard); --sp-soft: var(--guard-soft); }
+.sp-card.door { --sp: var(--elder); --sp-soft: var(--elder-soft); }
+.sp-card-top { display: flex; align-items: center; gap: 12px; }
+.sp-kind-icon { flex: none; width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; background: var(--sp-soft); color: var(--sp); }
+.sp-kind { margin: 0; flex: 1; min-width: 0; font-size: calc(var(--text-base) * 1.05); font-weight: 700; color: var(--ink-2); }
+.sp-read { flex: none; width: 48px; height: 48px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--mist); color: var(--ink); cursor: pointer; }
+/* Each example looks a little like the real thing: a text bubble, what a caller says, an email, a doorstep. */
+.sp-text { margin: 16px 0 0; font-size: calc(var(--text-base) * 1.2); font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.sp-card.text .sp-text { padding: 14px 18px; border-radius: 24px 24px 24px 8px; background: var(--mist); }
+.sp-card.call .sp-text { padding-left: 16px; border-left: 4px solid var(--sp); }
+.sp-card.email .sp-text { padding-top: 14px; border-top: 1px solid var(--line); }
+.sp-card.door .sp-text { padding: 14px 18px; border-radius: 20px; background: var(--sp-soft); }
+
+.sp-answers { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+@media (max-width: 459px) { .sp-answers { grid-template-columns: minmax(0, 1fr); } }
+.sp-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  min-height: 96px; padding: 12px 14px; border-radius: 26px; cursor: pointer; text-align: center;
+  font-size: calc(var(--text-base) * 1.15); font-weight: 800; line-height: 1.15;
+  transition: transform 0.15s var(--ease);
+}
+.sp-btn:active { transform: scale(0.98); }
+.sp-btn.safe { background: var(--green-soft); color: #1a6b2e; border: 2px solid rgba(30, 127, 54, 0.3); }
+.sp-btn.scam { background: var(--yellow-soft); color: #6b4a00; border: 2px solid rgba(154, 103, 0, 0.3); }
+
+.sp-answer { display: grid; gap: 10px; padding: 22px; border-radius: 30px; animation: rise 0.25s var(--ease); }
+.sp-answer.safe { background: var(--green-soft); }
+.sp-answer.scam { background: var(--yellow-soft); }
+.sp-verdict { margin: 0; font-size: calc(var(--text-base) * 1.2); font-weight: 800; line-height: 1.2; }
+.sp-clue { margin: 0; font-size: calc(var(--text-base) * 1.05); line-height: 1.45; color: var(--ink); }
+.sp-next {
+  width: 100%; min-height: 72px; margin-top: 4px; border: 0; border-radius: 24px; cursor: pointer;
+  background: var(--blue); color: #fff; font-size: calc(var(--text-base) * 1.15); font-weight: 800;
+}
+.sp-end { padding: 24px; border-radius: 30px; background: var(--paper); box-shadow: var(--shadow-soft); }
+.sp-end-h { margin: 0; font-size: calc(var(--text-base) * 1.4); font-weight: 800; line-height: 1.2; }
+.sp-end-p { margin: 0; }
+.sp-tell {
+  width: 100%; min-height: 64px; border-radius: 24px; cursor: pointer;
+  background: var(--paper); border: 2px solid var(--line); color: var(--ink);
+  font-size: calc(var(--text-base) * 1.05); font-weight: 700;
+}
+.sp-told { margin: 0; font-weight: 700; color: #1a6b2e; }
+.sp-fine { margin: 0; font-size: calc(var(--text-base) * 0.85); color: var(--muted); }
+.sp-verdict:focus, .sp-kind:focus, .sp-end-h:focus { outline: none; }
+.sp-verdict:focus-visible, .sp-kind:focus-visible, .sp-end-h:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; border-radius: 8px; }
+
+/* ---------- High contrast, and less motion ---------- */
+.app-elder.hc .vc-speak, .app-elder.hc .vc-listen, .app-elder.hc .vc-calling {
+  background: #fff; border: 2px solid #1d1d1f; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.app-elder.hc .vc-backdrop { background: rgba(255, 255, 255, 0.96); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.app-elder.hc .sp-card, .app-elder.hc .sp-btn, .app-elder.hc .sp-answer, .app-elder.hc .sp-end, .app-elder.hc .sp-tell, .app-elder.hc .wc-line, .app-elder.hc .vc-heard { border: 2px solid #1d1d1f; }
+@media (prefers-reduced-motion: reduce) {
+  .vc-mic.on::after { animation: none; opacity: 0.4; transform: none; }
+  .vc-backdrop, .vc-calling, .sp-answer { animation: none; }
+  .vc-speak, .sp-btn { transition: none; }
+}

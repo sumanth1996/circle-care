@@ -778,6 +778,10 @@ export interface State {
   hoursCorrections?: HoursCorrection[];
   /** Sprint 41, CC-152: weeks of hours a caregiver sent to Guardian. A sent week is locked. */
   hoursWeeks?: HoursWeek[];
+  /** Sprint 41, CC-135: how many scam examples Elder practiced today. Only Elder sees it; made on first use. */
+  scamPractice?: ScamPractice;
+  /** Sprint 41, CC-141: regular weekly calls to Elder from Guardian or family, newest last. Made on first use. */
+  weeklyCalls?: WeeklyCall[];
 }
 
 /* ---------------- Sprint 22: Confident at Home (CC-129, CC-132 – CC-134, CC-138, CC-139) ---------------- */
@@ -1449,4 +1453,37 @@ export interface HoursWeek {
   weekStart: string;
   sentBy: string;
   sentAt: string;
+}
+
+/* ---------------- Sprint 41: Elder practice, voice calls and weekly calls (CC-135, CC-137, CC-141) ---------------- */
+
+/**
+ * CC-135: Elder's scam practice. Only today's count is kept, never which examples she saw or what she answered, and
+ * it is never logged, synced or sent as an alert.
+ */
+export interface ScamPractice {
+  /** The day the count is for, YYYY-MM-DD. A new day starts again at 0. */
+  date: string;
+  count: number;
+  /** The day Elder last let Guardian know she practiced, YYYY-MM-DD. */
+  toldOn?: string;
+}
+
+/** CC-141: a regular weekly call to Elder, set up by the person who will call: Guardian or a family member. */
+export interface WeeklyCall {
+  id: string;
+  /** Who calls, and who set it up. Only they change, skip or stop it. */
+  by: string;
+  /** 0 = Sunday to 6 = Saturday. */
+  day: number;
+  /** HH:MM on the demo clock, in the circle's time zone. */
+  time: string;
+  at: string;
+  updatedAt?: string;
+  /** "Can't make it this week": the dates of the calls skipped, YYYY-MM-DD. */
+  skipped: string[];
+  /** Stopped by its owner: it leaves Elder's home and doesn't come back. */
+  stoppedAt?: string;
+  stoppedBy?: string;
+  demo?: boolean;
 }

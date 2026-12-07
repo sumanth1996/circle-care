@@ -30,6 +30,9 @@ import { showsTile } from "../../data/homeTiles";
 import { ElderLayoutPrompt } from "../../components/homeTiles";
 import { ElderCallCheckTile, ElderCallChecks, ElderSafeWordPrompt } from "../../components/safeWord";
 import { ElderCardLinePrompt, ElderWeatherCard } from "../../components/powerOut";
+// Sprint 41: call by voice (CC-137) and weekly calls (CC-141).
+import { ElderSpeak } from "../../components/elderVoice";
+import { ElderWeeklyCalls } from "../../components/weeklyCalls";
 import type { HomeTileId } from "../../data/types";
 import { elderDay, pickCurrent, promptCount, promptTitle, promptsWaiting, type PromptId } from "./homeStack";
 import "./elder.css";
@@ -152,6 +155,9 @@ export default function ElderHome() {
       {/* CC-285: her check-in call ringing. It shows the moment it rings, ahead of everything else. */}
       <ElderIncomingCall />
 
+      {/* Sprint 41, CC-137: Speak, only where her voice is recognised on this device. Nothing shows anywhere else. */}
+      <ElderSpeak />
+
       {/* CC-331 AC4: her day ring. Until she has checked in, I'm OK sits in its centre, inside the "Daily check-in" region. */}
       <div className="eh-day" ref={dayRef} tabIndex={-1} role={showCheckin ? "region" : undefined} aria-label={showCheckin ? "Daily check-in" : undefined}>
         {showCheckin && <p className="eh-ask">{hour >= 5 && hour < 12 ? "How are you this morning?" : "How are you doing?"}</p>}
@@ -177,6 +183,9 @@ export default function ElderHome() {
 
       {/* CC-270: who is coming today. */}
       {show("coming") && <ComingTodayTile />}
+
+      {/* Sprint 41, CC-141: a weekly call today, with the caller's picture. Tapping it opens her call screen. */}
+      <ElderWeeklyCalls />
 
       <div className="elder-tiles">
         {stack.current !== "pill" && nextTile}
