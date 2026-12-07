@@ -47,6 +47,11 @@ jobs:
       - name: Production build
         run: npm run build
 
+      # Sprint 41, CC-327: what the homepage downloads before it shows, against scripts/bundle-budget.json.
+      # Prints every file with its size, raw and gzipped, and fails when the homepage is over budget.
+      - name: Homepage size budget (check-bundle-size.mjs)
+        run: node scripts/check-bundle-size.mjs
+
       # CC-278: words on Elder's screens above grade 6 show as warnings on the run. It never fails the build.
       - name: Reading level of Elder's words (warning only)
         run: npm run reading-level
@@ -185,6 +190,16 @@ jobs:
       - name: Market-Ready Polish, Guardian home and setup (sprint42_guardian.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
         run: python tests/e2e/sprint42_guardian.py
+
+      # Sprint 41, CC-326 and CC-327: the page for a link that doesn't exist, and public pages that open fast on a slow phone.
+      - name: Sprint 41 Platform, unknown links and fast pages (sprint41_platform.py)
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: python tests/e2e/sprint41_platform.py
+
+      # Sprint 41, CC-111: every page in the accessibility sweep with text 40% longer, then at 200% text size.
+      - name: Sprint 41 Platform, longer translated text (sprint41_longtext.py)
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: python tests/e2e/sprint41_longtext.py
 
       # CC-325: every page the accessibility sweep opens, at 390px and 1280px, against the design sizes in type-scale.json.
       - name: Text sizes on every page (textsizes.py)

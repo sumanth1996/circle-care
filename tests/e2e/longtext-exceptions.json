@@ -1,0 +1,4 @@
+{
+  "about": "Sprint 41, CC-111: what sprint41_longtext.py may find with every word 40% longer, or at 200% text size, that is fine as it is. Each entry needs a reason. pages takes the same values as text-size-exceptions.json: a list of paths, or site, app, elder, homepage, * (and !x for every page but x). selector matches the element, or one of the two in an overlap; checks lists the kinds it covers (clipped, spills, overlap, scroll, text200), all of them when left out; widths limits it to some widths. The suite prints a suggested entry for everything it finds. Prefer fixing the screen: an entry here is for text that is meant to be cut short or to sit on other text.",
+  "exceptions": []
+}
