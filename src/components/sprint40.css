@@ -20,4 +20,5 @@
 .cs-saved { margin: 4px 0 0; color: #1e7a34; }
 .cs-pickup-cost { flex-basis: 100%; margin-top: 8px; padding: 10px 12px; border-radius: 14px; background: rgba(0, 122, 255, 0.04); align-items: flex-end; }
 .cs-privacy-note { margin: 0; }
+.cs-privacy-note a { text-decoration: underline; }
 @media (max-width: 520px) { .cs-cost-fields { grid-template-columns: 1fr; } .cs-actions { margin-left: 36px; } }

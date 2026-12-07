@@ -122,7 +122,7 @@ with sync_playwright() as p:
         expect(first).to_contain_text("Wipes")
         expect(first).to_contain_text("Running low")
         expect(first).to_contain_text("Flagged by Caregiver")
-        expect(row("Pads")).not_to_contain_text("Running low")
+        expect(row("Pads").locator(".cs-badge")).to_have_count(0)
         # CC-324: this month's total and each item's cost; last month one tap back. No Share button yet.
         expect(spend()).to_contain_text("Total for January 2027")
         expect(spend()).to_contain_text("$8.75")
@@ -191,7 +191,7 @@ with sync_playwright() as p:
     def guardian_sees_restock():
         signin("guardian")
         go("/app/guardian/supplies")
-        expect(row("Wipes")).not_to_contain_text("Running low")
+        expect(row("Wipes").locator(".cs-badge")).to_have_count(0)
         expect(row("Wipes")).to_contain_text("Restocked by Family member")
         expect(spend()).to_contain_text("$21.15")
         expect(spend().get_by_role("listitem").filter(has_text="Wipes")).to_contain_text("$12.40")
@@ -230,7 +230,7 @@ with sync_playwright() as p:
         go("/app/caregiver/supplies")
         expect(row("Pads")).to_be_visible()
         expect(spend()).to_have_count(0)
-        row("Pads").get_by_role("button", name="Running low", exact=True).click()
+        row("Pads").get_by_role("button", name="Mark running low", exact=True).click()
         expect(row("Pads")).to_contain_text("Flagged by you")
         expect(rows().first).to_contain_text("Pads")
         axe("Caregiver's care supplies on shift")

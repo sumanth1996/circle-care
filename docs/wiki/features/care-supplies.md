@@ -23,7 +23,7 @@
 ## User journey
 
 1. Guardian opens **Care supplies** from her menu, adds items by name and sees what's running low first. The menu item shows how many are low.
-2. Caregiver, on shift, notices the wipes are almost gone and taps **Running low**. Guardian gets "Care supplies running low" with "Caregiver flagged care supplies as running low. Open the list to see what." The notification never names the item.
+2. Caregiver, on shift, notices the wipes are almost gone and taps **Mark running low**. Guardian gets "Care supplies running low" with "Caregiver flagged care supplies as running low. Open the list to see what." The notification never names the item.
 3. Guardian taps **Ask someone to pick it up** on the wipes and picks Family member. Each person's line says what they will see: "Pick up wipes" for someone Elder lets see the names, "Pick up care supplies" for everyone else.
 4. Family member sees "Pick up care supplies" on his Help board, taps **I'll do it** and later **Mark done**. The wipes are no longer low, and the row shows who restocked them.
 5. On the done request he can add what it cost (optional). It says "Saved. Only Elder and Guardian see what it cost."

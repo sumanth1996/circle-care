@@ -73,7 +73,7 @@ function SupplyRow({ it, onAsk }: { it: CareSupply; onAsk: (it: CareSupply) => v
         {pickup && <span className="list-sub cs-pickup" style={{ display: "block" }}>{pickup.status === "claimed" && pickup.claimedBy ? `${nameOf(state, pickup.claimedBy)} is picking it up` : "Pick-up asked, waiting for someone"}</span>}
       </span>
       <span className="row wrap cs-actions" style={{ "--gap": "6px" } as CSSProperties}>
-        {flag && !it.low && <button className="btn secondary sm" onClick={() => { actions.flagSupplyLow(it.id); toast("Flagged as running low"); }}>Running low</button>}
+        {flag && !it.low && <button className="btn secondary sm" onClick={() => { actions.flagSupplyLow(it.id); toast("Flagged as running low"); }}>Mark running low</button>}
         {flag && it.low && <button className="btn secondary sm" onClick={() => { actions.markSupplyRestocked(it.id); toast("Marked restocked"); }}>Restocked</button>}
         {it.low && !pickup && canAskPickup(state, me) && <button className="btn sm" onClick={() => onAsk(it)}>{PICKUP_BUTTON}</button>}
         {canWrite && <button className="btn plain sm" onClick={() => { actions.removeCareSupply(it.id); toast("Taken off the list"); }} aria-label={`Remove ${it.name}`}><Trash2 size={18} /></button>}
@@ -104,7 +104,7 @@ function SupplyList() {
   };
   return (
     <section className="panel stack" style={{ "--gap": "12px" } as CSSProperties} aria-labelledby="cs-list-h">
-      <h2 id="cs-list-h" className="section-title" style={{ margin: 0 }}><Package size={20} aria-hidden="true" /> {isElder ? "My care supplies" : "Care supplies"}</h2>
+      <h2 id="cs-list-h" className="section-title" style={{ margin: 0 }}><Package size={20} aria-hidden="true" /> On the list</h2>
       {view.names ? (
         view.items.length === 0 ? <p className="muted" style={{ margin: 0 }}>Nothing on the list yet.</p> : (
           <ul className="list cs-list" style={{ listStyle: "none", padding: 0, margin: 0 }}>
