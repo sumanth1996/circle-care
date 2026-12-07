@@ -82,8 +82,9 @@ describe("CC-315 the fine-print style", () => {
   });
 
   it("the old size hacks are gone", () => {
-    const demoNote = RULES.filter((r) => r.selector === ".home-demo-note");
-    for (const r of demoNote) expect(fontSize(r.body), "the hero note takes its size from .fine-print").toBeUndefined();
+    // CC-334 moved the homepage hero's demo note (.home-demo-note) into the website footer (.foot-demo-note).
+    const demoNote = RULES.filter((r) => r.selector === ".home-demo-note" || r.selector === ".foot-demo-note");
+    for (const r of demoNote) expect(fontSize(r.body), "the demo note takes its size from .fine-print").toBeUndefined();
   });
 });
 
@@ -96,8 +97,10 @@ describe("CC-315 every disclaimer and photo credit uses it", () => {
     expect(footer).not.toMatch(/className="(small|tiny)"/);
   });
 
-  it("the homepage hero, the pilot form and the app's welcome screen", () => {
-    expect(read("src/pages/Landing.tsx")).toContain('<p className="fine-print home-demo-note">Everyone shown is a fictional demo profile.</p>');
+  it("the website footer's demo note, the pilot form and the app's welcome screen", () => {
+    // CC-334: the demo note moved from the homepage hero into the footer, so every website page says it once.
+    expect(read("src/components/Site.tsx")).toContain('<p className="fine-print foot-demo-note">Everyone shown is a fictional demo profile.</p>');
+    expect(read("src/pages/Landing.tsx")).not.toContain("home-demo-note");
     expect(read("src/pages/site/Pilot.tsx")).toMatch(/<p className="fine-print">Demo: your answers stay in this browser\./);
     expect(read("src/pages/Welcome.tsx")).toMatch(/<p className="fine-print welcome-demo-note">.*Fictional demo data, stored only in this browser\.<\/p>/);
   });
