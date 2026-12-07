@@ -19,6 +19,7 @@ pages = ["/", "/how-it-works", "/features", "/who-its-for", "/privacy", "/pilot"
          "/app/guardian/plan-b", "/app/family/plan-b", "/app/guardian/family-decisions", "/app/elder/family-decisions",  # Sprint 34
          "/app/caregiver/handoff", "/app/elder/change-notes",  # Sprint 29: Noticed a Change
          "/app/guardian/care-check", "/app/elder/care-check", "/app/family/care-check",  # Sprint 35: 3-Month Care Check
+         "/app/guardian/tools",  # Sprint 42, CC-330: every Guardian tool, with search
          # Sprint 30, CC-276: every other screen in the app, so the sweep covers all of them.
          "/app/elder/sos", "/app/elder/call", "/app/elder/decisions", "/app/elder/card", "/app/elder/my-home",
          "/app/caregiver/notes", "/app/caregiver/card", "/app/caregiver/alerts", "/app/caregiver/sos", "/app/caregiver/chat", "/app/caregiver/questions",

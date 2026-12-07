@@ -39,6 +39,7 @@ import Digest from "./pages/guardian/Digest";
 import GuardianSettings from "./pages/guardian/GuardianSettings";
 import Health from "./pages/guardian/Health";
 import Calendar from "./pages/guardian/Calendar";
+import GuardianTools from "./pages/guardian/Tools";
 import Notes from "./pages/shared/Notes";
 import EmergencyCard from "./pages/shared/EmergencyCard";
 import SosResponder from "./pages/shared/SosResponder";
@@ -183,6 +184,8 @@ export default function App() {
               <Route path="privacy" element={<PrivacyCenter />} />
               <Route path="card" element={<EmergencyCard />} />
               <Route path="settings" element={<GuardianSettings />} />
+              {/* Sprint 42, CC-330: every Guardian tool, behind "Plan ahead and more tools". */}
+              <Route path="tools" element={<GuardianTools />} />
               <Route path="alerts" element={<Alerts />} />
               <Route path="sos" element={<SosResponder />} />
               <Route path="chat" element={<ChatView />} />
