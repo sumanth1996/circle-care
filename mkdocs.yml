@@ -103,6 +103,7 @@ nav:
       - Noticed a change: wiki/features/noticed-a-change.md
       - 3-month care check: wiki/features/care-check.md
       - Easier for Elder: wiki/features/easier-for-elder.md
+      - Care supplies: wiki/features/care-supplies.md
   - Architecture & Security:
       - System overview: wiki/architecture/system-overview.md
       - Data model: wiki/architecture/data-model.md

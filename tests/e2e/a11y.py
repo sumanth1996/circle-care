@@ -17,6 +17,7 @@ pages = ["/", "/how-it-works", "/features", "/who-its-for", "/privacy", "/pilot"
          "/app/guardian/rota", "/app/family/shifts", "/app/caregiver/schedule",  # Sprint 28: rota & coverage
          "/app/guardian/breaks", "/app/family/breaks", "/app/guardian/tasks", "/app/guardian/tasks/t-bath",  # Sprint 32: breaks & training
          "/app/guardian/plan-b", "/app/family/plan-b", "/app/guardian/family-decisions", "/app/elder/family-decisions",  # Sprint 34
+         "/app/elder/supplies", "/app/guardian/supplies", "/app/family/supplies", "/app/caregiver/supplies",  # Sprint 40: care supplies
          "/app/caregiver/handoff", "/app/elder/change-notes",  # Sprint 29: Noticed a Change
          "/app/guardian/care-check", "/app/elder/care-check", "/app/family/care-check",  # Sprint 35: 3-Month Care Check
          # Sprint 30, CC-276: every other screen in the app, so the sweep covers all of them.

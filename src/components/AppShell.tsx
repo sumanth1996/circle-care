@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { NavLink, Navigate, Outlet, useLocation, useNavigate, Link } from "react-router-dom";
 import {
   Bell, Home, Pill, CheckCircle2, Users, CalendarDays, Activity, BarChart3, StickyNote, Shield, Settings, MoreHorizontal, IdCard, Siren, Lock, ScanFace, PauseCircle, ChevronDown, HeartPulse, CalendarHeart, MessageCircleHeart, HandHeart, type LucideIcon,
-  HousePlus, ListChecks, Phone, Heart, Plane, NotebookPen,
+  HousePlus, ListChecks, Phone, Heart, Plane, NotebookPen, Package,
   CalendarRange, Coffee, ClipboardCheck, LifeBuoy, Scale, CalendarCheck,
 } from "lucide-react";
 import { useStore } from "../data/store";
@@ -17,6 +17,7 @@ import { inChat, unreadChat } from "../data/everyday";
 import { coverView } from "../data/away";
 import { myCover } from "../data/breaks";
 import { showsPlanB } from "../data/planB";
+import { lowCount, showsSupplies } from "../data/careSupplies";
 import { canSeeDecisions } from "../data/decisions";
 import { checkToAnswer } from "../data/careCheck";
 import { DemoBanner, DoseConflictToasts } from "./saferDoses";
@@ -93,6 +94,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
           { to: "/app/guardian/feed", label: "Activity", icon: Activity },
           { to: "/app/guardian/digest", label: "Weekly digest", icon: BarChart3 },
           { to: "/app/guardian/help", label: "Help board", icon: HandHeart },
+          // CC-322: the shared care supplies list, with how many are running low.
+          { to: "/app/guardian/supplies", label: "Care supplies", icon: Package, badge: lowCount(state, meId("guardian")) },
           { to: "/app/guardian/coming-home", label: "Coming home", icon: HousePlus },
           { to: "/app/guardian/questions", label: "Visit questions", icon: ListChecks },
           { to: "/app/guardian/calls", label: "Call log", icon: Phone },
@@ -126,6 +129,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
             ...(inChat(state, meId("caregiver")) ? [{ to: "/app/caregiver/chat", label: "Chat", icon: MessageCircleHeart, badge: unreadChat(state, meId("caregiver")), tab: true }] : []),
             // CC-209: the Help board, under More.
             { to: "/app/caregiver/help", label: "Help board", icon: HandHeart },
+            // CC-322: the care supplies list, only while on shift.
+            ...(showsSupplies(state, meId("caregiver")) ? [{ to: "/app/caregiver/supplies", label: "Care supplies", icon: Package }] : []),
             // CC-217: the visit question list, while on shift.
             { to: "/app/caregiver/questions", label: "Visit questions", icon: ListChecks },
             // CC-219, CC-226: during shifts, what Elder shares with Caregiver.
@@ -141,6 +146,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
               { to: "/app/family/chat", label: "Chat", icon: MessageCircleHeart, badge: unreadChat(state, meId("family")), tab: true },
               // CC-243: today's doses, with who marked each one.
               { to: "/app/family/doses", label: "Today's doses", icon: Pill },
+              // CC-322: the care supplies list. Without the names, only "Care supplies" and how many are low.
+              ...(showsSupplies(state, meId("family")) ? [{ to: "/app/family/supplies", label: "Care supplies", icon: Package }] : []),
               { to: "/app/family/shifts", label: "My shifts", icon: CalendarDays },
               { to: "/app/family/questions", label: "Questions", icon: ListChecks, tab: true },
               { to: "/app/family/card", label: "Emergency card", icon: IdCard, tab: true },

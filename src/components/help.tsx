@@ -15,6 +15,7 @@ import "./help.css";
 import { CoverCard } from "./away";
 import { BreakCoverCard } from "./breaks";
 import { PlanBCard } from "./planB";
+import { PickupCost } from "./careSupplies";
 import { MyNextSteps } from "./visitNotes";
 import { FamilyVisitChanges, MyChangeNotes } from "./changes";
 import { FamilyCareCheckCard } from "./careCheck";
@@ -157,9 +158,11 @@ export function HelpBoard() {
                 {done.map((r) => {
                   const v = helpView(state, me, r);
                   return (
-                    <div key={r.id} className="list-row help-done-row">
+                    <div key={r.id} className="list-row help-done-row" style={{ flexWrap: "wrap" }}>
                       <Check size={20} color="var(--green)" style={{ flex: "none" }} />
                       <span className="grow"><span className="list-title" style={{ display: "block" }}>{v.title}</span><span className="list-sub">Done by {nameOf(state, r.doneBy!)} · {fmtShortDay(r.closedAt!)} at {fmtTime(new Date(r.closedAt!))}</span></span>
+                      {/* CC-323: what a care supplies pick-up cost, once, for Elder's and Guardian's eyes only. */}
+                      {r.supplyId && <PickupCost r={r} />}
                     </div>
                   );
                 })}

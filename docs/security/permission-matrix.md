@@ -43,6 +43,8 @@ Legend: R read · W write · P propose (needs approval) · A approve · I invite
 | `data` | Export / close circle | E D | E D | — | — | — | — |
 | `supply` | Pills on hand, refill requests (CC-120/121) | R W | R W | R W | R W | — | — |
 | `wellbeing` | Daily check-ins: feeling, water, meals (CC-142/143) | R W | R ¹ | — | — | — | — |
+| `careSupplies` | Care supplies list: pads, gloves and the like, separate from medicine supply (CC-322, CC-323) | R W S ²³ | R W S ²³ | R S ²³ | R S ²³ | — | — |
+| `careSupplies.cost` | What restocking care supplies cost, by month (CC-323, CC-324) | R W | R W | W ²³ | W ²³ | — | — |
 | `chat` | Private family chat (CC-164/165) | R W I | R W I | R W | R W ² | R W ² | — |
 | `help` | Help board requests (CC-209/210, CC-211) | R P ⁴ | R W S | R S ³ | R S ³ | R S ³ | — |
 | `plan` | Coming Home plan (CC-213/214) | R | R W | — ⁵ | — ⁵ | — ⁵ | — |
@@ -62,6 +64,7 @@ Legend: R read · W write · P propose (needs approval) · A approve · I invite
 | `careCheck` | The 3-month check: its counts, the three questions' answers and next steps (CC-303 to CC-305) | R W ¹⁹ | R W S ¹⁹ | R W ¹⁹ | — ¹⁹ | — ¹⁹ | — |
 
 ¹ Only while Elder shares check-ins (`settings.dailyLog.shareWithGuardian`) and hasn't paused all sharing.
+²³ Sprint 40 Shared Care Supplies (CC-322 – CC-324). Item names are narrowed further to Elder and the people she picks under Care supply names (`settings.careSupplyNamesTo`, Guardian until she chooses, changed only by Elder through `setSupplyNamesTo()` in `src/data/careSupplies.ts`, checked by `canSeeSupplyNames()` in `src/data/policy.ts`). Everyone else who can read the list sees only "Care supplies" and how many are running low, and can't flag items. Respond means Running low and Restocked, for people who see the names; a paid caregiver only on shift. Only Elder and Guardian add or remove items. Guardian turns a low item into a help request titled "Pick up care supplies" (`askPickup()`), which follows `help`; only the people who see the names see which item. Names never go in a notification, a help request's title or the access log. Costs are read only by Elder and Guardian: the family member or caregiver who finished a pick-up writes its cost once and never sees it again (`addPickupCost()`), and only Elder and Guardian add other costs (`addCost()`). There's no Share button until cost sharing (CC-169) is built. Every refusal is audited.
 ³ Only the requests Guardian shared with that person (`HelpRequest.audience`, checked by `canSeeHelp()` in `src/data/help.ts`). Respond means claim ("I'll do it"), give it back ("Can't anymore") and mark it done; only the person who claimed a request can give it back or finish it. A request tied to an appointment shows as an appointment only, and as just "Appointment" and the time to anyone without appointment access. Hidden from family and caregivers while sharing is paused.
 ⁴ Propose here means Elder asks for a hand herself (`askHelp`). It goes to the people she chose in her Privacy Center (`settings.helpFrom`, which only she can change, through `setHelpFrom`), and Guardian is told.
 ⁵ Others never see the plan. An item Guardian gives someone becomes a help request on their board, so they see that item only, under `help`.

@@ -35,6 +35,7 @@ Every feature area in the Circle Care prototype has its own page. All pages use 
 | F-27 | [Noticed a change](noticed-a-change.md) | Caregiver, family, guardian, elder | <span class="cc-badge cc-badge--built">Built in prototype</span> | CC-257 – CC-263 |
 | F-28 | [3-month care check](care-check.md) | Guardian, elder, family | <span class="cc-badge cc-badge--built">Built in prototype</span> | CC-303 – CC-305 |
 | F-29 | [Easier for Elder](easier-for-elder.md) | Elder, guardian | <span class="cc-badge cc-badge--built">Built in prototype</span> | CC-272 – CC-278 |
+| F-31 | [Care supplies](care-supplies.md) | Elder, guardian, family, caregiver | <span class="cc-badge cc-badge--built">Built in prototype</span> | CC-322 – CC-324 |
 
 ### Status definitions
 

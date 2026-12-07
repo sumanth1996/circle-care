@@ -30,6 +30,7 @@ import * as breaks from "./breaks";
 import * as training from "./training";
 import * as planB from "./planB";
 import * as decisions from "./decisions";
+import * as supplies from "./careSupplies";
 import * as noticed from "./changeNotes";
 import * as careCheck from "./careCheck";
 import * as homeTiles from "./homeTiles";
@@ -155,6 +156,8 @@ export function applySettings(s: State, who: string, patch: Partial<Settings>) {
   if (patch.helpFrom !== undefined) { audit(s, who, "denied", "change who sees Elder's help requests"); return; }
   // CC-226: who sees insurance and admin details is hers to choose, through setAdminTo.
   if (patch.adminTo !== undefined) { audit(s, who, "denied", "change who sees Elder's insurance and admin details"); return; }
+  // CC-322: who sees the names of Elder's care supplies is hers to choose, through setSupplyNamesTo.
+  if (patch.careSupplyNamesTo !== undefined) { audit(s, who, "denied", "change who sees the names of Elder's care supplies"); return; }
   // CC-297: who sees family decisions is hers to choose, through setDecisionsTo.
   if (patch.decisionsTo !== undefined) { audit(s, who, "denied", "change who sees family decisions"); return; }
   // CC-258: who sees change notes is hers to choose, through setChangeNotesTo (which tells Guardian).
@@ -843,6 +846,15 @@ function useStoreState(initial: State) {
       releaseHelp: (id: string) => update((s) => { help.releaseHelp(s, actor(s), id); }),
       finishHelp: (id: string) => update((s) => { help.finishHelp(s, actor(s), id); }),
       notYetHelp: (id: string) => update((s) => { help.notYetHelp(s, actor(s), id); }),
+      // Sprint 40: Shared Care Supplies (CC-322 – CC-324).
+      setSupplyNamesTo: (ids: string[]) => update((s) => { supplies.setSupplyNamesTo(s, actor(s), ids); }),
+      addCareSupply: (name: string) => update((s) => { supplies.addSupply(s, actor(s), name); }),
+      removeCareSupply: (id: string) => update((s) => { supplies.removeSupply(s, actor(s), id); }),
+      flagSupplyLow: (id: string) => update((s) => { supplies.flagLow(s, actor(s), id); }),
+      markSupplyRestocked: (id: string) => update((s) => { supplies.markRestocked(s, actor(s), id); }),
+      askSupplyPickup: (id: string, audience: string[]) => update((s) => { supplies.askPickup(s, actor(s), id, audience); }),
+      addPickupCost: (helpId: string, cents: number) => update((s) => { supplies.addPickupCost(s, actor(s), helpId, cents); }),
+      addSupplyCost: (supplyId: string, cents: number) => update((s) => { supplies.addCost(s, actor(s), supplyId, cents); }),
       // Sprint 17 (CC-211 – CC-214, CC-217).
       askHelp: (input: help.AskInput) => update((s) => { help.askHelp(s, actor(s), input); }),
       setHelpFrom: (ids: string[]) => update((s) => { help.setHelpFrom(s, actor(s), ids); }),

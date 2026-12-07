@@ -519,6 +519,9 @@ export interface HelpRequest {
   breakWeekId?: string;
   /** CC-279: when the help ends, for a break. */
   until?: string;
+  /** CC-323: made from a care supply that's running low. Its title is "Pick up care supplies"; only the people Elder lets
+   *  see care supply names see the item. */
+  supplyId?: string;
 }
 
 /* ---------------- Sprint 17: Coming Home, visit questions (CC-213, CC-214, CC-217) ---------------- */
@@ -623,6 +626,8 @@ export interface Settings {
   helpFrom: string[];
   /** CC-226: the people Elder lets see insurance and admin details (call outcomes, contacts, reference numbers). Guardian always does. */
   adminTo: string[];
+  /** CC-322: who sees the names of Elder's care supplies. Unset means Guardian only. Elder always does. Only Elder changes it. */
+  careSupplyNamesTo?: string[];
   /** CC-297: family members and caregivers Elder adds to family decisions. Elder and Guardian always see them. */
   decisionsTo?: string[];
   /** CC-258: who sees change notes about Elder. Unset means Guardian and paid caregivers (on shift). Only Elder changes it. */
@@ -711,6 +716,9 @@ export interface State {
   decisions?: FamilyDecision[];
   /** CC-257 – CC-263: changes the circle noticed in Elder, and hand-offs with nothing new, newest last. */
   changeNotes?: ChangeNote[];
+  /** CC-322 – CC-324: Elder's shared care supplies list, and what restocking them cost. Made on first use. */
+  careSupplies?: CareSupply[];
+  supplyCosts?: SupplyCost[];
   /** CC-303 – CC-305: Guardian's 3-month care checks, newest last. */
   careChecks?: CareCheck[];
   /** CC-303: the day the 3-month checks count from when it isn't the circle start (the demo sets it). YYYY-MM-DD. */
@@ -1148,4 +1156,43 @@ export interface CareCheck {
 export interface SharingPause {
   from: string;
   to?: string;
+}
+
+/* ---------------- Sprint 40: Shared Care Supplies (CC-322 – CC-324) ---------------- */
+
+/**
+ * CC-322: one of Elder's care supplies, like pads or gloves. Separate from medicine supply (CC-121). The name says what
+ * care she needs, so only Elder and the people she picks under "Care supply names" see it; everyone else sees only
+ * "Care supplies". A name never goes in a notification or the audit log.
+ */
+export interface CareSupply {
+  id: string;
+  name: string;
+  by: string;
+  at: string;
+  /** CC-322: flagged as running low, by whom and when. */
+  low: boolean;
+  lowBy?: string;
+  lowAt?: string;
+  /** When it was last restocked, and by whom (a finished pick-up request, or someone marking it). */
+  restockedBy?: string;
+  restockedAt?: string;
+  /** CC-323: the latest restock help request made from it. */
+  helpId?: string;
+  /** Taken off the list. Kept so the monthly spend can still name it. */
+  removedAt?: string;
+}
+
+/** CC-323, CC-324: what one restock cost. Only Elder and Guardian ever see it. */
+export interface SupplyCost {
+  id: string;
+  supplyId: string;
+  /** In cents. */
+  cents: number;
+  /** The month it counts in, YYYY-MM. */
+  month: string;
+  /** The pick-up request it came from, if any. */
+  helpId?: string;
+  by: string;
+  at: string;
 }

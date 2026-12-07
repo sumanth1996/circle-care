@@ -54,6 +54,7 @@ import { VisitNotesPage } from "./components/visitNotes";
 import { AwayPage } from "./components/away";
 import { BreaksPage } from "./components/breaks";
 import { PlanBPage } from "./components/planB";
+import { CareSuppliesPage } from "./components/careSupplies";
 import { FamilyDecisionsPage } from "./components/decisions";
 import { CareCheckPage } from "./components/careCheck";
 import { TaskPage, CareTasksPage } from "./components/training";
@@ -112,6 +113,8 @@ export default function App() {
               {/* Sprint 30: Easier for Elder. CC-272: Elder picks the tiles on her home. */}
               <Route path="my-home" element={<ElderMyHome />} />
               <Route path="decisions" element={<ElderDecisions />} />
+              {/* Sprint 40: Shared Care Supplies (CC-322 – CC-324). */}
+              <Route path="supplies" element={<CareSuppliesPage />} />
               <Route path="card" element={<EmergencyCard />} />
               <Route path="chat" element={<ChatView large />} />
               <Route path="help" element={<HelpBoard />} />
@@ -137,6 +140,8 @@ export default function App() {
               <Route path="sos" element={<SosResponder />} />
               <Route path="chat" element={<ChatView />} />
               <Route path="help" element={<HelpBoard />} />
+              {/* Sprint 40: the care supplies list, during shifts. */}
+              <Route path="supplies" element={<CareSuppliesPage />} />
               <Route path="questions" element={<VisitQuestions />} />
               <Route path="visit-notes/:id" element={<VisitNotesPage />} />
               <Route path="calls" element={<CallLogPage />} />
@@ -149,6 +154,8 @@ export default function App() {
             <Route path="/app/family" element={<AppShell persona="family" />}>
               <Route index element={<HelpBoard />} />
               <Route path="chat" element={<ChatView />} />
+              {/* Sprint 40: Shared Care Supplies (CC-322, CC-323). */}
+              <Route path="supplies" element={<CareSuppliesPage />} />
               <Route path="card" element={<EmergencyCard />} />
               <Route path="alerts" element={<Alerts />} />
               <Route path="sos" element={<SosResponder />} />
@@ -187,6 +194,8 @@ export default function App() {
               <Route path="sos" element={<SosResponder />} />
               <Route path="chat" element={<ChatView />} />
               <Route path="help" element={<HelpBoard />} />
+              {/* Sprint 40: Shared Care Supplies (CC-322 – CC-324). */}
+              <Route path="supplies" element={<CareSuppliesPage />} />
               <Route path="coming-home" element={<ComingHome />} />
               <Route path="questions" element={<VisitQuestions />} />
               <Route path="visit-notes/:id" element={<VisitNotesPage />} />
