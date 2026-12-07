@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Mail, Flame, LogIn, Pill, AlertTriangle } from "lucide-react";
 import { useStore } from "../../data/store";
-import { adherenceByDay, checkinStreak, clock, northStar } from "../../data/selectors";
+import { adherenceByDay, checkinStreak, clock } from "../../data/selectors";
 import { Ring } from "../../components/ui";
 import { fmtShortDay, ymd, addDays, dayNames } from "../../lib/time";
 import "./guardian.css";
@@ -18,7 +18,6 @@ export default function Digest() {
   const streak = checkinStreak(state);
   const notGiven = state.doses.filter((d) => d.date >= from && d.status !== "taken");
   const sos = state.sos.filter((s) => s.startedAt.slice(0, 10) >= from);
-  const ns = northStar(state);
 
   useEffect(() => { actions.logView("the weekly digest"); }, [actions]);
 
@@ -32,7 +31,6 @@ export default function Digest() {
           <div className="row"><Pill size={20} color="var(--green)" /><span><b>{totals.taken} of {totals.total}</b> doses taken</span></div>
           <div className="row"><LogIn size={20} color="var(--care)" /><span><b>{visits}</b> caregiver visits completed</span></div>
           <div className="row"><Flame size={20} color="var(--elder)" /><span><b>{streak}-day</b> check-in streak</span></div>
-          <p className="small muted">North Star: <b>{ns}</b> verified care tasks done on time this week.</p>
         </div>
       </section>
 

@@ -15,9 +15,11 @@ import "./help.css";
 import { CoverCard } from "./away";
 import { BreakCoverCard } from "./breaks";
 import { PlanBCard } from "./planB";
+import { PickupCost } from "./careSupplies";
 import { MyNextSteps } from "./visitNotes";
 import { FamilyVisitChanges, MyChangeNotes } from "./changes";
 import { FamilyCareCheckCard } from "./careCheck";
+import { CallChecksToAnswer } from "./safeWord";
 
 const KIND_ICON: Record<HelpKind, typeof Car> = { ride: Car, groceries: ShoppingBasket, company: Coffee, visit: Home, phone: Smartphone, other: Sparkles };
 const STATUS_LABEL: Record<HelpRequest["status"], string> = { open: "Open", claimed: "Taken", done: "Done", cancelled: "Cancelled" };
@@ -70,6 +72,8 @@ export function HelpBoard() {
         {isGuardian && <button className="btn" onClick={() => setCompose(true)}><Plus size={18} /> New request</button>}
       </div>
 
+      {/* CC-317: "Did you just call Elder?" comes first, because Elder is waiting on the answer. */}
+      {state.persona === "family" && <CallChecksToAnswer />}
       {/* CC-218: Family member's next steps from visit notes sit at the top of his board. */}
       {state.persona === "family" && <CoverCard />}
       {state.persona === "family" && <BreakCoverCard />}
@@ -157,9 +161,11 @@ export function HelpBoard() {
                 {done.map((r) => {
                   const v = helpView(state, me, r);
                   return (
-                    <div key={r.id} className="list-row help-done-row">
+                    <div key={r.id} className="list-row help-done-row" style={{ flexWrap: "wrap" }}>
                       <Check size={20} color="var(--green)" style={{ flex: "none" }} />
                       <span className="grow"><span className="list-title" style={{ display: "block" }}>{v.title}</span><span className="list-sub">Done by {nameOf(state, r.doneBy!)} · {fmtShortDay(r.closedAt!)} at {fmtTime(new Date(r.closedAt!))}</span></span>
+                      {/* CC-323: what a care supplies pick-up cost, once, for Elder's and Guardian's eyes only. */}
+                      {r.supplyId && <PickupCost r={r} />}
                     </div>
                   );
                 })}

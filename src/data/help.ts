@@ -1,8 +1,8 @@
 import type { State, HelpRequest, HelpKind, Persona } from "./types";
 import { audit, pushAlert, allowed } from "./store";
-import { can } from "./policy";
+import { can, canSeeSupplyNames } from "./policy";
 import { clock, nameOf, personaOf, member } from "./selectors";
-import { at as atTime, addDays, fmtShortDay, fmtTime, uid, ymd } from "../lib/time";
+import { at as atTime, addDays, fmtShortDay, fmtTime, hm, uid, ymd } from "../lib/time";
 import { ELDER, GUARDIAN } from "./demo";
 import { sendChat } from "./everydayActions";
 
@@ -85,12 +85,24 @@ export function helpHistory(s: State, viewerId: string) {
  */
 export function helpView(s: State, viewerId: string, r: HelpRequest) {
   const appt = r.appointmentId ? s.appointments.find((a) => a.id === r.appointmentId) : undefined;
-  if (!r.appointmentId) return { title: r.title ?? KIND_NOUN[r.kind], when: when(r), note: r.note, place: "", masked: false };
+  if (!r.appointmentId) return { title: supplyTitle(s, viewerId, r) ?? r.title ?? KIND_NOUN[r.kind], when: when(r), note: r.note, place: "", masked: false };
   if (!can(s, viewerId, "read", "appointments")) return { title: "Appointment", when: when(r), note: "", place: "", masked: true };
   const full = viewerId === ELDER || viewerId === GUARDIAN;
   const title = full && appt ? `${KIND_NOUN[r.kind]} for ${appt.title}` : helpLabel(r);
   const place = appt && (full || (r.status === "claimed" && r.claimedBy === viewerId)) ? appt.location : "";
   return { title, when: when(r), note: r.note, place, masked: false };
+}
+
+/**
+ * CC-323: a pick-up request made from a care supply is "Pick up care supplies" for everyone, in every alert. Only the
+ * people Elder lets see care supply names see which one, like "Pick up pads".
+ */
+function supplyTitle(s: State, viewerId: string, r: HelpRequest) {
+  if (!r.supplyId) return undefined;
+  const it = (s.careSupplies ?? []).find((x) => x.id === r.supplyId);
+  if (!it || !canSeeSupplyNames(s, viewerId)) return undefined;
+  const name = /^[A-Z][a-z]/.test(it.name) ? it.name[0].toLowerCase() + it.name.slice(1) : it.name;
+  return `Pick up ${name}`;
 }
 
 /** Alerts go only to people who may see the request right now (so never while sharing is paused). */
@@ -130,7 +142,8 @@ export function postHelp(s: State, by: string, input: HelpInput): HelpRequest | 
   return r;
 }
 
-function announce(s: State, r: HelpRequest, key: string) {
+/** Tells each person picked about a new request, by its safe name. */
+export function announce(s: State, r: HelpRequest, key: string) {
   const to = personasFor(s, r, r.audience, r.by);
   if (to.length) pushAlert(s, { key: `help-${key}`, to, severity: "info", title: "New help request in Circle Care", detail: `${nameOf(s, r.by)} asked for help: ${helpLabel(r)}, ${when(r)}.`, link: "/app/help" });
 }
@@ -173,6 +186,23 @@ export function askHelp(s: State, by: string, input: AskInput): HelpRequest | nu
   audit(s, by, "created", "a help request");
   announce(s, r, `new-${r.id}`);
   tellGuardian(s, r, `asked-${r.id}`, `Elder asked for help: ${helpLabel(r)}, ${when(r)}.`);
+  return r;
+}
+
+/**
+ * CC-320: Elder tapped "I need help" on Guardian's weather or power check-in. It goes at once, urgent, to the people
+ * she lets see her help requests, and Guardian is told. It's for today; nobody has to pick a day.
+ */
+export function askWeatherHelp(s: State, by: string, title: string): HelpRequest | null {
+  if (by !== ELDER || !allowed(s, by, "propose", "help")) return null;
+  const now = clock(s);
+  const audience = helpFromPeople(s);
+  const r: HelpRequest = { id: uid("help"), kind: "other", note: "", title, date: ymd(now), time: hm(now), audience, by, at: now.toISOString(), status: "open", rev: 1, history: [] };
+  note(s, r, by, "Asked");
+  s.help = [...(s.help ?? []), r];
+  audit(s, by, "created", "a help request");
+  const to = personasFor(s, r, r.audience, r.by);
+  if (to.length) pushAlert(s, { key: `help-new-${r.id}`, to, severity: "warning", urgent: true, title: "Circle Care needs your attention", detail: `Elder asked for help now: ${title}.`, link: "/app/help" });
   return r;
 }
 
@@ -278,6 +308,9 @@ export function finishHelp(s: State, by: string, id: string) {
   r.rev += 1;
   note(s, r, by, "Done");
   audit(s, by, "updated", "a help request (done)");
+  // CC-323: a finished pick-up restocks the care supply it was made from.
+  const supply = r.supplyId ? (s.careSupplies ?? []).find((x) => x.id === r.supplyId && x.helpId === r.id) : undefined;
+  if (supply) Object.assign(supply, { low: false, lowBy: undefined, lowAt: undefined, restockedBy: by, restockedAt: r.closedAt });
   if (by !== GUARDIAN) tellGuardian(s, r, `done-${r.id}`, `${nameOf(s, by)} finished: ${helpLabel(r)}, ${when(r)}.`);
   return true;
 }

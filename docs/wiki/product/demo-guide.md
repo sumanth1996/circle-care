@@ -46,7 +46,7 @@ A step-by-step script for a five-minute live demo of the Circle Care prototype, 
 
 6. On Guardian's **Home**, read the headline (e.g. *"3 things need you."*) and the **North Star** line.
 7. Walk the tiles: Check-in, Medicines ring, Tasks, With Elder now, Health, Next appointment, Alerts — *"Notifications never show health details."*
-8. Point at **Needs your attention**: unread hand-off, pending approvals, uncovered shifts.
+8. Point at the day ring and the list under it (*things need you*): unread hand-off, pending approvals, uncovered shifts, each with one action.
 
 <figure markdown="span">
   ![Guardian home showing "4 things need you", tiles for check-in, medicines, tasks, who is with Elder, health, next appointment and alerts, and a Needs your attention list](../assets/screens/guardian-home.webp){ loading=lazy }

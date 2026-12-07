@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { NavLink, Navigate, Outlet, useLocation, useNavigate, Link } from "react-router-dom";
 import {
-  Bell, Home, Pill, CheckCircle2, Users, CalendarDays, Activity, BarChart3, StickyNote, Shield, Settings, MoreHorizontal, IdCard, Siren, Lock, ScanFace, PauseCircle, ChevronDown, HeartPulse, CalendarHeart, MessageCircleHeart, HandHeart, type LucideIcon,
-  HousePlus, ListChecks, Phone, Heart, Plane, NotebookPen,
+  Bell, Home, Pill, CheckCircle2, Users, CalendarDays, Activity, BarChart3, StickyNote, Shield, Settings, MoreHorizontal, IdCard, Siren, Lock, ScanFace, PauseCircle, ChevronDown, HeartPulse, CalendarHeart, MessageCircleHeart, HandHeart,
+  HousePlus, ListChecks, Phone, Heart, Plane, NotebookPen, Package,
   CalendarRange, Coffee, ClipboardCheck, LifeBuoy, Scale, CalendarCheck,
+  ShieldQuestion, KeyRound, CloudLightning, PhoneIncoming,
 } from "lucide-react";
 import { useStore } from "../data/store";
 import { activeSos, alertsFor, alertLink, member, meId, nameOf, pendingApprovals, unreadCount, clock } from "../data/selectors";
@@ -17,13 +18,17 @@ import { inChat, unreadChat } from "../data/everyday";
 import { coverView } from "../data/away";
 import { myCover } from "../data/breaks";
 import { showsPlanB } from "../data/planB";
+import { lowCount, showsSupplies } from "../data/careSupplies";
+import { callView } from "../data/checkinCalls";
 import { canSeeDecisions } from "../data/decisions";
 import { checkToAnswer } from "../data/careCheck";
+import { checksToAnswer, hasSafeWord } from "../data/safeWord";
+import { powerShows } from "../data/powerOut";
 import { DemoBanner, DoseConflictToasts } from "./saferDoses";
 import { ElderSayProvider } from "./elderSay";
+import { guardianMenu, badgeName, moreTab, isAt, TOOLS_ROUTE, type NavItem, type ShellContext } from "./guardianMenu";
+import { SideLink, GuardianSideNav, GuardianMoreMenu } from "./guardianNav";
 import "./shell.css";
-
-type NavItem = { to: string; label: string; icon: LucideIcon; badge?: number; tab?: boolean };
 
 export default function AppShell({ persona }: { persona: Persona }) {
   const { state, actions } = useStore();
@@ -34,6 +39,21 @@ export default function AppShell({ persona }: { persona: Persona }) {
   const [locked, setLocked] = useState(false);
   const me = member(state, meId(persona));
   const sos = activeSos(state);
+
+  // CC-330: the More sheet takes focus when it opens and gives it back to the More tab when it closes without
+  // going anywhere, so a keyboard user isn't left behind the sheet.
+  const moreTabRef = useRef<HTMLButtonElement>(null);
+  const moreSheetRef = useRef<HTMLDivElement>(null);
+  const backToMore = useRef(false);
+  useEffect(() => {
+    if (more) {
+      moreSheetRef.current?.querySelector<HTMLElement>("a[href], button")?.focus();
+    } else if (backToMore.current) {
+      backToMore.current = false;
+      moreTabRef.current?.focus();
+    }
+  }, [more]);
+  const closeMore = (back: boolean) => { backToMore.current = back; setMore(false); };
 
   useEffect(() => { if (state.persona !== persona) actions.setPersona(persona); }, [persona, state.persona, actions]);
 
@@ -77,6 +97,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
 
   if (!state.signedIn[persona]) return <Navigate to={`/app/sign-in/${persona}`} replace />;
 
+  // CC-330: Guardian's menu is grouped by route in guardianMenu.ts (Care, Circle, Records, then "Plan ahead and more
+  // tools"). Add a Guardian item here as usual; until guardianMenu.ts names its route, it lands behind that link.
   const items: NavItem[] =
     persona === "guardian"
       ? [
@@ -84,7 +106,7 @@ export default function AppShell({ persona }: { persona: Persona }) {
           { to: "/app/guardian/health", label: "Health", icon: HeartPulse, tab: true },
           { to: "/app/guardian/calendar", label: "Calendar", icon: CalendarHeart, tab: true },
           { to: "/app/guardian/chat", label: "Chat", icon: MessageCircleHeart, badge: unreadChat(state, meId("guardian")), tab: true },
-          { to: "/app/guardian/approvals", label: "Approvals", icon: CheckCircle2, badge: pendingApprovals(state).length, tab: true },
+          { to: "/app/guardian/approvals", label: "Approvals", icon: CheckCircle2, badge: pendingApprovals(state).length },
           { to: "/app/guardian/meds", label: "Medications", icon: Pill },
           { to: "/app/guardian/schedule", label: "Shift schedule", icon: CalendarDays },
           // CC-264, CC-268: repeating rotas and four weeks of coverage.
@@ -93,6 +115,10 @@ export default function AppShell({ persona }: { persona: Persona }) {
           { to: "/app/guardian/feed", label: "Activity", icon: Activity },
           { to: "/app/guardian/digest", label: "Weekly digest", icon: BarChart3 },
           { to: "/app/guardian/help", label: "Help board", icon: HandHeart },
+          // CC-322: the shared care supplies list, with how many are running low.
+          { to: "/app/guardian/supplies", label: "Care supplies", icon: Package, badge: lowCount(state, meId("guardian")) },
+          // CC-285: Elder's daily check-in call.
+          { to: "/app/guardian/check-in-call", label: "Check-in call", icon: PhoneIncoming },
           { to: "/app/guardian/coming-home", label: "Coming home", icon: HousePlus },
           { to: "/app/guardian/questions", label: "Visit questions", icon: ListChecks },
           { to: "/app/guardian/calls", label: "Call log", icon: Phone },
@@ -111,6 +137,11 @@ export default function AppShell({ persona }: { persona: Persona }) {
           { to: "/app/guardian/care-check", label: "3-month check", icon: CalendarCheck },
           // CC-282 – CC-284: each care task's steps and training.
           { to: "/app/guardian/tasks", label: "Care tasks", icon: ClipboardCheck },
+          // CC-317, CC-318: "Is this really them?" checks and scam reports.
+          { to: "/app/guardian/scam-help", label: "Scam help", icon: ShieldQuestion, badge: checksToAnswer(state, meId("guardian")).length },
+          // CC-316: the family safe word. CC-319 – CC-321: storms and outages.
+          { to: "/app/guardian/safe-word", label: "Family safe word", icon: KeyRound },
+          { to: "/app/guardian/power", label: "Power & weather", icon: CloudLightning },
           { to: "/app/guardian/notes", label: "Notes & documents", icon: StickyNote },
           { to: "/app/guardian/card", label: "Emergency card", icon: IdCard },
           { to: "/app/guardian/privacy", label: "Privacy Center", icon: Shield },
@@ -126,6 +157,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
             ...(inChat(state, meId("caregiver")) ? [{ to: "/app/caregiver/chat", label: "Chat", icon: MessageCircleHeart, badge: unreadChat(state, meId("caregiver")), tab: true }] : []),
             // CC-209: the Help board, under More.
             { to: "/app/caregiver/help", label: "Help board", icon: HandHeart },
+            // CC-322: the care supplies list, only while on shift.
+            ...(showsSupplies(state, meId("caregiver")) ? [{ to: "/app/caregiver/supplies", label: "Care supplies", icon: Package }] : []),
             // CC-217: the visit question list, while on shift.
             { to: "/app/caregiver/questions", label: "Visit questions", icon: ListChecks },
             // CC-219, CC-226: during shifts, what Elder shares with Caregiver.
@@ -134,6 +167,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
             { to: "/app/caregiver/memory-aids", label: "Memory aids", icon: NotebookPen },
             // CC-297: only once Elder adds Caregiver, and only during her shifts.
             ...(canSeeDecisions(state, meId("caregiver")) ? [{ to: "/app/caregiver/family-decisions", label: "Family decisions", icon: Scale }] : []),
+            // CC-319, CC-321: Elder's power plan, during shifts, once there's one.
+            ...(powerShows(state, meId("caregiver")) ? [{ to: "/app/caregiver/power", label: "Power plan", icon: CloudLightning }] : []),
           ]
         : persona === "family"
           ? [
@@ -141,6 +176,10 @@ export default function AppShell({ persona }: { persona: Persona }) {
               { to: "/app/family/chat", label: "Chat", icon: MessageCircleHeart, badge: unreadChat(state, meId("family")), tab: true },
               // CC-243: today's doses, with who marked each one.
               { to: "/app/family/doses", label: "Today's doses", icon: Pill },
+              // CC-322: the care supplies list. Without the names, only "Care supplies" and how many are low.
+              ...(showsSupplies(state, meId("family")) ? [{ to: "/app/family/supplies", label: "Care supplies", icon: Package }] : []),
+              // CC-285: Elder's check-in call, once one is set up, with the number masked.
+              ...(callView(state, meId("family")) ? [{ to: "/app/family/check-in-call", label: "Check-in call", icon: PhoneIncoming }] : []),
               { to: "/app/family/shifts", label: "My shifts", icon: CalendarDays },
               { to: "/app/family/questions", label: "Questions", icon: ListChecks, tab: true },
               { to: "/app/family/card", label: "Emergency card", icon: IdCard, tab: true },
@@ -157,11 +196,22 @@ export default function AppShell({ persona }: { persona: Persona }) {
               ...(canSeeDecisions(state, meId("family")) ? [{ to: "/app/family/family-decisions", label: "Family decisions", icon: Scale }] : []),
               // CC-304: while Guardian's 3-month check asks Family member three questions.
               ...(checkToAnswer(state, meId("family")) ? [{ to: "/app/family/care-check", label: "3-month check", icon: CalendarCheck }] : []),
+              // CC-317: "Did you just call Elder?", while a check waits for Family member.
+              ...((() => { const c = checksToAnswer(state, meId("family"))[0]; return c ? [{ to: `/app/family/call-check/${c.id}`, label: "Did you just call Elder?", icon: PhoneIncoming }] : []; })()),
+              // CC-316: once Elder has a family safe word. CC-319, CC-321: once there's a power plan.
+              ...(hasSafeWord(state) ? [{ to: "/app/family/safe-word", label: "Family safe word", icon: KeyRound }] : []),
+              ...(powerShows(state, meId("family")) ? [{ to: "/app/family/power", label: "Power plan", icon: CloudLightning }] : []),
             ]
           : [];
 
   const tabs = items.filter((i) => i.tab);
   const extra = items.filter((i) => !i.tab);
+  const menu = persona === "guardian" ? guardianMenu(items) : null;
+  const moreInfo = moreTab(extra);
+  // The More tab reads as the current one while a screen from behind it is open.
+  const inMore = !tabs.some((i) => isAt(loc.pathname, i.to)) && (loc.pathname === TOOLS_ROUTE || extra.some((i) => isAt(loc.pathname, i.to)));
+  const tabText = (i: NavItem) => (i.label === "Medications" ? "Meds" : i.label === "Emergency card" ? "Card" : i.label);
+  const shell: ShellContext = { navItems: items };
   const paused = state.settings.sharingPaused && persona === "caregiver" && !loc.pathname.endsWith("/sos");
   const elderStyle = persona === "elder" ? ({ "--text-base": state.settings.textSize === "large" ? "19px" : state.settings.textSize === "xl" ? "22px" : "26px" } as CSSProperties) : undefined;
   const unread = unreadCount(state, persona);
@@ -186,14 +236,13 @@ export default function AppShell({ persona }: { persona: Persona }) {
       {items.length > 0 && (
         <aside className="app-side" aria-label="Sections">
           <div className="side-me"><Avatar m={me} size={40} /><div><b>{me?.name}</b><span className="tiny" style={{ display: "block" }}>{me?.relation}</span></div></div>
-          <nav className="side-nav">
-            {items.map((i) => (
-              <NavLink key={i.to} to={i.to} end className="side-link">
-                <i.icon size={20} /> <span className="grow">{i.label}</span>
-                {!!i.badge && <span className="side-badge">{i.badge}</span>}
-              </NavLink>
-            ))}
-          </nav>
+          {menu ? (
+            <GuardianSideNav menu={menu} path={loc.pathname} />
+          ) : (
+            <nav className="side-nav">
+              {items.map((i) => <SideLink key={i.to} i={i} path={loc.pathname} />)}
+            </nav>
+          )}
         </aside>
       )}
 
@@ -211,31 +260,41 @@ export default function AppShell({ persona }: { persona: Persona }) {
         {!paused && (npsNow || loc.pathname === `/app/${persona}`) && <div className="page narrow" style={{ paddingBottom: 0 }}><NpsCard persona={persona} force={npsNow} onDone={() => setNpsNow(false)} /></div>}
         {state.demoScenario && <div className="page narrow" style={{ paddingBottom: 0 }}><DemoBanner /></div>}
         <DoseConflictToasts />
-        {paused ? <PausedScreen /> : persona === "elder" ? <ElderSayProvider readAloud={state.settings.readAloud}><Outlet /></ElderSayProvider> : <Outlet />}
+        {paused ? <PausedScreen /> : persona === "elder" ? <ElderSayProvider readAloud={state.settings.readAloud}><Outlet /></ElderSayProvider> : <Outlet context={shell} />}
       </main>
 
       {tabs.length > 0 && (
         <nav className="tabbar" aria-label="Tabs">
           {tabs.map((i) => (
-            <NavLink key={i.to} to={i.to} end className="tab">
-              <span className="tab-icon"><i.icon size={24} />{!!i.badge && <span className="dot-count sm">{i.badge}</span>}</span>
-              <span>{i.label === "Medications" ? "Meds" : i.label === "Emergency card" ? "Card" : i.label}</span>
+            <NavLink key={i.to} to={i.to} end className="tab" aria-label={badgeName(tabText(i), i)}>
+              <span className="tab-icon"><i.icon size={24} />{!!i.badge && <span className="dot-count sm" aria-hidden="true">{i.badge}</span>}</span>
+              <span className="tab-label">{tabText(i)}</span>
             </NavLink>
           ))}
           {extra.length > 0 && (
-            <button className="tab" onClick={() => setMore(true)}><span className="tab-icon"><MoreHorizontal size={24} /></span><span>More</span></button>
+            <button ref={moreTabRef} type="button" className={`tab${inMore ? " active" : ""}`} onClick={() => setMore(true)}
+              aria-haspopup="dialog" aria-expanded={more} aria-label={moreInfo.count ? moreInfo.name : undefined}>
+              <span className="tab-icon"><MoreHorizontal size={24} />{moreInfo.count > 0 && <span className="dot-count sm" aria-hidden="true">{moreInfo.count}</span>}</span>
+              <span className="tab-label">More</span>
+            </button>
           )}
         </nav>
       )}
 
       {more && (
-        <Sheet title="More" onClose={() => setMore(false)}>
-          <div className="list">
-            {extra.map((i) => (
-              <button key={i.to} className="list-row has-icon" onClick={() => { setMore(false); nav(i.to); }}>
-                <i.icon size={22} color="var(--blue)" /> <span className="list-title grow">{i.label}</span>
-              </button>
-            ))}
+        <Sheet title="More" onClose={() => closeMore(true)}>
+          <div ref={moreSheetRef}>
+            {menu ? (
+              <GuardianMoreMenu menu={menu} onTabBar={tabs} onGo={() => closeMore(false)} />
+            ) : (
+              <div className="list">
+                {extra.map((i) => (
+                  <button key={i.to} className="list-row has-icon" onClick={() => { closeMore(false); nav(i.to); }}>
+                    <i.icon size={22} color="var(--blue)" /> <span className="list-title grow">{i.label}</span>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </Sheet>
       )}

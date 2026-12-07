@@ -20,6 +20,7 @@ import json
 import os
 import re
 import sys
+import time
 
 from playwright.sync_api import sync_playwright, expect
 
@@ -183,6 +184,25 @@ with sync_playwright() as p:
         expect(box).to_have_attribute("role", "alert" if kind == "problem" else "status")
         return box
 
+    def show_prompt(name):
+        """CC-331: Elder's home shows what is waiting for her one card at a time ("1 of 3"). Step through the card
+        with Next, from the first card, until the prompt called `name` shows, and return it."""
+        target = pg.get_by_role("region", name=name)
+        stack = pg.get_by_role("region", name="For you", exact=True)
+        expect(stack).to_be_visible()
+        back = stack.get_by_role("button", name="Back", exact=True)
+        nxt = stack.get_by_role("button", name="Next", exact=True)
+        for _ in range(10):
+            if not back.count() or back.get_attribute("aria-disabled") == "true":
+                break
+            back.click(); pg.wait_for_timeout(100)
+        for _ in range(10):
+            if target.count() or not nxt.count() or nxt.get_attribute("aria-disabled") == "true":
+                break
+            nxt.click(); pg.wait_for_timeout(100)
+        expect(target).to_be_visible()
+        return target
+
     # ---------------- CC-272 and CC-274 ----------------
 
     def my_home():
@@ -201,12 +221,15 @@ with sync_playwright() as p:
         pg.evaluate("window.__said.length = 0")
         pg.get_by_role("switch", name="Call my person").uncheck()
         box = confirmation("Saved. Your home now shows 10 tiles.")
+        shown_at = time.monotonic()  # the confirmation is up; it should last about 4 s from here
         # Large: at least the size of Elder's body text, and spoken with Read aloud on.
         assert float(box.evaluate("e => parseFloat(getComputedStyle(e).fontSize)")) >= 24, "the confirmation isn't large"
         assert said()[-1:] == ["Saved. Your home now shows 10 tiles."], f"heard {said()}"
         axe("My home with a confirmation")
-        pg.wait_for_timeout(3000)
-        expect(box).to_be_visible()  # still there after 3 s
+        # Still there 3 s after it appeared. Count from when it showed, not from after the
+        # accessibility scan, which can take long enough on a busy runner to pass the 4 s mark.
+        pg.wait_for_timeout(max(0, int((3.0 - (time.monotonic() - shown_at)) * 1000)))
+        expect(box).to_be_visible(timeout=500)  # still there after 3 s
         expect(pg.locator(".elder-say")).to_have_count(0, timeout=2500)  # gone by about 4 s
         expect(pg.get_by_text("Your home shows 10 tiles.")).to_be_visible()
         pg.get_by_role("button", name="Home").click()
@@ -244,7 +267,8 @@ with sync_playwright() as p:
         expect(sec.get_by_role("status")).to_have_text("Waiting for Elder to look at your suggestion: 9 tiles.")
         axe("Guardian's settings with a suggestion waiting")
         signin("elder")
-        prompt = pg.get_by_role("region", name="A new layout from Guardian")
+        # 8:15 AM: her 8:00 medicines lead the stack, so she steps to Guardian's suggestion (CC-331).
+        prompt = show_prompt("A new layout from Guardian")
         expect(prompt).to_contain_text("Nothing changes unless you say yes.")
         expect(pg.get_by_role("link", name=re.compile("Is this a scam"))).to_be_visible()  # nothing has changed yet
         axe("Elder's home with Guardian's suggestion")

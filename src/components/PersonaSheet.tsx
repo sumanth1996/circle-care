@@ -1,10 +1,14 @@
 import { useNavigate } from "react-router-dom";
-import { FastForward, Pill, Sun, Clock3, Siren, Lock, RotateCcw, Globe, Check, ShieldAlert, MessageSquareHeart, BarChart3, FileCheck2, Hourglass, HeartPulse, Droplets, PackageOpen, Utensils, Moon, Sunset, ShieldCheck, MessageCircle, CalendarRange, Eye, CalendarCheck } from "lucide-react";
+import { FastForward, Pill, Sun, Clock3, Siren, Lock, RotateCcw, Globe, Check, ShieldAlert, MessageSquareHeart, BarChart3, FileCheck2, Hourglass, HeartPulse, Droplets, PackageOpen, Utensils, Moon, Sunset, ShieldCheck, MessageCircle, CalendarRange, Eye, CalendarCheck, KeyRound, Play, UserPlus } from "lucide-react";
+import { setTourProgress } from "./demoTour/progress";
+import { IDLE } from "./demoTour/model";
 import { useStore } from "../data/store";
 import { member, meId, clock } from "../data/selectors";
 import type { Persona } from "../data/types";
 import { Avatar, Sheet, useToast } from "./ui";
 import { fmtTime } from "../lib/time";
+import { storeWord } from "./safeWord";
+import { DEMO_WORD } from "../data/safeWord";
 
 const options: { p: Persona; role: string }[] = [
   { p: "elder", role: "Elder" },
@@ -70,6 +74,10 @@ export default function PersonaSheet({ onClose }: { onClose: () => void }) {
           <button className="list-row has-icon" onClick={() => run("Noticed a Change scenario loaded (dummy profiles)", () => actions.loadNoticedChange())}><Eye size={22} color="var(--blue)" /><span className="grow">Load the Noticed a Change scenario</span></button>
           {/* CC-303: Sprint 35's 3-month check, 90 days ahead over dummy data. */}
           <button className="list-row has-icon" onClick={() => run("3-Month Care Check scenario loaded (dummy profiles, 90 days ahead)", () => actions.loadCareCheck())}><CalendarCheck size={22} color="var(--guard)" /><span className="grow">Load the 3-Month Care Check scenario</span></button>
+          {/* CC-316 – CC-321: Sprint 39's safe word and power-out story, on labelled dummy profiles. */}
+          <button className="list-row has-icon" onClick={async () => { const id = await storeWord(DEMO_WORD); run("Safe Word & Power-Out scenario loaded (dummy profiles)", () => actions.loadSafeWordPower(id)); }}><KeyRound size={22} color="var(--guard)" /><span className="grow">Load the Safe Word &amp; Power-Out scenario</span></button>
+          {/* CC-335: Sprint 42's setup checklist, on a family that has just signed up. */}
+          <button className="list-row has-icon" onClick={() => run("New account loaded: only Guardian has joined so far", () => actions.loadNewAccount())}><UserPlus size={22} color="var(--guard)" /><span className="grow">Load the New Account scenario</span></button>
           <button className="list-row has-icon" onClick={() => run("Family member opened 9 records in a minute", () => actions.simulate("suspicious-access"))}><ShieldAlert size={22} color="var(--orange, #ff9f0a)" /><span className="grow">Simulate suspicious access</span></button>
           <button className="list-row has-icon" onClick={() => { onClose(); window.dispatchEvent(new Event("cc:lock")); }}><Lock size={22} color="var(--blue)" /><span className="grow">Lock the app now</span></button>
           <button className="list-row has-icon" onClick={() => { onClose(); window.dispatchEvent(new Event("cc:nps")); }}><MessageSquareHeart size={22} color="var(--blue)" /><span className="grow">Show the feedback survey</span></button>
@@ -80,7 +88,10 @@ export default function PersonaSheet({ onClose }: { onClose: () => void }) {
           <button className="list-row has-icon" onClick={() => { onClose(); nav("/app/pilot"); }}><BarChart3 size={22} color="var(--blue)" /><span className="grow">Pilot dashboard</span></button>
         </div>
         <div className="list">
-          <button className="list-row has-icon" onClick={() => { if (confirm("Reset the demo to its starting data?")) { actions.resetDemo(); onClose(); nav("/app"); } }}><RotateCcw size={22} color="var(--muted)" /><span className="grow">Reset demo</span></button>
+          {/* CC-333: the guided three-minute demo starts from the demo start page. */}
+          <button className="list-row has-icon" onClick={() => { onClose(); nav("/app"); }}><Play size={22} color="var(--blue)" /><span className="grow">Guided three-minute demo</span></button>
+          {/* A reset ends a guided demo that's under way: its steps read the data being reset. */}
+          <button className="list-row has-icon" onClick={() => { if (confirm("Reset the demo to its starting data?")) { actions.resetDemo(); setTourProgress(IDLE); onClose(); nav("/app"); } }}><RotateCcw size={22} color="var(--muted)" /><span className="grow">Reset demo</span></button>
           <button className="list-row has-icon" onClick={() => { onClose(); nav("/"); }}><Globe size={22} color="var(--muted)" /><span className="grow">Back to the website</span></button>
         </div>
       </div>

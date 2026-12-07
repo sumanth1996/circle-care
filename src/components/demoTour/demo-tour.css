@@ -1,0 +1,61 @@
+/* CC-333 (Sprint 42): the guided demo's coach card, its highlight and the fictional-demo line. */
+
+/* The fictional-demo line above every demo screen. Size and colour come from .fine-print. */
+.dt-strip { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; padding: 6px 16px; text-align: center; background: var(--canvas); border-bottom: 1px solid var(--line); }
+.dt-strip svg { flex: none; }
+
+/* The coach: a small glass card at the bottom of the screen, above the tab bar on a phone, at the side on a desktop.
+   A touch more opaque than the usual glass, because it floats over live screens and its words must stay readable. */
+.dt-coach {
+  position: fixed; left: 12px; right: 12px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 70;
+  max-width: 440px; margin: 0 auto; padding: 14px 16px 12px; display: grid; gap: 10px;
+  color: var(--ink); border-radius: var(--r-lg);
+  background: rgba(255, 255, 255, 0.88); border: 1px solid rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(24px) saturate(1.6); -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: var(--shadow-soft), 0 0 0 1px rgba(0, 0, 0, 0.05);
+  animation: dt-rise 0.35s var(--ease) both;
+}
+html:has(.tabbar) .dt-coach { bottom: calc(80px + env(safe-area-inset-bottom)); }
+@media (min-width: 960px) {
+  .dt-coach, html:has(.tabbar) .dt-coach { left: auto; right: 24px; bottom: 24px; width: 380px; margin: 0; }
+}
+@keyframes dt-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+.dt-head { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; }
+.dt-ring-n { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+.dt-head-text { min-width: 0; }
+.dt-kicker { margin: 0; font-size: 13px; line-height: 1.3; font-weight: 600; color: var(--muted); }
+.dt-title { margin: 2px 0 0; font-size: 17px; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); outline-offset: 4px; }
+.dt-exit {
+  display: inline-flex; align-items: center; gap: 4px; align-self: start; min-height: 36px; padding: 0 12px;
+  border: 0; border-radius: 99px; background: var(--mist); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.dt-exit:hover { background: var(--line); }
+
+.dt-say { margin: 0; font-size: 15px; line-height: 1.4; color: var(--ink-2); }
+.dt-coach.is-done .dt-say { color: var(--green); font-weight: 600; }
+
+.dt-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.dt-actions:empty { display: none; }
+.dt-actions .btn { min-height: 44px; font-size: 16px; gap: 6px; }
+.btn.dt-primary { background: var(--ink); color: #fff; }
+.dt-notice { display: flex; align-items: center; gap: 6px; margin: 0; }
+.dt-notice svg { flex: none; }
+
+/* While the coach shows, the page makes room under its last control, and scrolling to a control keeps it clear of the card. */
+html.dt-on { scroll-padding-top: 72px; scroll-padding-bottom: 280px; }
+html.dt-on body { padding-bottom: 260px; }
+
+/* The one control to press, and on step 3 the thing to look at. Outlines don't move the layout. */
+[data-demo-target] { outline: 3px solid var(--blue) !important; outline-offset: 3px !important; scroll-margin: 72px 0 280px; }
+[data-demo-target="look"] { outline-style: dashed !important; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-demo-target="press"] { animation: dt-pulse 1.8s var(--ease) infinite; }
+}
+@keyframes dt-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(0, 102, 204, 0.4); } 60% { box-shadow: 0 0 0 10px rgba(0, 102, 204, 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .dt-coach, [data-demo-target] { animation: none !important; }
+}
+/* On Elder's home the coach sits above her SOS bar (CC-331), so it never covers SOS or Call my person. */
+html:has(.eh-bar) .dt-coach { bottom: calc(24px + var(--eh-bar-h, 120px) + env(safe-area-inset-bottom)); }

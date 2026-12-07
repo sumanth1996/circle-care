@@ -145,6 +145,10 @@ export interface CareTask {
   howTo?: HowTo;
   /** CC-299: the family decision whose follow-up this is. */
   decisionId?: string;
+  /** CC-321: the backup plan line this task came from. */
+  backupLineId?: string;
+  /** CC-321: the home equipment the line names. The title then shows the item's name only to the people Elder picked. */
+  powerItemId?: string;
 }
 
 /* ---------------- Sprint 32: Breaks & Training (CC-279 – CC-284) ---------------- */
@@ -257,6 +261,8 @@ export interface Checkin {
   date: string;
   at: string;
   mood?: string;
+  /** CC-286: "call" when Elder checked in by pressing 1 on her check-in call. Otherwise she checked in in the app. */
+  via?: "call";
 }
 
 /** CC-142: Elder's optional one-tap daily check-ins. No emoji: faces are drawn. */
@@ -519,6 +525,9 @@ export interface HelpRequest {
   breakWeekId?: string;
   /** CC-279: when the help ends, for a break. */
   until?: string;
+  /** CC-323: made from a care supply that's running low. Its title is "Pick up care supplies"; only the people Elder lets
+   *  see care supply names see the item. */
+  supplyId?: string;
 }
 
 /* ---------------- Sprint 17: Coming Home, visit questions (CC-213, CC-214, CC-217) ---------------- */
@@ -593,6 +602,8 @@ export interface Settings {
   toured: Partial<Record<Persona, boolean>>;
   /** Pilot setup-call requests (CC-75). */
   setupCallRequested?: string;
+  /** CC-335: a new account's "Set up Elder's circle" checklist. Absent on an account that never started setup. */
+  setup?: { startedAt: string; hidden?: boolean };
   /** Health readings from Elder's watch (CC-84 – CC-88). */
   vitals: {
     /** Minutes between readings; 30 by default. */
@@ -623,6 +634,8 @@ export interface Settings {
   helpFrom: string[];
   /** CC-226: the people Elder lets see insurance and admin details (call outcomes, contacts, reference numbers). Guardian always does. */
   adminTo: string[];
+  /** CC-322: who sees the names of Elder's care supplies. Unset means Guardian only. Elder always does. Only Elder changes it. */
+  careSupplyNamesTo?: string[];
   /** CC-297: family members and caregivers Elder adds to family decisions. Elder and Guardian always see them. */
   decisionsTo?: string[];
   /** CC-258: who sees change notes about Elder. Unset means Guardian and paid caregivers (on shift). Only Elder changes it. */
@@ -633,6 +646,8 @@ export interface Settings {
   elderHiddenTiles?: HomeTileId[];
   /** CC-272: a home layout Guardian suggested. Nothing changes until Elder accepts it. */
   elderTileSuggestion?: { hidden: HomeTileId[]; by: string; at: string };
+  /** CC-319: who sees the names of Elder's home equipment. Unset means Guardian only. Elder always does. Only Elder changes it. */
+  equipmentNamesTo?: string[];
   emergencyCard: {
     allergies: string;
     conditions: string;
@@ -640,6 +655,8 @@ export interface Settings {
     bloodType: string;
     approvedByElder: boolean;
     approvedAt?: string;
+    /** CC-319: "Power-dependent equipment: yes, call Guardian". Set only when Elder approves Guardian's proposal. */
+    power?: boolean;
   };
 }
 
@@ -661,7 +678,7 @@ export interface State {
   /** CC-247: questions for the next visit, waiting because no visit is booked yet. They join the next one booked. */
   waitingQuestions: VisitQuestion[];
   /** CC-248: a demo scenario the presenter loaded, shown with a "Dummy profile (demo)" banner. */
-  demoScenario?: "safer-doses" | "circle-messages" | "shift-patterns" | "noticed-change" | "care-check";
+  demoScenario?: "safer-doses" | "circle-messages" | "shift-patterns" | "noticed-change" | "care-check" | "safe-word-power";
   tasks: CareTask[];
   taskLogs: TaskLog[];
   shifts: Shift[];
@@ -711,6 +728,12 @@ export interface State {
   decisions?: FamilyDecision[];
   /** CC-257 – CC-263: changes the circle noticed in Elder, and hand-offs with nothing new, newest last. */
   changeNotes?: ChangeNote[];
+  /** CC-322 – CC-324: Elder's shared care supplies list, and what restocking them cost. Made on first use. */
+  careSupplies?: CareSupply[];
+  supplyCosts?: SupplyCost[];
+  /** CC-285 – CC-287: Elder's daily check-in call, and each call made, newest last. Made on first use. */
+  checkinCall?: CheckinCall;
+  callAttempts?: CallAttempt[];
   /** CC-303 – CC-305: Guardian's 3-month care checks, newest last. */
   careChecks?: CareCheck[];
   /** CC-303: the day the 3-month checks count from when it isn't the circle start (the demo sets it). YYYY-MM-DD. */
@@ -719,6 +742,18 @@ export interface State {
   sharingPauses?: SharingPause[];
   /** CC-129: Elder's resting and away days, newest last. */
   quietDays: QuietDay[];
+  /** CC-316: Elder's family safe word. The word itself is only in the device's encrypted file store. */
+  safeWord?: SafeWord;
+  /** CC-316: a word Guardian suggested, waiting for Elder's yes. Nothing is set until she says yes. */
+  safeWordSuggestion?: SafeWordSuggestion;
+  /** CC-317, CC-318: Elder's "Is this really them?" checks, newest last. */
+  callChecks?: CallCheck[];
+  /** CC-318: when Guardian was last told about 3 checks in 7 days. */
+  callCheckNoteAt?: string;
+  /** CC-319, CC-321: Elder's home equipment and the power backup plan. Made on first use. */
+  power?: PowerPlan;
+  /** CC-320: Guardian's weather or power check-ins, newest last. */
+  weatherChecks?: WeatherCheck[];
   /** CC-138, CC-139: notes from family shown on Elder's home. */
   memoryAids: MemoryAid[];
   /** CC-132, CC-133: Elder's "Is this a scam?" reports, newest last. */
@@ -791,6 +826,103 @@ export interface ScamReport {
   /** Elder read the answer. */
   elderSeenAt?: string;
   photoRemovedAt?: string;
+  /** CC-317: opened because the person Elder asked said No, it wasn't them. */
+  callCheckId?: string;
+}
+
+/* ---------------- Sprint 39: Safe Word & Power-Out (CC-316 – CC-321) ---------------- */
+
+/**
+ * CC-316: Elder's family safe word. The word is encrypted in the device's file store (fileId) and never in the state,
+ * an alert, a recap, the audit log or an export. A salted hash lets the app warn when someone types it.
+ */
+export interface SafeWord {
+  fileId: string;
+  salt: string;
+  hash: string;
+  /** How many words it has, so a typed message can be checked. */
+  words: number;
+  /** Guardian and family members Elder picked. Only they can see it. */
+  people: string[];
+  setAt: string;
+  changedAt?: string;
+}
+
+/** CC-316: Guardian's suggestion, kept the same way until Elder says yes. */
+export interface SafeWordSuggestion {
+  fileId: string;
+  salt: string;
+  hash: string;
+  words: number;
+  by: string;
+  at: string;
+}
+
+/** CC-317: "Is this really them?" The app never records the call: only who was asked, when, and the answer. */
+export interface CallCheck {
+  id: string;
+  /** The family member the caller said they were. */
+  askedId: string;
+  by: string;
+  at: string;
+  answer?: "yes" | "no";
+  answeredBy?: string;
+  answeredAt?: string;
+  /** CC-317 criterion 4: the scam report a No opened. */
+  scamId?: string;
+  /** CC-317 criterion 5: 10 minutes passed with no answer. */
+  lateAt?: string;
+  /** Elder tapped OK on the answer. */
+  seenAt?: string;
+  /** The answer was read aloud once. */
+  spokenAt?: string;
+}
+
+/** CC-319: a piece of equipment that needs power, or a medicine that needs the fridge. Its name is health information. */
+export interface PowerItem {
+  id: string;
+  name: string;
+  kind: "power" | "cold";
+  by: string;
+  at: string;
+}
+
+/** CC-321: one line of the backup plan. A line with an owner becomes that person's care task. */
+export interface BackupLine {
+  id: string;
+  kind: "battery" | "place" | "checkin" | "other";
+  text: string;
+  owner?: string;
+  /** The equipment this line is about, if any. */
+  itemId?: string;
+  taskId?: string;
+  by: string;
+  at: string;
+}
+
+export interface PowerPlan {
+  items: PowerItem[];
+  backup: BackupLine[];
+  /** CC-319 criterion 3: Guardian proposed the emergency card line. Elder approves it, or not. */
+  cardProposedBy?: string;
+  cardProposedAt?: string;
+}
+
+/** CC-320: Guardian's "Weather or power trouble" check-in. Manual only. */
+export interface WeatherCheck {
+  id: string;
+  by: string;
+  at: string;
+  answer?: "ok" | "help";
+  answeredAt?: string;
+  /** The help request "I need help" sent. */
+  helpId?: string;
+  /** 30 minutes passed with no answer and Guardian was told. */
+  missedAt?: string;
+  /** Elder's card was read aloud once. */
+  spokenAt?: string;
+  /** Elder closed the card after answering. */
+  seenAt?: string;
 }
 
 /** CC-134: which tips Elder has finished, and this week's card. */
@@ -1148,4 +1280,87 @@ export interface CareCheck {
 export interface SharingPause {
   from: string;
   to?: string;
+}
+
+/* ---------------- Sprint 40: Shared Care Supplies (CC-322 – CC-324) ---------------- */
+
+/**
+ * CC-322: one of Elder's care supplies, like pads or gloves. Separate from medicine supply (CC-121). The name says what
+ * care she needs, so only Elder and the people she picks under "Care supply names" see it; everyone else sees only
+ * "Care supplies". A name never goes in a notification or the audit log.
+ */
+export interface CareSupply {
+  id: string;
+  name: string;
+  by: string;
+  at: string;
+  /** CC-322: flagged as running low, by whom and when. */
+  low: boolean;
+  lowBy?: string;
+  lowAt?: string;
+  /** When it was last restocked, and by whom (a finished pick-up request, or someone marking it). */
+  restockedBy?: string;
+  restockedAt?: string;
+  /** CC-323: the latest restock help request made from it. */
+  helpId?: string;
+  /** Taken off the list. Kept so the monthly spend can still name it. */
+  removedAt?: string;
+}
+
+/** CC-323, CC-324: what one restock cost. Only Elder and Guardian ever see it. */
+export interface SupplyCost {
+  id: string;
+  supplyId: string;
+  /** In cents. */
+  cents: number;
+  /** The month it counts in, YYYY-MM. */
+  month: string;
+  /** The pick-up request it came from, if any. */
+  helpId?: string;
+  by: string;
+  at: string;
+}
+
+/* ---------------- Sprint 33: Phone Check-in (CC-285 – CC-287) ---------------- */
+
+/**
+ * CC-285: Elder's daily check-in call. A proof of concept: only dummy numbers 555-0100 to 555-0199, and nothing is
+ * ever dialled. Calls ring only while `on`, which only Elder turns on (`consentAt`, `consentBy`).
+ */
+export interface CheckinCall {
+  /** A dummy number, written "(415) 555-0142" or "555-0142". Masked in lists; Elder and Guardian see it in full. */
+  number: string;
+  /** HH:MM, inside Elder's check-in window, with room for the retry 15 minutes later. */
+  time: string;
+  setBy: string;
+  setAt: string;
+  on: boolean;
+  /** Elder's own yes. Cleared when the calls are turned off or Guardian changes them. */
+  consentAt?: string;
+  consentBy?: string;
+  /** Elder said no thanks to Guardian's setup. */
+  declinedAt?: string;
+  offAt?: string;
+  offBy?: string;
+  /** Turned off by pressing 9 on a call, or in the app. */
+  offHow?: "call" | "app";
+  /** Demo only: the next call can't connect (CC-287). */
+  failNext?: boolean;
+}
+
+/** CC-286, CC-287: one check-in call: the first of the day or its one retry, and what happened. */
+export interface CallAttempt {
+  id: string;
+  /** The day it belongs to, YYYY-MM-DD. */
+  date: string;
+  attempt: 1 | 2;
+  /** When it rang. */
+  at: string;
+  /** Rung from the demo controls. */
+  demo?: boolean;
+  answeredAt?: string;
+  /** Unset while it rings or waits for a key. fine = pressed 1, callMe = pressed 2, stop = pressed 9. A failed call
+   *  couldn't connect and counts as unanswered. Cancelled = Elder checked in another way, or the calls were turned off. */
+  outcome?: "fine" | "callMe" | "stop" | "unanswered" | "failed" | "cancelled";
+  endedAt?: string;
 }

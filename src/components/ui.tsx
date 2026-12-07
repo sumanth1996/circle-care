@@ -2,6 +2,11 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { X, Coffee, Droplets, Footprints, Utensils, GlassWater, Phone, Pill, Heart, Check, type LucideIcon } from "lucide-react";
 import { photos, type PhotoKey } from "../data/images";
 import type { Member, Medication } from "../data/types";
+import { RingArcs } from "./ring";
+import { AVATAR_TINT, ROLE_TONE, TILE_TINT, initialsOf, tileInk } from "./tones";
+import { Link } from "react-router-dom";
+import { motionFor } from "./iconMotion";
+import "./icon-motion.css";
 
 export const taskIcons: Record<string, LucideIcon> = { coffee: Coffee, droplets: Droplets, footprints: Footprints, utensils: Utensils, "glass-water": GlassWater, phone: Phone, pill: Pill, heart: Heart };
 
@@ -12,20 +17,17 @@ export function Photo({ k, w = 1200, className, style, eager }: { k: PhotoKey; w
   return <img className={className} style={style} src={p.src(w)} alt={p.alt} loading={eager ? "eager" : "lazy"} decoding="async" onError={() => setFailed(true)} />;
 }
 
-/** Picks white or near-black initials, whichever reads better on the member's color (CC-71). */
-function inkOn(hex: string) {
-  const c = hex.replace("#", "").match(/../g)?.map((x) => parseInt(x, 16) / 255) ?? [0, 0, 0];
-  const [r, g, b] = c.map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
-  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  return 1.05 / (lum + 0.05) >= 4.5 ? "#fff" : "#1d1d1f";
-}
-
+/**
+ * CC-338 (Sprint 42): one avatar style. Initials only, never a photo, on a light tint of the person's role colour with
+ * the initials in that colour (Elder orange, Caregiver teal, Guardian purple, Family member blue). The tint is light
+ * enough for the initials to keep 4.5:1. Same size API as before.
+ */
 export function Avatar({ m, size = 40 }: { m?: Member; size?: number }) {
-  if (!m) return <div className="avatar" style={{ width: size, height: size }} />;
-  const photo = m.photo as PhotoKey | undefined;
+  if (!m) return <div className="avatar" style={{ width: size, height: size }} aria-hidden="true" />;
+  const tone = ROLE_TONE[m.role] ?? "var(--muted)";
   return (
-    <div className="avatar" style={{ width: size, height: size, background: m.color, color: inkOn(m.color), fontSize: size * 0.4 }} aria-hidden="true">
-      {photo ? <Photo k={photo} w={size * 3} style={{ objectPosition: "center 25%" }} /> : m.name.split(" ").map((x) => x[0]).slice(0, 2).join("")}
+    <div className="avatar" data-role={m.role} style={{ width: size, height: size, fontSize: Math.round(size * 0.4), color: tone, background: `color-mix(in srgb, ${tone} ${AVATAR_TINT}%, #fff)` }} aria-hidden="true">
+      {initialsOf(m.name)}
     </div>
   );
 }
@@ -75,24 +77,32 @@ export function Sheet({ title, onClose, children, actions }: { title: string; on
   );
 }
 
+/**
+ * CC-338 (Sprint 42): a calm line icon on a very light tint of its colour, with the icon drawn in that colour at
+ * Lucide's default stroke. It replaces the solid coloured square with a white icon. A light colour is darkened just
+ * enough for the icon to keep 3:1 on its tint (see tileInk).
+ */
 export function IconTile({ icon: Icon, color, size = 36 }: { icon: LucideIcon; color: string; size?: number }) {
   return (
-    <span className="icon-tile" style={{ background: color, width: size, height: size, borderRadius: size * 0.28 }} aria-hidden="true">
-      <Icon size={size * 0.55} strokeWidth={2.2} />
+    <span className="icon-tile" data-motion={motionFor(Icon)} style={{ width: size, height: size, borderRadius: Math.round(size * 0.28), color: tileInk(color), background: `color-mix(in srgb, ${color} ${TILE_TINT}%, #fff)`, ["--ic" as string]: color } as CSSProperties} aria-hidden="true">
+      <Icon size={Math.round(size * 0.5)} />
     </span>
   );
 }
 
-export function Ring({ value, size = 64, stroke = 8, color = "var(--green)", track = "#ececf0", children }: { value: number; size?: number; stroke?: number; color?: string; track?: string; children?: ReactNode }) {
-  const r = (size - stroke) / 2;
-  const c = 2 * Math.PI * r;
+/** CC-340: a bare line icon (no tile) that plays its own motion and glows softly, for tile headers and labels. */
+export function MotionIcon({ icon: Icon, size = 16, color }: { icon: LucideIcon; size?: number; color?: string }) {
+  return <Icon size={size} className="ic-motion" data-motion={motionFor(Icon)} color={color} aria-hidden="true" />;
+}
+
+/** A single progress ring. CC-328: drawn by the shared closing ring, so it has the same round caps and look.
+    Give `label` (a sentence such as "5 of 6 doses given") when the ring is the only place the number shows. */
+export function Ring({ value, size = 64, stroke = 8, color = "var(--green)", track = "#ececf0", label, glow = false, children }: { value: number; size?: number; stroke?: number; color?: string; track?: string; label?: string; glow?: boolean; children?: ReactNode }) {
+  const v = Math.max(0, Math.min(1, value));
   return (
-    <div style={{ position: "relative", width: size, height: size, flex: "none" }}>
-      <svg className="ring" width={size} height={size} aria-hidden="true">
-        <circle cx={size / 2} cy={size / 2} r={r} stroke={track} strokeWidth={stroke} />
-        <circle cx={size / 2} cy={size / 2} r={r} stroke={color} strokeWidth={stroke} strokeDasharray={c} strokeDashoffset={c * (1 - Math.max(0, Math.min(1, value)))} />
-      </svg>
-      <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center" }}>{children}</div>
+    <div className="cr" style={{ width: size, height: size }} {...(label ? { role: "img", "aria-label": label } : {})}>
+      <RingArcs total={1} done={v >= 1 ? 1 : 0} partial={v} size={size} stroke={stroke} colors={[color]} track={track} glow={glow} className="dr cr-svg" />
+      <div className="cr-center">{children}</div>
     </div>
   );
 }
@@ -114,6 +124,38 @@ export function PillArt({ med, size = 44 }: { med: Pick<Medication, "pill">; siz
 
 export function Empty({ children }: { children: ReactNode }) {
   return <div className="empty">{children}</div>;
+}
+
+/** CC-336 (Sprint 42): one empty state for every list. An icon, one sentence and one action.
+    When the person can't add items, there is no button and the note says who can.
+    The words for each list live in emptyCopy.ts: `<EmptyState icon={Pill} {...emptyCopy("meds", canAdd)} onAction={add} />`. */
+export function EmptyState({ icon: Icon, text, action, onAction, to, whoCanAdd, tone = "var(--blue)", className }: {
+  icon: LucideIcon;
+  /** One sentence: what goes here. */
+  text: string;
+  /** The button's words, such as "Add a medicine". Leave out when this person can't add. */
+  action?: string;
+  onAction?: () => void;
+  /** Where the action goes, instead of onAction. */
+  to?: string;
+  /** Shown instead of a button, such as "Guardian adds medicines." */
+  whoCanAdd?: string;
+  tone?: string;
+  /** Extra classes, such as "flat" inside a panel that already has a surface. */
+  className?: string;
+}) {
+  const canAct = !!action && (!!onAction || !!to);
+  return (
+    <div className={`empty-state${className ? ` ${className}` : ""}`} role="status">
+      <span className="empty-state-icon" data-motion={motionFor(Icon)} style={{ color: tileInk(tone), background: `color-mix(in srgb, ${tone} ${TILE_TINT}%, #fff)`, ["--ic" as string]: tone } as CSSProperties} aria-hidden="true"><Icon size={26} /></span>
+      <p className="empty-state-text">{text}</p>
+      {canAct ? (
+        to ? <Link className="btn" to={to}>{action}</Link> : <button type="button" className="btn" onClick={onAction}>{action}</button>
+      ) : whoCanAdd ? (
+        <p className="empty-state-who">{whoCanAdd}</p>
+      ) : null}
+    </div>
+  );
 }
 
 /* ---------- Toasts ---------- */

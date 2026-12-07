@@ -49,7 +49,7 @@ Terms used across the product, the code and this wiki. Code identifiers are show
 | **Time-limited access** | A member's `expiresOn` date after which their access is revoked automatically (CC-25). |
 | **Verified dose** | A dose recorded by a caregiver who was checked in at the time (`DoseLog.verified`). |
 | **Vitals** | Heart rate and blood oxygen readings from the elder's watch — simulated in the prototype every 30 minutes. |
-| **Weekly digest** | The guardian's weekly summary: adherence, visits, check-in streak, North Star, and anything worth knowing. The email version contains no PHI (CC-83). |
+| **Weekly digest** | The guardian's weekly summary: adherence, visits, check-in streak and anything worth knowing. The email version contains no PHI (CC-83). |
 
 ## Related pages
 

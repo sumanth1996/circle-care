@@ -44,14 +44,14 @@ describe("CC-238: elders get help on first use", () => {
   });
 
   it("walks through the three big buttons once, and names Text size and the Saved tick", () => {
-    const steps = TOURS.elder;
+    const steps = TOURS.elder ?? [];
     const titles = steps.map((x) => x.title);
     for (const button of ["What's next", "SOS", "Call my person"]) expect(titles).toContain(button);
     const all = steps.map((x) => x.body).join(" ");
     expect(all).toContain("Text size");
     expect(all).toContain("Saved");
     // The tour shows once: it is hidden as soon as it is marked done for this persona.
-    expect(SRC("components/Extras.tsx")).toMatch(/if \(state\.settings\.toured\?\.\[persona\]\) return null;/);
+    expect(SRC("components/Extras.tsx")).toMatch(/if \(!steps \|\| state\.settings\.toured\?\.\[persona\]\) return null;/);
   });
 
   it("each button the tour names is on the elder's Home", () => {

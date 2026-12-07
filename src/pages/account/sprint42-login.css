@@ -1,0 +1,21 @@
+/* CC-337 (Sprint 42): the password field's Show button, inside the field, and the "Just looking?" card. */
+
+.pw-wrap { position: relative; display: flex; align-items: center; }
+.pw-wrap .input { flex: 1; padding-right: 104px; }
+.pw-toggle {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; min-width: 44px; padding: 0 12px;
+  border: 0; border-radius: 10px; background: var(--mist); color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+}
+.pw-toggle:hover { background: var(--line); }
+
+/* Under the form, at the same width, on liquid glass. */
+.acct-shell > .li-demo { width: min(440px, 100%); }
+.li-demo {
+  display: flex; flex-direction: column; gap: 10px; padding: 20px; text-align: center; border-radius: var(--r-lg);
+  background: rgba(255, 255, 255, 0.68); border: 1px solid rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(24px) saturate(1.6); -webkit-backdrop-filter: blur(24px) saturate(1.6); box-shadow: var(--shadow-soft);
+}
+.li-demo-title { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
+.li-demo-text { margin: 0; font-size: 15px; line-height: 1.4; color: var(--ink-2); }
+.li-demo .li-demo-go { margin-top: 4px; background: var(--ink); color: #fff; }

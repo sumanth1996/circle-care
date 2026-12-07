@@ -1,4 +1,5 @@
 import { useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { TriangleAlert } from "lucide-react";
 
 // Small, dependency-free SVG charts for the Health view. Specs follow the
 // dataviz guide: 2px lines, ~10% area wash, hairline recessive grid, ≥8px
@@ -115,7 +116,7 @@ export function LineChart({ points, xDomain, yDomain, xTicks, yTicks, color, uni
         <div className="chart-tip" style={{ left: `${(sx(hp.x) / W) * 100}%` }} role="status">
           <b>{fmt(hp.y)} {unit}</b>
           <span>{hp.label}</span>
-          {hp.flag && <span className="chart-tip-flag">⚠ {hp.flag}</span>}
+          {hp.flag && <span className="chart-tip-flag" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}><TriangleAlert size={12} aria-hidden="true" /> {hp.flag}</span>}
         </div>
       )}
     </figure>

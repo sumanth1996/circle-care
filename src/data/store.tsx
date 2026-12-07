@@ -16,6 +16,7 @@ import * as help from "./help";
 import * as safer from "./saferDoses";
 import * as prn from "./asNeeded";
 import * as plans from "./comingHome";
+import * as setup from "./setup";
 import * as questions from "./visitQuestions";
 import * as visitNotes from "./visitNotes";
 import * as callLog from "./callLog";
@@ -30,8 +31,12 @@ import * as breaks from "./breaks";
 import * as training from "./training";
 import * as planB from "./planB";
 import * as decisions from "./decisions";
+import * as supplies from "./careSupplies";
+import * as calls from "./checkinCalls";
 import * as noticed from "./changeNotes";
 import * as careCheck from "./careCheck";
+import * as safeWord from "./safeWord";
+import * as powerOut from "./powerOut";
 import * as homeTiles from "./homeTiles";
 import type { ChangeInput } from "./changeNotes";
 import type { PatternInput, ShiftChange } from "./rota";
@@ -155,12 +160,18 @@ export function applySettings(s: State, who: string, patch: Partial<Settings>) {
   if (patch.helpFrom !== undefined) { audit(s, who, "denied", "change who sees Elder's help requests"); return; }
   // CC-226: who sees insurance and admin details is hers to choose, through setAdminTo.
   if (patch.adminTo !== undefined) { audit(s, who, "denied", "change who sees Elder's insurance and admin details"); return; }
+  // CC-322: who sees the names of Elder's care supplies is hers to choose, through setSupplyNamesTo.
+  if (patch.careSupplyNamesTo !== undefined) { audit(s, who, "denied", "change who sees the names of Elder's care supplies"); return; }
   // CC-297: who sees family decisions is hers to choose, through setDecisionsTo.
   if (patch.decisionsTo !== undefined) { audit(s, who, "denied", "change who sees family decisions"); return; }
   // CC-258: who sees change notes is hers to choose, through setChangeNotesTo (which tells Guardian).
   if (patch.changeNotesTo !== undefined) { audit(s, who, "denied", "change who sees change notes"); return; }
   // CC-304: who sees Elder's 3-month check answers is hers to choose, through setAnswersTo.
   if (patch.careCheckAnswersTo !== undefined) { audit(s, who, "denied", "change who sees Elder's 3-month check answers"); return; }
+  // CC-319: who sees the names of Elder's home equipment is hers to choose, through setEquipmentNamesTo.
+  if (patch.equipmentNamesTo !== undefined) { audit(s, who, "denied", "change who sees the names of Elder's home equipment"); return; }
+  // CC-319: the emergency card's power line changes only when Elder approves Guardian's proposal (powerOut.ts).
+  if (patch.emergencyCard && !!patch.emergencyCard.power !== !!s.settings.emergencyCard.power) { audit(s, who, "denied", "change the emergency card's power line"); return; }
   const elderOnly = Object.keys(patch).every((k) => ELDER_SETTINGS.includes(k as keyof Settings));
   if (!(elderOnly && who === ELDER) && !allowed(s, who, "write", "settings")) return;
   const wasPaused = s.settings.sharingPaused;
@@ -214,6 +225,12 @@ export function evaluate(s: State) {
   // CC-303: a 3-month care check falls due every 90 days, with one reminder outside Guardian's quiet hours.
   careCheck.runCareChecks(s);
 
+  // CC-317: an "Is this really them?" check with no answer after 10 minutes tells Guardian once more.
+  safeWord.runCallChecks(s);
+
+  // CC-320: a weather or power check-in with no answer after 30 minutes is a missed check-in for Guardian.
+  powerOut.runWeatherChecks(s);
+
   // CC-252: scheduled family chat messages go out when they're due.
   circle.runScheduled(s);
 
@@ -247,6 +264,10 @@ export function evaluate(s: State) {
       });
     }
   }
+
+  // CC-285 – CC-287: Elder's daily check-in call rings at her time, and once more 15 minutes later if nobody answers.
+  // Unanswered calls raise no alert of their own: the missed check-in alert below goes out as usual.
+  calls.runCalls(s);
 
   // Missed daily check-in (CC-52): one more prompt to the elder, then the guardian 15 minutes later. A window
   // that ends after midnight, or whose guardian prompt does, is followed up under the day it opened (CC-199).
@@ -674,9 +695,8 @@ function useStoreState(initial: State) {
       }),
       elderCheckin: (mood?: string) => update((s) => {
         if (actor(s) !== ELDER) { audit(s, actor(s), "denied", "check in for Elder"); return; }
-        const today = todayOf(s);
-        s.checkins = s.checkins.filter((c) => c.date !== today);
-        s.checkins.push({ date: today, at: clock(s).toISOString(), mood });
+        // CC-287: the same record as a check-in by phone; after a missed call, Guardian gets the all-clear.
+        calls.recordCheckin(s, "app", mood);
       }),
       sosStart: (via: "app" | "sms-fallback" = "app") => update((s) => {
         if (activeSos(s)) return;
@@ -843,6 +863,26 @@ function useStoreState(initial: State) {
       releaseHelp: (id: string) => update((s) => { help.releaseHelp(s, actor(s), id); }),
       finishHelp: (id: string) => update((s) => { help.finishHelp(s, actor(s), id); }),
       notYetHelp: (id: string) => update((s) => { help.notYetHelp(s, actor(s), id); }),
+      // Sprint 40: Shared Care Supplies (CC-322 – CC-324).
+      setSupplyNamesTo: (ids: string[]) => update((s) => { supplies.setSupplyNamesTo(s, actor(s), ids); }),
+      addCareSupply: (name: string) => update((s) => { supplies.addSupply(s, actor(s), name); }),
+      removeCareSupply: (id: string) => update((s) => { supplies.removeSupply(s, actor(s), id); }),
+      flagSupplyLow: (id: string) => update((s) => { supplies.flagLow(s, actor(s), id); }),
+      markSupplyRestocked: (id: string) => update((s) => { supplies.markRestocked(s, actor(s), id); }),
+      askSupplyPickup: (id: string, audience: string[]) => update((s) => { supplies.askPickup(s, actor(s), id, audience); }),
+      addPickupCost: (helpId: string, cents: number) => update((s) => { supplies.addPickupCost(s, actor(s), helpId, cents); }),
+      addSupplyCost: (supplyId: string, cents: number) => update((s) => { supplies.addCost(s, actor(s), supplyId, cents); }),
+      // Sprint 33: Phone Check-in (CC-285 – CC-287). Simulated calls only; nothing is ever dialled.
+      setUpCheckinCall: (input: calls.CallInput) => update((s) => { calls.setUpCall(s, actor(s), input); }),
+      checkinCallYes: () => update((s) => { calls.elderSaysYes(s, actor(s)); }),
+      checkinCallNo: () => update((s) => { calls.elderSaysNo(s, actor(s)); }),
+      turnOffCheckinCalls: () => update((s) => { calls.turnOff(s, actor(s), "app"); }),
+      removeCheckinCall: () => update((s) => { calls.removeCall(s, actor(s)); }),
+      answerCheckinCall: (id: string) => update((s) => { calls.answer(s, actor(s), id); }),
+      pressCheckinCallKey: (id: string, key: string) => update((s) => { calls.press(s, actor(s), id, key); }),
+      hangUpCheckinCall: (id: string) => update((s) => { calls.hangUp(s, actor(s), id); }),
+      demoRingCheckinCall: () => update((s) => { calls.demoRing(s, actor(s)); }),
+      demoFailNextCheckinCall: () => update((s) => { calls.demoFailNext(s, actor(s)); }),
       // Sprint 17 (CC-211 – CC-214, CC-217).
       askHelp: (input: help.AskInput) => update((s) => { help.askHelp(s, actor(s), input); }),
       setHelpFrom: (ids: string[]) => update((s) => { help.setHelpFrom(s, actor(s), ids); }),
@@ -905,6 +945,34 @@ function useStoreState(initial: State) {
       setCareCheckAnswersTo: (ids: string[]) => update((s) => { careCheck.setAnswersTo(s, actor(s), ids); }),
       addCareCheckStep: (id: string, input: careCheck.StepInput) => update((s) => { careCheck.addStep(s, actor(s), id, input); }),
       loadCareCheck: () => update((s) => { careCheck.loadCareCheckDemo(s); }),
+      // Sprint 39: Safe Word & Power-Out (CC-316 to CC-321). The screens store the word, encrypted, before calling these.
+      setSafeWord: (word: string, fileId: string, people: string[]) => update((s) => { safeWord.setSafeWord(s, actor(s), word, fileId, people); }),
+      setSafeWordPeople: (ids: string[]) => update((s) => { safeWord.setSafeWordPeople(s, actor(s), ids); }),
+      removeSafeWord: () => update((s) => { safeWord.removeSafeWord(s, actor(s)); }),
+      suggestSafeWord: (word: string, fileId: string) => update((s) => { safeWord.suggestSafeWord(s, actor(s), word, fileId); }),
+      acceptSafeWordSuggestion: (people: string[]) => update((s) => { safeWord.acceptSuggestion(s, actor(s), people); }),
+      declineSafeWordSuggestion: () => update((s) => { safeWord.declineSuggestion(s, actor(s)); }),
+      viewSafeWord: () => update((s) => { safeWord.viewSafeWord(s, actor(s)); }),
+      viewSafeWordSuggestion: () => update((s) => { safeWord.viewSuggestion(s, actor(s)); }),
+      startCallCheck: (askedId: string) => update((s) => { safeWord.startCallCheck(s, actor(s), askedId); }),
+      answerCallCheck: (id: string, answer: "yes" | "no") => update((s) => { safeWord.answerCallCheck(s, actor(s), id, answer); }),
+      seeCallCheck: (id: string) => update((s) => { safeWord.seeCallCheck(s, actor(s), id); }),
+      spokeCallCheck: (id: string) => update((s) => { safeWord.spokeCallCheck(s, actor(s), id); }),
+      setEquipmentNamesTo: (ids: string[]) => update((s) => { powerOut.setEquipmentNamesTo(s, actor(s), ids); }),
+      addPowerItem: (input: powerOut.ItemInput) => update((s) => { powerOut.addPowerItem(s, actor(s), input); }),
+      removePowerItem: (id: string) => update((s) => { powerOut.removePowerItem(s, actor(s), id); }),
+      proposeCardPower: () => update((s) => { powerOut.proposeCardLine(s, actor(s)); }),
+      approveCardPower: () => update((s) => { powerOut.approveCardLine(s, actor(s)); }),
+      declineCardPower: () => update((s) => { powerOut.declineCardLine(s, actor(s)); }),
+      removeCardPower: () => update((s) => { powerOut.removeCardLine(s, actor(s)); }),
+      startWeatherCheck: () => update((s) => { powerOut.startWeatherCheck(s, actor(s)); }),
+      answerWeatherCheck: (id: string, answer: "ok" | "help") => update((s) => { powerOut.answerWeatherCheck(s, actor(s), id, answer); }),
+      seeWeatherCheck: (id: string) => update((s) => { powerOut.seeWeatherCheck(s, actor(s), id); }),
+      spokeWeatherCheck: (id: string) => update((s) => { powerOut.spokeWeatherCheck(s, actor(s), id); }),
+      addBackupLine: (input: powerOut.LineInput) => update((s) => { powerOut.addBackupLine(s, actor(s), input); }),
+      setBackupOwner: (id: string, owner?: string) => update((s) => { powerOut.setBackupOwner(s, actor(s), id, owner); }),
+      removeBackupLine: (id: string) => update((s) => { powerOut.removeBackupLine(s, actor(s), id); }),
+      loadSafeWordPower: (fileId: string) => update((s) => { powerOut.loadSafeWordPowerDemo(s, fileId); }),
       // Sprint 30: Easier for Elder. CC-272: Elder picks her home tiles; Guardian can only suggest a layout.
       setHomeTile: (id: HomeTileId, show: boolean) => update((s) => { homeTiles.setHomeTile(s, actor(s), id, show); }),
       suggestHomeLayout: (hidden: HomeTileId[]) => update((s) => { homeTiles.suggestHomeLayout(s, actor(s), hidden); }),
@@ -978,6 +1046,20 @@ function useStoreState(initial: State) {
       denied: (resource: string) => update((s) => { audit(s, actor(s), "denied", resource); }),
       toured: (p: Persona) => update((s) => { s.settings.toured = { ...s.settings.toured, [p]: true }; }),
       requestSetupCall: () => update((s) => { s.settings.setupCallRequested = clock(s).toISOString(); }),
+      /** CC-335: Guardian hides the setup checklist. */
+      hideSetup: () => update((s) => { setup.hideSetup(s); }),
+      /** CC-335 presenter control: the demo as a family that has just signed up. Starts from the demo's own data. */
+      loadNewAccount: () => {
+        // Keep the presenter where they are: Guardian stays signed in on this device, and the demo clock stays put.
+        const cur = latest.current;
+        const s = seed();
+        setup.loadNewAccountDemo(s);
+        s.persona = cur.persona;
+        s.signedIn = { ...s.signedIn, guardian: cur.signedIn.guardian };
+        s.clockOffsetMin = cur.clockOffsetMin;
+        setState(s);
+        viewed.current = {};
+      },
     };
   }, [update]);
 

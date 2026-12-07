@@ -17,8 +17,14 @@ pages = ["/", "/how-it-works", "/features", "/who-its-for", "/privacy", "/pilot"
          "/app/guardian/rota", "/app/family/shifts", "/app/caregiver/schedule",  # Sprint 28: rota & coverage
          "/app/guardian/breaks", "/app/family/breaks", "/app/guardian/tasks", "/app/guardian/tasks/t-bath",  # Sprint 32: breaks & training
          "/app/guardian/plan-b", "/app/family/plan-b", "/app/guardian/family-decisions", "/app/elder/family-decisions",  # Sprint 34
+         "/app/elder/supplies", "/app/guardian/supplies", "/app/family/supplies", "/app/caregiver/supplies",  # Sprint 40: care supplies
+         "/app/elder/check-in-call", "/app/guardian/check-in-call", "/app/family/check-in-call",  # Sprint 33: phone check-in
          "/app/caregiver/handoff", "/app/elder/change-notes",  # Sprint 29: Noticed a Change
          "/app/guardian/care-check", "/app/elder/care-check", "/app/family/care-check",  # Sprint 35: 3-Month Care Check
+         "/app/elder/safe-word", "/app/guardian/safe-word", "/app/family/safe-word", "/app/caregiver/safe-word",  # Sprint 39: safe word
+         "/app/elder/call-check", "/app/guardian/scam-help",  # Sprint 39: "Is this really them?" and Scam help
+         "/app/elder/power", "/app/guardian/power", "/app/family/power", "/app/caregiver/power",  # Sprint 39: power & weather
+         "/app/guardian/tools",  # Sprint 42, CC-330: every Guardian tool, with search
          # Sprint 30, CC-276: every other screen in the app, so the sweep covers all of them.
          "/app/elder/sos", "/app/elder/call", "/app/elder/decisions", "/app/elder/card", "/app/elder/my-home",
          "/app/caregiver/notes", "/app/caregiver/card", "/app/caregiver/alerts", "/app/caregiver/sos", "/app/caregiver/chat", "/app/caregiver/questions",
@@ -133,6 +139,14 @@ with sync_playwright() as p:
         q.get_by_role("button", name="Tell Guardian").click(); q.get_by_role("status", name="Report sent").wait_for(timeout=5000)
         q.goto(B + "/app/guardian"); q.wait_for_timeout(900)
         q.get_by_role("region", name="Scam checks").get_by_role("link", name="Phone call").click(); q.wait_for_url("**/scams/**", timeout=5000)
+    def call_check(who):  # CC-317: Elder asks "Is this really them?", then the person asked opens the check
+        def go(q):
+            q.goto(B + "/app/elder/call-check"); q.wait_for_timeout(600)
+            q.get_by_role("radio", name="Family member", exact=False).click()
+            q.get_by_role("button", name="Ask Family member").click(); q.wait_for_timeout(400)
+            q.goto(B + ("/app/family" if who == "family" else "/app/guardian")); q.wait_for_timeout(900)
+            q.get_by_role("region", name="Did you just call Elder?").get_by_role("link").first.click(); q.wait_for_url("**/call-check/**", timeout=5000)
+        return go
     linked = 0
     if not ACCOUNTS_ONLY:
         # CC-194: the evening recap card on Guardian's Home, after the demo's Skip to 7 PM.
@@ -144,7 +158,9 @@ with sync_playwright() as p:
         audit_by_link("/app/guardian/questions/print/:id", "/app/guardian/questions", printed)
         audit_by_link("/app/elder/questions/print/:id", "/app/elder/questions", printed)
         audit_by_link("/app/guardian/scams/:id", "/app/elder/scam", scam)
-        linked = 8
+        audit_by_link("/app/family/call-check/:id", "/app/elder", call_check("family"))
+        audit_by_link("/app/guardian/call-check/:id", "/app/elder", call_check("guardian"))
+        linked = 10
         # Signed out: the sign-in and invitation screens.
         so = b.new_context(viewport={"width": 1280, "height": 900}, timezone_id="America/New_York", bypass_csp=True)
         for path in signed_out:

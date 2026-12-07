@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { Plus, Clock, History, AlertCircle, Pause, Play, Ban, Pill } from "lucide-react";
+import { Plus, Clock, History, AlertCircle, Pause, Play, Ban, Pill, ListChecks, X } from "lucide-react";
 import { useStore } from "../../data/store";
 import { nameOf } from "../../data/selectors";
-import { PillArt, Sheet, Toggle, useToast, IconTile, taskIcons, Segmented } from "../../components/ui";
+import { PillArt, Sheet, Toggle, useToast, IconTile, taskIcons, Segmented, EmptyState } from "../../components/ui";
+import { emptyCopy } from "../../components/emptyCopy";
 import { fmtTime, uid } from "../../lib/time";
 import type { Medication, CareTask } from "../../data/types";
 import { SupplyRow } from "../../components/guardianEveryday";
@@ -11,9 +12,12 @@ import { stoppedLine, stoppedMatch } from "../../data/saferDoses";
 import { MedHistorySheet, PrnLabel, RecordPrnSheet } from "../../components/asNeeded";
 import { POC_NOTE } from "../../data/asNeeded";
 import "./guardian.css";
+import "../../components/sprint42-lists.css";
 
 const blank = (): Medication => ({ id: uid("med"), name: "", strength: "", dose: "1 tablet", times: ["08:00"], instructions: "", prescriber: "", purpose: "", critical: false, paused: false, pill: { color: "#FFFFFF", shape: "round" }, history: [] });
 const pillColors = ["#FFFFFF", "#F7C6A3", "#FFD966", "#D9E7FF", "#C9F0D5", "#F5C2D9"];
+/** CC-338: the routine icon picker reads each icon by what it stands for, not by its file name. */
+const iconNames: Record<string, string> = { coffee: "Coffee", droplets: "Washing", footprints: "Walk", utensils: "Meal", "glass-water": "Glass of water", phone: "Phone call", pill: "Medicine", heart: "Heart" };
 
 /** CC-36 add medication · CC-37 edit/pause (guardian applies directly) · CC-43 high-priority flag · CC-44 recurring care tasks.
  *  CC-120 – CC-121: pills on hand, days left, refill requests. */
@@ -33,11 +37,15 @@ export default function Medications() {
 
   useEffect(() => { actions.logView("medications"); }, [actions]);
 
+  const active = state.meds.filter((m) => !m.stopped);
+  const routines = state.tasks.filter((t) => t.recurrence !== "once");
+  const addMed = () => setEdit({ med: blank(), isNew: true });
+
   return (
     <div className="page">
       <div className="page-head">
         <div><p className="page-kicker">Elder's plan</p><h1>Medicines & routines</h1></div>
-        <button className="btn" onClick={() => setEdit({ med: blank(), isNew: true })}><Plus size={18} /> Add medicine</button>
+        <button className="btn" onClick={addMed}><Plus size={18} /> Add medicine</button>
       </div>
 
       <label className="row wrap small" style={{ "--gap": "8px", marginTop: -8 } as React.CSSProperties}>
@@ -48,8 +56,11 @@ export default function Medications() {
         <span className="muted">left</span>
       </label>
 
-      <div className="grid-2">
-        {state.meds.filter((m) => !m.stopped).map((m) => (
+      {/* CC-336: with no medicines on the list, say what goes here and open the same form as Add medicine. */}
+      {active.length === 0 && <EmptyState icon={Pill} {...emptyCopy("meds", true)} onAction={addMed} />}
+
+      {active.length > 0 && <div className="grid-2">
+        {active.map((m) => (
           <article key={m.id} className="panel stack" style={{ "--gap": "12px", opacity: m.paused ? 0.6 : 1 } as React.CSSProperties}>
             <div className="med-card">
               <PillArt med={m} size={56} />
@@ -74,22 +85,23 @@ export default function Medications() {
             </div>
           </article>
         ))}
-      </div>
+      </div>}
 
       <StoppedMeds />
 
-      <TodayDoses />
+      {active.length > 0 && <TodayDoses />}
 
       <section className="stack" style={{ "--gap": "10px" } as React.CSSProperties}>
         <div className="section-head"><h2 className="section-title">Daily routines</h2><button className="btn sm secondary" onClick={() => setTaskSheet(true)}><Plus size={16} /> Add routine</button></div>
-        <div className="list">
-          {state.tasks.filter((t) => t.recurrence !== "once").map((t) => (
+        {routines.length === 0 && <EmptyState icon={ListChecks} {...emptyCopy("routines", true)} onAction={() => setTaskSheet(true)} />}
+        {routines.length > 0 && <div className="list">
+          {routines.map((t) => (
             <div key={t.id} className="list-row has-icon">
-              <IconTile icon={taskIcons[t.icon]} color="var(--care)" />
+              <IconTile icon={taskIcons[t.icon] ?? ListChecks} color="var(--care)" />
               <span className="grow"><span className="list-title" style={{ display: "block" }}>{t.title}</span><span className="list-sub">{fmtTime(t.time)} · {t.recurrence === "daily" ? "Every day" : t.recurrence === "weekdays" ? "Weekdays" : "Weekends"} · {t.assignee === "caregiver" ? "Caregiver on shift" : t.assignee === "elder" ? "Elder" : nameOf(state, t.assignee)}</span></span>
             </div>
           ))}
-        </div>
+        </div>}
       </section>
 
       {edit && !again && <MedForm med={edit.med} isNew={edit.isNew} onClose={() => setEdit(null)} onSave={(m) => {
@@ -164,7 +176,7 @@ function MedForm({ med, isNew, onClose, onSave }: { med: Medication; isNew: bool
             {m.times.map((t, i) => (
               <span key={i} className="row" style={{ "--gap": "4px" } as React.CSSProperties}>
                 <input type="time" className="input" style={{ width: 140 }} value={t} onChange={(e) => set("times", m.times.map((x, j) => (j === i ? e.target.value : x)))} aria-label={`Time ${i + 1}`} />
-                {m.times.length > 1 && <button type="button" className="btn sm plain" aria-label="Remove time" onClick={() => set("times", m.times.filter((_, j) => j !== i))}>×</button>}
+                {m.times.length > 1 && <button type="button" className="btn sm plain" aria-label="Remove time" onClick={() => set("times", m.times.filter((_, j) => j !== i))}><X size={16} aria-hidden="true" /></button>}
               </span>
             ))}
             <button type="button" className="btn sm secondary" onClick={() => set("times", [...m.times, "12:00"])}><Plus size={14} /> Time</button>
@@ -205,7 +217,7 @@ function TaskForm({ onClose, onSave }: { onClose: () => void; onSave: (t: Omit<C
           <div className="field"><label htmlFor="t-rec">Repeats</label><select id="t-rec" className="input" value={t.recurrence} onChange={(e) => setT({ ...t, recurrence: e.target.value as CareTask["recurrence"] })}><option value="daily">Every day</option><option value="weekdays">Weekdays</option><option value="weekends">Weekends</option></select></div>
         </div>
         <div className="field"><label htmlFor="t-who">Who</label><select id="t-who" className="input" value={t.assignee} onChange={(e) => setT({ ...t, assignee: e.target.value })}><option value="caregiver">Caregiver on shift</option><option value="elder">Elder</option></select></div>
-        <div className="field"><span className="label">Icon</span><div className="row wrap" style={{ "--gap": "8px" } as React.CSSProperties}>{Object.entries(taskIcons).map(([k, I]) => <button type="button" key={k} aria-label={k} aria-pressed={t.icon === k} onClick={() => setT({ ...t, icon: k })} className="icon-tile" style={{ background: t.icon === k ? "var(--care)" : "var(--mist)", color: t.icon === k ? "#fff" : "var(--ink-2)", border: 0, cursor: "pointer" }}><I size={20} /></button>)}</div></div>
+        <div className="field"><span className="label">Icon</span><div className="row wrap" style={{ "--gap": "8px" } as React.CSSProperties}>{Object.entries(taskIcons).map(([k, I]) => <button type="button" key={k} aria-label={iconNames[k] ?? k} aria-pressed={t.icon === k} onClick={() => setT({ ...t, icon: k })} className="icon-tile icon-pick"><I size={20} aria-hidden="true" /></button>)}</div></div>
         <button className="btn lg block" disabled={!t.title.trim()}>Add routine</button>
       </form>
     </Sheet>
