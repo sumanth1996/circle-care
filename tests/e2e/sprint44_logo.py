@@ -64,7 +64,9 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH") or None)
 
     def new_page(**opts):
-        ctx = b.new_context(viewport={"width": 390, "height": 844}, timezone_id="America/New_York", locale="en-US", **opts)
+        # bypass_csp only so the checks below can wait on the page, as the other suites do: the site's CSP blocks eval.
+        ctx = b.new_context(viewport={"width": 390, "height": 844}, timezone_id="America/New_York", locale="en-US",
+                            bypass_csp=True, **opts)
         ctx.add_init_script(RECORDER)
         q = ctx.new_page()
         q.on("pageerror", lambda e: errs.append(str(e)))
@@ -91,7 +93,9 @@ with sync_playwright() as p:
         q = page or pg
         try:
             q.wait_for_function("row => window.__logo.includes(row)", arg=row, timeout=timeout)
-        except Exception:
+        except Exception as e:
+            if "Timeout" not in str(e):
+                raise
             raise AssertionError(f"the logo never showed {row!r}; it showed {rows(q)}")
 
     def drew_in_then_rested(sel, page=None, sliding=False):
@@ -103,7 +107,9 @@ with sync_playwright() as p:
         if sliding:
             try:
                 q.wait_for_function("k => window.__logo.some(r => r === k + '|intro|intro|cc-gather|cc-draw' || r === k + '|intro|greet|cc-turn|none')", arg=k, timeout=6000)
-            except Exception:
+            except Exception as e:
+                if "Timeout" not in str(e):
+                    raise
                 raise AssertionError(f"the logo didn't move when it appeared; it showed {rows(q)}")
         else:
             saw(f"{k}|intro|intro|cc-gather|cc-draw", q)
