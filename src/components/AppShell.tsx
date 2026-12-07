@@ -4,8 +4,11 @@ import {
   Bell, Home, Pill, CheckCircle2, Users, CalendarDays, Activity, BarChart3, StickyNote, Shield, Settings, MoreHorizontal, IdCard, Siren, Lock, ScanFace, PauseCircle, ChevronDown, HeartPulse, CalendarHeart, MessageCircleHeart, HandHeart,
   HousePlus, ListChecks, Phone, Heart, Plane, NotebookPen, Package,
   CalendarRange, Coffee, ClipboardCheck, LifeBuoy, Scale, CalendarCheck,
-  ShieldQuestion, KeyRound, CloudLightning, PhoneIncoming,
+  ShieldQuestion, KeyRound, CloudLightning, PhoneIncoming, ShieldCheck,
+  // Sprint 41, CC-141
+  PhoneCall,
 } from "lucide-react";
+import { Clock as HoursIcon } from "lucide-react"; // Sprint 41, CC-152
 import { useStore } from "../data/store";
 import { activeSos, alertsFor, alertLink, member, meId, nameOf, pendingApprovals, unreadCount, clock } from "../data/selectors";
 import type { Persona, Alert } from "../data/types";
@@ -18,12 +21,14 @@ import { inChat, unreadChat } from "../data/everyday";
 import { coverView } from "../data/away";
 import { myCover } from "../data/breaks";
 import { showsPlanB } from "../data/planB";
+import { expiredCount } from "../data/credentials"; // Sprint 41, CC-171
 import { lowCount, showsSupplies } from "../data/careSupplies";
 import { callView } from "../data/checkinCalls";
 import { canSeeDecisions } from "../data/decisions";
 import { checkToAnswer } from "../data/careCheck";
 import { checksToAnswer, hasSafeWord } from "../data/safeWord";
 import { powerShows } from "../data/powerOut";
+import { canSetWeekly } from "../data/weeklyCalls"; // Sprint 41, CC-141
 import { DemoBanner, DoseConflictToasts } from "./saferDoses";
 import { ElderSayProvider } from "./elderSay";
 import { guardianMenu, badgeName, moreTab, isAt, TOOLS_ROUTE, type NavItem, type ShellContext } from "./guardianMenu";
@@ -112,6 +117,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
           // CC-264, CC-268: repeating rotas and four weeks of coverage.
           { to: "/app/guardian/rota", label: "Rota & coverage", icon: CalendarRange },
           { to: "/app/guardian/circle", label: "Care circle", icon: Users },
+          // Sprint 41, CC-171: paid caregivers' credentials, with how many have expired.
+          { to: "/app/guardian/credentials", label: "Caregiver credentials", icon: ShieldCheck, badge: expiredCount(state) },
           { to: "/app/guardian/feed", label: "Activity", icon: Activity },
           { to: "/app/guardian/digest", label: "Weekly digest", icon: BarChart3 },
           { to: "/app/guardian/help", label: "Help board", icon: HandHeart },
@@ -119,6 +126,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
           { to: "/app/guardian/supplies", label: "Care supplies", icon: Package, badge: lowCount(state, meId("guardian")) },
           // CC-285: Elder's daily check-in call.
           { to: "/app/guardian/check-in-call", label: "Check-in call", icon: PhoneIncoming },
+          // Sprint 41, CC-141: Guardian's regular weekly call to Elder.
+          { to: "/app/guardian/weekly-call", label: "Weekly call", icon: PhoneCall },
           { to: "/app/guardian/coming-home", label: "Coming home", icon: HousePlus },
           { to: "/app/guardian/questions", label: "Visit questions", icon: ListChecks },
           { to: "/app/guardian/calls", label: "Call log", icon: Phone },
@@ -151,6 +160,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
         ? [
             { to: "/app/caregiver", label: "Today", icon: Home, tab: true },
             { to: "/app/caregiver/schedule", label: "Schedule", icon: CalendarDays, tab: true },
+            // Sprint 41, CC-152: her hours from check-in and check-out, under More.
+            { to: "/app/caregiver/hours", label: "My hours", icon: HoursIcon },
             { to: "/app/caregiver/notes", label: "Notes", icon: StickyNote, tab: true },
             { to: "/app/caregiver/card", label: "Emergency card", icon: IdCard, tab: true },
             // CC-165: Caregiver gets a Chat tab only once Elder or Guardian adds her.
@@ -180,6 +191,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
               ...(showsSupplies(state, meId("family")) ? [{ to: "/app/family/supplies", label: "Care supplies", icon: Package }] : []),
               // CC-285: Elder's check-in call, once one is set up, with the number masked.
               ...(callView(state, meId("family")) ? [{ to: "/app/family/check-in-call", label: "Check-in call", icon: PhoneIncoming }] : []),
+              // Sprint 41, CC-141: Family member's regular weekly call to Elder, while Elder's sharing allows it.
+              ...(canSetWeekly(state, meId("family")) ? [{ to: "/app/family/weekly-call", label: "Weekly call", icon: PhoneCall }] : []),
               { to: "/app/family/shifts", label: "My shifts", icon: CalendarDays },
               { to: "/app/family/questions", label: "Questions", icon: ListChecks, tab: true },
               { to: "/app/family/card", label: "Emergency card", icon: IdCard, tab: true },

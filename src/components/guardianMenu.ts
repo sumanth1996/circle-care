@@ -73,11 +73,15 @@ export const GUARDIAN_TOOLS: Readonly<Record<string, ToolInfo>> = {
   "/app/guardian/plan-b": { group: "plan", hint: "Who takes over if you can't be reached", words: "backup cover" },
   "/app/guardian/family-decisions": { group: "plan", hint: "Bigger choices, with Elder's view first", words: "decide" },
   "/app/guardian/care-check": { group: "plan", hint: "A short look back every 3 months", words: "review three months" },
+  // Sprint 41, CC-141
+  "/app/guardian/weekly-call": { group: "plan", hint: "Your regular call with Elder each week", words: "phone sunday calendar" },
 
   "/app/guardian/questions": { group: "more", hint: "Questions for the doctor", words: "visit appointment ask" },
   "/app/guardian/calls": { group: "more", hint: "Calls about Elder's care", words: "phone" },
   "/app/guardian/about-me": { group: "more", hint: "Elder's routines, likes and how to help", words: "about wishes food" },
   "/app/guardian/memory-aids": { group: "more", hint: "Short notes shown on Elder's home", words: "reminders notes" },
+  // Sprint 41, CC-171.
+  "/app/guardian/credentials": { group: "more", hint: "Paid caregivers' CPR, TB screening and other dates", words: "cpr hca registration tb screening training hours expiry expired renew pro caregiver" },
 
   "/app/guardian/privacy": { group: "bottom", hint: "Who sees what about Elder", words: "sharing consent" },
   "/app/guardian/settings": { group: "bottom", hint: "How we reach you, recaps and security", words: "notifications alerts lock" },
@@ -182,6 +186,7 @@ export function badgeText(item: Pick<NavItem, "to" | "badge">): string {
   const n = item.badge ?? 0;
   if (/\/chat$/.test(item.to)) return `${n} unread`;
   if (/\/approvals$/.test(item.to)) return `${n} waiting`;
+  if (/\/credentials$/.test(item.to)) return `${n} expired`; // Sprint 41, CC-171
   return `${n} new`;
 }
 

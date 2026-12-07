@@ -25,6 +25,10 @@ pages = ["/", "/how-it-works", "/features", "/who-its-for", "/privacy", "/pilot"
          "/app/elder/call-check", "/app/guardian/scam-help",  # Sprint 39: "Is this really them?" and Scam help
          "/app/elder/power", "/app/guardian/power", "/app/family/power", "/app/caregiver/power",  # Sprint 39: power & weather
          "/app/guardian/tools",  # Sprint 42, CC-330: every Guardian tool, with search
+         "/app/guardian/credentials",  # Sprint 41, CC-171: caregiver credentials (CC-157's renewal dates are on /app/guardian/notes)
+         "/app/caregiver/hours",  # Sprint 41, CC-152: My hours
+         "/app/elder/scam-practice", "/app/guardian/weekly-call", "/app/family/weekly-call",  # Sprint 41: practice and weekly calls
+         "/no-such-page", "/app/guardian/no-such-screen",  # Sprint 41, CC-326: the page for a link that doesn't exist
          # Sprint 30, CC-276: every other screen in the app, so the sweep covers all of them.
          "/app/elder/sos", "/app/elder/call", "/app/elder/decisions", "/app/elder/card", "/app/elder/my-home",
          "/app/caregiver/notes", "/app/caregiver/card", "/app/caregiver/alerts", "/app/caregiver/sos", "/app/caregiver/chat", "/app/caregiver/questions",

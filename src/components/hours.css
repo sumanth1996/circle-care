@@ -1,0 +1,74 @@
+/* Sprint 41, CC-152: My hours and the weeks Guardian sees in Approvals. Hours only, no money.
+   Sizes stay on the type scale (tests/e2e/type-scale.json). The one bold thing is the week strip: a column a day,
+   each visit a bar from check-in to check-out, so a missing check-out reads as a gap before anyone reads the table. */
+
+.hrs-head { display: flex; align-items: center; gap: 14px; }
+.hrs-sum { text-align: right; font-family: var(--display); font-size: 28px; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+.hrs-sum-label { display: block; font-size: 14px; color: var(--muted); font-weight: 500; }
+
+/* Week navigation: earlier on the left, later on the right, the week between them. */
+.hrs-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hrs-nav-week { text-align: center; font-size: 17px; font-weight: 600; margin: 0; }
+.hrs-nav-week .tiny { display: block; font-weight: 400; }
+.hrs-nav .btn[disabled] { opacity: 0.45; }
+
+/* The strip. */
+.hrs-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; padding: 4px 0 0; }
+.hrs-col { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.hrs-track { position: relative; width: 100%; max-width: 44px; height: 132px; border-radius: 10px; background: repeating-linear-gradient(to bottom, var(--mist) 0 21px, var(--paper) 21px 22px); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+.hrs-col.today .hrs-track { box-shadow: inset 0 0 0 2px var(--care); }
+.hrs-bar { position: absolute; left: 6px; right: 6px; min-height: 6px; border-radius: 6px; background: var(--care); }
+.hrs-bar.open { background: repeating-linear-gradient(135deg, var(--care) 0 6px, #2a95a8 6px 12px); }
+.hrs-bar.missing { background: var(--yellow-soft); border: 2px dashed #9a6700; border-bottom-style: none; border-radius: 6px 6px 0 0; }
+.hrs-col-day { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.hrs-col.today .hrs-col-day { color: var(--care); }
+.hrs-col-h { min-height: 16px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* Missing check-outs: one line each, with the fix beside it. */
+.hrs-flag { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 14px; border-radius: var(--r-sm); background: var(--yellow-soft); color: #6b4a00; font-size: 15px; }
+.hrs-flag .grow { min-width: 12em; }
+.hrs-flag b { color: #4d3500; }
+
+/* The table. It scrolls sideways on a narrow phone rather than squeezing the times. */
+.hrs-scroll { overflow-x: auto; border-radius: var(--r-sm); }
+.hrs-scroll:focus-visible { outline: 3px solid var(--care); outline-offset: 2px; }
+.hrs-table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.hrs-table th, .hrs-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.hrs-table thead th { font-size: 14px; font-weight: 600; color: var(--muted); background: var(--mist); }
+.hrs-table tbody th { font-weight: 600; white-space: nowrap; }
+.hrs-table .num { text-align: right; white-space: nowrap; }
+.hrs-table tr.flag td, .hrs-table tr.flag th { background: var(--yellow-soft); }
+.hrs-table tr.off th, .hrs-table tr.off td { color: var(--muted); font-weight: 400; }
+.hrs-table tfoot th, .hrs-table tfoot td { font-weight: 700; border-bottom: none; border-top: 2px solid var(--ink-2); }
+.hrs-time { display: block; }
+.hrs-note { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 4px; color: var(--muted); }
+.badge.hrs-fixed { height: 20px; padding: 0 8px; font-size: 12px; background: var(--care-soft); color: #137a8a; }
+
+/* The correction sheet. */
+.hrs-reasons { display: flex; flex-direction: column; gap: 4px; border: 0; margin: 0; padding: 0; }
+.hrs-reasons legend { font-size: 14px; font-weight: 600; color: var(--ink-2); margin-bottom: 6px; padding: 0; }
+.hrs-reason { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; cursor: pointer; }
+.hrs-reason input { width: 20px; height: 20px; flex: none; }
+.hrs-problem { margin: 0; font-size: 14px; color: #9a6700; }
+
+/* Sending and the lock. */
+.hrs-send { display: flex; flex-direction: column; gap: 8px; }
+.hrs-locked { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 15px; color: var(--ink-2); }
+.hrs-locked svg { color: var(--green); flex: none; }
+
+.hrs-sent .hrs-sum { font-size: 22px; }
+
+@media (max-width: 420px) {
+  .hrs-strip { gap: 4px; }
+  .hrs-track { height: 112px; }
+  .hrs-sum { font-size: 24px; }
+}
+
+@media print {
+  body.hrs-printing * { visibility: hidden; }
+  body.hrs-printing .hrs-print-me, body.hrs-printing .hrs-print-me * { visibility: visible; }
+  body.hrs-printing .hrs-print-me { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none; background: #fff; }
+  .hrs-print-me .no-print { display: none !important; }
+  .hrs-table { min-width: 0; }
+  .hrs-scroll { overflow: visible; }
+}

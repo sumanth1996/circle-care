@@ -12,7 +12,8 @@ const KINDS: Record<Exclude<IconMotion, "rise">, string[]> = {
   swing: ["Bell", "BellRing", "BellDot", "Phone", "PhoneCall", "PhoneIncoming", "PhoneOutgoing", "Megaphone"],
   beat: ["Heart", "HeartPulse", "HeartHandshake", "HandHeart", "MessageSquareHeart", "MessageCircleHeart", "CalendarHeart", "Activity"],
   tip: ["Pill", "Syringe", "Stethoscope", "KeyRound", "Key", "Wrench", "Hammer", "Utensils", "Droplets", "Droplet"],
-  turn: ["Sun", "Sunset", "Sunrise", "Moon", "Settings", "Settings2", "RotateCcw", "RefreshCw", "Clock", "Clock3", "Clock4", "Hourglass", "Timer", "FastForward"],
+  // Sprint 41, CC-326: Compass turns on the page for a link that doesn't exist.
+  turn: ["Sun", "Sunset", "Sunrise", "Moon", "Settings", "Settings2", "RotateCcw", "RefreshCw", "Clock", "Clock3", "Clock4", "Hourglass", "Timer", "FastForward", "Compass"],
   hop: ["Package", "PackageOpen", "ShoppingBag", "ShoppingCart", "Gift", "Home", "House", "MapPin", "UserPlus", "UserRound", "User", "Users", "UsersRound", "Car", "Footprints"],
   pop: ["Check", "CheckCircle2", "CircleCheck", "CircleCheckBig", "ClipboardList", "ClipboardCheck", "ListChecks", "ShieldCheck", "Shield", "BadgeCheck", "Star", "Sparkles", "Eye"],
   bob: ["MessageCircle", "MessageSquare", "MessagesSquare", "Mail", "Send", "Inbox", "StickyNote", "FileText", "NotebookPen", "BookOpen"],

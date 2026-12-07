@@ -1,0 +1,9 @@
+{
+  "about": "Sprint 41, CC-327: the most JavaScript the homepage may download, read by scripts/check-bundle-size.mjs after `npm run build`. It counts the script index.html loads and every file that script imports before the page can start (the first download); the /app screens download later and don't count. gzipBytes is what a phone actually transfers. Each number is the size CI measured plus 10% (the check prints that figure). Raise them only with a reason and the story that needs it, in the reason field.",
+  "homepage": {
+    "gzipBytes": 232216,
+    "bytes": 746817
+  },
+  "reason": "CC-327, measured in CI on Dec 7, 2026: the first download is 211,105 bytes gzipped and 678,924 raw (the entry script and one shared chunk); each budget is that plus 10%.",
+  "minChunks": 5
+}

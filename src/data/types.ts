@@ -528,6 +528,10 @@ export interface HelpRequest {
   /** CC-323: made from a care supply that's running low. Its title is "Pick up care supplies"; only the people Elder lets
    *  see care supply names see the item. */
   supplyId?: string;
+  /** Sprint 41, CC-149: a caregiver asked the circle to cover this care task (a CareTask id) on `date`. */
+  taskId?: string;
+  /** Sprint 41, CC-149: a caregiver asked the circle to cover this rota shift (a RotaShift id). */
+  shiftId?: string;
 }
 
 /* ---------------- Sprint 17: Coming Home, visit questions (CC-213, CC-214, CC-217) ---------------- */
@@ -763,6 +767,21 @@ export interface State {
   /** Encrypted photos to remove from this device's file store (a deleted memory aid, an old scam photo). */
   filesToDelete: string[];
   settings: Settings;
+  // Sprint 41, CC-171: paid caregivers' credentials, by name and expiry date only. Guardian's alone. Made on first use.
+  credentials?: Credential[];
+  // Sprint 41, CC-157: renewal dates in Guardian's Documents list, by name and date only. Guardian's alone. Made on first use.
+  docRenewals?: DocRenewal[];
+  /** Sprint 41, CC-149: who a caregiver's "Ask the circle" goes to, picked by Guardian. Unset: everyone who can be
+   *  picked for help requests. Made on first use. */
+  askCircleTo?: string[];
+  /** Sprint 41, CC-152: corrections to a check-in or check-out time, newest last. The visit itself keeps its time. */
+  hoursCorrections?: HoursCorrection[];
+  /** Sprint 41, CC-152: weeks of hours a caregiver sent to Guardian. A sent week is locked. */
+  hoursWeeks?: HoursWeek[];
+  /** Sprint 41, CC-135: how many scam examples Elder practiced today. Only Elder sees it; made on first use. */
+  scamPractice?: ScamPractice;
+  /** Sprint 41, CC-141: regular weekly calls to Elder from Guardian or family, newest last. Made on first use. */
+  weeklyCalls?: WeeklyCall[];
 }
 
 /* ---------------- Sprint 22: Confident at Home (CC-129, CC-132 – CC-134, CC-138, CC-139) ---------------- */
@@ -1363,4 +1382,108 @@ export interface CallAttempt {
    *  couldn't connect and counts as unanswered. Cancelled = Elder checked in another way, or the calls were turned off. */
   outcome?: "fine" | "callMe" | "stop" | "unanswered" | "failed" | "cancelled";
   endedAt?: string;
+}
+
+/* ---------------- Sprint 41: Caregiver credentials (CC-171) and document renewal dates (CC-157) ---------------- */
+
+/** CC-171: the credentials Guardian keeps a date for. A TB screening keeps only its date, never a result. */
+export type CredentialName = "HCA registration" | "CPR" | "TB screening" | "Training hours";
+
+/**
+ * CC-171: one credential a paid caregiver holds, as Guardian entered it: its name, the date it expires and who
+ * entered it. Never a document, a number or a result. Kept apart from the member record, which the whole circle reads.
+ */
+export interface Credential {
+  id: string;
+  /** The paid caregiver it belongs to (a member whose role is "pro"). */
+  memberId: string;
+  name: CredentialName;
+  /** YYYY-MM-DD: the last day it's good for. */
+  expiresOn: string;
+  /** Who entered it, and when. */
+  by: string;
+  at: string;
+  /** Who last renewed it (entered a new expiry date), and when. */
+  renewedBy?: string;
+  renewedAt?: string;
+}
+
+/**
+ * CC-157: a document's renewal date in Guardian's Documents list: its name and the date only. Never a file, a photo
+ * or a document number.
+ */
+export interface DocRenewal {
+  id: string;
+  /** Up to 40 characters, like "Elder's photo ID". */
+  name: string;
+  /** YYYY-MM-DD: the day it needs renewing by. */
+  renewOn: string;
+  /** Who added it, and when. */
+  by: string;
+  at: string;
+  /** Who last tapped Renewed and gave a new date, and when. */
+  renewedBy?: string;
+  renewedAt?: string;
+}
+
+/* ---------------- Sprint 41: Caregiver hours (CC-152) ---------------- */
+
+/** CC-152: why a time was corrected. A fixed list, so no free text about Elder ends up on a timesheet. */
+export type HoursReason = "forgot" | "phone" | "wrong" | "other";
+
+/** CC-152: a corrected check-in or check-out time. A new record each time; the visit keeps its own time. */
+export interface HoursCorrection {
+  id: string;
+  visitId: string;
+  field: "checkIn" | "checkOut";
+  /** The time before this correction, if there was one. */
+  from?: string;
+  to: string;
+  reason: HoursReason;
+  by: string;
+  at: string;
+}
+
+/** CC-152: a week of hours (Sunday to Saturday) a caregiver sent to Guardian. Guardian sees the same table; nothing here
+ *  approves, disputes or pays anything. */
+export interface HoursWeek {
+  id: string;
+  caregiverId: string;
+  /** The Sunday the week starts, YYYY-MM-DD. */
+  weekStart: string;
+  sentBy: string;
+  sentAt: string;
+}
+
+/* ---------------- Sprint 41: Elder practice, voice calls and weekly calls (CC-135, CC-137, CC-141) ---------------- */
+
+/**
+ * CC-135: Elder's scam practice. Only today's count is kept, never which examples she saw or what she answered, and
+ * it is never logged, synced or sent as an alert.
+ */
+export interface ScamPractice {
+  /** The day the count is for, YYYY-MM-DD. A new day starts again at 0. */
+  date: string;
+  count: number;
+  /** The day Elder last let Guardian know she practiced, YYYY-MM-DD. */
+  toldOn?: string;
+}
+
+/** CC-141: a regular weekly call to Elder, set up by the person who will call: Guardian or a family member. */
+export interface WeeklyCall {
+  id: string;
+  /** Who calls, and who set it up. Only they change, skip or stop it. */
+  by: string;
+  /** 0 = Sunday to 6 = Saturday. */
+  day: number;
+  /** HH:MM on the demo clock, in the circle's time zone. */
+  time: string;
+  at: string;
+  updatedAt?: string;
+  /** "Can't make it this week": the dates of the calls skipped, YYYY-MM-DD. */
+  skipped: string[];
+  /** Stopped by its owner: it leaves Elder's home and doesn't come back. */
+  stoppedAt?: string;
+  stoppedBy?: string;
+  demo?: boolean;
 }

@@ -7,6 +7,8 @@ import { Avatar, Sheet, useToast } from "../../components/ui";
 import { fmtTime, fmtShortDay, ymd, addDays, dayNames, uid } from "../../lib/time";
 import type { Shift } from "../../data/types";
 import "./guardian.css";
+import { shiftBlock } from "../../data/credentials"; // Sprint 41, CC-171
+import "../../components/sprint41-guardian.css";
 
 /** CC-54 recurring shifts · CC-57 late check-in · CC-60 coverage gaps. */
 export default function Schedule() {
@@ -101,6 +103,8 @@ function ShiftSheet({ shift, onClose, onSave }: { shift: Shift; onClose: () => v
   const { state } = useStore();
   const [s, setS] = useState(shift);
   const carers = state.members.filter((m) => (m.role === "pro" || m.role === "family") && m.status === "active");
+  // Sprint 41, CC-171: someone with an expired credential can't be offered a new shift.
+  const blocked = s.caregiverId !== shift.caregiverId ? shiftBlock(state, s.caregiverId) : null;
   return (
     <Sheet title="Shift" onClose={onClose}>
       <form className="stack" onSubmit={(e) => { e.preventDefault(); onSave({ ...s, accepted: s.caregiverId === shift.caregiverId ? shift.accepted : false }); }}>
@@ -119,8 +123,9 @@ function ShiftSheet({ shift, onClose, onSave }: { shift: Shift; onClose: () => v
             {carers.map((m) => <option key={m.id} value={m.id}>{m.name} — {m.relation}</option>)}
           </select>
           <span className="hint">The caregiver gets a notification to accept.</span>
+          {blocked && <p className="hint cred-block" role="alert">{blocked}</p>}
         </div>
-        <button className="btn lg block" disabled={!s.days.length}>Save shift</button>
+        <button className="btn lg block" disabled={!s.days.length || !!blocked}>Save shift</button>
       </form>
     </Sheet>
   );

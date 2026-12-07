@@ -46,6 +46,8 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
     resource: null,
     fields: {
       version: O, persona: O, signedIn: O, clockOffsetMin: O, lastRunAt: O, elderId: O, filesToDelete: O, demoScenario: O, careCheckStart: O, callCheckNoteAt: O,
+      // Sprint 41, CC-149: who a caregiver's "Ask the circle" goes to (member ids Guardian picks).
+      askCircleTo: O,
       "health.heightCm": P, "health.birthYear": I, "health.device": O,
       "health.overrides.at": P, "health.overrides.hr": P, "health.overrides.spo2": P, "health.overrides.addedAt": P,
     },
@@ -249,6 +251,9 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       anyTime: O, planItemId: P, title: P, breakWeekId: O, until: P,
       // CC-323: the care supply a pick-up request was made from (an opaque id).
       supplyId: O,
+      // Sprint 41, CC-149: the care task ("t-bath", a readable id) or the rota shift (an opaque id) a caregiver asked
+      // the circle to cover.
+      taskId: P, shiftId: O,
     },
   },
   HelpChange: {
@@ -447,6 +452,16 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
     resource: "tips",
     fields: { "done.id": O, "done.at": O, week: O, notNow: O, hiddenOn: O },
   },
+  // Sprint 41, CC-135: how many scam examples Elder practiced today. Never which ones or what she answered.
+  ScamPractice: {
+    resource: "tips",
+    fields: { date: O, count: O, toldOn: O },
+  },
+  // Sprint 41, CC-141: a regular weekly call to Elder. Says who calls her and when, nothing about her health.
+  WeeklyCall: {
+    resource: "weeklyCalls",
+    fields: { id: O, by: I, day: O, time: O, at: O, updatedAt: O, skipped: O, stoppedAt: O, stoppedBy: I, demo: O },
+  },
   // CC-217: questions and observations for a visit describe Elder's health.
   VisitQuestion: {
     resource: "questions",
@@ -459,6 +474,18 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       id: P, date: P, time: P, durationMin: P, kind: P, title: P, provider: P, location: P, medIds: P,
       escortId: P, prep: P, notesReminded: O, status: O, autoCancelled: O, createdBy: P,
     },
+  },
+  // Sprint 41, CC-171: a paid caregiver's credential: its name and expiry date, and who entered or renewed it. About the
+  // caregiver, not Elder's health, so personal information. Never a document, a number or a result.
+  Credential: {
+    resource: "careCredentials",
+    fields: { id: O, memberId: I, name: I, expiresOn: I, by: I, at: O, renewedBy: I, renewedAt: O },
+  },
+  // Sprint 41, CC-157: a document's renewal date. Guardian types the name, which can say what care Elder gets
+  // ("Medicare card"), so all of it is PHI, with who and when. Never a file, a photo or a document number.
+  DocRenewal: {
+    resource: "docs.renewals",
+    fields: { id: O, name: P, renewOn: P, by: P, at: P, renewedBy: P, renewedAt: P },
   },
   Settings: {
     resource: ["settings", "emergencyCard", "vitals", "wellbeing"],
@@ -487,6 +514,16 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       // CC-319: "Power-dependent equipment: yes" says Elder relies on equipment: health information.
       "emergencyCard.power": P,
     },
+  },
+  // Sprint 41, CC-152: a caregiver's hours. The times say when someone was with Elder, so they're PHI, like Visit's.
+  // The reason is one of four fixed choices, never free text.
+  HoursCorrection: {
+    resource: "hours",
+    fields: { id: O, visitId: O, field: O, from: P, to: P, reason: P, by: P, at: P },
+  },
+  HoursWeek: {
+    resource: "hours",
+    fields: { id: O, caregiverId: P, weekStart: P, sentBy: P, sentAt: P },
   },
 };
 

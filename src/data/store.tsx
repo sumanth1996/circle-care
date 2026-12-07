@@ -38,9 +38,18 @@ import * as careCheck from "./careCheck";
 import * as safeWord from "./safeWord";
 import * as powerOut from "./powerOut";
 import * as homeTiles from "./homeTiles";
+// Sprint 41, CC-171 and CC-157.
+import * as credentials from "./credentials";
+import * as renewals from "./docRenewals";
+import type { CredentialName } from "./types";
+import * as hours from "./hours"; // Sprint 41, CC-152
+// Sprint 41: scam practice (CC-135) and weekly calls (CC-141).
+import * as practice from "./scamPractice";
+import * as weekly from "./weeklyCalls";
 import type { ChangeInput } from "./changeNotes";
 import type { PatternInput, ShiftChange } from "./rota";
 import type { ShiftType } from "./types";
+import type { HoursReason } from "./types"; // Sprint 41, CC-152
 
 export const STATE_KEY = "circle-care-demo";
 
@@ -415,6 +424,14 @@ export function evaluate(s: State) {
   // CC-132: a resolved scam report's photo is removed after 30 days.
   scams.runScams(s);
 
+  // Sprint 41, CC-171: one reminder each to Guardian and the caregiver, 30 days before a credential expires.
+  credentials.runCredentials(s);
+
+  // Sprint 41, CC-157: calm reminders 60, 30 and 7 days before a document's renewal date.
+  renewals.runRenewals(s);
+  // Sprint 41, CC-141: 10 minutes before a weekly call, its caller gets a reminder (it waits for quiet hours).
+  weekly.runWeeklyCalls(s);
+
   // CC-208: when quiet hours end, what waited overnight goes out as one morning summary.
   releaseHeld(s);
 
@@ -633,6 +650,8 @@ function useStoreState(initial: State) {
         if (!guard(s, "approve", "approvals")) return;
         const a = s.approvals.find((x) => x.id === id);
         if (!a) return;
+        // Sprint 41, CC-171: a swap to a caregiver with an expired credential isn't approved; the request stays open.
+        if (approve && a.kind === "shift-swap" && credentials.shiftBlock(s, a.payload?.to as string | undefined)) { audit(s, GUARDIAN, "denied", `approve ${a.title}`); return; }
         a.status = approve ? "approved" : "declined";
         a.decidedAt = clock(s).toISOString();
         a.note = note;
@@ -756,6 +775,8 @@ function useStoreState(initial: State) {
       saveShift: (sh: Shift) => update((s) => {
         if (!guard(s, "write", "schedule")) return;
         const i = s.shifts.findIndex((x) => x.id === sh.id);
+        // Sprint 41, CC-171: nobody with an expired credential goes on a new shift; one they already have stays.
+        if (sh.caregiverId && sh.caregiverId !== s.shifts[i]?.caregiverId && credentials.shiftBlock(s, sh.caregiverId)) return;
         if (i >= 0) s.shifts[i] = sh; else s.shifts.push(sh);
         if (sh.caregiverId && !sh.accepted) pushAlert(s, { to: ["caregiver"], severity: "info", title: "You have a new shift in Circle Care", detail: `Guardian offered you a shift, ${sh.start}–${sh.end}.`, link: "/app/caregiver/schedule" });
       }),
@@ -863,6 +884,13 @@ function useStoreState(initial: State) {
       releaseHelp: (id: string) => update((s) => { help.releaseHelp(s, actor(s), id); }),
       finishHelp: (id: string) => update((s) => { help.finishHelp(s, actor(s), id); }),
       notYetHelp: (id: string) => update((s) => { help.notYetHelp(s, actor(s), id); }),
+      // Sprint 41, CC-149: Caregiver asks the circle to cover a task or a shift; Guardian picks who it goes to.
+      askCircle: (input: help.CircleAskInput) => update((s) => { help.askCircle(s, actor(s), input); }),
+      withdrawAsk: (id: string) => update((s) => { help.withdrawAsk(s, actor(s), id); }),
+      setAskCircleTo: (ids: string[]) => update((s) => { help.setAskCircleTo(s, actor(s), ids); }),
+      // Sprint 41, CC-152: Caregiver's hours from check-in and check-out. Hours only.
+      correctHours: (visitId: string, field: "checkIn" | "checkOut", time: string, reason: HoursReason) => update((s) => { hours.correctHours(s, actor(s), visitId, field, time, reason); }),
+      sendHours: (weekStart: string) => update((s) => { hours.sendHours(s, actor(s), weekStart); }),
       // Sprint 40: Shared Care Supplies (CC-322 – CC-324).
       setSupplyNamesTo: (ids: string[]) => update((s) => { supplies.setSupplyNamesTo(s, actor(s), ids); }),
       addCareSupply: (name: string) => update((s) => { supplies.addSupply(s, actor(s), name); }),
@@ -872,6 +900,13 @@ function useStoreState(initial: State) {
       askSupplyPickup: (id: string, audience: string[]) => update((s) => { supplies.askPickup(s, actor(s), id, audience); }),
       addPickupCost: (helpId: string, cents: number) => update((s) => { supplies.addPickupCost(s, actor(s), helpId, cents); }),
       addSupplyCost: (supplyId: string, cents: number) => update((s) => { supplies.addCost(s, actor(s), supplyId, cents); }),
+      // Sprint 41, CC-171: caregiver credentials (name and expiry date only). CC-157: document renewal dates.
+      addCredential: (memberId: string, name: CredentialName, expiresOn: string) => update((s) => { credentials.addCredential(s, actor(s), memberId, name, expiresOn); }),
+      renewCredential: (id: string, expiresOn: string) => update((s) => { credentials.renewCredential(s, actor(s), id, expiresOn); }),
+      removeCredential: (id: string) => update((s) => { credentials.removeCredential(s, actor(s), id); }),
+      addDocRenewal: (name: string, renewOn: string) => update((s) => { renewals.addRenewal(s, actor(s), name, renewOn); }),
+      renewDoc: (id: string, renewOn: string) => update((s) => { renewals.markRenewed(s, actor(s), id, renewOn); }),
+      removeDocRenewal: (id: string) => update((s) => { renewals.removeRenewal(s, actor(s), id); }),
       // Sprint 33: Phone Check-in (CC-285 – CC-287). Simulated calls only; nothing is ever dialled.
       setUpCheckinCall: (input: calls.CallInput) => update((s) => { calls.setUpCall(s, actor(s), input); }),
       checkinCallYes: () => update((s) => { calls.elderSaysYes(s, actor(s)); }),
@@ -993,6 +1028,14 @@ function useStoreState(initial: State) {
       seeScamAnswer: (id: string) => update((s) => { scams.seeScamAnswer(s, actor(s), id); }),
       tipGotIt: () => update((s) => { scams.tipGotIt(s, actor(s)); }),
       tipNotNow: () => update((s) => { scams.tipNotNow(s, actor(s)); }),
+      // Sprint 41, CC-135: practice spotting a scam. Only today's count is kept; nothing is logged.
+      practiceScam: () => update((s) => { practice.practiceOne(s, actor(s)); }),
+      tellGuardianPracticed: () => update((s) => { practice.tellGuardianPracticed(s, actor(s)); }),
+      // Sprint 41, CC-141: a regular weekly call to Elder.
+      setWeeklyCall: (input: weekly.WeeklyInput) => update((s) => { weekly.setWeeklyCall(s, actor(s), input); }),
+      skipWeeklyCall: (id: string) => update((s) => { weekly.skipWeek(s, actor(s), id); }),
+      unskipWeeklyCall: (id: string) => update((s) => { weekly.unskipWeek(s, actor(s), id); }),
+      stopWeeklyCall: (id: string) => update((s) => { weekly.stopWeeklyCall(s, actor(s), id); }),
       readChat: () => update((s) => everyday.readChat(s, actor(s))),
       setChatPro: (memberId: string, on: boolean) => update((s) => everyday.setChatPro(s, actor(s), memberId, on)),
       // Sprint 27: Circle Messages (CC-249 to CC-256)

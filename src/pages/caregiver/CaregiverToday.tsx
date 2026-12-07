@@ -18,6 +18,9 @@ import { ShiftAboutMe } from "../../components/aboutMe";
 import { DoseMarked, DuplicateNote } from "../../components/saferDoses";
 import { MedHistoryLinks, PrnList } from "../../components/asNeeded";
 import { HandoffChange, MyChangeNotes } from "../../components/changes";
+// Sprint 41, CC-149: ask the circle to cover a task on today's list.
+import { AskTaskButton, CoveredTasks, TaskAskLine } from "../../components/askCircle";
+import { taskHolder } from "../../data/help";
 import { planToday, shiftRingLabel, shiftLeftLine, lateWords, listWords, doneSummary, pillsSummary, type PlanItem } from "./todayPlan";
 
 /* Badges on a dose row that has no buttons. Late and overdue are orange: red is kept for emergencies (Sprint 42).
@@ -56,7 +59,9 @@ export default function CaregiverToday() {
   const doses = dosesFor(state);
   // CC-199: last night's doses still open after midnight, so they can be marked and their alerts settle.
   const lastNight = lastNightDoses(state);
-  const tasks = tasksFor(state).filter((t) => t.task.assignee === "caregiver" || t.task.assignee === me);
+  // Sprint 41, CC-149: a task someone in the circle took from her leaves her plan (it shows under Covered by the circle)
+  // and comes back under Done once they finish it.
+  const tasks = tasksFor(state).filter((t) => t.task.assignee === "caregiver" || t.task.assignee === me).filter((t) => !!t.log || !taskHolder(state, t.task.id));
   const [checkInSheet, setCheckInSheet] = useState(false);
   const [notGiven, setNotGiven] = useState<DoseSlot | null>(null);
   const [change, setChange] = useState<Medication | null>(null);
@@ -147,15 +152,19 @@ export default function CaregiverToday() {
   const taskRow = (t: TaskEntry) => {
     const { task, log, overdue } = t;
     return (
-    <label key={task.id} className="list-row has-icon" style={{ cursor: "pointer" }}>
+    // The row's label points at its note button, as before Sprint 41: without it a tap on the row would press the
+    // first button inside, which is now Ask the circle, or Take it back once she has asked (CC-149).
+    <label key={task.id} className="list-row has-icon" style={{ cursor: "pointer" }} htmlFor={`cg-note-${task.id}`}>
       <IconTile icon={taskIcons[task.icon]} color={log ? "var(--green)" : "var(--care)"} />
       <span className="grow">
         <span className="list-title" style={{ display: "block", textDecoration: log ? "line-through" : undefined, color: log ? "var(--muted)" : undefined }}>{task.title}</span>
         <span className="list-sub">{fmtTime(task.time)}{log ? ` · done by ${nameOf(state, log.by)} at ${fmtTime(log.at)}` : overdue ? " · overdue" : ""}</span>
         {log?.note && <span className="small" style={{ display: "block", marginTop: 2 }}>“{log.note}”</span>}
+        <TaskAskLine taskId={task.id} />
       </span>
+      <AskTaskButton taskId={task.id} title={task.title} time={task.time} />
       <Link className="btn sm ghost" to={`/app/caregiver/tasks/${task.id}`} aria-label={`How to do ${task.title}`}><BookOpen size={16} /></Link>
-      <button type="button" className="btn sm ghost" aria-label={`Add a note to ${task.title}`} onClick={(e) => { e.preventDefault(); openNote(t); }}><MessageSquarePlus size={16} /></button>
+      <button type="button" id={`cg-note-${task.id}`} className="btn sm ghost" aria-label={`Add a note to ${task.title}`} onClick={(e) => { e.preventDefault(); openNote(t); }}><MessageSquarePlus size={16} /></button>
       <input type="checkbox" className="check" checked={!!log} onChange={(e) => { if (e.target.checked) finishTask(task.id, task.title); else actions.undoTask(task.id); }} aria-label={`${task.title} done`} />
     </label>
     );
@@ -218,6 +227,7 @@ export default function CaregiverToday() {
           <div className="grow">
             <h3 className="cg-now-title">{t.task.title}</h3>
             <p className="cg-now-sub">Care task for your shift.</p>
+            <TaskAskLine taskId={t.task.id} />
           </div>
         </div>
         <div className="cg-now-actions">
@@ -226,6 +236,7 @@ export default function CaregiverToday() {
         </div>
         <div className="cg-now-more">
           <Link className="link cg-now-link" to={`/app/caregiver/tasks/${t.task.id}`}><BookOpen size={15} aria-hidden="true" /> How to do {t.task.title}</Link>
+          <AskTaskButton taskId={t.task.id} title={t.task.title} time={t.task.time} look="link" />
         </div>
       </section>
     );
@@ -325,6 +336,9 @@ export default function CaregiverToday() {
                 <div className="list">{plan.later.map(row)}</div>
               </Folded>
             )}
+
+            {/* Sprint 41, CC-149: tasks someone in the circle took, and who has each. */}
+            <CoveredTasks />
           </div>
 
           <div className="cg-col cg-side">
