@@ -290,7 +290,12 @@ with sync_playwright() as p:
         expect(pg.get_by_role("note").filter(has_text="talk with her")).to_have_text(TALK_NOTE)
         checks = pg.get_by_role("region", name="Is this really them? checks")
         expect(checks).to_contain_text("3 in the last 7 days")
-        expect(checks).to_contain_text("answered by Family member")
+        # Newest first: who Elder asked about and the answer. "answered by" shows only when
+        # someone other than the person asked answered, so it isn't on these rows.
+        newest = checks.locator(".list-row").first
+        expect(newest).to_contain_text("Family member")
+        expect(newest).to_contain_text("No, it wasn't them")
+        expect(checks).not_to_contain_text("answered by")
         expect(checks).not_to_contain_text(WORD)
         axe("Guardian's Scam help")
         checks.get_by_role("link", name="Report").click()

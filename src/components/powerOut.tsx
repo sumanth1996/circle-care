@@ -229,7 +229,7 @@ export function PowerPage() {
       <Equipment />
       <CardLineGuardian />
       <BackupPlan />
-      {isElder && <p className="small muted">You choose who sees the names of what you list, in <Link to="/app/elder/privacy">My privacy</Link>.</p>}
+      {isElder && <p className="small muted pw-privacy-note">You choose who sees the names of what you list, in <Link to="/app/elder/privacy">My privacy</Link>.</p>}
     </div>
   );
 }
