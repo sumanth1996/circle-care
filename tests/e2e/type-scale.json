@@ -1,0 +1,47 @@
+{
+  "about": "CC-325: the design sizes that textsizes.py checks every page against. The homepage's sizes come from the Full Circle design canvas (desktop frame and 390px phone frame). No canvas exists for the other website pages or the app, so they use the shared type scale in src/styles.css. Elder's screens scale from her text-size setting. A size given per width is keyed by the viewport width in px; 1280 has 6vw = 76.8px.",
+  "scale": {
+    "about": "Every text size the website and app may use at standard settings, in px. Any other size needs an entry in text-size-exceptions.json.",
+    "px": [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 26, 28, 30, 32, 34, 36, 40, 48, 64, 96]
+  },
+  "larger_text": 1.22,
+  "roles": [
+    { "role": "Homepage title", "pages": "homepage", "required": "homepage", "selector": ".home-h1", "px": { "390": 46, "1280": 76.8 } },
+    { "role": "Homepage intro line", "pages": "homepage", "required": "homepage", "selector": ".home-lede", "px": { "390": 18, "1280": 21 }, "larger": true },
+    { "role": "Homepage section heading", "pages": "homepage", "required": "homepage", "selector": ".home-h2:not(#close-title)", "px": { "390": 36, "1280": 58.88 } },
+    { "role": "Homepage closing heading", "pages": "homepage", "required": "homepage", "selector": "#close-title", "px": { "390": 40, "1280": 64 } },
+    { "role": "Homepage subhead, centred", "pages": "homepage", "required": "homepage", "selector": ".home-sub:not(.left):not(.home-close .home-sub)", "px": { "390": 17, "1280": 21 }, "larger": true },
+    { "role": "Homepage subhead, left", "pages": "homepage", "required": "homepage", "selector": ".home-sub.left", "px": { "390": 17, "1280": 19 }, "larger": true },
+    { "role": "Homepage closing subhead", "pages": "homepage", "required": "homepage", "selector": ".home-close .home-sub", "px": { "390": 16, "1280": 20 }, "larger": true },
+    { "role": "Fine print", "pages": "*", "selector": ".fine-print", "px": 12, "larger": true },
+    { "role": "Lede", "pages": "*", "selector": ".lede", "px": { "390": 19, "1280": 24 } },
+    { "role": "Hero title", "pages": "*", "selector": ".t-hero", "px": { "390": 48, "1280": 96 } },
+    { "role": "Large title", "pages": "*", "selector": ".t-xl", "px": { "390": 40, "1280": 64 } },
+    { "role": "Title", "pages": "*", "selector": ".t-lg", "px": { "390": 30, "1280": 40 } },
+    { "role": "Medium title", "pages": "*", "selector": ".t-md", "px": 24 },
+    { "role": "Small title", "pages": "*", "selector": ".t-sm", "px": 19 },
+    { "role": "Page title", "pages": "app", "selector": ".page-head h1", "px": { "390": 32, "1280": 40 } },
+    { "role": "Section title", "pages": "*", "selector": ".section-title", "px": 22 },
+    { "role": "List title", "pages": "*", "selector": ".list-title", "px": 17 },
+    { "role": "List subline", "pages": "*", "selector": ".list-sub", "px": 15 },
+    { "role": "Small text", "pages": "*", "selector": ".small", "px": 14 },
+    { "role": "Hint", "pages": "*", "selector": ".hint", "px": 13 },
+    { "role": "Tiny text", "pages": "*", "selector": ".tiny", "px": 12 }
+  ],
+  "elder": {
+    "about": "Elder's text size (Settings > Make it easier to see) sets --text-base on her screens. Her screens' sizes are multiples of it.",
+    "base": { "large": 19, "xl": 22, "xxl": 26 },
+    "labels": { "large": "^Large text", "xl": "^Larger text", "xxl": "^Largest text" },
+    "default": "xxl",
+    "smallest": "large",
+    "multipliers": [0.7, 0.75, 0.8, 0.82, 0.85, 0.9, 0.95, 1, 1.05, 1.1, 1.15, 1.2, 1.25, 1.3, 1.35, 1.4, 1.6, 1.7, 1.8, 1.9, 2.2, 2.6, 5],
+    "roles": [
+      { "role": "Elder base text", "selector": ".app-elder", "x": 1 },
+      { "role": "Elder greeting", "selector": ".elder-hello", "x": 1.9 },
+      { "role": "Elder date", "selector": ".elder-date", "x": 0.95 },
+      { "role": "Elder tile label", "selector": ".elder-tile .k", "x": 0.8 },
+      { "role": "Elder tile value", "selector": ".elder-tile .v", "x": 1.35 },
+      { "role": "Elder tile subline", "selector": ".elder-tile .s", "x": 0.85 }
+    ]
+  }
+}
