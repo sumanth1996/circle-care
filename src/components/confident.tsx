@@ -13,6 +13,7 @@ import { getFile } from "../lib/secureStorage";
 import { storePhoto } from "../lib/photos";
 import { fmtShortDay, fmtTime, ymd } from "../lib/time";
 import { Toggle, useSpeech, useToast } from "./ui";
+import { WORD_WARNING, matchesSafeWord } from "../data/safeWord";
 import "./sprint22.css";
 
 const telOf = (phone?: string) => `tel:${(phone ?? "").replace(/[^+\d]/g, "")}`;
@@ -210,9 +211,10 @@ export function MemoryAidsPage() {
 
   const text = form.text.trim();
   const code = looksLikeCode(text);
+  const word = !!text && matchesSafeWord(state, text);
   const tooLong = form.text.length > AID_MAX;
   const needsWhen = form.kind === "once" && (!form.date || !form.time);
-  const ok = !!text && !code && !tooLong && !needsWhen;
+  const ok = !!text && !code && !word && !tooLong && !needsWhen;
   const mine = (a: MemoryAid) => a.by === me || roleOf(state, me) === "guardian";
 
   const submit = () => {
@@ -237,6 +239,7 @@ export function MemoryAidsPage() {
             <span id="aid-count" className={`small ${tooLong ? "cc22-error" : "muted"}`}>{form.text.length} of {AID_MAX} characters</span>
           </div>
           {code && <p className="small cc22-error" role="alert">This looks like a PIN, door code or password. Please leave it out of the note.</p>}
+          {word && <p className="small cc22-error" role="alert">{WORD_WARNING}</p>}
           <fieldset className="cc22-when">
             <legend className="small"><b>When</b></legend>
             <label className="row" style={{ "--gap": "8px" } as CSSProperties}><input type="radio" name="aid-kind" checked={form.kind === "always"} onChange={() => setForm({ ...form, kind: "always", date: undefined, time: undefined })} /> Always on her home</label>

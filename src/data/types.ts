@@ -145,6 +145,10 @@ export interface CareTask {
   howTo?: HowTo;
   /** CC-299: the family decision whose follow-up this is. */
   decisionId?: string;
+  /** CC-321: the backup plan line this task came from. */
+  backupLineId?: string;
+  /** CC-321: the home equipment the line names. The title then shows the item's name only to the people Elder picked. */
+  powerItemId?: string;
 }
 
 /* ---------------- Sprint 32: Breaks & Training (CC-279 – CC-284) ---------------- */
@@ -633,6 +637,8 @@ export interface Settings {
   elderHiddenTiles?: HomeTileId[];
   /** CC-272: a home layout Guardian suggested. Nothing changes until Elder accepts it. */
   elderTileSuggestion?: { hidden: HomeTileId[]; by: string; at: string };
+  /** CC-319: who sees the names of Elder's home equipment. Unset means Guardian only. Elder always does. Only Elder changes it. */
+  equipmentNamesTo?: string[];
   emergencyCard: {
     allergies: string;
     conditions: string;
@@ -640,6 +646,8 @@ export interface Settings {
     bloodType: string;
     approvedByElder: boolean;
     approvedAt?: string;
+    /** CC-319: "Power-dependent equipment: yes, call Guardian". Set only when Elder approves Guardian's proposal. */
+    power?: boolean;
   };
 }
 
@@ -661,7 +669,7 @@ export interface State {
   /** CC-247: questions for the next visit, waiting because no visit is booked yet. They join the next one booked. */
   waitingQuestions: VisitQuestion[];
   /** CC-248: a demo scenario the presenter loaded, shown with a "Dummy profile (demo)" banner. */
-  demoScenario?: "safer-doses" | "circle-messages" | "shift-patterns" | "noticed-change" | "care-check";
+  demoScenario?: "safer-doses" | "circle-messages" | "shift-patterns" | "noticed-change" | "care-check" | "safe-word-power";
   tasks: CareTask[];
   taskLogs: TaskLog[];
   shifts: Shift[];
@@ -719,6 +727,18 @@ export interface State {
   sharingPauses?: SharingPause[];
   /** CC-129: Elder's resting and away days, newest last. */
   quietDays: QuietDay[];
+  /** CC-316: Elder's family safe word. The word itself is only in the device's encrypted file store. */
+  safeWord?: SafeWord;
+  /** CC-316: a word Guardian suggested, waiting for Elder's yes. Nothing is set until she says yes. */
+  safeWordSuggestion?: SafeWordSuggestion;
+  /** CC-317, CC-318: Elder's "Is this really them?" checks, newest last. */
+  callChecks?: CallCheck[];
+  /** CC-318: when Guardian was last told about 3 checks in 7 days. */
+  callCheckNoteAt?: string;
+  /** CC-319, CC-321: Elder's home equipment and the power backup plan. Made on first use. */
+  power?: PowerPlan;
+  /** CC-320: Guardian's weather or power check-ins, newest last. */
+  weatherChecks?: WeatherCheck[];
   /** CC-138, CC-139: notes from family shown on Elder's home. */
   memoryAids: MemoryAid[];
   /** CC-132, CC-133: Elder's "Is this a scam?" reports, newest last. */
@@ -791,6 +811,103 @@ export interface ScamReport {
   /** Elder read the answer. */
   elderSeenAt?: string;
   photoRemovedAt?: string;
+  /** CC-317: opened because the person Elder asked said No, it wasn't them. */
+  callCheckId?: string;
+}
+
+/* ---------------- Sprint 39: Safe Word & Power-Out (CC-316 – CC-321) ---------------- */
+
+/**
+ * CC-316: Elder's family safe word. The word is encrypted in the device's file store (fileId) and never in the state,
+ * an alert, a recap, the audit log or an export. A salted hash lets the app warn when someone types it.
+ */
+export interface SafeWord {
+  fileId: string;
+  salt: string;
+  hash: string;
+  /** How many words it has, so a typed message can be checked. */
+  words: number;
+  /** Guardian and family members Elder picked. Only they can see it. */
+  people: string[];
+  setAt: string;
+  changedAt?: string;
+}
+
+/** CC-316: Guardian's suggestion, kept the same way until Elder says yes. */
+export interface SafeWordSuggestion {
+  fileId: string;
+  salt: string;
+  hash: string;
+  words: number;
+  by: string;
+  at: string;
+}
+
+/** CC-317: "Is this really them?" The app never records the call: only who was asked, when, and the answer. */
+export interface CallCheck {
+  id: string;
+  /** The family member the caller said they were. */
+  askedId: string;
+  by: string;
+  at: string;
+  answer?: "yes" | "no";
+  answeredBy?: string;
+  answeredAt?: string;
+  /** CC-317 criterion 4: the scam report a No opened. */
+  scamId?: string;
+  /** CC-317 criterion 5: 10 minutes passed with no answer. */
+  lateAt?: string;
+  /** Elder tapped OK on the answer. */
+  seenAt?: string;
+  /** The answer was read aloud once. */
+  spokenAt?: string;
+}
+
+/** CC-319: a piece of equipment that needs power, or a medicine that needs the fridge. Its name is health information. */
+export interface PowerItem {
+  id: string;
+  name: string;
+  kind: "power" | "cold";
+  by: string;
+  at: string;
+}
+
+/** CC-321: one line of the backup plan. A line with an owner becomes that person's care task. */
+export interface BackupLine {
+  id: string;
+  kind: "battery" | "place" | "checkin" | "other";
+  text: string;
+  owner?: string;
+  /** The equipment this line is about, if any. */
+  itemId?: string;
+  taskId?: string;
+  by: string;
+  at: string;
+}
+
+export interface PowerPlan {
+  items: PowerItem[];
+  backup: BackupLine[];
+  /** CC-319 criterion 3: Guardian proposed the emergency card line. Elder approves it, or not. */
+  cardProposedBy?: string;
+  cardProposedAt?: string;
+}
+
+/** CC-320: Guardian's "Weather or power trouble" check-in. Manual only. */
+export interface WeatherCheck {
+  id: string;
+  by: string;
+  at: string;
+  answer?: "ok" | "help";
+  answeredAt?: string;
+  /** The help request "I need help" sent. */
+  helpId?: string;
+  /** 30 minutes passed with no answer and Guardian was told. */
+  missedAt?: string;
+  /** Elder's card was read aloud once. */
+  spokenAt?: string;
+  /** Elder closed the card after answering. */
+  seenAt?: string;
 }
 
 /** CC-134: which tips Elder has finished, and this week's card. */

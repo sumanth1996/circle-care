@@ -6,6 +6,7 @@ import { member } from "../../data/selectors";
 import { Avatar, Sheet, useToast } from "../../components/ui";
 import { fmtShortDay } from "../../lib/time";
 import { escalationOrder } from "../../data/away";
+import { CardPowerLine, ElderCardLinePrompt } from "../../components/powerOut";
 
 /** CC-53: elder-approved emergency info card for first responders. Every view is logged. */
 export default function EmergencyCard() {
@@ -34,6 +35,7 @@ export default function EmergencyCard() {
         </div>
       </div>
 
+      <ElderCardLinePrompt />
       <article className="panel stack" style={{ "--gap": "16px", borderTop: "6px solid var(--red)" } as React.CSSProperties}>
         <div className="row">
           <Avatar m={elder} size={72} />
@@ -45,6 +47,8 @@ export default function EmergencyCard() {
         </div>
         <div><p className="tiny">Current medicines</p><p>{meds.map((m) => `${m.name} ${m.strength}`).join(", ")}</p></div>
         <div><p className="tiny">Decisions</p><p>{card.directives}</p></div>
+        {/* CC-319: only after Elder approves it. */}
+        <CardPowerLine />
         <div className="list flat">
           {escalationOrder(state).slice(0, 2).map((id) => {
             const m = member(state, id);

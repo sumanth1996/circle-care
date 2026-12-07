@@ -4,6 +4,7 @@ import { clock, nameOf, todayOf } from "./selectors";
 import { unitsPerDose, dailyLogFor, dailyShared, chatAudience, inChat, CHAT_MAX } from "./everyday";
 import { uid } from "../lib/time";
 import { ELDER } from "./demo";
+import { matchesSafeWord } from "./safeWord";
 
 // Sprint 12 "Everyday Care" state changes. Each one checks the permission matrix first
 // (refusals are audited and change nothing), so the store, the tests and a future API share them.
@@ -90,6 +91,8 @@ export function noteSharedSince(s: State, wasShared: boolean) {
 export function sendChat(s: State, by: string, text: string, via?: "voice") {
   const t = text.trim();
   if (!t || t.length > CHAT_MAX) return false;
+  // CC-316: the family safe word never goes in the chat, which people Elder didn't pick can read.
+  if (matchesSafeWord(s, t)) return false;
   if (!allowed(s, by, "write", "chat")) return false;
   const at = clock(s).toISOString();
   s.chat.messages.push({ id: uid("msg"), by, at, text: t, ...(via ? { via } : {}) });

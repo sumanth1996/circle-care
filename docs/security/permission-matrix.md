@@ -60,6 +60,10 @@ Legend: R read · W write · P propose (needs approval) · A approve · I invite
 | `decisions` | Family decisions: the question, Elder's view, picks and the record (CC-297 to CC-299) | R S ¹⁷ | R W S ¹⁷ | R S ¹⁷ | R S ¹⁷ | — ¹⁷ | — |
 | `changes` | Changes people notice in Elder: eating, sleep, getting around, mood, memory (CC-257 to CC-263) | R ¹⁸ | R S ¹⁸ | R W S ¹⁸ | R W S ¹⁸ | — ¹⁸ | — |
 | `careCheck` | The 3-month check: its counts, the three questions' answers and next steps (CC-303 to CC-305) | R W ¹⁹ | R W S ¹⁹ | R W ¹⁹ | — ¹⁹ | — ¹⁹ | — |
+| `safeWord` | That Elder has a family safe word, and who may know it (CC-316) | R W ²⁰ | R P ²⁰ | R ²⁰ | R ²⁰ | R ²⁰ | — |
+| `callChecks` | "Is this really them?" checks: who was asked, when and the answer (CC-317, CC-318) | R W | R S ²¹ | S ²¹ | — | — | — |
+| `power` | What needs power or cold, and the outage backup plan (CC-319, CC-321) | R W ²² | R W ²² | R ²² | R ²² | — | — |
+| `weatherCheck` | Guardian's "Weather or power trouble" check-in (CC-320) | R S | R W | — | — | — | — |
 
 ¹ Only while Elder shares check-ins (`settings.dailyLog.shareWithGuardian`) and hasn't paused all sharing.
 ³ Only the requests Guardian shared with that person (`HelpRequest.audience`, checked by `canSeeHelp()` in `src/data/help.ts`). Respond means claim ("I'll do it"), give it back ("Can't anymore") and mark it done; only the person who claimed a request can give it back or finish it. A request tied to an appointment shows as an appointment only, and as just "Appointment" and the time to anyone without appointment access. Hidden from family and caregivers while sharing is paused.
@@ -81,6 +85,9 @@ Legend: R read · W write · P propose (needs approval) · A approve · I invite
 ¹⁷ Sprint 34 family decisions (CC-297 – CC-299). Family and caregivers read and respond only when Elder adds them in her Privacy Center (`settings.decisionsTo`, checked in `can()`), and a paid caregiver only on shift; by default only Elder and Guardian see decisions. Respond means Elder's view (only Elder) or a pick (anyone else who can see it). Only Guardian posts and marks a decision decided, only Elder changes who sees decisions or reopens one (`postDecision()`, `decide()`, `reopenDecision()` in `src/data/decisions.ts`); every refusal is audited. Follow-ups become care tasks and follow `tasks`.
 ¹⁸ Sprint 29 Noticed a Change (CC-257 – CC-263). Elder always reads every note about her. Guardian, family and paid caregivers (only on shift) read, write and respond only once Elder adds them in her Privacy Center (`settings.changeNotesTo`, checked in `can()`); by default that's Guardian and paid caregivers. The list and the sharing pause apply to Guardian too, as with the access rule from CC-143. Write means noting a change: a caregiver at her own hand-off, family only after their own visit (`noteAtHandoff()`, `noteAfterVisit()` in `src/data/changeNotes.ts`); Guardian reads and responds but doesn't write notes. Respond means Settled (only the writer or Guardian) and Ask at the visit. Only Elder changes the list (`setChangeNotesTo()`), and Guardian is told. Notes never raise an alert; every refusal is audited.
 ¹⁹ Sprint 35 3-Month Care Check (CC-303 – CC-305). Elder, Guardian and family are asked the three questions (write); a paid caregiver is never asked and reads nothing, on shift or off. Only Guardian runs the review: Later, Continue, next steps and Finish (respond, in `laterCareCheck()`, `continueCareCheck()`, `addStep()` and `finishCareCheck()` in `src/data/careCheck.ts`). Who reads each answer is narrowed further: Elder's go only to the people she picks (`settings.careCheckAnswersTo`, Guardian by default, changed only by Elder through `setAnswersTo()`), and anyone else's go to Guardian and Elder. Pausing sharing pauses family's access, as for every resource. The counts show only what Guardian can already see, and the changes line follows `changes`. Every refusal is audited.
+²⁰ Sprint 39 family safe word (CC-316). Reading `safeWord` tells you only that Elder has one. Seeing the word needs Elder to have picked you (`canRevealSafeWord()` in `src/data/policy.ts`): Guardian and family only, never a paid caregiver. The word is encrypted in the device's file store and the state keeps a salted hash, so it never reaches an alert, recap, the access log or an export; a view is logged as who and when. Only Elder sets, changes or removes it and picks who knows it (`setSafeWord()`, `setSafeWordPeople()`, `removeSafeWord()` in `src/data/safeWord.ts`); Guardian's suggestion (propose) changes nothing until Elder accepts it. Every refusal is audited.
+²¹ Sprint 39 "Is this really them?" (CC-317, CC-318). Only Elder starts a check, about Guardian or a family member, never a caregiver. Respond means Yes or No: the person asked answers their own question, and Guardian can answer any (`canAnswer()` in `src/data/safeWord.ts`); the first answer counts. The person asked sees only the question, never the list of checks or Elder's scam reports. `callChecks` is in `ALWAYS_SHARED`, so a check still works while sharing is paused. Nothing about the call itself is kept. Every refusal is audited.
+²² Sprint 39 power plan (CC-319, CC-321). Item names are narrowed further to Elder and the people she picks under Home equipment names (`settings.equipmentNamesTo`, Guardian until she chooses, changed only by Elder through `setEquipmentNamesTo()` in `src/data/powerOut.ts`); everyone else sees "Needs power or cold: yes", and a backup step about equipment shows as "Check the backup power". Names never go in a notification, recap or the access log. Only Guardian adds backup steps and picks owners; each owned step becomes the owner's care task and follows `tasks`. The emergency card line is proposed by Guardian under `emergencyCard` and set only when Elder approves. Every refusal is audited.
 ² Only once Elder or Guardian adds that caregiver (`state.chat.pros`); switching them off, removing them from the circle or their time limit ending takes them out at once. Pausing sharing also takes family and caregivers out of the chat, like every other non-emergency resource.
 
 ## Rules explained
@@ -91,13 +98,13 @@ The matrix uses a special rule, `pro@shift`, for anything about the elder's heal
 
 ### Sharing paused — `ALWAYS_SHARED`
 
-When the elder turns on **Pause sharing** in the Privacy Center (`settings.sharingPaused`, CC-81), `can()` refuses every action by **family** and **pro** roles except on three resources:
+When the elder turns on **Pause sharing** in the Privacy Center (`settings.sharingPaused`, CC-81), `can()` refuses every action by **family** and **pro** roles except on four resources:
 
 ```ts
-const ALWAYS_SHARED: Resource[] = ["sos", "emergencyCard", "circle"];
+const ALWAYS_SHARED: Resource[] = ["sos", "emergencyCard", "circle", "callChecks"];
 ```
 
-So emergencies still work (SOS and the emergency card) and people still know who is in the circle. The **guardian keeps access** while sharing is paused because they hold legal authority; the public FAQ says the guardian "is told sharing is paused." The elder's own access is never affected.
+So emergencies still work (SOS and the emergency card), people still know who is in the circle, and Elder's "Is this really them?" check still reaches the person she asked about (Sprint 39). The **guardian keeps access** while sharing is paused because they hold legal authority; the public FAQ says the guardian "is told sharing is paused." The elder's own access is never affected.
 
 ### Refused actions are logged
 

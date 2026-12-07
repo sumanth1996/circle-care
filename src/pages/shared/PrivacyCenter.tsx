@@ -15,6 +15,8 @@ import { PrivacyPlanB } from "../../components/planB";
 import { PrivacyDecisions } from "../../components/decisions";
 import { PrivacyCareCheck } from "../../components/careCheck";
 import { PrivacyChanges } from "../../components/changes";
+import { PrivacySafeWord } from "../../components/safeWord";
+import { PrivacyEquipmentNames } from "../../components/powerOut";
 import { encryptWithPassphrase, decryptWithPassphrase } from "../../lib/secureStorage";
 
 const access: Record<Member["role"], string> = {
@@ -141,6 +143,10 @@ export default function PrivacyCenter() {
 
       {/* CC-258: who sees the changes people notice about Elder. */}
       <PrivacyChanges />
+
+      {/* CC-316: the family safe word. CC-319: who sees the names of her home equipment. */}
+      {(isElder || state.persona === "guardian") && <PrivacySafeWord />}
+      {(isElder || state.persona === "guardian") && <PrivacyEquipmentNames />}
 
       <section className="stack" style={{ "--gap": "10px" } as React.CSSProperties}>
         <h2 className="section-title">Who can see {isElder ? "your" : "her"} information</h2>

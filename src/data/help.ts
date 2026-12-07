@@ -2,7 +2,7 @@ import type { State, HelpRequest, HelpKind, Persona } from "./types";
 import { audit, pushAlert, allowed } from "./store";
 import { can } from "./policy";
 import { clock, nameOf, personaOf, member } from "./selectors";
-import { at as atTime, addDays, fmtShortDay, fmtTime, uid, ymd } from "../lib/time";
+import { at as atTime, addDays, fmtShortDay, fmtTime, hm, uid, ymd } from "../lib/time";
 import { ELDER, GUARDIAN } from "./demo";
 import { sendChat } from "./everydayActions";
 
@@ -173,6 +173,23 @@ export function askHelp(s: State, by: string, input: AskInput): HelpRequest | nu
   audit(s, by, "created", "a help request");
   announce(s, r, `new-${r.id}`);
   tellGuardian(s, r, `asked-${r.id}`, `Elder asked for help: ${helpLabel(r)}, ${when(r)}.`);
+  return r;
+}
+
+/**
+ * CC-320: Elder tapped "I need help" on Guardian's weather or power check-in. It goes at once, urgent, to the people
+ * she lets see her help requests, and Guardian is told. It's for today; nobody has to pick a day.
+ */
+export function askWeatherHelp(s: State, by: string, title: string): HelpRequest | null {
+  if (by !== ELDER || !allowed(s, by, "propose", "help")) return null;
+  const now = clock(s);
+  const audience = helpFromPeople(s);
+  const r: HelpRequest = { id: uid("help"), kind: "other", note: "", title, date: ymd(now), time: hm(now), audience, by, at: now.toISOString(), status: "open", rev: 1, history: [] };
+  note(s, r, by, "Asked");
+  s.help = [...(s.help ?? []), r];
+  audit(s, by, "created", "a help request");
+  const to = personasFor(s, r, r.audience, r.by);
+  if (to.length) pushAlert(s, { key: `help-new-${r.id}`, to, severity: "warning", urgent: true, title: "Circle Care needs your attention", detail: `Elder asked for help now: ${title}.`, link: "/app/help" });
   return r;
 }
 
