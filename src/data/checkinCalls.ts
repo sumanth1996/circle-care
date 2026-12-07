@@ -160,7 +160,7 @@ export function removeCall(s: State, by: string) {
   if (!s.checkinCall || !allowed(s, by, "write", "checkinCall")) return false;
   for (const a of todays(s)) if (!a.outcome) end(s, a, "cancelled");
   s.checkinCall = undefined;
-  audit(s, by, "deleted", "Elder's daily check-in call");
+  audit(s, by, "removed", "Elder's daily check-in call");
   return true;
 }
 
