@@ -31,6 +31,7 @@ import * as training from "./training";
 import * as planB from "./planB";
 import * as decisions from "./decisions";
 import * as supplies from "./careSupplies";
+import * as calls from "./checkinCalls";
 import * as noticed from "./changeNotes";
 import * as careCheck from "./careCheck";
 import * as homeTiles from "./homeTiles";
@@ -250,6 +251,10 @@ export function evaluate(s: State) {
       });
     }
   }
+
+  // CC-285 – CC-287: Elder's daily check-in call rings at her time, and once more 15 minutes later if nobody answers.
+  // Unanswered calls raise no alert of their own: the missed check-in alert below goes out as usual.
+  calls.runCalls(s);
 
   // Missed daily check-in (CC-52): one more prompt to the elder, then the guardian 15 minutes later. A window
   // that ends after midnight, or whose guardian prompt does, is followed up under the day it opened (CC-199).
@@ -677,9 +682,8 @@ function useStoreState(initial: State) {
       }),
       elderCheckin: (mood?: string) => update((s) => {
         if (actor(s) !== ELDER) { audit(s, actor(s), "denied", "check in for Elder"); return; }
-        const today = todayOf(s);
-        s.checkins = s.checkins.filter((c) => c.date !== today);
-        s.checkins.push({ date: today, at: clock(s).toISOString(), mood });
+        // CC-287: the same record as a check-in by phone; after a missed call, Guardian gets the all-clear.
+        calls.recordCheckin(s, "app", mood);
       }),
       sosStart: (via: "app" | "sms-fallback" = "app") => update((s) => {
         if (activeSos(s)) return;
@@ -855,6 +859,17 @@ function useStoreState(initial: State) {
       askSupplyPickup: (id: string, audience: string[]) => update((s) => { supplies.askPickup(s, actor(s), id, audience); }),
       addPickupCost: (helpId: string, cents: number) => update((s) => { supplies.addPickupCost(s, actor(s), helpId, cents); }),
       addSupplyCost: (supplyId: string, cents: number) => update((s) => { supplies.addCost(s, actor(s), supplyId, cents); }),
+      // Sprint 33: Phone Check-in (CC-285 – CC-287). Simulated calls only; nothing is ever dialled.
+      setUpCheckinCall: (input: calls.CallInput) => update((s) => { calls.setUpCall(s, actor(s), input); }),
+      checkinCallYes: () => update((s) => { calls.elderSaysYes(s, actor(s)); }),
+      checkinCallNo: () => update((s) => { calls.elderSaysNo(s, actor(s)); }),
+      turnOffCheckinCalls: () => update((s) => { calls.turnOff(s, actor(s), "app"); }),
+      removeCheckinCall: () => update((s) => { calls.removeCall(s, actor(s)); }),
+      answerCheckinCall: (id: string) => update((s) => { calls.answer(s, actor(s), id); }),
+      pressCheckinCallKey: (id: string, key: string) => update((s) => { calls.press(s, actor(s), id, key); }),
+      hangUpCheckinCall: (id: string) => update((s) => { calls.hangUp(s, actor(s), id); }),
+      demoRingCheckinCall: () => update((s) => { calls.demoRing(s, actor(s)); }),
+      demoFailNextCheckinCall: () => update((s) => { calls.demoFailNext(s, actor(s)); }),
       // Sprint 17 (CC-211 – CC-214, CC-217).
       askHelp: (input: help.AskInput) => update((s) => { help.askHelp(s, actor(s), input); }),
       setHelpFrom: (ids: string[]) => update((s) => { help.setHelpFrom(s, actor(s), ids); }),

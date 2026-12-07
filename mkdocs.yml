@@ -104,6 +104,7 @@ nav:
       - 3-month care check: wiki/features/care-check.md
       - Easier for Elder: wiki/features/easier-for-elder.md
       - Care supplies: wiki/features/care-supplies.md
+      - Phone check-in: wiki/features/phone-check-in.md
   - Architecture & Security:
       - System overview: wiki/architecture/system-overview.md
       - Data model: wiki/architecture/data-model.md

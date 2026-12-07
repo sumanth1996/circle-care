@@ -257,6 +257,8 @@ export interface Checkin {
   date: string;
   at: string;
   mood?: string;
+  /** CC-286: "call" when Elder checked in by pressing 1 on her check-in call. Otherwise she checked in in the app. */
+  via?: "call";
 }
 
 /** CC-142: Elder's optional one-tap daily check-ins. No emoji: faces are drawn. */
@@ -719,6 +721,9 @@ export interface State {
   /** CC-322 – CC-324: Elder's shared care supplies list, and what restocking them cost. Made on first use. */
   careSupplies?: CareSupply[];
   supplyCosts?: SupplyCost[];
+  /** CC-285 – CC-287: Elder's daily check-in call, and each call made, newest last. Made on first use. */
+  checkinCall?: CheckinCall;
+  callAttempts?: CallAttempt[];
   /** CC-303 – CC-305: Guardian's 3-month care checks, newest last. */
   careChecks?: CareCheck[];
   /** CC-303: the day the 3-month checks count from when it isn't the circle start (the demo sets it). YYYY-MM-DD. */
@@ -1195,4 +1200,48 @@ export interface SupplyCost {
   helpId?: string;
   by: string;
   at: string;
+}
+
+/* ---------------- Sprint 33: Phone Check-in (CC-285 – CC-287) ---------------- */
+
+/**
+ * CC-285: Elder's daily check-in call. A proof of concept: only dummy numbers 555-0100 to 555-0199, and nothing is
+ * ever dialled. Calls ring only while `on`, which only Elder turns on (`consentAt`, `consentBy`).
+ */
+export interface CheckinCall {
+  /** A dummy number, written "(415) 555-0142" or "555-0142". Masked in lists; Elder and Guardian see it in full. */
+  number: string;
+  /** HH:MM, inside Elder's check-in window, with room for the retry 15 minutes later. */
+  time: string;
+  setBy: string;
+  setAt: string;
+  on: boolean;
+  /** Elder's own yes. Cleared when the calls are turned off or Guardian changes them. */
+  consentAt?: string;
+  consentBy?: string;
+  /** Elder said no thanks to Guardian's setup. */
+  declinedAt?: string;
+  offAt?: string;
+  offBy?: string;
+  /** Turned off by pressing 9 on a call, or in the app. */
+  offHow?: "call" | "app";
+  /** Demo only: the next call can't connect (CC-287). */
+  failNext?: boolean;
+}
+
+/** CC-286, CC-287: one check-in call: the first of the day or its one retry, and what happened. */
+export interface CallAttempt {
+  id: string;
+  /** The day it belongs to, YYYY-MM-DD. */
+  date: string;
+  attempt: 1 | 2;
+  /** When it rang. */
+  at: string;
+  /** Rung from the demo controls. */
+  demo?: boolean;
+  answeredAt?: string;
+  /** Unset while it rings or waits for a key. fine = pressed 1, callMe = pressed 2, stop = pressed 9. A failed call
+   *  couldn't connect and counts as unanswered. Cancelled = Elder checked in another way, or the calls were turned off. */
+  outcome?: "fine" | "callMe" | "stop" | "unanswered" | "failed" | "cancelled";
+  endedAt?: string;
 }
