@@ -99,6 +99,25 @@ with sync_playwright() as p:
             sw.press("Space")
         expect(sw).to_be_checked() if on else expect(sw).not_to_be_checked()
 
+    def show_prompt(name):
+        """CC-331: Elder's home shows what is waiting for her one card at a time ("1 of 3"). Step through the card
+        with Next, from the first card, until the prompt called `name` shows, and return it."""
+        target = pg.get_by_role("region", name=name)
+        stack = pg.get_by_role("region", name="For you", exact=True)
+        expect(stack).to_be_visible()
+        back = stack.get_by_role("button", name="Back", exact=True)
+        nxt = stack.get_by_role("button", name="Next", exact=True)
+        for _ in range(10):
+            if not back.count() or back.get_attribute("aria-disabled") == "true":
+                break
+            back.click(); pg.wait_for_timeout(100)
+        for _ in range(10):
+            if target.count() or not nxt.count() or nxt.get_attribute("aria-disabled") == "true":
+                break
+            nxt.click(); pg.wait_for_timeout(100)
+        expect(target).to_be_visible()
+        return target
+
     def your_plan_b():
         return pg.get_by_role("region", name="Your Plan B")
 
@@ -281,14 +300,15 @@ with sync_playwright() as p:
 
     def elder_first():
         signin("elder")
-        prompt = pg.get_by_role("region", name="A family decision needs your view")
+        # The missed dose simulated above is still open, so her medicine leads the stack; she steps to the decision (CC-331).
+        prompt = show_prompt("A family decision needs your view")
         expect(prompt).to_contain_text("Guardian would like your view on a family decision.")
         axe("Elder's home with a decision to give her view on")
         go("/app/elder/privacy")
         toggle(pg.get_by_role("switch", name="Family member sees family decisions"), True)
         expect(pg.get_by_role("switch", name="Caregiver sees family decisions")).not_to_be_checked()
         go("/app/elder")
-        pg.get_by_role("link", name="Give my view").click()
+        show_prompt("A family decision needs your view").get_by_role("link", name="Give my view").click()
         pg.wait_for_url("**/app/elder/family-decisions")
         d = decision()
         expect(d.get_by_role("button", name="Read this to me")).to_be_visible()

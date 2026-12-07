@@ -109,6 +109,25 @@ with sync_playwright() as p:
             sw.press("Space")
         expect(sw).to_be_checked() if on else expect(sw).not_to_be_checked()
 
+    def show_prompt(name):
+        """CC-331: Elder's home shows what is waiting for her one card at a time ("1 of 3"). Step through the card
+        with Next, from the first card, until the prompt called `name` shows, and return it."""
+        target = pg.get_by_role("region", name=name)
+        stack = pg.get_by_role("region", name="For you", exact=True)
+        expect(stack).to_be_visible()
+        back = stack.get_by_role("button", name="Back", exact=True)
+        nxt = stack.get_by_role("button", name="Next", exact=True)
+        for _ in range(10):
+            if not back.count() or back.get_attribute("aria-disabled") == "true":
+                break
+            back.click(); pg.wait_for_timeout(100)
+        for _ in range(10):
+            if target.count() or not nxt.count() or nxt.get_attribute("aria-disabled") == "true":
+                break
+            nxt.click(); pg.wait_for_timeout(100)
+        expect(target).to_be_visible()
+        return target
+
     def home_card():
         return pg.get_by_role("region", name="3-month check", exact=True)
 
@@ -158,7 +177,8 @@ with sync_playwright() as p:
 
     def elder_answers():
         signin("elder")
-        prompt = pg.get_by_role("region", name="Three questions from Guardian")
+        # The demo moved on 90 days, so her morning medicines may lead the stack; she steps to the questions (CC-331).
+        prompt = show_prompt("Three questions from Guardian")
         expect(prompt).to_contain_text("Guardian would like to hear how things are going.")
         axe("Elder's home with Guardian's three questions")
         prompt.get_by_role("link", name="Answer the questions").click()
