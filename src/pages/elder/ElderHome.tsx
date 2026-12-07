@@ -152,8 +152,8 @@ export default function ElderHome() {
       {/* CC-285: her check-in call ringing. It shows the moment it rings, ahead of everything else. */}
       <ElderIncomingCall />
 
-      {/* CC-331 AC4: her day ring. Until she has checked in, I'm OK sits in its centre. */}
-      <div className="eh-day" ref={dayRef} tabIndex={-1} role="region" aria-label="Daily check-in">
+      {/* CC-331 AC4: her day ring. Until she has checked in, I'm OK sits in its centre, inside the "Daily check-in" region. */}
+      <div className="eh-day" ref={dayRef} tabIndex={-1} role={showCheckin ? "region" : undefined} aria-label={showCheckin ? "Daily check-in" : undefined}>
         {showCheckin && <p className="eh-ask">{hour >= 5 && hour < 12 ? "How are you this morning?" : "How are you doing?"}</p>}
         <ClosingRing className="eh-ring" size={248} stroke={16} glow total={Math.max(1, day.total)} done={day.done} label={day.label} interactive={showCheckin}
           style={{ width: "min(248px, 72vw)", height: "auto", aspectRatio: "1 / 1" }}>

@@ -191,6 +191,9 @@ with sync_playwright() as p:
         on_step(1, "Elder")
         # A fresh copy of the demo: no SOS from the last run is waiting.
         expect(pg.get_by_text("Help is on the way")).to_have_count(0)
+        # Leave no tour running, so the next test finds "Start the guided demo" (a running tour offers Continue).
+        coach().get_by_role("button", name="Exit tour").click()
+        expect(coach()).to_have_count(0)
     step("Starting again begins at step 1 with fresh demo data", restart)
 
     def exit_and_escape():
