@@ -63,24 +63,6 @@ jobs:
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:4173/ > /dev/null && exit 0; sleep 1; done
           cat preview.log; exit 1
 
-      # CC-325 discovery run (temporary): measure every page's text sizes, keep the numbers, then the rest runs.
-      - name: Text sizes discovery (temporary)
-        run: |
-          TEXTSIZE_DISCOVER=1 python tests/e2e/textsizes.py
-          mv tests/e2e/out/textsizes-discovery.json tests/e2e/out/textsizes-discovery-preview.json
-          APP_ENV=test PORT=4180 npx tsx server/index.ts > server.log 2>&1 &
-          for i in $(seq 1 60); do curl -sf http://127.0.0.1:4180/ > /dev/null && break; sleep 1; done
-          TEXTSIZE_DISCOVER=1 E2E_BASE=http://127.0.0.1:4180 TEXTSIZE_ACCOUNTS_ONLY=1 python tests/e2e/textsizes.py
-
-      - name: Keep the text size numbers (temporary)
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: textsize-discovery
-          path: tests/e2e/out/textsizes-discovery*.json
-          retention-days: 3
-          if-no-files-found: warn
-
       - name: End-to-end scenarios (e2e.py)
         run: python tests/e2e/e2e.py
 
@@ -204,6 +186,11 @@ jobs:
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
         run: python tests/e2e/sprint42_guardian.py
 
+      # CC-325: every page the accessibility sweep opens, at 390px and 1280px, against the design sizes in type-scale.json.
+      - name: Text sizes on every page (textsizes.py)
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: python tests/e2e/textsizes.py
+
       # CC-313: accounts.py needs the real server (API and an in-memory database), not the static preview.
       # It wasn't run here before, which is how the sign out everywhere message went missing unnoticed.
       - name: Accounts, two-step sign-in and sign out everywhere (accounts.py)
@@ -226,6 +213,16 @@ jobs:
             for i in $(seq 1 60); do curl -sf http://127.0.0.1:4180/ > /dev/null && break; sleep 1; done
           fi
           E2E_BASE=http://127.0.0.1:4180 A11Y_ACCOUNTS_ONLY=1 python tests/e2e/a11y.py
+
+      # CC-325: the account screens' text sizes, with the server the step above started.
+      - name: Text sizes on the account screens (textsizes.py with the server)
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: |
+          if ! curl -sf http://127.0.0.1:4180/ > /dev/null; then
+            APP_ENV=test PORT=4180 npx tsx server/index.ts >> server.log 2>&1 &
+            for i in $(seq 1 60); do curl -sf http://127.0.0.1:4180/ > /dev/null && break; sleep 1; done
+          fi
+          E2E_BASE=http://127.0.0.1:4180 TEXTSIZE_ACCOUNTS_ONLY=1 python tests/e2e/textsizes.py
 
       - name: Server logs
         if: failure()

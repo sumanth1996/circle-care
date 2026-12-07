@@ -118,6 +118,13 @@ COLLECT = r"""({exc, roles}) => {
 
 results, fails, shots = [], [], [0]
 discovery = []
+# Every problem once, with the pages it shows on, for the summary at the end of the run.
+summary = {}
+
+
+def note(kind, what, size, want, text, label, width):
+    e = summary.setdefault((kind, what, size, want), {"text": text, "where": []})
+    e["where"].append(f"{label}@{width}")
 
 
 def near(a, b, tol):
@@ -166,9 +173,11 @@ def check_page(pg, path, width, label, base=None, scale=1.0, roles_only=False):
         found = [m for m in found if m["exc"] < 0 or "role" not in exc[m["exc"]].get("checks", ["role"])]
         if not found and role.get("required") and in_scope(role.get("required"), path):
             problems.append(f"{where}: {role['role']} ({role['selector']}) isn't on the page")
+            note("missing", role["selector"], 0, 0, role["role"], label, width)
         for m in found:
             if not near(m["size"], want, 0.5):
                 problems.append(f"{where}: {role['role']} \"{m['text']}\" is {m['size']:g}px; the design size is {want:g}px")
+                note("role", role["selector"], m["size"], want, m["text"], label, width)
     if not roles_only:
         ok = allowed(path, width, base)
         if scale != 1.0:
@@ -178,11 +187,13 @@ def check_page(pg, path, width, label, base=None, scale=1.0, roles_only=False):
             checks = exc[it["exc"]].get("checks", ["floor", "scale"]) if it["exc"] >= 0 else []
             if it["size"] < 12 - 0.01 and "floor" not in checks:
                 problems.append(f"{where}: \"{it['text']}\" ({it['desc']}) is {it['size']:g}px, under the 12px floor")
+                note("floor", it["desc"], it["size"], 12, it["text"], label, width)
             elif not any(near(it["size"], s, 0.05) for s in ok) and "scale" not in checks:
                 off.setdefault((it["desc"], it["size"]), it["text"])
         for (d, size), t in off.items():
             nearest = min(ok, key=lambda s: abs(s - size))
             problems.append(f"{where}: \"{t}\" ({d}) is {size:g}px, which isn't on the type scale (nearest {nearest:g}px)")
+            note("scale", d, size, nearest, t, label, width)
     if problems and not DISCOVER:
         fails.extend(problems)
         if shots[0] < SHOTS:
@@ -318,6 +329,11 @@ if __name__ == "__main__":
         print("\nSizes in use:", ", ".join(f"{k:g}px x{v}" for k, v in sorted(sizes.items())))
         print(f"\n{len(fails)} problem line(s) (discovery run: not failing)")
         sys.exit(0)
+    if summary:
+        # One line per problem, with every page and width it shows on, so a long run reads at a glance.
+        print("\nSummary (kind | text or selector | measured px | design or nearest px | pages):")
+        for (kind, what, size, want), e in sorted(summary.items(), key=lambda kv: (kv[0][0], -len(kv[1]["where"]))):
+            print(f"TSZ|{kind}|{what}|{size:g}|{want:g}|{len(e['where'])}|{e['text']}|{' '.join(e['where'][:12])}")
     if fails:
         print("\nText sizes that miss the design:")
         print("\n".join("  " + f for f in fails))
