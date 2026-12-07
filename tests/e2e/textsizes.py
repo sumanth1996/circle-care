@@ -65,9 +65,12 @@ def sweep_pages():
 
 
 def in_scope(scope, path):
-    """A spec or exception entry's pages: a list of paths, or site (the website), app, elder, homepage, *."""
+    """A spec or exception entry's pages: a list of paths, or site (the website), app, elder, homepage, *.
+    A leading ! means every page but those, as in !elder."""
     if scope in (None, "*"):
         return True
+    if isinstance(scope, str) and scope.startswith("!"):
+        return not in_scope(scope[1:], path)
     if isinstance(scope, list):
         return any(in_scope(s, path) for s in scope)
     if scope == "site":
@@ -181,7 +184,8 @@ def check_page(pg, path, width, label, base=None, scale=1.0, roles_only=False):
     if not roles_only:
         ok = allowed(path, width, base)
         if scale != 1.0:
-            ok = {round(s * scale, 2) for s in ok}
+            # With Larger text on, reading text grows 1.22 times and everything else keeps its standard size.
+            ok = ok | {round(s * scale, 2) for s in ok}
         off = {}
         for it in data["items"]:
             checks = exc[it["exc"]].get("checks", ["floor", "scale"]) if it["exc"] >= 0 else []
