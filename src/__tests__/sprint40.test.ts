@@ -1,4 +1,12 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+// The demo seed reads the real time of day, and the store stamps times from the real clock plus the demo offset, so a
+// test that compares a saved time with clock(s) could be a millisecond out. The real clock is frozen at 2 PM on
+// Monday Jan 11, 2027, so every run sees the same seed, the same months and the same times.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date(2027, 0, 11, 14, 0));
+});
+afterEach(() => { vi.useRealTimers(); });
 import { seed, GUARDIAN, ELDER, FAMILY, CAREGIVER } from "../data/demo";
 import { applySettings, evaluate } from "../data/store";
 import { clock, todayOf } from "../data/selectors";
