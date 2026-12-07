@@ -10,6 +10,7 @@ export type Resource =
   | "meds" | "doses" | "tasks" | "notes" | "notes.private" | "docs" | "docs.legal" | "approvals"
   | "handoffs" | "vitals" | "appointments" | "circle" | "schedule" | "history" | "digest" | "audit" | "settings" | "emergencyCard" | "sos" | "data"
   | "supply" | "wellbeing" | "chat" | "help" | "plan" | "questions" | "visitNotes"
+  | "careSupplies" | "careSupplies.cost"
   | "calls" | "calls.admin" | "calls.ref" | "aboutMe" | "away"
   | "quietDays" | "memoryAids" | "scams" | "tips" | "decisions" | "changes" | "careCheck"
   | "safeWord" | "callChecks" | "power" | "weatherCheck";
@@ -42,6 +43,13 @@ export const MATRIX: Record<Resource, Partial<Record<Action, Rule[]>>> = {
   // Sprint 12 — Everyday Care (CC-120 – CC-121, CC-142 – CC-143)
   supply:          { read: ["elder", "guardian", "family", "pro@shift"], write: ["elder", "guardian", "family", "pro@shift"] },
   wellbeing:       { read: ["elder", "guardian"], write: ["elder"] },
+  // Sprint 40 — Shared Care Supplies (CC-322 – CC-324), separate from medicine supply. Elder and Guardian add and remove
+  // items; anyone who sees the names flags one as running low or restocked (respond). A paid caregiver only while on
+  // shift. Item names are narrowed further to the people Elder picks under "Care supply names" (canSeeSupplyNames).
+  careSupplies:    { read: ["elder", "guardian", "family", "pro@shift"], write: ["elder", "guardian"], respond: ["elder", "guardian", "family", "pro@shift"] },
+  // CC-323, CC-324: what restocking cost. Only Elder and Guardian read it. Family and caregivers write only the cost of a
+  // pick-up they finished, once, and never see it again (careSupplies.ts).
+  "careSupplies.cost": { read: ["elder", "guardian"], write: ["elder", "guardian", "family", "pro@shift"] },
   // CC-164: paid caregivers are in the family chat only once Elder or Guardian adds them (see can()).
   chat:            { read: ["elder", "guardian", "family", "pro"], write: ["elder", "guardian", "family", "pro"], invite: ["elder", "guardian"] },
   // Sprint 16 — Help board (CC-209, CC-210). Guardian posts and cancels; the people she picks claim and finish.
@@ -119,6 +127,23 @@ export function changeNotesPeople(s: State): string[] {
   const list = s.settings.changeNotesTo ?? active.filter((m) => m.role === "guardian" || m.role === "pro").map((m) => m.id);
   const ok = new Set(active.map((m) => m.id));
   return list.filter((id) => ok.has(id));
+}
+
+/**
+ * CC-322: who Elder lets see the names of her care supplies. Until she chooses, Guardian only. Elder always sees them
+ * (canSeeSupplyNames). Only active members count.
+ */
+export function supplyNamesPeople(s: State): string[] {
+  const active = s.members.filter((m) => m.status === "active" && m.role !== "elder");
+  const list = s.settings.careSupplyNamesTo ?? active.filter((m) => m.role === "guardian").map((m) => m.id);
+  const ok = new Set(active.map((m) => m.id));
+  return list.filter((id) => ok.has(id));
+}
+
+/** CC-322: whether someone sees care supply names: Elder, or someone she picked who can read the list right now. */
+export function canSeeSupplyNames(s: State, actorId: string) {
+  if (!can(s, actorId, "read", "careSupplies")) return false;
+  return roleOf(s, actorId) === "elder" || supplyNamesPeople(s).includes(actorId);
 }
 
 export function onShift(s: State, actorId: string) {

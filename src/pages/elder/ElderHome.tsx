@@ -8,6 +8,7 @@ import { nextUp, clock, checkinToday, checkinButtonShows, member, isOpen, todayO
 import { Avatar, PillArt, taskIcons, IconTile, useSpeech, useToast } from "../../components/ui";
 import { fmtTime, fmtDay, greeting } from "../../lib/time";
 import { elderHelpLines } from "../../data/help";
+import { Package } from "lucide-react";
 import { MyNextSteps } from "../../components/visitNotes";
 import { ElderCovering } from "../../components/away";
 import { activeAway } from "../../data/away";
@@ -180,6 +181,8 @@ export default function ElderHome() {
         <Link to="/app/elder/about-me"><Heart size={20} /> What matters to me</Link>
         {changeNotesFor(state, ELDER).length > 0 && <Link to="/app/elder/change-notes"><Eye size={20} /> Notes about me</Link>}
         <Link to="/app/elder/calls"><PhoneCall size={20} /> Calls about my care</Link>
+        {/* CC-322: her care supplies list. */}
+        <Link to="/app/elder/supplies"><Package size={20} /> My care supplies</Link>
         <Link to="/app/elder/privacy"><Shield size={20} /> My privacy</Link>
         <Link to="/app/elder/card"><IdCard size={20} /> Emergency card</Link>
         <Link to="/app/elder/safe-word"><KeyRound size={20} /> Family safe word</Link>

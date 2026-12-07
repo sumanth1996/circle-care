@@ -13,6 +13,7 @@ import { helpCandidates, helpFromPeople } from "../../data/help";
 import { PrivacyAboutAndAdmin } from "../../components/aboutMe";
 import { PrivacyPlanB } from "../../components/planB";
 import { PrivacyDecisions } from "../../components/decisions";
+import { PrivacyCareSupplyNames } from "../../components/careSupplies";
 import { PrivacyCareCheck } from "../../components/careCheck";
 import { PrivacyChanges } from "../../components/changes";
 import { PrivacySafeWord } from "../../components/safeWord";
@@ -140,6 +141,8 @@ export default function PrivacyCenter() {
       {/* CC-304: who sees Elder's 3-month check answers. */}
       <PrivacyCareCheck />
       <PrivacyPlanB />
+      {/* CC-322: who sees the names of Elder's care supplies. */}
+      <PrivacyCareSupplyNames />
 
       {/* CC-258: who sees the changes people notice about Elder. */}
       <PrivacyChanges />

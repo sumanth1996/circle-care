@@ -1,0 +1,24 @@
+/* Sprint 40: Shared Care Supplies (CC-322 – CC-324). Same glass surfaces as the rest of the app; orange only for "running low". */
+.cs-list .cs-row { align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.cs-row .cs-icon { flex: none; margin-top: 2px; color: var(--blue); }
+.cs-row.low { background: rgba(255, 159, 10, 0.08); }
+.cs-row.low .cs-icon { color: #9a6700; }
+.cs-name { margin-right: 8px; }
+.cs-badge { vertical-align: middle; }
+.cs-pickup { color: var(--ink-2); }
+.cs-actions { margin-left: auto; align-items: center; }
+.cs-masked { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 14px; background: rgba(0, 122, 255, 0.05); }
+.cs-error { margin: 0; color: #b3261e; }
+.cs-month b { font-size: 17px; }
+.cs-total { margin: 0; padding: 12px 14px; border-radius: 14px; background: rgba(52, 199, 89, 0.1); }
+.cs-total b { font-size: 26px; letter-spacing: -0.02em; }
+.cs-cost-row { gap: 12px; }
+.cs-cost-fields { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
+.cs-people { border: 0; padding: 0; margin: 0; }
+.cs-person { gap: 10px; align-items: center; padding: 8px 10px; border-radius: 12px; background: rgba(0, 122, 255, 0.04); cursor: pointer; }
+.cs-person input { width: 20px; height: 20px; flex: none; }
+.cs-saved { margin: 4px 0 0; color: #1e7a34; }
+.cs-pickup-cost { flex-basis: 100%; margin-top: 8px; padding: 10px 12px; border-radius: 14px; background: rgba(0, 122, 255, 0.04); align-items: flex-end; }
+.cs-privacy-note { margin: 0; }
+.cs-privacy-note a { text-decoration: underline; }
+@media (max-width: 520px) { .cs-cost-fields { grid-template-columns: 1fr; } .cs-actions { margin-left: 36px; } }

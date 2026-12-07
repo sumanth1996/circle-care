@@ -30,6 +30,7 @@ const LINKS = {
   "State.planB": "PlanB", "State.planBRuns": "PlanBRun", "State.decisions": "FamilyDecision",
   "FamilyDecision.options": "DecisionOption", "FamilyDecision.picks": "DecisionPick", "FamilyDecision.followUps": "DecisionFollowUp", "FamilyDecision.history": "DecisionChange",
   "State.changeNotes": "ChangeNote",
+  "State.careSupplies": "CareSupply", "State.supplyCosts": "SupplyCost",
   "State.careChecks": "CareCheck", "CareCheck.answers": "CareCheckAnswer", "CareCheck.steps": "CareCheckStep", "State.sharingPauses": "SharingPause",
   "State.safeWord": "SafeWord", "State.safeWordSuggestion": "SafeWordSuggestion", "State.callChecks": "CallCheck",
   "State.power": "PowerPlan", "PowerPlan.items": "PowerItem", "PowerPlan.backup": "BackupLine", "State.weatherChecks": "WeatherCheck",
