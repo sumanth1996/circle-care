@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ShieldCheck, Lock, Eye, Pill, Sun, Volume2, Clock3, Phone, ChevronRight, ClipboardCheck, HeartHandshake, CalendarClock, BellRing } from "lucide-react";
 import { SiteNav, SiteFooter } from "../components/Site";
 import { RingArcs } from "../components/ring";
+import { TrustFacts, Plans, Questions } from "./site/HomeSections";
 import "./landing.css";
 import "./home.css";
 
@@ -82,7 +83,6 @@ export default function Landing() {
               <li><Lock size={17} aria-hidden="true" />Elder-controlled sharing</li>
               <li><Eye size={17} aria-hidden="true" />Every view logged</li>
             </ul>
-            <p className="fine-print home-demo-note">Everyone shown is a fictional demo profile.</p>
           </div>
 
           <figure className="home-ringfig" aria-label="Elder's day as a ring of four moments: morning check-in, medication, caregiver visit and evening recap. Three of four are closed.">
@@ -101,6 +101,9 @@ export default function Landing() {
             <div className="home-toast glass t4"><span className="av" style={{ background: "#5E5CE6" }} aria-hidden="true">G</span><span><b>Nothing needs Guardian today</b><small>Recap arrives at 7:30 PM</small></span></div>
           </figure>
         </section>
+
+        {/* ---------- What you can count on (CC-334) ---------- */}
+        <TrustFacts />
 
         {/* ---------- One circle, three views ---------- */}
         <section className="home-sec" id="views" aria-labelledby="views-title">
@@ -256,6 +259,10 @@ export default function Landing() {
             <div className="home-tags"><span className="glass">Text up to 200%</span><span className="glass">Read aloud</span><span className="glass">High contrast</span></div>
           </div>
         </section>
+
+        {/* ---------- Plans and questions (CC-334) ---------- */}
+        <Plans />
+        <Questions />
 
         {/* ---------- Closing ---------- */}
         <section className="home-close" aria-labelledby="close-title">

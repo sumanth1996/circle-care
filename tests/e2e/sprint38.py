@@ -4,8 +4,9 @@ Runs against the production build, like e2e.py:
     npm run build && npx vite preview --port 4173 &
     python tests/e2e/sprint38.py
 
-Everyone here is a fictional demo profile. The website's footer disclaimer and photo credits, the homepage's demo note,
-the pilot form's demo note and the app welcome screen's demo note are measured in the browser on a phone and a desktop:
+Everyone here is a fictional demo profile. The website's footer disclaimer, photo credits and demo note (on the
+homepage hero until Sprint 42 moved it to the footer, CC-334), the pilot form's demo note and the app welcome screen's
+demo note are measured in the browser on a phone and a desktop:
 each is fine print, 12px on a 16px line in secondary grey, the way apple.com and Google set theirs. On the homepage
 the Larger text toggle makes fine print grow with the page and stay smaller than the body text. At 320px the footer
 fits with no sideways scroll, and each state gets an axe pass.
@@ -102,25 +103,26 @@ with sync_playwright() as p:
     step("Footer disclaimer and photo credits are 12px fine print on every site page (phone)", footer_every_page(390, 844))
     step("Footer disclaimer and photo credits are 12px fine print on every site page (desktop)", footer_every_page(1280, 800))
 
-    # AC1 and AC2: on the homepage the footer no longer takes the 17px paragraph size, and the hero note matches it.
+    # AC1 and AC2: on the homepage the footer no longer takes the 17px paragraph size, and the demo note matches it.
+    # CC-334 (Sprint 42) moved the demo note from the hero into the footer: it is .foot-demo-note now, not .home-demo-note.
     def homepage_standard():
         pg.set_viewport_size({"width": 1280, "height": 800})
         go("/")
         set_large(False)
-        fine(".home-demo-note", "homepage hero")
-        expect(pg.locator(".home-demo-note")).to_contain_text("Everyone shown is a fictional demo profile.")
+        fine("footer .foot-demo-note", "homepage footer demo note")
+        expect(pg.locator("footer .foot-demo-note")).to_have_text("Everyone shown is a fictional demo profile.")
         fine("footer .fine-print", "homepage footer")
         lede = measure(".home-lede")[0]["size"]
         assert lede >= 17, f"the homepage lede is {lede}px; body text should stay at its size"
         axe("Homepage (standard text)")
-    step("Homepage: hero note and footer are fine print, body text stays large", homepage_standard)
+    step("Homepage: demo note and footer are fine print, body text stays large", homepage_standard)
 
     # AC3: Larger text grows fine print with the page; it stays smaller than the body text.
     def homepage_larger_text():
         pg.set_viewport_size({"width": 390, "height": 844})
         go("/")
         set_large(True)
-        fine(".home-demo-note", "homepage hero, Larger text", 12 * LARGE)
+        fine("footer .foot-demo-note", "homepage footer demo note, Larger text", 12 * LARGE)
         fine("footer .fine-print", "homepage footer, Larger text", 12 * LARGE)
         para = measure(".home-close .home-sub")[0]["size"]
         assert para > 12 * LARGE + 4, f"with Larger text, body text ({para}px) should stay well above fine print"

@@ -130,11 +130,9 @@
 .lp-closing::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(251, 251, 253, 0) 30%, rgba(251, 251, 253, 0.92) 78%); }
 .closing-copy { position: relative; z-index: 1; padding: 0 22px 96px; max-width: 760px; }
 
-.lp-footer { padding: 36px 0 48px; border-top: 1px solid var(--line); color: var(--muted); }
+.lp-footer { padding: 36px 0 48px; border-top: 1px solid var(--line); background: var(--mist); color: var(--muted); }
 .lp-footer a { color: var(--muted); text-decoration: underline; }
-
-.foot-links { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 14px; }
-.foot-links a { text-decoration: none !important; color: var(--ink-2) !important; }
+/* The footer's columns of links are in src/pages/site/sprint42-website.css (CC-334). */
 .more-link { display: inline-flex; align-items: center; gap: 2px; font-size: 19px; font-weight: 500; }
 
 /* Sub-pages */
