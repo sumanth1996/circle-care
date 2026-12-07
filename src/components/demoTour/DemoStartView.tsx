@@ -50,7 +50,7 @@ export function DemoStartView({ progress, onStart, onContinue, onPick }: DemoSta
           <ol className="ds-steps" aria-label="The five steps">
             {TOUR_STEPS.map((s, i) => (
               <li key={s.id} className={`ds-step${i < done ? " is-done" : ""}${i === now ? " is-now" : ""}`} aria-current={i === now ? "step" : undefined}>
-                <span className="ds-num" style={{ "--step": s.ink } as React.CSSProperties} aria-hidden="true">{i < done ? <Check size={16} strokeWidth={2.5} /> : i + 1}</span>
+                <span className="ds-num" style={{ "--step": s.ink } as React.CSSProperties} aria-hidden="true">{i < done ? <Check size={16} /> : i + 1}</span>
                 <span className="ds-step-text">
                   <span className="ds-step-title">{s.title}</span>
                   <span className="ds-step-sub">{s.sub}{i < done ? <span className="sr-only">. Done.</span> : null}</span>

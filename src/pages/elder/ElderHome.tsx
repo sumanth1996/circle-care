@@ -221,7 +221,7 @@ export function HelpBar({ call, barRef }: { call: { who: string } | null; barRef
   return (
     <nav ref={barRef} className={`eh-bar${call ? "" : " solo"}`} aria-label="Help now">
       <Link to="/app/elder/sos" className="eh-sos" aria-label="SOS. Get help now">
-        <CircleAlert size={30} strokeWidth={2.4} aria-hidden="true" />
+        <CircleAlert size={30} aria-hidden="true" />
         <span>SOS</span>
       </Link>
       {call && (

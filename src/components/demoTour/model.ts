@@ -206,7 +206,7 @@ export const TARGETS: Record<StepId, TargetSpec[]> = {
     { route: /^\/app\/guardian\/?$/, text: /lisinopril/i, near: /late|overdue|missed|not (yet )?(taken|confirmed)/i, look: true, say: "Guardian's home flags the late Lisinopril dose. Nobody had to report it." },
   ],
   given: [
-    { route: /^\/app\/caregiver\/?$/, text: /^(mark (as |it )?)?given$/i, near: /lisinopril/i, say: "Under Medicines, tap Given next to Lisinopril." },
+    { route: /^\/app\/caregiver\/?$/, text: /^(mark (as |it )?)?given$/i, near: /lisinopril/i, say: "Tap Mark given for Lisinopril." },
     { route: /^\/app\/caregiver\/?$/, text: /^check in$/i, say: "Tap Check in first. Caregiver sees medicines only on shift." },
   ],
   handoff: [

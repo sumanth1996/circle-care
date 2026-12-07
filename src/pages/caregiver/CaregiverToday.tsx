@@ -172,7 +172,7 @@ export default function CaregiverToday() {
         <section className="cg-now calm" aria-labelledby="cg-now-h">
           <div className="cg-now-top"><h2 id="cg-now-h" className="cg-now-label">Now</h2></div>
           <div className="cg-now-body">
-            <span className="cg-now-icon" aria-hidden="true"><CircleCheck size={26} strokeWidth={1.75} /></span>
+            <span className="cg-now-icon" aria-hidden="true"><CircleCheck size={26} /></span>
             <div className="grow">
               <h3 className="cg-now-title">{first ? "Nothing due right now" : "Everything's done for today"}</h3>
               <p className="cg-now-sub">{first ? `Next at ${fmtTime(timeOf(first))}: ${first.title}.` : shiftEnd && !endPassed ? `Hand off when your shift ends at ${shiftEnd}.` : "Hand off when you're ready to leave."}</p>
