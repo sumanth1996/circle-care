@@ -9,12 +9,15 @@ import { checkToAnswer } from "../../data/careCheck";
 import { suggestionChanges } from "../../data/homeTiles";
 import { aidsDue } from "../../data/memoryAids";
 import { ELDER } from "../../data/demo";
+import { waitingForElder as callWaitsForElder } from "../../data/checkinCalls";
+import { elderCallChecks } from "../../data/safeWord";
+import { cardProposal, elderWeatherCard } from "../../data/powerOut";
 import { fmtTime, toMin } from "../../lib/time";
 
 /* Sprint 42, CC-331: Elder's home shows what is waiting for her one at a time, in one card with "1 of N", so SOS and
    Call my person never drop below the fold. These are the pure rules behind that card and behind her day ring. */
 
-export type PromptId = "undo" | "pill" | "planBRun" | "covering" | "planBAsk" | "scam" | "decision" | "careCheck" | "layout" | "notes";
+export type PromptId = "undo" | "pill" | "weather" | "planBRun" | "covering" | "planBAsk" | "callSetup" | "scam" | "callChecks" | "decision" | "careCheck" | "safeWord" | "cardLine" | "layout" | "notes";
 
 /**
  * Everything that can wait for Elder on her home, most urgent first. `title` is the name each card already has
@@ -26,12 +29,21 @@ export const PROMPTS: { id: PromptId; title: string; waiting: (s: State) => bool
   { id: "undo", title: "Undo your last dose", waiting: (s) => !!undoable(s, ELDER) },
   // A medicine that is due, late, or still open from last night.
   { id: "pill", title: "Time for your medicine", waiting: (s) => { const n = nextUp(s); return n.kind === "dose" && isOpen(n.slot); } },
+  // CC-320: Guardian asked whether she is all right in a storm or power cut, so it comes straight after her medicine.
+  { id: "weather", title: "Weather or power check-in", waiting: (s) => !!elderWeatherCard(s) },
   { id: "planBRun", title: "Who is looking after things", waiting: (s) => !!activeRun(s) },
   { id: "covering", title: "Who is covering", waiting: (s) => !!activeAway(s) },
   { id: "planBAsk", title: "Guardian's Plan B", waiting: (s) => { const p = currentPlanB(s); return !activeRun(s) && !!p && p.status === "asked" && !p.elderYesAt; } },
+  // CC-286: Guardian set up a daily check-in call; it starts only when she says yes.
+  { id: "callSetup", title: "A daily check-in call?", waiting: (s) => !!s.checkinCall && !!callWaitsForElder(s) },
   { id: "scam", title: "Scam checks", waiting: (s) => elderScams(s).length > 0 },
+  // CC-317: answers to "Is this really them?".
+  { id: "callChecks", title: "Is this really them?", waiting: (s) => elderCallChecks(s).length > 0 },
   { id: "decision", title: "A family decision needs your view", waiting: (s) => waitingOnElder(s).length > 0 },
   { id: "careCheck", title: "Three questions from Guardian", waiting: (s) => { const c = checkToAnswer(s, ELDER); return !!c && !c.answers.some((a) => a.by === ELDER); } },
+  // CC-316: Guardian suggested a family safe word. CC-319: Guardian asked to add a line to her emergency card.
+  { id: "safeWord", title: "A suggested family safe word", waiting: (s) => !!s.safeWordSuggestion },
+  { id: "cardLine", title: "A change to your emergency card", waiting: (s) => !!cardProposal(s) },
   { id: "layout", title: "A new layout from Guardian", waiting: (s) => !!suggestionChanges(s) },
   // Family notes stay until she taps Got it, and an "always" note is there most days, so they come last.
   { id: "notes", title: "Notes from your family", waiting: (s) => { const d = aidsDue(s); return d.once.length + d.always.length > 0; } },

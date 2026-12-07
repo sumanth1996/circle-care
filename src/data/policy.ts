@@ -10,8 +10,11 @@ export type Resource =
   | "meds" | "doses" | "tasks" | "notes" | "notes.private" | "docs" | "docs.legal" | "approvals"
   | "handoffs" | "vitals" | "appointments" | "circle" | "schedule" | "history" | "digest" | "audit" | "settings" | "emergencyCard" | "sos" | "data"
   | "supply" | "wellbeing" | "chat" | "help" | "plan" | "questions" | "visitNotes"
+  | "careSupplies" | "careSupplies.cost"
   | "calls" | "calls.admin" | "calls.ref" | "aboutMe" | "away"
-  | "quietDays" | "memoryAids" | "scams" | "tips" | "decisions" | "changes" | "careCheck";
+  | "checkinCall" | "checkinCall.number"
+  | "quietDays" | "memoryAids" | "scams" | "tips" | "decisions" | "changes" | "careCheck"
+  | "safeWord" | "callChecks" | "power" | "weatherCheck";
 export type Action = "read" | "write" | "propose" | "approve" | "invite" | "revoke" | "export" | "delete" | "review" | "respond";
 
 /** A rule is a role, or "pro@shift": a professional caregiver currently checked in. */
@@ -41,6 +44,13 @@ export const MATRIX: Record<Resource, Partial<Record<Action, Rule[]>>> = {
   // Sprint 12 — Everyday Care (CC-120 – CC-121, CC-142 – CC-143)
   supply:          { read: ["elder", "guardian", "family", "pro@shift"], write: ["elder", "guardian", "family", "pro@shift"] },
   wellbeing:       { read: ["elder", "guardian"], write: ["elder"] },
+  // Sprint 40 — Shared Care Supplies (CC-322 – CC-324), separate from medicine supply. Elder and Guardian add and remove
+  // items; anyone who sees the names flags one as running low or restocked (respond). A paid caregiver only while on
+  // shift. Item names are narrowed further to the people Elder picks under "Care supply names" (canSeeSupplyNames).
+  careSupplies:    { read: ["elder", "guardian", "family", "pro@shift"], write: ["elder", "guardian"], respond: ["elder", "guardian", "family", "pro@shift"] },
+  // CC-323, CC-324: what restocking cost. Only Elder and Guardian read it. Family and caregivers write only the cost of a
+  // pick-up they finished, once, and never see it again (careSupplies.ts).
+  "careSupplies.cost": { read: ["elder", "guardian"], write: ["elder", "guardian", "family", "pro@shift"] },
   // CC-164: paid caregivers are in the family chat only once Elder or Guardian adds them (see can()).
   chat:            { read: ["elder", "guardian", "family", "pro"], write: ["elder", "guardian", "family", "pro"], invite: ["elder", "guardian"] },
   // Sprint 16 — Help board (CC-209, CC-210). Guardian posts and cancels; the people she picks claim and finish.
@@ -63,6 +73,10 @@ export const MATRIX: Record<Resource, Partial<Record<Action, Rule[]>>> = {
   aboutMe:         { read: ["elder", "guardian", "family", "pro@shift"], write: ["elder", "guardian"] },
   // Sprint 20 — Away mode (CC-229 – CC-231). Only Guardian sets her dates; Elder and family see who covers.
   away:            { read: ["elder", "guardian", "family"], write: ["guardian"] },
+  // Sprint 33 — Phone Check-in (CC-285 – CC-287). Elder and Guardian set up the daily call; only Elder turns it on
+  // (checkinCalls.ts). Family see that it's set up, with the number masked; only Elder and Guardian see the number.
+  checkinCall:     { read: ["elder", "guardian", "family"], write: ["elder", "guardian"] },
+  "checkinCall.number": { read: ["elder", "guardian"], write: ["elder", "guardian"] },
   // Sprint 22 — Confident at Home. CC-129: only Elder says she's resting or away; Guardian and family see it.
   quietDays:       { read: ["elder", "guardian", "family"], write: ["elder"] },
   // CC-138, CC-139: family write notes for Elder; a caregiver reads them only while on shift. Elder turns any off.
@@ -82,10 +96,25 @@ export const MATRIX: Record<Resource, Partial<Record<Action, Rule[]>>> = {
   // a paid caregiver is never asked and sees nothing. Only Guardian runs the review: Later, Continue and next steps
   // (respond). Who reads each answer is narrowed further (careCheck.ts): Elder's go to the people she picks.
   careCheck:       { read: ["elder", "guardian", "family"], write: ["elder", "guardian", "family"], respond: ["guardian"] },
+  // Sprint 39 — Safe Word & Power-Out (CC-316 – CC-321).
+  // CC-316: everyone in the circle may know Elder has a family safe word; only Elder sets it, and Guardian may suggest
+  // one. Seeing the word itself needs Elder to have picked you (see can()), and a paid caregiver is never picked.
+  safeWord:        { read: ["elder", "guardian", "family", "pro"], write: ["elder"], propose: ["guardian"] },
+  // CC-317, CC-318: Elder asks "Is this really them?". The list is Elder's and Guardian's alone; the person asked only
+  // answers their own question (safeWord.ts).
+  callChecks:      { read: ["elder", "guardian"], write: ["elder"], respond: ["guardian", "family"] },
+  // CC-319, CC-321: home equipment and the power backup plan. Item names are narrowed further to the people Elder
+  // picks (powerOut.ts); everyone else sees "Needs power or cold: yes". A paid caregiver only while on shift.
+  power:           { read: ["elder", "guardian", "family", "pro@shift"], write: ["elder", "guardian"] },
+  // CC-320: Guardian's "Weather or power trouble" check-in; Elder answers it.
+  weatherCheck:    { read: ["elder", "guardian"], write: ["guardian"], respond: ["elder"] },
 };
 
-/** Even when sharing is paused, these stay available to family and caregivers. */
-const ALWAYS_SHARED: Resource[] = ["sos", "emergencyCard", "circle"];
+/**
+ * Even when sharing is paused, these stay available to family and caregivers. CC-317: a family member Elder asks
+ * "Is this really them?" can still answer, because Elder asked them herself.
+ */
+const ALWAYS_SHARED: Resource[] = ["sos", "emergencyCard", "circle", "callChecks"];
 
 export function roleOf(s: State, actorId: string): Rule | null {
   if (actorId === "trust-safety") return "reviewer";
@@ -103,6 +132,23 @@ export function changeNotesPeople(s: State): string[] {
   const list = s.settings.changeNotesTo ?? active.filter((m) => m.role === "guardian" || m.role === "pro").map((m) => m.id);
   const ok = new Set(active.map((m) => m.id));
   return list.filter((id) => ok.has(id));
+}
+
+/**
+ * CC-322: who Elder lets see the names of her care supplies. Until she chooses, Guardian only. Elder always sees them
+ * (canSeeSupplyNames). Only active members count.
+ */
+export function supplyNamesPeople(s: State): string[] {
+  const active = s.members.filter((m) => m.status === "active" && m.role !== "elder");
+  const list = s.settings.careSupplyNamesTo ?? active.filter((m) => m.role === "guardian").map((m) => m.id);
+  const ok = new Set(active.map((m) => m.id));
+  return list.filter((id) => ok.has(id));
+}
+
+/** CC-322: whether someone sees care supply names: Elder, or someone she picked who can read the list right now. */
+export function canSeeSupplyNames(s: State, actorId: string) {
+  if (!can(s, actorId, "read", "careSupplies")) return false;
+  return roleOf(s, actorId) === "elder" || supplyNamesPeople(s).includes(actorId);
 }
 
 export function onShift(s: State, actorId: string) {
@@ -133,6 +179,17 @@ export function can(s: State, actorId: string, action: Action, resource: Resourc
   if (resource === "changes" && role !== "elder" && !changeNotesPeople(s).includes(actorId)) return false;
   if (resource === "changes" && role === "guardian" && s.settings.sharingPaused) return false;
   return true;
+}
+
+/**
+ * CC-316: whether someone may see the family safe word itself: Elder, or a guardian or family member she picked who
+ * can still read it. A paid caregiver never can.
+ */
+export function canRevealSafeWord(s: State, actorId: string): boolean {
+  const role = roleOf(s, actorId);
+  if (!s.safeWord || !role || !can(s, actorId, "read", "safeWord")) return false;
+  if (role === "elder") return true;
+  return (role === "guardian" || role === "family") && s.safeWord.people.includes(actorId);
 }
 
 /** Plain-language summary of the matrix, for docs and the Privacy Center. */

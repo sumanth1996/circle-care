@@ -4,6 +4,7 @@ import { can, roleOf } from "./policy";
 import { clock, todayOf } from "./selectors";
 import { at, uid } from "../lib/time";
 import { ELDER } from "./demo";
+import { matchesSafeWord } from "./safeWord";
 
 // Sprint 22: memory aids (CC-138, CC-139). Family write short notes like "Your keys are in the blue bowl", with an
 // optional photo, either always on Elder's home or once at a date and time. Elder sees them in large text, read
@@ -29,6 +30,8 @@ export type AidInput = { text: string; kind: MemoryAid["kind"]; date?: string; t
 function valid(s: State, a: AidInput) {
   const text = a.text.trim();
   if (!text || text.length > AID_MAX || looksLikeCode(text)) return false;
+  // CC-316: the family safe word never goes on Elder's home, where anyone near her phone could read it.
+  if (matchesSafeWord(s, text)) return false;
   if (a.kind === "once") {
     if (!a.date || !/^\d{4}-\d{2}-\d{2}$/.test(a.date) || !a.time || !/^\d{2}:\d{2}$/.test(a.time)) return false;
     if (a.date < todayOf(s)) return false;

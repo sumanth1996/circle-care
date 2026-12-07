@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref, type RefObject } from "react";
-import { Phone, Volume2, Shield, Type, Bell, IdCard, CheckCircle2, MessageCircleHeart, HandHeart, ListChecks, Heart, PhoneCall, Scale, Eye, CalendarCheck, LayoutGrid, CircleAlert, ChevronLeft, ChevronRight } from "lucide-react";
+import { Phone, Volume2, Shield, Type, Bell, IdCard, CheckCircle2, MessageCircleHeart, HandHeart, ListChecks, Heart, PhoneCall, Scale, Eye, CalendarCheck, LayoutGrid, CircleAlert, ChevronLeft, ChevronRight, KeyRound, CloudLightning } from "lucide-react";
 import { useStore } from "../../data/store";
 import { DailyCheckins } from "../../components/everyday";
 import { ElderChatTile } from "../../components/chat";
@@ -9,6 +9,8 @@ import { PillArt, taskIcons, IconTile, useSpeech, useToast } from "../../compone
 import { ClosingRing } from "../../components/ring";
 import { fmtTime, fmtDay, greeting } from "../../lib/time";
 import { elderHelpLines } from "../../data/help";
+import { Package, PhoneIncoming } from "lucide-react";
+import { ElderCallPrompt, ElderIncomingCall } from "../../components/checkinCalls";
 import { MyNextSteps } from "../../components/visitNotes";
 import { ElderCovering } from "../../components/away";
 import { activeAway } from "../../data/away";
@@ -26,6 +28,8 @@ import { ElderCareCheckPrompt } from "../../components/careCheck";
 import { checkToAnswer } from "../../data/careCheck";
 import { showsTile } from "../../data/homeTiles";
 import { ElderLayoutPrompt } from "../../components/homeTiles";
+import { ElderCallCheckTile, ElderCallChecks, ElderSafeWordPrompt } from "../../components/safeWord";
+import { ElderCardLinePrompt, ElderWeatherCard } from "../../components/powerOut";
 import type { HomeTileId } from "../../data/types";
 import { elderDay, pickCurrent, promptCount, promptTitle, promptsWaiting, type PromptId } from "./homeStack";
 import "./elder.css";
@@ -118,6 +122,11 @@ export default function ElderHome() {
       case "decision": return <ElderDecisionPrompt />;
       case "careCheck": return <ElderCareCheckPrompt />; // CC-304: Guardian's 3-month check asks Elder three questions.
       case "layout": return <ElderLayoutPrompt />; // CC-272: Guardian suggested a home layout; Elder decides on "My home".
+      case "weather": return <ElderWeatherCard />; // CC-320: a weather or power check-in from Guardian.
+      case "callSetup": return <ElderCallPrompt />; // CC-286: Guardian's check-in call waits for her yes.
+      case "callChecks": return <ElderCallChecks />; // CC-317: answers to "Is this really them?".
+      case "safeWord": return <ElderSafeWordPrompt />; // CC-316: Guardian suggested a safe word.
+      case "cardLine": return <ElderCardLinePrompt />; // CC-319: Guardian asked to add a line to her card.
       case "notes": return <ElderMemoryAids />; // CC-138, CC-139: notes from family.
     }
   };
@@ -139,6 +148,9 @@ export default function ElderHome() {
 
       {/* CC-331 AC1: first in reading and Tab order, fixed to the bottom of the screen. */}
       <HelpBar barRef={barRef} call={show("call") ? { who: first?.short ?? "Family" } : null} />
+
+      {/* CC-285: her check-in call ringing. It shows the moment it rings, ahead of everything else. */}
+      <ElderIncomingCall />
 
       {/* CC-331 AC4: her day ring. Until she has checked in, I'm OK sits in its centre. */}
       <div className="eh-day" ref={dayRef} tabIndex={-1}>
@@ -169,6 +181,8 @@ export default function ElderHome() {
       <div className="elder-tiles">
         {stack.current !== "pill" && nextTile}
         {show("scam") && <ElderScamTile />}
+        {/* CC-317: "Is this really them?", next to "Is this a scam?". */}
+        {show("scam") && <ElderCallCheckTile />}
         {/* CC-211: ask the circle for a hand. */}
         {show("hand") && <Link to="/app/elder/ask" className="elder-tile hand">
           <HandHeart size={56} aria-hidden="true" />
@@ -202,8 +216,14 @@ export default function ElderHome() {
         <Link to="/app/elder/about-me"><Heart size={20} /> What matters to me</Link>
         {changeNotesFor(state, ELDER).length > 0 && <Link to="/app/elder/change-notes"><Eye size={20} /> Notes about me</Link>}
         <Link to="/app/elder/calls"><PhoneCall size={20} /> Calls about my care</Link>
+        {/* CC-322: her care supplies list. */}
+        <Link to="/app/elder/supplies"><Package size={20} /> My care supplies</Link>
+        {/* CC-285: her daily check-in call. */}
+        <Link to="/app/elder/check-in-call"><PhoneIncoming size={20} /> My check-in call</Link>
         <Link to="/app/elder/privacy"><Shield size={20} /> My privacy</Link>
         <Link to="/app/elder/card"><IdCard size={20} /> Emergency card</Link>
+        <Link to="/app/elder/safe-word"><KeyRound size={20} /> Family safe word</Link>
+        <Link to="/app/elder/power"><CloudLightning size={20} /> If the power goes out</Link>
         <Link to="/app/elder/my-home"><LayoutGrid size={20} /> My home</Link>
         <Link to="/app/elder/settings"><Type size={20} /> Text size</Link>
       </nav>

@@ -9,6 +9,8 @@ import { canChange, canPin, chatMutedUntil, messageText, readByNames } from "../
 import { ChatSearch, MessageBody, MessageOptions, MutedBanner, MuteSheet, PinnedNotes, ReadAloudPanel, ScheduledList, ScheduleSheet, messageTags, useReadAloudLines } from "./circleMessages";
 import { Avatar, EmptyState, Sheet, Toggle, useToast } from "./ui";
 import { emptyCopy } from "./emptyCopy";
+import { SafeWordWarning } from "./safeWord";
+import { matchesSafeWord } from "../data/safeWord";
 import { fmtTime, fmtShortDay, ymd } from "../lib/time";
 import { voiceSupport } from "../lib/voice";
 import "./chat.css";
@@ -182,6 +184,8 @@ export function ChatView({ large = false }: { large?: boolean }) {
   /** `sheet`: the words came from the talk-or-type sheet, so Edit reopens it instead of the composer. */
   const [hint, setHint] = useState<{ text: string; spotted: string[]; via?: "voice"; sheet: boolean } | null>(null);
   const [voice, setVoice] = useState<{ initial?: string; typing?: boolean } | null>(null);
+  // CC-316: a message that holds the family safe word is stopped before anything else.
+  const [wordHit, setWordHit] = useState<{ text: string; sheet: boolean } | null>(null);
   const [people, setPeople] = useState(false);
   const end = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -236,6 +240,7 @@ export function ChatView({ large = false }: { large?: boolean }) {
   const trySend = (text: string, via?: "voice", sheet = false) => {
     const t = text.trim();
     if (!t || t.length > CHAT_MAX) return;
+    if (matchesSafeWord(state, t)) { setVoice(null); setWordHit({ text: t, sheet }); return; }
     const spotted = phiHint(state, t);
     if (spotted.length) { setVoice(null); setHint({ text: t, spotted, via, sheet }); return; }
     send(t, via);
@@ -328,6 +333,9 @@ export function ChatView({ large = false }: { large?: boolean }) {
       {over && <p className="small" role="alert" style={{ color: "var(--red)", marginTop: -8 }}>Messages can be up to {CHAT_MAX} characters. This one is {draft.trim().length}.</p>}
 
       {voice && <VoiceReply initial={voice.initial} typing={voice.typing} onClose={() => setVoice(null)} onSend={(t, spoken) => trySend(t, spoken ? "voice" : undefined, true)} />}
+      {wordHit && (
+        <SafeWordWarning onEdit={() => { if (wordHit.sheet || large) setVoice({ initial: wordHit.text, typing: true }); else setDraft(wordHit.text); setWordHit(null); }} />
+      )}
       {hint && (
         <HealthHint
           text={hint.text}

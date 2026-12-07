@@ -341,5 +341,8 @@ export function alertLink(p: Persona, link?: string) {
   const l = link ?? "";
   if (l === "/app/help") return p === "family" ? "/app/family" : `/app/${p}/help`;
   if (l === "/app/sos" || l === "/app/chat") return `/app/${p}/${l.slice(5)}`;
+  // Sprint 39: the safe word page and "Did you just call Elder?" open in the person's own view.
+  if (l === "/app/safe-word") return p === "elder" ? "/app/elder/safe-word" : `/app/${p}/safe-word`;
+  if (l.startsWith("/app/call-check/")) return p === "guardian" || p === "family" ? `/app/${p}${l.slice(4)}` : undefined;
   return l.startsWith(`/app/${p}`) ? l : undefined;
 }

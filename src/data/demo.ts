@@ -1,4 +1,4 @@
-import type { State, DoseLog, Checkin, TaskLog, Visit, Handoff, AuditEvent, DailyLog, Feeling, Meal, ChatMessage } from "./types";
+import type { State, CareSupply, SupplyCost, DoseLog, Checkin, TaskLog, Visit, Handoff, AuditEvent, DailyLog, Feeling, Meal, ChatMessage } from "./types";
 import { chain } from "./audit";
 import { ymd, hm, toMin, minutesOfDay, addDays, uid, at as atTime } from "../lib/time";
 import { emptyRota } from "./rota";
@@ -230,6 +230,8 @@ export function seed(now = new Date()): State {
     aboutMe: aboutMeSeed(now),
     aways: [],
     rota: emptyRota(),
+    // Sprint 40: three care supplies (dummy data), wipes flagged by Caregiver yesterday, and last month's and this month's costs.
+    ...suppliesSeed(now),
     // Sprint 22: one note from Guardian that is always on Elder's home. Already read aloud once.
     quietDays: [],
     memoryAids: [{ id: "aid-keys", text: "Your keys are in the blue bowl by the door.", kind: "always", by: GUARDIAN, at: iso(ymd(addDays(now, -3)), "18:05"), spokenAt: iso(ymd(addDays(now, -3)), "18:30") }],
@@ -268,6 +270,8 @@ export function seed(now = new Date()): State {
       recapNotify: true,
       helpFrom: [FAMILY],
       adminTo: [],
+      // CC-322: Elder lets Guardian and Caregiver see the names of her care supplies; Family member sees "Care supplies".
+      careSupplyNamesTo: [GUARDIAN, CAREGIVER],
       vitals: { intervalMin: 30, thresholds: { hrHigh: 110, hrLow: 50, hrJump: 25, spo2Low: 92, spo2Drop: 4 }, shareWithGuardian: true },
       emergencyCard: {
         allergies: "Penicillin",
@@ -359,4 +363,28 @@ function callsSeed(now: Date, tasks: State["tasks"]): State["calls"] {
     { id: "call-2", org: "Fog City Pharmacy", date: d(-4), contact: "Pharmacist", outcome: "Lisinopril moves to mail order from next month.", by: GUARDIAN, at: iso(-4, "15:05") },
     { id: "call-3", org: "Bayside Health Plan", date: d(-2), contact: "Claims", outcome: "They will review the lab bill again. Call back if no letter comes.", ref: "CLM88120773", nextStep: { text: "Call back about the lab bill", owner: GUARDIAN, date: d(12), taskId }, by: GUARDIAN, at: iso(-2, "09:40") },
   ];
+}
+
+/**
+ * Sprint 40 (CC-322 – CC-324): the demo's care supplies. Ids are opaque because the names are health information.
+ * Elder has let Guardian and Caregiver see the names (settings above); costs are Elder's and Guardian's alone.
+ */
+function suppliesSeed(now: Date): { careSupplies: CareSupply[]; supplyCosts: SupplyCost[] } {
+  const thisMonth = ymd(now).slice(0, 7);
+  const lastMonthDay = ymd(addDays(atTime(`${thisMonth}-01`, "12:00"), -1));
+  const lastMonth = lastMonthDay.slice(0, 7);
+  const started = ymd(addDays(now, -40));
+  const stamp = (date: string, time: string) => atTime(date, time).toISOString();
+  return {
+    careSupplies: [
+      { id: "cs-demo-1", name: "Pads", by: GUARDIAN, at: stamp(started, "10:00"), low: false, restockedBy: GUARDIAN, restockedAt: stamp(`${lastMonth}-20`, "11:00") },
+      { id: "cs-demo-2", name: "Disposable gloves", by: GUARDIAN, at: stamp(started, "10:01"), low: false },
+      { id: "cs-demo-3", name: "Wipes", by: GUARDIAN, at: stamp(started, "10:02"), low: true, lowBy: CAREGIVER, lowAt: stamp(ymd(addDays(now, -1)), "15:10") },
+    ],
+    supplyCosts: [
+      { id: "sc-demo-1", supplyId: "cs-demo-1", cents: 2499, month: lastMonth, by: GUARDIAN, at: stamp(`${lastMonth}-20`, "11:00") },
+      { id: "sc-demo-2", supplyId: "cs-demo-2", cents: 1150, month: lastMonth, by: GUARDIAN, at: stamp(`${lastMonth}-20`, "11:02") },
+      { id: "sc-demo-3", supplyId: "cs-demo-2", cents: 875, month: thisMonth, by: GUARDIAN, at: stamp(`${thisMonth}-01`, "09:00") },
+    ],
+  };
 }

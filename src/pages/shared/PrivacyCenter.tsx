@@ -13,8 +13,11 @@ import { helpCandidates, helpFromPeople } from "../../data/help";
 import { PrivacyAboutAndAdmin } from "../../components/aboutMe";
 import { PrivacyPlanB } from "../../components/planB";
 import { PrivacyDecisions } from "../../components/decisions";
+import { PrivacyCareSupplyNames } from "../../components/careSupplies";
 import { PrivacyCareCheck } from "../../components/careCheck";
 import { PrivacyChanges } from "../../components/changes";
+import { PrivacySafeWord } from "../../components/safeWord";
+import { PrivacyEquipmentNames } from "../../components/powerOut";
 import { encryptWithPassphrase, decryptWithPassphrase } from "../../lib/secureStorage";
 
 const access: Record<Member["role"], string> = {
@@ -138,9 +141,15 @@ export default function PrivacyCenter() {
       {/* CC-304: who sees Elder's 3-month check answers. */}
       <PrivacyCareCheck />
       <PrivacyPlanB />
+      {/* CC-322: who sees the names of Elder's care supplies. */}
+      <PrivacyCareSupplyNames />
 
       {/* CC-258: who sees the changes people notice about Elder. */}
       <PrivacyChanges />
+
+      {/* CC-316: the family safe word. CC-319: who sees the names of her home equipment. */}
+      {(isElder || state.persona === "guardian") && <PrivacySafeWord />}
+      {(isElder || state.persona === "guardian") && <PrivacyEquipmentNames />}
 
       <section className="stack" style={{ "--gap": "10px" } as React.CSSProperties}>
         <h2 className="section-title">Who can see {isElder ? "your" : "her"} information</h2>

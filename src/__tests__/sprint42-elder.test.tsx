@@ -40,7 +40,7 @@ describe("CC-331 the prompts waiting for Elder, one at a time", () => {
   it("lists every prompt once, most urgent first: Undo, then a due medicine, and family notes last", () => {
     const ids = PROMPTS.map((p) => p.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids).toEqual(["undo", "pill", "planBRun", "covering", "planBAsk", "scam", "decision", "careCheck", "layout", "notes"]);
+    expect(ids).toEqual(["undo", "pill", "weather", "planBRun", "covering", "planBAsk", "callSetup", "scam", "callChecks", "decision", "careCheck", "safeWord", "cardLine", "layout", "notes"]);
   });
 
   it("names each card the way its region is named, so '2 of 3' says where she is", () => {
@@ -50,8 +50,13 @@ describe("CC-331 the prompts waiting for Elder, one at a time", () => {
     expect(promptTitle("layout")).toBe("A new layout from Guardian");
     // Each title is the aria-label the prompt's own component puts on its region.
     const src = ["components/saferDoses.tsx", "components/planB.tsx", "components/away.tsx", "components/confident.tsx",
-      "components/decisions.tsx", "components/careCheck.tsx", "components/homeTiles.tsx"].map((f) => read(`src/${f}`)).join("\n");
-    for (const p of PROMPTS.filter((x) => x.id !== "pill")) expect(src, p.id).toContain(`aria-label="${p.title}"`);
+      "components/decisions.tsx", "components/careCheck.tsx", "components/homeTiles.tsx", "components/powerOut.tsx", "components/safeWord.tsx"].map((f) => read(`src/${f}`)).join("\n");
+    // Sprints 33 and 39 prompts joined the card after the merge: the check-in call prompt is named by its heading, and
+    // the safe word prompt is a single link that says who suggested it.
+    const byHeading = ["pill", "callSetup", "safeWord"];
+    for (const p of PROMPTS.filter((x) => !byHeading.includes(x.id))) expect(src, p.id).toContain(`aria-label="${p.title}"`);
+    expect(read("src/components/checkinCalls.tsx")).toContain(`<b id="pc-prompt-h">${promptTitle("callSetup")}</b>`);
+    expect(read("src/components/safeWord.tsx")).toContain("suggested a family safe word");
   });
 
   it("counts as '1 of N'", () => {
