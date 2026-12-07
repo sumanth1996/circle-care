@@ -207,6 +207,11 @@ jobs:
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
         run: python tests/e2e/sprint41_platform.py
 
+      # Sprint 44, CC-354 to CC-356: the logo draws in, turns on hover and scroll, waits, covers, and stays still with reduced motion.
+      - name: Living Logo, every place the logo shows (sprint44_logo.py)
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: python tests/e2e/sprint44_logo.py
+
       # Sprint 41, CC-111: every page in the accessibility sweep with text 40% longer, then at 200% text size.
       - name: Sprint 41 Platform, longer translated text (sprint41_longtext.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}

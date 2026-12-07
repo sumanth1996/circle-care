@@ -51,7 +51,7 @@ export function AppScreensWarmer() {
 export function RouteWait() {
   return (
     <div className="route-wait" role="status" aria-label="Opening the page">
-      <Logo size={40} />
+      <Logo size={40} motion="loop" />
     </div>
   );
 }
