@@ -528,6 +528,10 @@ export interface HelpRequest {
   /** CC-323: made from a care supply that's running low. Its title is "Pick up care supplies"; only the people Elder lets
    *  see care supply names see the item. */
   supplyId?: string;
+  /** Sprint 41, CC-149: a caregiver asked the circle to cover this care task (a CareTask id) on `date`. */
+  taskId?: string;
+  /** Sprint 41, CC-149: a caregiver asked the circle to cover this rota shift (a RotaShift id). */
+  shiftId?: string;
 }
 
 /* ---------------- Sprint 17: Coming Home, visit questions (CC-213, CC-214, CC-217) ---------------- */
@@ -763,6 +767,9 @@ export interface State {
   /** Encrypted photos to remove from this device's file store (a deleted memory aid, an old scam photo). */
   filesToDelete: string[];
   settings: Settings;
+  /** Sprint 41, CC-149: who a caregiver's "Ask the circle" goes to, picked by Guardian. Unset: everyone who can be
+   *  picked for help requests. Made on first use. */
+  askCircleTo?: string[];
 }
 
 /* ---------------- Sprint 22: Confident at Home (CC-129, CC-132 – CC-134, CC-138, CC-139) ---------------- */

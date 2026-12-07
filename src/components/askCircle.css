@@ -1,0 +1,15 @@
+/* Sprint 41, CC-149: Ask the circle for help. Sizes stay on the type scale (tests/e2e/type-scale.json). */
+.ask-what { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--r-md); background: var(--care-soft); }
+.ask-who { display: flex; align-items: flex-start; gap: 8px; margin: 0; color: var(--ink-2); }
+.ask-who svg { flex: none; margin-top: 2px; color: var(--care); }
+.ask-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; font-size: 14px; font-weight: 500; color: var(--care); }
+.ask-line.taken { color: var(--ink-2); }
+.ask-back { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; font-size: 14px; }
+.ask-covered-list { list-style: none; margin: 0; padding: 14px 20px 18px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+.ask-covered-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 15px; }
+.ask-covered-list .ask-line { margin-top: 0; }
+.ask-to summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; font-size: 17px; font-weight: 600; }
+.ask-to summary .tiny { flex-basis: 100%; font-weight: 400; }
+.ask-to[open] summary { margin-bottom: 8px; }
+.ask-to-row { gap: 10px; min-height: 44px; font-size: 15px; cursor: pointer; }
+.ask-to-row input { width: 22px; height: 22px; flex: none; }

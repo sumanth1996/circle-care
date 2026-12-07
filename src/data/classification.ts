@@ -46,6 +46,8 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
     resource: null,
     fields: {
       version: O, persona: O, signedIn: O, clockOffsetMin: O, lastRunAt: O, elderId: O, filesToDelete: O, demoScenario: O, careCheckStart: O, callCheckNoteAt: O,
+      // Sprint 41, CC-149: who a caregiver's "Ask the circle" goes to (member ids Guardian picks).
+      askCircleTo: O,
       "health.heightCm": P, "health.birthYear": I, "health.device": O,
       "health.overrides.at": P, "health.overrides.hr": P, "health.overrides.spo2": P, "health.overrides.addedAt": P,
     },
@@ -249,6 +251,9 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       anyTime: O, planItemId: P, title: P, breakWeekId: O, until: P,
       // CC-323: the care supply a pick-up request was made from (an opaque id).
       supplyId: O,
+      // Sprint 41, CC-149: the care task ("t-bath", a readable id) or the rota shift (an opaque id) a caregiver asked
+      // the circle to cover.
+      taskId: P, shiftId: O,
     },
   },
   HelpChange: {

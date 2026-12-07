@@ -11,6 +11,7 @@ import type { RotaShift } from "../data/types";
 import { Avatar, EmptyState, Sheet, useSpeech, useToast } from "./ui";
 import { emptyCopy } from "./emptyCopy";
 import { fmtShortDay, fmtTime } from "../lib/time";
+import { AskShiftButton, ShiftAskLine } from "./askCircle"; // Sprint 41, CC-149
 
 /** CC-266, CC-267, CC-268: the signed-in caregiver's rota shifts for the next two weeks. */
 export function MyShifts({ empty = false }: { empty?: boolean }) {
@@ -46,11 +47,14 @@ export function MyShifts({ empty = false }: { empty?: boolean }) {
       {shifts.length > 0 && <div className="list">
         {shifts.map(({ shift, tasks }) => (
           <div key={shift.id} className="list-row" style={{ alignItems: "flex-start", flexDirection: "column", gap: 8 }} data-testid="my-shift">
-            <div className="row" style={{ width: "100%" }}>
+            <div className="row" style={{ width: "100%", flexWrap: "wrap" }}>
               <Clock size={18} color="var(--care)" aria-hidden="true" />
               <span className="grow"><b>{shift.date === today ? "Today" : fmtShortDay(shift.date)}</b> · {TYPE_LABEL[shift.type]} {fmtTime(shift.start)} to {fmtTime(shift.end)}</span>
               {shift.date >= today && <button className="btn sm plain" onClick={() => setSwap(shift)} aria-label={`Ask to swap the ${fmtShortDay(shift.date)} shift`}><Repeat size={14} /> Swap</button>}
+              {/* Sprint 41, CC-149: while she's checked in, a caregiver can ask the circle to cover an upcoming shift. */}
+              <AskShiftButton shift={shift} />
             </div>
+            <ShiftAskLine shiftId={shift.id} />
             <ul className="stack" style={{ "--gap": "4px", listStyle: "none", padding: 0, margin: 0, width: "100%" } as React.CSSProperties} aria-label={`Tasks for the ${fmtShortDay(shift.date)} shift`}>
               {tasks.map((t) => {
                 const moved = movedLine(state, t);

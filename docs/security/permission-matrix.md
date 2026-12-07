@@ -20,7 +20,7 @@ Anyone not in the circle, or whose `status` is not `active` (pending or revoked)
 
 ## Matrix
 
-Legend: R read · W write · P propose (needs approval) · A approve · I invite · X revoke · E export · D delete · V review · S respond · — no access
+Legend: R read · W write · P propose (needs approval) · A approve · I invite · X revoke · E export · D delete · V review · S respond · C ask the circle to cover (Sprint 41) · — no access
 
 | Resource | What it is | Elder | Guardian | Family | Pro on shift | Pro off shift | Reviewer |
 |---|---|---|---|---|---|---|---|
@@ -48,7 +48,7 @@ Legend: R read · W write · P propose (needs approval) · A approve · I invite
 | `checkinCall` | Elder's daily check-in call: the time, on or off, today's calls (CC-285 to CC-287) | R W ²⁴ | R W ²⁴ | R ²⁴ | — | — | — |
 | `checkinCall.number` | The check-in call's phone number in full (CC-285) | R W | R W | — | — | — | — |
 | `chat` | Private family chat (CC-164/165) | R W I | R W I | R W | R W ² | R W ² | — |
-| `help` | Help board requests (CC-209/210, CC-211) | R P ⁴ | R W S | R S ³ | R S ³ | R S ³ | — |
+| `help` | Help board requests (CC-209/210, CC-211, CC-149) | R P ⁴ | R W S | R S ³ | R S C ³ ²⁵ | R S ³ | — |
 | `plan` | Coming Home plan (CC-213/214) | R | R W | — ⁵ | — ⁵ | — ⁵ | — |
 | `questions` | Shared question list for a visit (CC-217) | R W ⁶ | R W ⁶ | R W | R W | — | — |
 | `visitNotes` | After-visit notes and next steps (CC-218) | R W ⁷ | R W ⁷ | R W ⁷ | R W ⁷ | R W ⁷ | — |
@@ -94,6 +94,7 @@ Legend: R read · W write · P propose (needs approval) · A approve · I invite
 ²⁰ Sprint 39 family safe word (CC-316). Reading `safeWord` tells you only that Elder has one. Seeing the word needs Elder to have picked you (`canRevealSafeWord()` in `src/data/policy.ts`): Guardian and family only, never a paid caregiver. The word is encrypted in the device's file store and the state keeps a salted hash, so it never reaches an alert, recap, the access log or an export; a view is logged as who and when. Only Elder sets, changes or removes it and picks who knows it (`setSafeWord()`, `setSafeWordPeople()`, `removeSafeWord()` in `src/data/safeWord.ts`); Guardian's suggestion (propose) changes nothing until Elder accepts it. Every refusal is audited.
 ²¹ Sprint 39 "Is this really them?" (CC-317, CC-318). Only Elder starts a check, about Guardian or a family member, never a caregiver. Respond means Yes or No: the person asked answers their own question, and Guardian can answer any (`canAnswer()` in `src/data/safeWord.ts`); the first answer counts. The person asked sees only the question, never the list of checks or Elder's scam reports. `callChecks` is in `ALWAYS_SHARED`, so a check still works while sharing is paused. Nothing about the call itself is kept. Every refusal is audited.
 ²² Sprint 39 power plan (CC-319, CC-321). Item names are narrowed further to Elder and the people she picks under Home equipment names (`settings.equipmentNamesTo`, Guardian until she chooses, changed only by Elder through `setEquipmentNamesTo()` in `src/data/powerOut.ts`); everyone else sees "Needs power or cold: yes", and a backup step about equipment shows as "Check the backup power". Names never go in a notification, recap or the access log. Only Guardian adds backup steps and picks owners; each owned step becomes the owner's care task and follows `tasks`. The emergency card line is proposed by Guardian under `emergencyCard` and set only when Elder approves. Every refusal is audited.
+²⁵ Sprint 41 Ask the circle (CC-149). Asking is its own action (`ask` on `help`), so a paid caregiver never gets `help` write. Only while checked in, she asks the circle to cover a care task on today's list that's hers and not done, or one of her upcoming rota shifts (`askCircle()` in `src/data/help.ts`). The ask goes to the people Guardian ticks under "Who a caregiver can ask" (`state.askCircleTo`, changed only by Guardian through `setAskCircleTo()`), or to everyone Guardian could pick for help requests until she does; a shift ask goes only to people who work shifts. The caregiver sees her own ask, can take it back while no one has it, and can't take it herself. The first "I'll do it" wins: a task leaves her list, and a shift moves to that person through the rota's `reassign()`, marked as changed; it goes back to her if they give it back or Guardian cancels. Guardian is told of every ask. The access log names what was asked about, never the note. Every refusal is audited.
 ² Only once Elder or Guardian adds that caregiver (`state.chat.pros`); switching them off, removing them from the circle or their time limit ending takes them out at once. Pausing sharing also takes family and caregivers out of the chat, like every other non-emergency resource.
 
 ## Rules explained
