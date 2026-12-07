@@ -27,7 +27,7 @@ export function PrivacyShield() {
     return () => { document.removeEventListener("visibilitychange", on); window.removeEventListener("pagehide", blur); window.removeEventListener("pageshow", focus); };
   }, []);
   if (!hidden) return null;
-  return <div className="privacy-shield" aria-hidden="true"><Logo size={64} /></div>;
+  return <div className="privacy-shield" aria-hidden="true"><Logo size={64} motion="calm" /></div>;
 }
 
 /* ---------- CC-19: read guard ---------- */
