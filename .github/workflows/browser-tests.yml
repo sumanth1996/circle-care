@@ -186,6 +186,11 @@ jobs:
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
         run: python tests/e2e/sprint42_guardian.py
 
+      # CC-325: every page the accessibility sweep opens, at 390px and 1280px, against the design sizes in type-scale.json.
+      - name: Text sizes on every page (textsizes.py)
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: python tests/e2e/textsizes.py
+
       # CC-313: accounts.py needs the real server (API and an in-memory database), not the static preview.
       # It wasn't run here before, which is how the sign out everywhere message went missing unnoticed.
       - name: Accounts, two-step sign-in and sign out everywhere (accounts.py)
@@ -208,6 +213,16 @@ jobs:
             for i in $(seq 1 60); do curl -sf http://127.0.0.1:4180/ > /dev/null && break; sleep 1; done
           fi
           E2E_BASE=http://127.0.0.1:4180 A11Y_ACCOUNTS_ONLY=1 python tests/e2e/a11y.py
+
+      # CC-325: the account screens' text sizes, with the server the step above started.
+      - name: Text sizes on the account screens (textsizes.py with the server)
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: |
+          if ! curl -sf http://127.0.0.1:4180/ > /dev/null; then
+            APP_ENV=test PORT=4180 npx tsx server/index.ts >> server.log 2>&1 &
+            for i in $(seq 1 60); do curl -sf http://127.0.0.1:4180/ > /dev/null && break; sleep 1; done
+          fi
+          E2E_BASE=http://127.0.0.1:4180 TEXTSIZE_ACCOUNTS_ONLY=1 python tests/e2e/textsizes.py
 
       - name: Server logs
         if: failure()
