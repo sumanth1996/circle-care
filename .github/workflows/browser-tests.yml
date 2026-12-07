@@ -186,6 +186,11 @@ jobs:
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
         run: python tests/e2e/sprint42_guardian.py
 
+      # Sprint 41, Elder slice: practice spotting a scam (CC-135), call by voice (CC-137), weekly calls (CC-141).
+      - name: Sprint 41, Elder practice, voice calls and weekly calls (sprint41_elder.py)
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: python tests/e2e/sprint41_elder.py
+
       # CC-325: every page the accessibility sweep opens, at 390px and 1280px, against the design sizes in type-scale.json.
       - name: Text sizes on every page (textsizes.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}

@@ -15,6 +15,7 @@ import { fmtShortDay, fmtTime, ymd } from "../lib/time";
 import { Toggle, useSpeech, useToast } from "./ui";
 import { WORD_WARNING, matchesSafeWord } from "../data/safeWord";
 import "./sprint22.css";
+import { ElderScamPracticeLink } from "./scamPractice"; // Sprint 41, CC-135
 
 const telOf = (phone?: string) => `tel:${(phone ?? "").replace(/[^+\d]/g, "")}`;
 /** "Fri, Dec 4 at 3:02 PM" */
@@ -366,6 +367,8 @@ export function ElderScamPage() {
           <button className="btn lg block cc22-send" onClick={() => { actions.reportScam({ kind, note: note.trim() || undefined, photoId }); setSent(true); }}>{g ? `Tell ${g.short}` : "Send"}</button>
         </>
       )}
+      {/* Sprint 41, CC-135: practice with made-up examples, below the report. */}
+      <ElderScamPracticeLink />
     </div>
   );
 }

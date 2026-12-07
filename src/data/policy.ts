@@ -14,7 +14,9 @@ export type Resource =
   | "calls" | "calls.admin" | "calls.ref" | "aboutMe" | "away"
   | "checkinCall" | "checkinCall.number"
   | "quietDays" | "memoryAids" | "scams" | "tips" | "decisions" | "changes" | "careCheck"
-  | "safeWord" | "callChecks" | "power" | "weatherCheck";
+  | "safeWord" | "callChecks" | "power" | "weatherCheck"
+  // Sprint 41, CC-141
+  | "weeklyCalls";
 export type Action = "read" | "write" | "propose" | "approve" | "invite" | "revoke" | "export" | "delete" | "review" | "respond";
 
 /** A rule is a role, or "pro@shift": a professional caregiver currently checked in. */
@@ -108,6 +110,9 @@ export const MATRIX: Record<Resource, Partial<Record<Action, Rule[]>>> = {
   power:           { read: ["elder", "guardian", "family", "pro@shift"], write: ["elder", "guardian"] },
   // CC-320: Guardian's "Weather or power trouble" check-in; Elder answers it.
   weatherCheck:    { read: ["elder", "guardian"], write: ["guardian"], respond: ["elder"] },
+  // Sprint 41, CC-141: a regular weekly call to Elder. Guardian or a family member sets up their own; only its owner
+  // changes, skips or stops it (weeklyCalls.ts). Elder sees it on her home. Caregivers don't.
+  weeklyCalls:     { read: ["elder", "guardian", "family"], write: ["guardian", "family"] },
 };
 
 /**

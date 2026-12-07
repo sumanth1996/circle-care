@@ -64,6 +64,9 @@ import { TaskPage, CareTasksPage } from "./components/training";
 import { ElderScamPage, MemoryAidsPage, ScamReportPage } from "./components/confident";
 import { CallCheckAnswerPage, ElderCallCheckPage, SafeWordPage, ScamHelpPage } from "./components/safeWord";
 import { PowerPage } from "./components/powerOut";
+// Sprint 41: practice spotting a scam (CC-135) and weekly calls (CC-141).
+import { ElderScamPracticePage } from "./components/scamPractice";
+import { WeeklyCallPage } from "./components/weeklyCalls";
 import ElderAsk from "./pages/elder/ElderAsk";
 import ComingHome from "./pages/guardian/ComingHome";
 import Review from "./pages/internal/Review";
@@ -129,6 +132,8 @@ export default function App() {
               <Route path="help" element={<HelpBoard />} />
               <Route path="ask" element={<ElderAsk />} />
               <Route path="scam" element={<ElderScamPage />} />
+              {/* Sprint 41, CC-135: practice spotting a scam, from "Is this a scam?". */}
+              <Route path="scam-practice" element={<ElderScamPracticePage />} />
               {/* Sprint 39: Safe Word & Power-Out (CC-316 – CC-321). */}
               <Route path="safe-word" element={<SafeWordPage />} />
               <Route path="call-check" element={<ElderCallCheckPage />} />
@@ -174,6 +179,8 @@ export default function App() {
               <Route path="supplies" element={<CareSuppliesPage />} />
               {/* Sprint 33: Elder's check-in call, with the number masked (CC-285). */}
               <Route path="check-in-call" element={<CheckinCallPage />} />
+              {/* Sprint 41, CC-141: Family member's regular weekly call to Elder. */}
+              <Route path="weekly-call" element={<WeeklyCallPage />} />
               <Route path="card" element={<EmergencyCard />} />
               <Route path="alerts" element={<Alerts />} />
               <Route path="sos" element={<SosResponder />} />
@@ -222,6 +229,8 @@ export default function App() {
               <Route path="supplies" element={<CareSuppliesPage />} />
               {/* Sprint 33: Phone Check-in (CC-285 – CC-287). Guardian sets up Elder's daily call. */}
               <Route path="check-in-call" element={<CheckinCallPage />} />
+              {/* Sprint 41, CC-141: Guardian's regular weekly call to Elder. */}
+              <Route path="weekly-call" element={<WeeklyCallPage />} />
               <Route path="coming-home" element={<ComingHome />} />
               <Route path="questions" element={<VisitQuestions />} />
               <Route path="visit-notes/:id" element={<VisitNotesPage />} />

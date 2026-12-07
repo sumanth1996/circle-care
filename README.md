@@ -84,6 +84,7 @@ E2E_BASE=http://127.0.0.1:4180 python3 tests/e2e/sprint19.py   # call log, What 
 E2E_BASE=http://127.0.0.1:4180 python3 tests/e2e/sprint20.py   # away mode
 E2E_BASE=http://127.0.0.1:4180 python3 tests/e2e/sprint21.py   # sign-in recovery for a lost phone
 E2E_BASE=http://127.0.0.1:4180 python3 tests/e2e/sprint22.py   # quiet days, memory aids, scam help
+E2E_BASE=http://127.0.0.1:4180 python3 tests/e2e/sprint41_elder.py   # scam practice, voice calls, weekly calls
 E2E_BASE=http://127.0.0.1:4180 python3 tests/e2e/a11y.py       # axe accessibility audit
 ```
 
@@ -172,6 +173,8 @@ Four features were added beyond the original backlog during the build:
 - Privacy Center (`CC-81`)
 - Smart hand-off summary (`CC-82`)
 - Weekly family digest (`CC-83`)
+
+Sprint 41, Elder slice (`CC-135`, `CC-137`, `CC-141`), adds three things on Elder's side. **Practice spotting a scam**, at the bottom of *Is this a scam?*, shows ten made-up examples (a text, a call, an email or someone at the door) in a new order each time; Elder answers **Looks safe** or **Looks like a scam** and gets a short, kind note on the clue. Only today's count is kept, practice adds nothing to the access history, and **Tell Guardian I practiced** sends Guardian one update only if Elder taps it. A **Speak** button on Elder's home, shown only where the phone recognises speech on the device, lets her say "Call" and a name (a 3-second countdown she can stop by tap or by saying "Stop") or "Help" (her SOS screen, where nothing is sent until she presses and holds); anything else says *I didn't catch that* and opens her call screen. Guardian and Family member can each set a regular **Weekly call** to Elder: it shows on Guardian's calendar, on Elder's home on the day with the caller's picture and a 10-minute heads-up, and the caller gets an in-app reminder; they can skip one week or stop it. Try it at `/#/app/elder/scam-practice`, `/#/app/family/weekly-call` and `/#/app/guardian/weekly-call`. See [Scam practice, voice calls & weekly calls](docs/wiki/features/elder-practice-and-calls.md); `src/__tests__/sprint41-elder.test.tsx` and `tests/e2e/sprint41_elder.py` cover it. All of its data is dummy.
 
 Sprint 39, *Safe Word & Power-Out* (`CC-316` – `CC-321`), lets Elder set a family safe word and pick who may know it (Guardian and family, never a paid caregiver). It's kept encrypted on the device, shown to the people she picked for 30 seconds after *Confirm it's you*, and never appears in alerts, recaps, the access history or downloads; typing it in the chat or a note brings a warning instead of sending it. **Is this really them?** asks the person a caller claimed to be, and Guardian, "Did you just call Elder?" at once; Elder sees and hears the answer, a No opens a scam report, and Guardian's **Scam help** lists every check. On the power side, Elder and Guardian list what needs power or cold (names only for the people Elder picks, everyone else sees *Needs power or cold: yes*), Guardian can send a large *I'm OK* / *I need help* check-in during a storm, and each backup step becomes its owner's care task. Try it from presenter controls: **Load the Safe Word & Power-Out scenario**, then open `/#/app/elder/call-check` and `/#/app/guardian/power`. All of its data is dummy.
 

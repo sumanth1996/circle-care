@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import { ChevronLeft, ChevronRight, Plus, Stethoscope, FlaskConical, Pill, ClipboardList, MapPin, Car, Info, CheckCircle2, XCircle, CalendarDays, ListChecks, Coffee, type LucideIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, Stethoscope, FlaskConical, Pill, ClipboardList, MapPin, Car, Info, CheckCircle2, XCircle, CalendarDays, ListChecks, Coffee, PhoneCall, type LucideIcon } from "lucide-react";
 import { useStore, useCan } from "../../data/store";
-import { clock, nameOf, todayOf } from "../../data/selectors";
+import { clock, meId, nameOf, todayOf } from "../../data/selectors";
 import { Avatar, EmptyState, IconTile, Sheet, useToast } from "../../components/ui";
 import { emptyCopy } from "../../components/emptyCopy";
 import type { Appointment, AppointmentKind } from "../../data/types";
@@ -11,8 +11,10 @@ import "./calendar.css";
 import { hasPassed } from "../../data/visitNotes";
 import { BREAK_TITLE, breaksOn } from "../../data/breaks";
 import { GUARDIAN } from "../../data/demo";
+import { callsOn, shortTime } from "../../data/weeklyCalls"; // Sprint 41, CC-141
 import "../../components/sprint32.css";
 import "../../components/sprint42-lists.css";
+import "../../components/sprint41.css";
 
 // Categorical colors in fixed order (dataviz validator: all checks pass on light; contrast WARN
 // is relieved by an icon + text label on every chip and in the legend).
@@ -63,6 +65,10 @@ export default function Calendar() {
 
   const go = (delta: number) => setMonth(new Date(first.getFullYear(), first.getMonth() + delta, 1));
   const medNames = (ids: string[]) => ids.map((id) => state.meds.find((m) => m.id === id)?.name).filter(Boolean).join(", ");
+  // Sprint 41, CC-141: weekly calls to Elder, from today on. Who calls and when, nothing more.
+  const viewer = meId(state.persona);
+  const callsFor = (key: string) => (key >= today ? callsOn(state, viewer, key) : []);
+  const caller = (by: string) => (by === viewer ? "You" : nameOf(state, by));
 
   return (
     <div className="page cal-page stack" style={{ "--gap": "18px" } as CSSProperties}>
@@ -112,7 +118,8 @@ export default function Calendar() {
                   const past = key < today;
                   // CC-279: Guardian's break shows on the calendar with no reason, only the time.
                   const brk = breaksOn(state, GUARDIAN, key);
-                  const label = `${fmtDay(key)}${list.length ? `, ${list.length} appointment${list.length > 1 ? "s" : ""}: ${list.map((a) => `${KINDS[a.kind].label} ${fmtTime(a.time)}`).join(", ")}` : ", no appointments"}${brk.map((b) => `, ${BREAK_TITLE} ${fmtTime(b.week.start)} to ${fmtTime(b.week.end)}`).join("")}`;
+                  const calls = callsFor(key);
+                  const label = `${fmtDay(key)}${list.length ? `, ${list.length} appointment${list.length > 1 ? "s" : ""}: ${list.map((a) => `${KINDS[a.kind].label} ${fmtTime(a.time)}`).join(", ")}` : ", no appointments"}${brk.map((b) => `, ${BREAK_TITLE} ${fmtTime(b.week.start)} to ${fmtTime(b.week.end)}`).join("")}${calls.map((c) => `, weekly call ${fmtTime(c.call.time)}${c.skipped ? " (skipped)" : ""}`).join("")}`;
                   return (
                     <button
                       key={key}
@@ -138,6 +145,11 @@ export default function Calendar() {
                             <span className="cal-chip-top"><Coffee size={12} aria-hidden="true" /><span className="cal-chip-t">{fmtTime(b.week.start).replace(":00", "").replace(" ", "").toLowerCase()}</span></span><span className="cal-chip-n">{BREAK_TITLE}</span>
                           </span>
                         ))}
+                        {calls.filter((c) => !c.skipped).map((c) => (
+                          <span key={c.call.id} className="cal-chip chip-call">
+                            <span className="cal-chip-top"><PhoneCall size={12} aria-hidden="true" /><span className="cal-chip-t">{fmtTime(c.call.time).replace(":00", "").replace(" ", "").toLowerCase()}</span></span><span className="cal-chip-n">Weekly call</span>
+                          </span>
+                        ))}
                       </span>
                       <span className="cal-dots" aria-hidden="true">{list.map((a) => <i key={a.id} style={{ background: KINDS[a.kind].color }} />)}</span>
                     </button>
@@ -155,6 +167,12 @@ export default function Calendar() {
             <Link key={b.week.id} to="/app/guardian/breaks" className="cal-break small" style={{ color: "inherit", textDecoration: "none", marginBottom: 10 }}>
               <Coffee size={18} color="var(--blue)" aria-hidden="true" />
               <span className="grow"><b>{BREAK_TITLE}</b>, {fmtTime(b.week.start)} to {fmtTime(b.week.end)}<span className="tiny" style={{ display: "block" }}>{b.cover ? `${nameOf(state, b.cover)} has it` : "No one has it yet"}</span></span>
+            </Link>
+          ))}
+          {callsFor(selected).map((c) => (
+            <Link key={c.call.id} to="/app/guardian/weekly-call" className="cal-break cal-call small" style={{ color: "inherit", textDecoration: "none", marginBottom: 10 }}>
+              <PhoneCall size={18} color="var(--green)" aria-hidden="true" />
+              <span className="grow"><b>Weekly call</b>, {shortTime(c.call.time)}<span className="tiny" style={{ display: "block" }}>{c.skipped ? `${caller(c.call.by)} can't call this week` : `${caller(c.call.by)} ${c.call.by === viewer ? "call" : "calls"} Elder`}</span></span>
             </Link>
           ))}
           {dayAppts.length === 0 && (

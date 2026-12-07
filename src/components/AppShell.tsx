@@ -5,6 +5,8 @@ import {
   HousePlus, ListChecks, Phone, Heart, Plane, NotebookPen, Package,
   CalendarRange, Coffee, ClipboardCheck, LifeBuoy, Scale, CalendarCheck,
   ShieldQuestion, KeyRound, CloudLightning, PhoneIncoming,
+  // Sprint 41, CC-141
+  PhoneCall,
 } from "lucide-react";
 import { useStore } from "../data/store";
 import { activeSos, alertsFor, alertLink, member, meId, nameOf, pendingApprovals, unreadCount, clock } from "../data/selectors";
@@ -24,6 +26,7 @@ import { canSeeDecisions } from "../data/decisions";
 import { checkToAnswer } from "../data/careCheck";
 import { checksToAnswer, hasSafeWord } from "../data/safeWord";
 import { powerShows } from "../data/powerOut";
+import { canSetWeekly } from "../data/weeklyCalls"; // Sprint 41, CC-141
 import { DemoBanner, DoseConflictToasts } from "./saferDoses";
 import { ElderSayProvider } from "./elderSay";
 import { guardianMenu, badgeName, moreTab, isAt, TOOLS_ROUTE, type NavItem, type ShellContext } from "./guardianMenu";
@@ -119,6 +122,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
           { to: "/app/guardian/supplies", label: "Care supplies", icon: Package, badge: lowCount(state, meId("guardian")) },
           // CC-285: Elder's daily check-in call.
           { to: "/app/guardian/check-in-call", label: "Check-in call", icon: PhoneIncoming },
+          // Sprint 41, CC-141: Guardian's regular weekly call to Elder.
+          { to: "/app/guardian/weekly-call", label: "Weekly call", icon: PhoneCall },
           { to: "/app/guardian/coming-home", label: "Coming home", icon: HousePlus },
           { to: "/app/guardian/questions", label: "Visit questions", icon: ListChecks },
           { to: "/app/guardian/calls", label: "Call log", icon: Phone },
@@ -180,6 +185,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
               ...(showsSupplies(state, meId("family")) ? [{ to: "/app/family/supplies", label: "Care supplies", icon: Package }] : []),
               // CC-285: Elder's check-in call, once one is set up, with the number masked.
               ...(callView(state, meId("family")) ? [{ to: "/app/family/check-in-call", label: "Check-in call", icon: PhoneIncoming }] : []),
+              // Sprint 41, CC-141: Family member's regular weekly call to Elder, while Elder's sharing allows it.
+              ...(canSetWeekly(state, meId("family")) ? [{ to: "/app/family/weekly-call", label: "Weekly call", icon: PhoneCall }] : []),
               { to: "/app/family/shifts", label: "My shifts", icon: CalendarDays },
               { to: "/app/family/questions", label: "Questions", icon: ListChecks, tab: true },
               { to: "/app/family/card", label: "Emergency card", icon: IdCard, tab: true },
