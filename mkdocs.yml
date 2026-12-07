@@ -106,6 +106,7 @@ nav:
       - Safe word & power-out: wiki/features/safe-word-and-power-out.md
       - Care supplies: wiki/features/care-supplies.md
       - Phone check-in: wiki/features/phone-check-in.md
+      - Unknown links, fast pages & longer text: wiki/features/platform-and-performance.md
   - Architecture & Security:
       - System overview: wiki/architecture/system-overview.md
       - Data model: wiki/architecture/data-model.md
