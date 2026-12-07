@@ -142,6 +142,34 @@ with sync_playwright() as p:
         expect(pg.get_by_text("North Star")).to_have_count(0)
     step("CC-329 the weekly digest no longer shows the North Star", no_north_star_in_digest)
 
+    # ---------------- CC-340 ----------------
+
+    def icons_move_and_glow():
+        go("/app/guardian")
+        tiles = pg.locator("#main .icon-tile[data-motion]")
+        expect(tiles.first).to_be_visible()
+        info = tiles.evaluate_all("""els => els.map(el => { const svg = el.querySelector('svg'); const cs = getComputedStyle(svg);
+            return { motion: el.dataset.motion, anim: cs.animationName, filter: cs.filter, shadow: getComputedStyle(el).boxShadow }; })""")
+        assert info, "no icon tiles on Guardian's home"
+        still = [i for i in info if i["anim"] in ("none", "")]
+        assert not still, f"icons with no motion: {still[:2]}"
+        # Each plays the motion of its own kind, and glows.
+        wrong = [i for i in info if not i["anim"].startswith(f"ic-{i['motion']}")]
+        assert not wrong, f"icons playing another kind's motion: {wrong[:2]}"
+        assert all("drop-shadow" in i["filter"] for i in info), f"icons with no glow: {info[:2]}"
+        assert all(i["shadow"] != "none" for i in info), "icon tiles with no soft glow around them"
+        kinds = {i["motion"] for i in info}
+        assert len(kinds) >= 3, f"icons on Home should move in different ways, saw only {kinds}"
+        # The tile headers' bare icons move too.
+        expect(pg.locator(".tile-k svg.ic-motion").first).to_be_visible()
+        # Reduced motion: nothing moves, the glow stays.
+        pg.emulate_media(reduced_motion="reduce")
+        go("/app/guardian")
+        calm = pg.locator("#main .icon-tile[data-motion] svg").evaluate_all("els => els.map(e => getComputedStyle(e).animationName)")
+        assert all(a == "none" for a in calm), f"icons still move with reduced motion: {calm[:3]}"
+        pg.emulate_media(reduced_motion="no-preference")
+    step("CC-340 icons each play a motion of their own kind, glow softly, and stay still for reduced motion", icons_move_and_glow)
+
     # ---------------- CC-335 ----------------
 
     card = lambda: pg.get_by_role("region", name="Set up Elder's circle")

@@ -5,7 +5,7 @@ import { useStore } from "../../data/store";
 import { DailyCheckins } from "../../components/everyday";
 import { ElderChatTile } from "../../components/chat";
 import { nextUp, clock, checkinToday, checkinButtonShows, member, isOpen, todayOf, currentQuiet } from "../../data/selectors";
-import { PillArt, taskIcons, IconTile, useSpeech, useToast } from "../../components/ui";
+import { PillArt, taskIcons, IconTile, MotionIcon, useSpeech, useToast } from "../../components/ui";
 import { ClosingRing } from "../../components/ring";
 import { fmtTime, fmtDay, greeting } from "../../lib/time";
 import { elderHelpLines } from "../../data/help";
@@ -185,7 +185,7 @@ export default function ElderHome() {
         {show("scam") && <ElderCallCheckTile />}
         {/* CC-211: ask the circle for a hand. */}
         {show("hand") && <Link to="/app/elder/ask" className="elder-tile hand">
-          <HandHeart size={56} aria-hidden="true" />
+          <MotionIcon icon={HandHeart} size={56} />
           <span className="grow"><span className="v" style={{ display: "block" }}>I could use a hand</span><span className="s" style={{ display: "block" }}>Groceries, a ride, company</span></span>
         </Link>}
       </div>

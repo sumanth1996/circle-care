@@ -5,7 +5,7 @@ import { useStore, GUARDIAN } from "../../data/store";
 import { can } from "../../data/policy";
 import { readingsFor, detectEvents } from "../../lib/health";
 import { clock, dosesFor, tasksFor, checkinToday, checkinMissed, checkinMissedLastNight, caregiverOnShift, alertsFor, member, nameOf, feed, checkinStreak, todayOf } from "../../data/selectors";
-import { Avatar, IconTile, Ring } from "../../components/ui";
+import { Avatar, IconTile, MotionIcon, Ring } from "../../components/ui";
 import { ClosingRing } from "../../components/ring";
 import { asksTitle, guardianAsks, guardianDay } from "./homeRing";
 import { fmtTime, greeting, fmtShortDay, relative } from "../../lib/time";
@@ -107,43 +107,43 @@ export default function GuardianHome() {
 
       <div className="tiles">
         <Link to="/app/guardian/feed" className="tile-s">
-          <span className="row between"><span className="tile-k"><Sun size={16} /> Check-in</span>{ci ? <CheckCircle2 color="var(--green)" size={22} /> : null}</span>
+          <span className="row between"><span className="tile-k"><MotionIcon icon={Sun} /> Check-in</span>{ci ? <CheckCircle2 color="var(--green)" size={22} /> : null}</span>
           <span className="tile-v">{ci ? "I'm OK" : checkinMissed(state) || ciLastNight ? "Missed" : "Not yet"}</span>
           <span className="tile-sub">{ci ? `at ${fmtTime(ci.at)} · ${checkinStreak(state)}-day streak` : `${ciLastNight ? "Last night's window" : "Window"} ${fmtTime(state.settings.checkinWindow.start)}–${fmtTime(state.settings.checkinWindow.end)}`}</span>
           {log && log.private && <span className="tile-sub">Daily check-in not shared today</span>}
           {log && !log.private && <span className="tile-sub">{feeling ? `Feeling ${feeling.label.toLowerCase()} · ` : ""}{log.water} {log.water === 1 ? "glass" : "glasses"} · {log.meals.length} of 3 meals</span>}
         </Link>
         <Link to="/app/guardian/meds" className="tile-s">
-          <span className="tile-k"><Pill size={16} /> Medicines</span>
+          <span className="tile-k"><MotionIcon icon={Pill} /> Medicines</span>
           <span className="row" style={{ "--gap": "12px" } as React.CSSProperties}>
             <Ring value={doses.length ? taken / doses.length : 1} size={52} stroke={7}><b style={{ fontSize: 13 }}>{taken}/{doses.length}</b></Ring>
             <span><span className="tile-v" style={{ display: "block" }}>{taken} given</span><span className="tile-sub">{allDoses - doses.length} still to come today</span></span>
           </span>
         </Link>
         <Link to="/app/guardian/feed" className="tile-s">
-          <span className="tile-k"><ListChecks size={16} /> Tasks</span>
+          <span className="tile-k"><MotionIcon icon={ListChecks} /> Tasks</span>
           <span className="tile-v">{tasksDone} of {tasks.length} done</span>
           <span className="tile-sub">{tasks.filter((t) => !t.done).slice(0, 2).map((t) => t.task.title).join(", ") || "All done"}</span>
         </Link>
         <Link to="/app/guardian/schedule" className="tile-s">
-          <span className="tile-k"><UserRound size={16} /> With Elder now</span>
+          <span className="tile-k"><MotionIcon icon={UserRound} /> With Elder now</span>
           {cg ? <span className="row"><Avatar m={cg} size={34} /><span className="tile-v">{cg.short}</span></span> : <span className="tile-v">No one</span>}
           <span className="tile-sub">{cg ? `Checked in at ${fmtTime(state.visits.find((v) => v.caregiverId === cg.id && !v.checkOut)?.checkIn ?? now)}` : "Next shift on the schedule"}</span>
         </Link>
         {health && (
           <Link to="/app/guardian/health" className="tile-s">
-            <span className="row between"><span className="tile-k"><HeartPulse size={16} /> Health</span>{health.events ? <AlertTriangle color="#d03b3b" size={20} /> : null}</span>
+            <span className="row between"><span className="tile-k"><MotionIcon icon={HeartPulse} /> Health</span>{health.events ? <AlertTriangle color="#d03b3b" size={20} /> : null}</span>
             <span className="tile-v">{health.hr} bpm · {health.spo2}%</span>
             <span className="tile-sub">{health.events ? `${health.events} unusual ${health.events === 1 ? "reading" : "readings"} today` : "Heart rate and oxygen in usual range"}</span>
           </Link>
         )}
         <Link to="/app/guardian/calendar" className="tile-s">
-          <span className="tile-k"><CalendarHeart size={16} /> Next appointment</span>
+          <span className="tile-k"><MotionIcon icon={CalendarHeart} /> Next appointment</span>
           <span className="tile-v">{nextAppt ? nextAppt.title : "None scheduled"}</span>
           <span className="tile-sub">{nextAppt ? `${nextAppt.date === todayOf(state) ? "Today" : fmtShortDay(nextAppt.date)} at ${fmtTime(nextAppt.time)}` : "Add one in Calendar"}</span>
         </Link>
         <Link to="/app/guardian/alerts" className="tile-s">
-          <span className="tile-k"><Bell size={16} /> Alerts</span>
+          <span className="tile-k"><MotionIcon icon={Bell} /> Alerts</span>
           <span className="tile-v">{unread ? `${unread} new` : "None new"}</span>
           <span className="tile-sub">Notifications never show health details</span>
         </Link>

@@ -100,7 +100,7 @@ describe("CC-336 the shared empty state", () => {
   it("draws its icon at Lucide's default stroke on a light tint", () => {
     const html = draw(createElement(EmptyState, { icon: Pill, text: "Medicines go here." }));
     expect(html).toMatch(/<svg[^>]*stroke-width="2"/);
-    expect(html).toMatch(/empty-state-icon" style="color:var\(--blue\);background:color-mix\(in srgb, var\(--blue\) 10%, #fff\)"/);
+    expect(html).toMatch(/empty-state-icon" data-motion="tip" style="color:var\(--blue\);background:color-mix\(in srgb, var\(--blue\) 10%, #fff\);--ic:var\(--blue\)"/);
   });
 
   it("each list's words are one sentence, with the action for someone who can add and who adds for someone who can't", () => {

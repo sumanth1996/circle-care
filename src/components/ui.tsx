@@ -5,6 +5,8 @@ import type { Member, Medication } from "../data/types";
 import { RingArcs } from "./ring";
 import { AVATAR_TINT, ROLE_TONE, TILE_TINT, initialsOf, tileInk } from "./tones";
 import { Link } from "react-router-dom";
+import { motionFor } from "./iconMotion";
+import "./icon-motion.css";
 
 export const taskIcons: Record<string, LucideIcon> = { coffee: Coffee, droplets: Droplets, footprints: Footprints, utensils: Utensils, "glass-water": GlassWater, phone: Phone, pill: Pill, heart: Heart };
 
@@ -82,10 +84,15 @@ export function Sheet({ title, onClose, children, actions }: { title: string; on
  */
 export function IconTile({ icon: Icon, color, size = 36 }: { icon: LucideIcon; color: string; size?: number }) {
   return (
-    <span className="icon-tile" style={{ width: size, height: size, borderRadius: Math.round(size * 0.28), color: tileInk(color), background: `color-mix(in srgb, ${color} ${TILE_TINT}%, #fff)` }} aria-hidden="true">
+    <span className="icon-tile" data-motion={motionFor(Icon)} style={{ width: size, height: size, borderRadius: Math.round(size * 0.28), color: tileInk(color), background: `color-mix(in srgb, ${color} ${TILE_TINT}%, #fff)`, ["--ic" as string]: color } as CSSProperties} aria-hidden="true">
       <Icon size={Math.round(size * 0.5)} />
     </span>
   );
+}
+
+/** CC-340: a bare line icon (no tile) that plays its own motion and glows softly, for tile headers and labels. */
+export function MotionIcon({ icon: Icon, size = 16, color }: { icon: LucideIcon; size?: number; color?: string }) {
+  return <Icon size={size} className="ic-motion" data-motion={motionFor(Icon)} color={color} aria-hidden="true" />;
 }
 
 /** A single progress ring. CC-328: drawn by the shared closing ring, so it has the same round caps and look.
@@ -140,7 +147,7 @@ export function EmptyState({ icon: Icon, text, action, onAction, to, whoCanAdd, 
   const canAct = !!action && (!!onAction || !!to);
   return (
     <div className={`empty-state${className ? ` ${className}` : ""}`} role="status">
-      <span className="empty-state-icon" style={{ color: tileInk(tone), background: `color-mix(in srgb, ${tone} ${TILE_TINT}%, #fff)` }} aria-hidden="true"><Icon size={26} /></span>
+      <span className="empty-state-icon" data-motion={motionFor(Icon)} style={{ color: tileInk(tone), background: `color-mix(in srgb, ${tone} ${TILE_TINT}%, #fff)`, ["--ic" as string]: tone } as CSSProperties} aria-hidden="true"><Icon size={26} /></span>
       <p className="empty-state-text">{text}</p>
       {canAct ? (
         to ? <Link className="btn" to={to}>{action}</Link> : <button type="button" className="btn" onClick={onAction}>{action}</button>

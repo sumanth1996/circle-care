@@ -1,0 +1,65 @@
+/* Sprint 42 (CC-340): icons that move on their own and glow softly in their colour (see iconMotion.ts).
+   Each kind has two identical keyframes: the first plays when the icon appears, the second when its row or button is
+   hovered or focused, so the motion plays again. Only transform moves, so contrast and layout never change. */
+.icon-tile, .empty-state-icon, .ic-motion {
+  --ic-glow: color-mix(in srgb, var(--ic, currentColor) 34%, transparent);
+}
+.icon-tile, .empty-state-icon {
+  box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ic, currentColor) 16%, transparent), 0 6px 16px -7px var(--ic-glow);
+  transition: box-shadow 0.35s ease;
+}
+.icon-tile svg, .empty-state-icon svg, .ic-motion {
+  filter: drop-shadow(0 0 3px color-mix(in srgb, currentColor 42%, transparent));
+}
+[data-motion] svg, svg.ic-motion { transform-origin: 50% 50%; transform-box: fill-box; }
+[data-motion] svg, svg.ic-motion { animation: var(--ic-once) 0.85s cubic-bezier(0.22, 0.8, 0.24, 1) both; }
+[data-motion="swing"] svg, svg.ic-motion[data-motion="swing"] { transform-origin: 50% 8%; }
+[data-motion="tip"] svg, svg.ic-motion[data-motion="tip"] { transform-origin: 50% 70%; }
+:is(a, button, label, .list-row, .tile-s, .panel):is(:hover, :focus-visible) :is(.icon-tile, .empty-state-icon) {
+  box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ic, currentColor) 22%, transparent), 0 8px 22px -6px color-mix(in srgb, var(--ic, currentColor) 48%, transparent);
+}
+:is(a, button, label, .list-row, .tile-s):is(:hover, :focus-visible) :is([data-motion] svg, svg.ic-motion) { animation-name: var(--ic-again); }
+/* Urgent icons keep a slow pulse, and their glow breathes with it. */
+[data-motion="pulse"] svg, svg.ic-motion[data-motion="pulse"] { animation: ic-pulse 2.6s ease-in-out infinite !important; }
+.icon-tile[data-motion="pulse"], .empty-state-icon[data-motion="pulse"] { animation: ic-glow 2.6s ease-in-out infinite; }
+@keyframes ic-glow { 0%, 100% { box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ic, currentColor) 16%, transparent), 0 6px 16px -7px var(--ic-glow); } 50% { box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ic, currentColor) 26%, transparent), 0 6px 22px -4px color-mix(in srgb, var(--ic, currentColor) 55%, transparent); } }
+
+[data-motion="swing"] { --ic-once: ic-swing; --ic-again: ic-swing-again; }
+[data-motion="beat"] { --ic-once: ic-beat; --ic-again: ic-beat-again; }
+[data-motion="tip"] { --ic-once: ic-tip; --ic-again: ic-tip-again; }
+[data-motion="turn"] { --ic-once: ic-turn; --ic-again: ic-turn-again; }
+[data-motion="hop"] { --ic-once: ic-hop; --ic-again: ic-hop-again; }
+[data-motion="pop"] { --ic-once: ic-pop; --ic-again: ic-pop-again; }
+[data-motion="bob"] { --ic-once: ic-bob; --ic-again: ic-bob-again; }
+[data-motion="drop"] { --ic-once: ic-drop; --ic-again: ic-drop-again; }
+[data-motion="pulse"] { --ic-once: ic-pulse; --ic-again: ic-pulse-again; }
+[data-motion="rise"] { --ic-once: ic-rise; --ic-again: ic-rise-again; }
+@keyframes ic-swing { 0% { transform: rotate(0); } 15% { transform: rotate(14deg); } 30% { transform: rotate(-11deg); } 45% { transform: rotate(7deg); } 60% { transform: rotate(-4deg); } 78% { transform: rotate(2deg); } 100% { transform: rotate(0); } }
+@keyframes ic-swing-again { 0% { transform: rotate(0); } 15% { transform: rotate(14deg); } 30% { transform: rotate(-11deg); } 45% { transform: rotate(7deg); } 60% { transform: rotate(-4deg); } 78% { transform: rotate(2deg); } 100% { transform: rotate(0); } }
+@keyframes ic-beat { 0% { transform: scale(1); } 14% { transform: scale(1.16); } 28% { transform: scale(1); } 42% { transform: scale(1.1); } 70%, 100% { transform: scale(1); } }
+@keyframes ic-beat-again { 0% { transform: scale(1); } 14% { transform: scale(1.16); } 28% { transform: scale(1); } 42% { transform: scale(1.1); } 70%, 100% { transform: scale(1); } }
+@keyframes ic-tip { 0% { transform: rotate(0); } 25% { transform: rotate(-18deg); } 55% { transform: rotate(10deg); } 80% { transform: rotate(-3deg); } 100% { transform: rotate(0); } }
+@keyframes ic-tip-again { 0% { transform: rotate(0); } 25% { transform: rotate(-18deg); } 55% { transform: rotate(10deg); } 80% { transform: rotate(-3deg); } 100% { transform: rotate(0); } }
+@keyframes ic-turn { 0% { transform: rotate(-40deg) scale(0.9); } 70% { transform: rotate(6deg) scale(1.02); } 100% { transform: rotate(0) scale(1); } }
+@keyframes ic-turn-again { 0% { transform: rotate(-40deg) scale(0.9); } 70% { transform: rotate(6deg) scale(1.02); } 100% { transform: rotate(0) scale(1); } }
+@keyframes ic-hop { 0% { transform: translateY(0); } 30% { transform: translateY(-4px); } 50% { transform: translateY(0); } 66% { transform: translateY(-1.5px); } 82%, 100% { transform: translateY(0); } }
+@keyframes ic-hop-again { 0% { transform: translateY(0); } 30% { transform: translateY(-4px); } 50% { transform: translateY(0); } 66% { transform: translateY(-1.5px); } 82%, 100% { transform: translateY(0); } }
+@keyframes ic-pop { 0% { transform: scale(0.72); } 55% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes ic-pop-again { 0% { transform: scale(0.72); } 55% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes ic-bob { 0% { transform: translate(0, 0) rotate(0); } 30% { transform: translate(0, -3px) rotate(-7deg); } 62% { transform: translate(0, 1px) rotate(3deg); } 100% { transform: translate(0, 0) rotate(0); } }
+@keyframes ic-bob-again { 0% { transform: translate(0, 0) rotate(0); } 30% { transform: translate(0, -3px) rotate(-7deg); } 62% { transform: translate(0, 1px) rotate(3deg); } 100% { transform: translate(0, 0) rotate(0); } }
+@keyframes ic-drop { 0% { transform: translateY(-7px); } 60% { transform: translateY(1.5px); } 80% { transform: translateY(-0.5px); } 100% { transform: translateY(0); } }
+@keyframes ic-drop-again { 0% { transform: translateY(-7px); } 60% { transform: translateY(1.5px); } 80% { transform: translateY(-0.5px); } 100% { transform: translateY(0); } }
+@keyframes ic-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.09); } }
+@keyframes ic-pulse-again { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.09); } }
+@keyframes ic-rise { 0% { transform: translateY(4px) scale(0.96); } 100% { transform: translateY(0) scale(1); } }
+@keyframes ic-rise-again { 0% { transform: translateY(4px) scale(0.96); } 100% { transform: translateY(0) scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  [data-motion] svg, svg.ic-motion, .icon-tile[data-motion], .empty-state-icon[data-motion] { animation: none !important; }
+  .icon-tile, .empty-state-icon { transition: none; }
+}
+
+/* Elder's big tiles: their icons rise into place and glow; the hand-for-help icon beats (MotionIcon). */
+.elder-tile > svg:first-child:not(.ic-motion) { filter: drop-shadow(0 0 4px color-mix(in srgb, currentColor 40%, transparent)); animation: ic-rise 0.85s cubic-bezier(0.22, 0.8, 0.24, 1) both; }
+.elder-tile:is(:hover, :focus-visible) > svg:first-child:not(.ic-motion) { animation-name: ic-rise-again; }
+@media (prefers-reduced-motion: reduce) { .elder-tile > svg:first-child { animation: none !important; } }
