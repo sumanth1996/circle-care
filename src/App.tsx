@@ -10,6 +10,7 @@ import WhoItsFor from "./pages/site/WhoItsFor";
 import Privacy from "./pages/site/Privacy";
 import Pilot from "./pages/site/Pilot";
 import Welcome from "./pages/Welcome";
+import { DemoNotice, DemoTourCoach } from "./components/demoTour/DemoTour";
 import SignIn from "./pages/SignIn";
 import TwoStep from "./pages/account/TwoStep";
 import { ForgotPassword, ResetPassword } from "./pages/account/PasswordReset";
@@ -82,6 +83,8 @@ export default function App() {
         <HashRouter>
           <ScrollTop />
           <AccountProvider>
+          {/* CC-333: the fictional-demo line on every demo screen, and the guided demo's coach over the demo apps. */}
+          <DemoNotice />
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route path="/how-it-works" element={<HowItWorks />} />
@@ -214,6 +217,7 @@ export default function App() {
             <Route path="/app/care-check" element={<SosRedirect to="care-check" />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          <DemoTourCoach />
           </AccountProvider>
         </HashRouter>
       </ToastProvider>

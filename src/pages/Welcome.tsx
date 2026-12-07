@@ -1,57 +1,47 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ChevronRight, ArrowLeft, ShieldCheck } from "lucide-react";
-import { Photo, Sheet, useToast } from "../components/ui";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { Sheet, useToast } from "../components/ui";
 import { Logo } from "../components/Logo";
 import type { Persona } from "../data/types";
 import { useStore } from "../data/store";
 import { useAccount } from "../data/account";
-import type { PhotoKey } from "../data/images";
+import { DemoStartView } from "../components/demoTour/DemoStartView";
+import { useTourDriver } from "../components/demoTour/DemoTour";
+import { setTourProgress, useTourProgress } from "../components/demoTour/progress";
+import { IDLE } from "../components/demoTour/model";
 import "./welcome.css";
 
-// CC-307: the role is the title, shown once; who they are is the small line above it.
-const people: { p: Persona; name: string; role: string; photo: PhotoKey; tone: string; line: string }[] = [
-  { p: "elder", name: "Elder", role: "80, lives at home", photo: "elder", tone: "var(--elder)", line: "See what's next, call family, or get help." },
-  { p: "caregiver", name: "Caregiver", role: "Home care aide", photo: "caregiverTalk", tone: "var(--care)", line: "Today's shift, doses, tasks and hand-off." },
-  { p: "guardian", name: "Legal guardian", role: "Daughter · Healthcare power of attorney", photo: "family", tone: "var(--guard)", line: "Status at a glance, approvals and the week ahead." },
-];
-
+/**
+ * /app, where Try the demo leads. CC-333 (Sprint 42): the demo start page. A five-step ring and the guided demo's
+ * steps, the button that starts it, and the four people to explore as on your own (CC-307: role names only).
+ * People with a Circle Care account sign in or open their account from here too.
+ */
 export default function Welcome() {
   const { state } = useStore();
   const nav = useNavigate();
   const [signup, setSignup] = useState(false);
   const { me, available } = useAccount();
+  const progress = useTourProgress();
+  const drive = useTourDriver();
   const go = (p: Persona) => nav(state.signedIn[p] ? `/app/${p}` : `/app/sign-in/${p}`);
+  /** AC4: exploring as one person ends a guided demo that's under way, so its coach doesn't follow them. */
+  const pick = (p: Persona) => {
+    if (progress.active) setTourProgress(IDLE);
+    go(p);
+  };
 
   return (
     <main className="welcome">
       <Link to="/" className="welcome-back"><ArrowLeft size={18} /> Circle Care website</Link>
-      <div className="welcome-head">
-        <Logo size={64} />
-        <h1 className="t-xl balance">Welcome to Circle Care</h1>
+      <Logo size={56} />
+      <DemoStartView progress={progress} onStart={drive.start} onContinue={() => drive.goTo(progress.step)} onPick={pick} />
+      <div className="welcome-foot">
         {available && (
-          <div className="row wrap" style={{ justifyContent: "center" }}>
-            {me ? <Link to="/app/account" className="btn lg">Go to my account</Link> : <><Link to="/app/join" className="btn lg">Create an account</Link><Link to="/app/login" className="btn lg plain">Sign in</Link></>}
+          <div className="welcome-account">
+            {me ? <Link to="/app/account" className="btn plain">Go to my account</Link> : <><p className="small muted">Your own Circle Care account:</p><Link to="/app/login" className="btn plain">Sign in</Link><Link to="/app/join" className="btn plain">Create an account</Link></>}
           </div>
         )}
-        <p className="lede balance">{available ? "Or explore the demo: one care circle with three people in it. Pick who you'd like to be — you can switch anytime." : "This demo has one care circle with three people in it. Pick who you'd like to be — you can switch anytime."}</p>
-      </div>
-      <div className="who">
-        {people.map((x) => (
-          <button key={x.p} className="who-card" onClick={() => go(x.p)} style={{ "--tone": x.tone } as React.CSSProperties}>
-            <Photo k={x.photo} w={700} className="who-img" eager />
-            <span className="who-body">
-              <span className="who-role">{x.role}</span>
-              <span className="who-name">{x.name}</span>
-              <span className="who-line">{x.line}</span>
-            </span>
-            <ChevronRight className="who-chev" size={22} />
-          </button>
-        ))}
-      </div>
-      {/* CC-209, CC-210: Family member, Elder's grandson, sees the Help board. */}
-      <button className="link" onClick={() => go("family")}>Or see the Help board as Family member (Elder's grandson)</button>
-      <div className="welcome-foot">
         <p className="fine-print welcome-demo-note"><ShieldCheck size={13} aria-hidden="true" style={{ verticalAlign: "-2px" }} /> Fictional demo data, stored only in this browser.</p>
         <button className="link" onClick={() => setSignup(true)}>Start a new care circle</button>
       </div>

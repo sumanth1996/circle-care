@@ -1,0 +1,57 @@
+/* CC-333 (Sprint 42): the demo start page at /app. Phone first, then the ring beside the steps on a wider screen. */
+
+.ds { width: min(880px, 100%); display: flex; flex-direction: column; align-items: center; gap: 24px; }
+.ds-head { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 620px; }
+.ds-head h1 { margin: 0; }
+.ds-head .lede { margin: 0; }
+.ds-notice { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 8px 14px; border-radius: var(--r-md); font-size: 14px; line-height: 1.35; font-weight: 500; color: var(--ink-2); text-align: left;
+  background: rgba(255, 255, 255, 0.68); border: 1px solid rgba(255, 255, 255, 0.9); backdrop-filter: blur(24px) saturate(1.6); -webkit-backdrop-filter: blur(24px) saturate(1.6); box-shadow: var(--shadow-soft); }
+.ds-notice svg { flex: none; color: var(--green); }
+
+.ds-body { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 24px; }
+.ds-ring-wrap { position: relative; flex: none; }
+.ds-ghost { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.22; }
+.ds-ring { position: relative; }
+.ds-count { font-size: 40px; }
+
+/* The steps, on one glass card. */
+.ds-steps { list-style: none; margin: 0; padding: 8px; width: min(460px, 100%); display: flex; flex-direction: column;
+  border-radius: var(--r-lg); background: rgba(255, 255, 255, 0.68); border: 1px solid rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(24px) saturate(1.6); -webkit-backdrop-filter: blur(24px) saturate(1.6); box-shadow: var(--shadow-soft); }
+.ds-step { display: flex; align-items: center; gap: 14px; padding: 12px; border-radius: var(--r-md); }
+.ds-step + .ds-step { border-top: 1px solid var(--line); border-top-left-radius: 0; border-top-right-radius: 0; }
+.ds-step.is-now { background: var(--blue-soft); }
+.ds-num { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; font-weight: 700; color: #fff; background: var(--step, var(--ink)); }
+.ds-step-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ds-step-title { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
+.ds-step-sub { font-size: 14px; color: var(--muted); }
+
+.ds-cta { display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(460px, 100%); }
+.ds-cta .btn { width: 100%; gap: 8px; }
+.btn.ds-go { background: var(--ink); color: #fff; }
+.ds-cta p { margin: 0; }
+
+/* Explore as one person. */
+.ds-roles { width: min(560px, 100%); display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.ds-roles-title { margin: 0; font-size: 17px; font-weight: 600; color: var(--ink-2); }
+.ds-role-row { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ds-role { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 16px; border-radius: 99px;
+  border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: inherit; font-size: 17px; font-weight: 600; cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04); transition: transform 0.15s var(--ease), box-shadow 0.15s var(--ease); }
+.ds-role:hover { box-shadow: var(--shadow-soft); }
+.ds-role:active { transform: scale(0.98); }
+.ds-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.ds-roles p { margin: 0; max-width: 520px; }
+
+.welcome-account { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 12px; }
+.welcome-account p { margin: 0; }
+
+@media (min-width: 720px) {
+  .ds-body { flex-direction: row; justify-content: center; align-items: center; gap: 48px; }
+  .ds-role-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ds-role { padding: 0 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-role { transition: none; }
+}

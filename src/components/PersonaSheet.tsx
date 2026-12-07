@@ -1,5 +1,7 @@
 import { useNavigate } from "react-router-dom";
-import { FastForward, Pill, Sun, Clock3, Siren, Lock, RotateCcw, Globe, Check, ShieldAlert, MessageSquareHeart, BarChart3, FileCheck2, Hourglass, HeartPulse, Droplets, PackageOpen, Utensils, Moon, Sunset, ShieldCheck, MessageCircle, CalendarRange, Eye, CalendarCheck } from "lucide-react";
+import { FastForward, Pill, Sun, Clock3, Siren, Lock, RotateCcw, Globe, Check, ShieldAlert, MessageSquareHeart, BarChart3, FileCheck2, Hourglass, HeartPulse, Droplets, PackageOpen, Utensils, Moon, Sunset, ShieldCheck, MessageCircle, CalendarRange, Eye, CalendarCheck, Play } from "lucide-react";
+import { setTourProgress } from "./demoTour/progress";
+import { IDLE } from "./demoTour/model";
 import { useStore } from "../data/store";
 import { member, meId, clock } from "../data/selectors";
 import type { Persona } from "../data/types";
@@ -80,7 +82,10 @@ export default function PersonaSheet({ onClose }: { onClose: () => void }) {
           <button className="list-row has-icon" onClick={() => { onClose(); nav("/app/pilot"); }}><BarChart3 size={22} color="var(--blue)" /><span className="grow">Pilot dashboard</span></button>
         </div>
         <div className="list">
-          <button className="list-row has-icon" onClick={() => { if (confirm("Reset the demo to its starting data?")) { actions.resetDemo(); onClose(); nav("/app"); } }}><RotateCcw size={22} color="var(--muted)" /><span className="grow">Reset demo</span></button>
+          {/* CC-333: the guided three-minute demo starts from the demo start page. */}
+          <button className="list-row has-icon" onClick={() => { onClose(); nav("/app"); }}><Play size={22} color="var(--blue)" /><span className="grow">Guided three-minute demo</span></button>
+          {/* A reset ends a guided demo that's under way: its steps read the data being reset. */}
+          <button className="list-row has-icon" onClick={() => { if (confirm("Reset the demo to its starting data?")) { actions.resetDemo(); setTourProgress(IDLE); onClose(); nav("/app"); } }}><RotateCcw size={22} color="var(--muted)" /><span className="grow">Reset demo</span></button>
           <button className="list-row has-icon" onClick={() => { onClose(); nav("/"); }}><Globe size={22} color="var(--muted)" /><span className="grow">Back to the website</span></button>
         </div>
       </div>
