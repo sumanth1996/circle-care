@@ -2,6 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { X, Coffee, Droplets, Footprints, Utensils, GlassWater, Phone, Pill, Heart, Check, type LucideIcon } from "lucide-react";
 import { photos, type PhotoKey } from "../data/images";
 import type { Member, Medication } from "../data/types";
+import { RingArcs } from "./ring";
+import { Link } from "react-router-dom";
 
 export const taskIcons: Record<string, LucideIcon> = { coffee: Coffee, droplets: Droplets, footprints: Footprints, utensils: Utensils, "glass-water": GlassWater, phone: Phone, pill: Pill, heart: Heart };
 
@@ -83,16 +85,14 @@ export function IconTile({ icon: Icon, color, size = 36 }: { icon: LucideIcon; c
   );
 }
 
-export function Ring({ value, size = 64, stroke = 8, color = "var(--green)", track = "#ececf0", children }: { value: number; size?: number; stroke?: number; color?: string; track?: string; children?: ReactNode }) {
-  const r = (size - stroke) / 2;
-  const c = 2 * Math.PI * r;
+/** A single progress ring. CC-328: drawn by the shared closing ring, so it has the same round caps and look.
+    Give `label` (a sentence such as "5 of 6 doses given") when the ring is the only place the number shows. */
+export function Ring({ value, size = 64, stroke = 8, color = "var(--green)", track = "#ececf0", label, glow = false, children }: { value: number; size?: number; stroke?: number; color?: string; track?: string; label?: string; glow?: boolean; children?: ReactNode }) {
+  const v = Math.max(0, Math.min(1, value));
   return (
-    <div style={{ position: "relative", width: size, height: size, flex: "none" }}>
-      <svg className="ring" width={size} height={size} aria-hidden="true">
-        <circle cx={size / 2} cy={size / 2} r={r} stroke={track} strokeWidth={stroke} />
-        <circle cx={size / 2} cy={size / 2} r={r} stroke={color} strokeWidth={stroke} strokeDasharray={c} strokeDashoffset={c * (1 - Math.max(0, Math.min(1, value)))} />
-      </svg>
-      <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center" }}>{children}</div>
+    <div className="cr" style={{ width: size, height: size }} {...(label ? { role: "img", "aria-label": label } : {})}>
+      <RingArcs total={1} done={v >= 1 ? 1 : 0} partial={v} size={size} stroke={stroke} colors={[color]} track={track} glow={glow} className="dr cr-svg" />
+      <div className="cr-center">{children}</div>
     </div>
   );
 }
@@ -114,6 +114,35 @@ export function PillArt({ med, size = 44 }: { med: Pick<Medication, "pill">; siz
 
 export function Empty({ children }: { children: ReactNode }) {
   return <div className="empty">{children}</div>;
+}
+
+/** CC-336 (Sprint 42): one empty state for every list. An icon, one sentence and one action.
+    When the person can't add items, there is no button and the note says who can. */
+export function EmptyState({ icon: Icon, text, action, onAction, to, whoCanAdd, tone = "var(--blue)" }: {
+  icon: LucideIcon;
+  /** One sentence: what goes here. */
+  text: string;
+  /** The button's words, such as "Add a medicine". Leave out when this person can't add. */
+  action?: string;
+  onAction?: () => void;
+  /** Where the action goes, instead of onAction. */
+  to?: string;
+  /** Shown instead of a button, such as "Guardian adds medicines." */
+  whoCanAdd?: string;
+  tone?: string;
+}) {
+  const canAct = !!action && (!!onAction || !!to);
+  return (
+    <div className="empty-state" role="status">
+      <span className="empty-state-icon" style={{ color: tone }} aria-hidden="true"><Icon size={26} strokeWidth={1.75} /></span>
+      <p className="empty-state-text">{text}</p>
+      {canAct ? (
+        to ? <Link className="btn" to={to}>{action}</Link> : <button type="button" className="btn" onClick={onAction}>{action}</button>
+      ) : whoCanAdd ? (
+        <p className="empty-state-who">{whoCanAdd}</p>
+      ) : null}
+    </div>
+  );
 }
 
 /* ---------- Toasts ---------- */
