@@ -1,0 +1,508 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.ag{--ag-font:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display','Inter','Segoe UI',system-ui,sans-serif;--ag-round:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;--ag-ease:cubic-bezier(.22,1,.36,1);--ag-spring:cubic-bezier(.34,1.56,.64,1);--ag-ink:var(--color-text,#1d1d1f);--ag-ink2:color-mix(in srgb,var(--ag-ink) 64%,transparent);--ag-ink3:color-mix(in srgb,var(--ag-ink) 40%,transparent);--ag-glass:rgba(255,255,255,.58);--ag-glass-solid:#fbfcff;--ag-tile:rgba(255,255,255,.46);--ag-edge:rgba(255,255,255,.78);--ag-line:rgba(60,60,67,.12);--ag-hi:inset 0 1px 0 rgba(255,255,255,.92);--ag-sheen:linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,255,255,.1) 42%,rgba(255,255,255,0) 62%);--ag-shadow:0 1px 2px rgba(20,30,60,.05),0 14px 44px -14px rgba(30,45,90,.2);--ag-base:color-mix(in srgb,var(--color-bg,#fff) 88%,#EEF2FB);--ag-now:#FF375F;--ag-ok:#30D158;--ag-run:#0A84FF;--ag-post:#5E5CE6;--ag-warn:#FF9F0A;--ag-fail:#FF375F;--ag-quiet:#8E8E93;container-type:inline-size;position:relative;isolation:isolate;overflow:hidden;color:var(--ag-ink);background:var(--ag-base);font-family:var(--ag-font);font-size:15px;line-height:1.45;padding:clamp(16px,3.2vw,44px);display:grid;gap:clamp(16px,2.2vw,26px);-webkit-font-smoothing:antialiased}
+.ag.ag-dark{--ag-glass:rgba(40,40,48,.56);--ag-glass-solid:#1e1f25;--ag-tile:rgba(255,255,255,.05);--ag-edge:rgba(255,255,255,.12);--ag-line:rgba(235,235,245,.12);--ag-hi:inset 0 1px 0 rgba(255,255,255,.08);--ag-sheen:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,0) 50%);--ag-shadow:0 14px 44px -14px rgba(0,0,0,.65);--ag-base:color-mix(in srgb,var(--color-bg,#111) 90%,#1b2242)}
+.ag::before{content:'';position:absolute;inset:-10%;z-index:-1;pointer-events:none;background:radial-gradient(38% 30% at 12% 6%,rgba(10,132,255,.16),transparent 70%),radial-gradient(32% 28% at 88% 14%,rgba(191,90,242,.13),transparent 70%),radial-gradient(40% 34% at 72% 70%,rgba(48,209,88,.11),transparent 70%),radial-gradient(34% 30% at 18% 62%,rgba(255,159,10,.09),transparent 70%),radial-gradient(30% 26% at 46% 96%,rgba(100,210,255,.12),transparent 70%)}
+.ag *,.ag *::before,.ag *::after{box-sizing:border-box}
+.ag h1,.ag h2,.ag h3,.ag p{margin:0}
+.ag a{color:inherit}
+.ag-link{color:var(--ag-run);text-decoration:none}
+.ag-link:hover{text-decoration:underline}
+.ag a:focus-visible,.ag button:focus-visible,.ag summary:focus-visible{outline:2px solid var(--ag-run);outline-offset:3px;border-radius:10px}
+.ag-muted{color:var(--ag-ink2)}
+.ag-panel{position:relative;border-radius:30px;padding:clamp(18px,2.6vw,34px);background:var(--ag-glass);border:1px solid var(--ag-edge);box-shadow:var(--ag-hi),var(--ag-shadow);-webkit-backdrop-filter:blur(26px) saturate(185%);backdrop-filter:blur(26px) saturate(185%)}
+.ag-panel::before{content:'';position:absolute;inset:0;border-radius:inherit;background:var(--ag-sheen);pointer-events:none}
+.ag-panel>*{position:relative}
+.ag-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 24px;padding:4px 4px 0}
+.ag-head h1{font-size:clamp(32px,5cqi,56px);font-weight:700;letter-spacing:-.032em;line-height:1.02}
+.ag-lede{margin-top:10px!important;max-width:56ch;font-size:clamp(15px,1.6cqi,18px);color:var(--ag-ink2)}
+.ag-tools{display:flex;gap:8px}
+.ag-btn{font:inherit;font-size:13.5px;font-weight:600;color:var(--ag-ink);padding:8px 16px;border-radius:999px;cursor:pointer;background:var(--ag-glass);border:1px solid var(--ag-edge);box-shadow:var(--ag-hi),0 4px 14px -6px rgba(30,45,90,.2);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);transition:transform .2s var(--ag-ease)}
+.ag-btn:active{transform:scale(.96)}
+.ag-hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,3cqi,48px);align-items:center}
+@container (max-width:880px){.ag-hero{grid-template-columns:1fr}}
+.ag-dialcol{display:grid;gap:14px;justify-items:center}
+.ag-dial{position:relative;width:100%;max-width:440px;aspect-ratio:1}
+.ag-dial-svg{display:block;width:100%;height:auto}
+.ag-elapsed{fill:color-mix(in srgb,var(--ag-run) 6%,transparent)}
+.ag-ticks line{stroke:var(--ag-ink3);stroke-width:1;stroke-linecap:round}
+.ag-ticks line.is-major{stroke:var(--ag-ink2);stroke-width:1.6}
+.ag-hour{fill:var(--ag-ink2);font-size:11px;font-weight:600}
+.ag-ringg{transition:opacity .35s var(--ag-ease)}
+.ag-dial.is-hl .ag-ringg{opacity:.16}
+.ag-dial.hl-ma .ag-ringg-ma,.ag-dial.hl-rs .ag-ringg-rs,.ag-dial.hl-po .ag-ringg-po,.ag-dial.hl-sm .ag-ringg-sm,.ag-dial.hl-ta .ag-ringg-ta,.ag-dial.hl-dev .ag-ringg-dev,.ag-dial.hl-qa .ag-ringg-qa,.ag-dial.hl-bd .ag-ringg-bd,.ag-dial.hl-ps .ag-ringg-ps,.ag-dial.hl-pm .ag-ringg-pm{opacity:1}
+.ag-track{fill:none;stroke:var(--a);opacity:.12}
+.ag-cap{fill:none;stroke:var(--a);stroke-linecap:round}
+.ag-cap.is-upcoming{opacity:.3}
+.ag-cap.is-unlogged{stroke:var(--ag-quiet);opacity:.32}
+.ag-cap.is-pending{opacity:.55}
+.ag-cap.is-done{filter:drop-shadow(0 0 3px var(--a))}
+.ag-cap.is-running,.ag-cap.is-starting{filter:drop-shadow(0 0 5px var(--a));animation:agpulse 1.6s ease-in-out infinite}
+.ag-cap.is-missed,.ag-cap.is-unfinished{stroke:var(--ag-warn)}
+.ag-cap.is-failed{stroke:var(--ag-fail)}
+.ag-cap.is-slowed{stroke:var(--ag-quiet);opacity:.5}
+.ag-cap-hole{fill:none;stroke:var(--ag-glass-solid);stroke-linecap:round}
+.ag-hit{fill:none;stroke:transparent;pointer-events:stroke}
+.ag-dotg .ag-hit{fill:transparent;stroke:none;pointer-events:all}
+.ag-cap-in{animation:ag-cap-in .6s var(--ag-ease) both}
+.ag-face{fill:var(--ag-glass-solid);filter:drop-shadow(0 8px 22px rgba(30,45,90,.14))}
+.ag-clock{font-family:var(--ag-round);font-weight:600;fill:var(--ag-ink);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ag-clock-sub{fill:var(--ag-ink2);font-size:12px;font-weight:600}
+.ag-clock-day{font-weight:500}
+.ag-hand line{stroke:var(--ag-now);stroke-width:2;stroke-linecap:round}
+.ag-hand circle{fill:var(--ag-now);filter:drop-shadow(0 0 6px var(--ag-now))}
+.ag-key{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;font-size:12.5px;color:var(--ag-ink2)}
+.ag-key li{display:inline-flex;align-items:center;gap:7px}
+.ag-key i{display:inline-block;flex:none;width:18px;height:7px;border-radius:4px;background:var(--ag-ink2)}
+.ag-key .k-solid{box-shadow:0 0 6px var(--ag-ink3)}
+.ag-key .k-faint{opacity:.3}
+.ag-key .k-live{background:var(--ag-run);animation:agpulse 1.6s ease-in-out infinite}
+.ag-key .k-hollow{background:none;box-shadow:inset 0 0 0 2px var(--ag-warn)}
+.ag-key .k-grey{background:var(--ag-quiet);opacity:.4}
+.ag-key .k-drop{height:3px;background:var(--ag-quiet);opacity:.55}
+.ag-key .d{width:10px;height:10px;border-radius:50%}
+.ag-key .d-worked{background:var(--ag-ok)}
+.ag-key .d-posted{background:var(--ag-post)}
+.ag-key .d-quiet{background:var(--ag-quiet)}
+.ag-key .d-run{background:var(--ag-run);animation:agpulse 1.6s ease-in-out infinite}
+.ag-key .d-up{background:none;box-shadow:inset 0 0 0 1.5px var(--ag-quiet)}
+.ag-key .d-miss{background:none;box-shadow:inset 0 0 0 2px var(--ag-warn)}
+.ag-key .d-fail{background:none;box-shadow:inset 0 0 0 2px var(--ag-fail)}
+.ag-key .d-drop{width:8px;height:8px;box-sizing:border-box;background:none;border:1.5px dashed var(--ag-quiet)}
+.ag-side{display:grid;gap:18px;align-content:center}
+.ag-nowblock{display:grid;gap:10px}
+.ag-say{font-size:clamp(22px,2.8cqi,30px);font-weight:700;letter-spacing:-.022em;line-height:1.15}
+.ag-doing{color:var(--ag-ink2)}
+.ag-busy{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ag-busy:empty{display:none}
+.ag-busy-item{padding:12px 14px;border-radius:18px;background:var(--ag-tile);border:1px solid var(--ag-line)}
+.ag-busy-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px}
+.ag-facts3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.ag-fact{display:flex;flex-direction:column;gap:4px;min-width:0;padding:14px 16px;border-radius:20px;background:var(--ag-tile);border:1px solid var(--ag-line)}
+.ag-fact-label{font-size:12.5px;color:var(--ag-ink2)}
+.ag-big{font-family:var(--ag-round);font-size:clamp(26px,3cqi,34px);font-weight:600;letter-spacing:-.02em;line-height:1.08;font-variant-numeric:tabular-nums}
+.ag-fact-sub{font-size:13px;color:var(--ag-ink2)}
+.ag-legend-wrap{display:grid;gap:8px}
+.ag-legend-label{font-size:12.5px;color:var(--ag-ink2)}
+.ag-legend{display:flex;flex-wrap:wrap;gap:6px}
+.ag-legend a{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:500;text-decoration:none;background:var(--ag-tile);border:1px solid var(--ag-line);transition:background .2s var(--ag-ease)}
+.ag-legend a:hover{background:color-mix(in srgb,var(--a) 12%,var(--ag-tile))}
+.ag-legend a::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--a);box-shadow:0 0 6px var(--a)}
+.ag-note{font-size:13.5px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--ag-warn) 12%,transparent)}
+.ag-note:empty{display:none}
+.ag-ticker{font-size:12.5px;color:var(--ag-ink3)}
+.ag-pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 8px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap;color:color-mix(in srgb,var(--p) 72%,var(--ag-ink));background:color-mix(in srgb,var(--p) 14%,transparent)}
+.ag-pill-dot{width:7px;height:7px;border-radius:50%;background:var(--p)}
+.ag-pill-live .ag-pill-dot{animation:ag-ping 1.8s var(--ag-ease) infinite}
+.ag-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ag-chip{font-size:12px;font-weight:500;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--a) 13%,transparent);color:color-mix(in srgb,var(--a) 62%,var(--ag-ink))}
+.ag-sec-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin-bottom:16px}
+.ag h2{font-size:clamp(20px,2.4cqi,26px);font-weight:700;letter-spacing:-.02em}
+.ag-grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:clamp(12px,1.6cqi,18px)}
+.ag-card{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:14px;padding:20px;border-radius:26px;background:var(--ag-glass);border:1px solid var(--ag-edge);box-shadow:var(--ag-hi),var(--ag-shadow);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%)}
+.ag-card::before{content:'';position:absolute;top:-70px;right:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--a) 20%,transparent),transparent 68%);pointer-events:none}
+.ag-card>*{position:relative}
+.ag-card:focus-within{outline:2px solid color-mix(in srgb,var(--a) 55%,transparent);outline-offset:2px}
+.ag-card-top{display:flex;gap:14px;align-items:center}
+.ag-ringbox{position:relative;flex:none;width:64px;height:64px}
+.ag-ringbox>[data-draw]{position:absolute;inset:0}
+.ag-ring{display:block;width:64px;height:64px;overflow:visible}
+.ag-ring-track{fill:none;stroke:var(--a);stroke-width:6;opacity:.14}
+.ag-ring-arc{fill:none;stroke:var(--a);stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset .9s var(--ag-ease)}
+.ag-ring.is-full .ag-ring-arc{filter:drop-shadow(0 0 4px var(--a)) drop-shadow(0 0 12px color-mix(in srgb,var(--a) 60%,transparent))}
+.ag-ring-pop{transform-origin:50% 50%;animation:ag-ring-pop .8s var(--ag-spring) 1.6s both}
+.ag-icon{position:absolute;inset:0;margin:auto;width:26px;height:26px;fill:none;stroke:color-mix(in srgb,var(--a) 82%,var(--ag-ink));stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.ag-card h3{font-size:18px;font-weight:700;letter-spacing:-.015em;line-height:1.2}
+.ag-role{margin-top:3px!important;font-size:13.5px;color:var(--ag-ink2);line-height:1.4}
+.ag-state{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-height:26px;font-size:13px}
+.ag-dl{display:grid;gap:0;margin:0}
+.ag-dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-top:1px solid var(--ag-line)}
+.ag-dl dt{font-size:13px;color:var(--ag-ink2);flex:none}
+.ag-dl dd{margin:0;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:baseline;gap:6px;text-align:right;font-size:13.5px;font-weight:500;font-variant-numeric:tabular-nums}
+.ag-dl dd b{font-family:var(--ag-round);font-size:17px;font-weight:600}
+.ag-sum{font-size:13.5px;color:var(--ag-ink2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ag-sum:empty{display:none}
+.ag-sum a{color:inherit;text-decoration:none}
+.ag-sum a:hover b{text-decoration:underline}
+.ag-sum b{color:var(--ag-ink);font-weight:600}
+.ag-sched{list-style:none;margin:auto 0 0;padding:12px 0 0;border-top:1px solid var(--ag-line);display:grid;gap:5px;font-size:12.5px;color:var(--ag-ink2)}
+.ag-sched li{display:flex;gap:9px;align-items:baseline}
+.ag-sched li::before{content:'';flex:none;width:6px;height:6px;border-radius:50%;background:var(--a);opacity:.75;transform:translateY(-1px)}
+.ag-tl{position:relative;min-height:120px}
+.ag-tl-svg{display:block;width:100%;height:auto;overflow:visible}
+.ag-grid line{stroke:var(--ag-line)}
+.ag-grid line.is-major{stroke:color-mix(in srgb,var(--ag-ink) 18%,transparent)}
+.ag-grid text{fill:var(--ag-ink3);font-size:11px;font-weight:600}
+.ag-lane-name{fill:var(--ag-ink);font-size:13px;font-weight:600}
+.ag-lane-when{fill:var(--ag-ink2);font-size:12px}
+.ag-lane-rail{stroke:var(--ag-line);stroke-width:4;stroke-linecap:round}
+.ag-dot{fill:var(--p);stroke:var(--ag-glass-solid);stroke-width:1.5}
+.ag-dot.is-done{filter:drop-shadow(0 0 4px var(--p))}
+.ag-dot.is-upcoming{fill:var(--ag-glass-solid);stroke:var(--ag-quiet)}
+.ag-dot.is-pending{fill:var(--ag-glass-solid);stroke:var(--ag-quiet);stroke-dasharray:2 2}
+.ag-dot.is-unlogged{fill:var(--ag-quiet);opacity:.45}
+.ag-dot.is-running,.ag-dot.is-starting{filter:drop-shadow(0 0 6px var(--p));animation:agpulse 1.6s ease-in-out infinite}
+.ag-dot.is-missed,.ag-dot.is-unfinished,.ag-dot.is-failed{fill:var(--ag-glass-solid);stroke:var(--p);stroke-width:2.2}
+.ag-dot.is-slowed{fill:none;stroke:var(--ag-quiet);stroke-width:1.5;stroke-dasharray:2 2}
+.ag-pop{animation:ag-pop .55s var(--ag-spring) both}
+.ag-now-line line{stroke:var(--ag-now);stroke-width:1.5}
+.ag-now-line text{fill:var(--ag-now);font-size:11px;font-weight:700}
+.ag-tip{position:absolute;z-index:5;pointer-events:none;max-width:270px;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:14px;font-size:12.5px;line-height:1.35;color:var(--ag-ink);background:color-mix(in srgb,var(--ag-glass-solid) 90%,transparent);border:1px solid var(--ag-edge);box-shadow:var(--ag-shadow);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.ag-tip[hidden]{display:none}
+.ag-tip-line{color:var(--ag-ink2)}
+.ag-tl-key{justify-content:flex-start;margin-top:14px}
+.ag-loglist{list-style:none;margin:0;padding:0}
+.ag-log-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 18px;padding:14px 0;border-top:1px solid var(--ag-line)}
+.ag-log-row:first-child{border-top:0;padding-top:0}
+@container (max-width:560px){.ag-log-row{grid-template-columns:1fr}}
+.ag-log-when{font-size:13px;color:var(--ag-ink2);font-variant-numeric:tabular-nums}
+.ag-log-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.ag-log-sum{margin-top:6px!important;font-size:13.5px;color:var(--ag-ink2);max-width:72ch}
+.ag-log-open{display:inline-block;margin-top:6px;font-size:13px}
+.ag-empty{color:var(--ag-ink2);padding:4px 0}
+.ag-log-foot{margin-top:14px!important;font-size:13.5px}
+.ag-how summary{cursor:pointer;font-size:16px;font-weight:650;list-style:none;display:flex;align-items:center;gap:10px}
+.ag-how summary::-webkit-details-marker{display:none}
+.ag-how summary::before{content:'';width:8px;height:8px;border-right:2px solid var(--ag-ink2);border-bottom:2px solid var(--ag-ink2);transform:rotate(-45deg);transition:transform .25s var(--ag-ease)}
+.ag-how[open] summary::before{transform:rotate(45deg)}
+.ag-how ul{margin:14px 0 0;padding-left:20px;display:grid;gap:8px;color:var(--ag-ink2);max-width:78ch}
+@keyframes ag-draw{to{stroke-dashoffset:0}}
+@keyframes ag-fill{to{stroke-dashoffset:var(--off)}}
+@keyframes agpulse{0%,100%{opacity:1}50%{opacity:.42}}
+@keyframes ag-cap-in{from{opacity:0}to{opacity:1}}
+@keyframes ag-pop{from{opacity:0;transform:scale(0)}to{opacity:1;transform:scale(1)}}
+@keyframes ag-ring-pop{0%,100%{transform:scale(1)}40%{transform:scale(1.09)}}
+@keyframes ag-ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--p) 55%,transparent)}100%{box-shadow:0 0 0 8px transparent}}
+.ag-icon{--g:color-mix(in srgb,var(--a) 45%,transparent);--s:1;filter:drop-shadow(0 0 1.5px var(--g));animation:agi-glow calc(4.8s * var(--s)) ease-in-out infinite}
+.ag-icon *{transform-box:fill-box;animation-duration:calc(var(--d,6s) * var(--s));animation-iteration-count:infinite;animation-timing-function:var(--ag-ease);animation-fill-mode:both}
+.ag-card:has(.ag-state .ag-pill-live) .ag-icon{--s:.42;--g:color-mix(in srgb,var(--a) 75%,transparent)}
+.agi-ma .agi-bar{transform-origin:50% 100%;animation-name:agi-bar;--d:4.2s;animation-timing-function:ease-in-out}
+.agi-ma .agi-bar:nth-of-type(3){animation-delay:calc(.35s * var(--s))}.agi-ma .agi-bar:nth-of-type(4){animation-delay:calc(.7s * var(--s))}
+.agi-rs .agi-fill{fill:var(--a);stroke:none;opacity:.1;animation-name:agi-bulb;--d:4.6s;animation-timing-function:ease-in-out}
+.agi-rs .agi-ray{animation-name:agi-ray;--d:4.6s;animation-timing-function:ease-in-out}
+.agi-po .agi-line{stroke-dasharray:1;animation-name:agi-write;--d:6.4s}
+.agi-po .agi-line:nth-of-type(2){animation-delay:calc(.45s * var(--s))}.agi-po .agi-line:nth-of-type(3){animation-delay:calc(.9s * var(--s))}
+.agi-po .agi-dot{transform-origin:50% 50%;animation-name:agi-tick;--d:6.4s}
+.agi-po .agi-dot:nth-of-type(5){animation-delay:calc(.45s * var(--s))}.agi-po .agi-dot:nth-of-type(6){animation-delay:calc(.9s * var(--s))}
+.agi-sm .agi-hand,.agi-sm .agi-hand2{transform-box:view-box;transform-origin:12px 13.5px;animation-name:agi-spin;animation-timing-function:linear}
+.agi-sm .agi-hand{--d:8s}.agi-sm .agi-hand2{--d:48s}
+.agi-sm .agi-crown{animation-name:agi-press;--d:8s}
+.agi-ta .agi-float{animation-name:agi-float;--d:5.2s;animation-timing-function:ease-in-out}
+.agi-ta .agi-seam{stroke-dasharray:1;animation-name:agi-write;--d:5.2s}.agi-ta .agi-seam2{animation-delay:calc(.5s * var(--s))}
+.agi-dev .agi-lt{animation-name:agi-lt;--d:3.6s;animation-timing-function:ease-in-out}
+.agi-dev .agi-gt{animation-name:agi-gt;--d:3.6s;animation-timing-function:ease-in-out}
+.agi-dev .agi-slash{transform-origin:50% 50%;animation-name:agi-blink;--d:3.6s;animation-timing-function:ease-in-out}
+.agi-qa .agi-badge{transform-box:view-box;transform-origin:12px 12px;animation-name:agi-spin;--d:24s;animation-timing-function:linear}
+.agi-qa .agi-check{stroke-dasharray:1;animation-name:agi-write;--d:4.8s}
+.agi-bd .agi-up{animation-name:agi-up;--d:3.4s}
+.agi-ps .agi-base{opacity:.38}
+.agi-ps .agi-trace{stroke-dasharray:.32 1.4;stroke-dashoffset:.32;animation-name:agi-trace;--d:2.6s;animation-timing-function:linear;filter:drop-shadow(0 0 2px var(--a))}
+.agi-pm .agi-star{transform-origin:50% 50%;animation-name:agi-twinkle;--d:4.4s;animation-timing-function:ease-in-out}
+.agi-pm .agi-star2{transform-origin:50% 50%;animation-name:agi-twinkle2;--d:4.4s;animation-timing-function:ease-in-out}
+@keyframes agi-glow{0%,100%{filter:drop-shadow(0 0 1.5px var(--g))}50%{filter:drop-shadow(0 0 3px var(--g)) drop-shadow(0 0 9px color-mix(in srgb,var(--a) 30%,transparent))}}
+@keyframes agi-bar{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.55)}}
+@keyframes agi-bulb{0%,100%{opacity:.08}50%{opacity:.42}}
+@keyframes agi-ray{0%,30%,100%{opacity:0}55%{opacity:1}}
+@keyframes agi-write{0%{stroke-dashoffset:1}22%,100%{stroke-dashoffset:0}}
+@keyframes agi-tick{0%,100%{transform:scale(1)}8%{transform:scale(1.9)}18%{transform:scale(1)}}
+@keyframes agi-spin{to{transform:rotate(360deg)}}
+@keyframes agi-press{0%,92%,100%{transform:none}95%{transform:translateY(.9px)}}
+@keyframes agi-float{0%,100%{transform:translateY(.6px)}50%{transform:translateY(-.9px)}}
+@keyframes agi-lt{0%,100%{transform:none}50%{transform:translateX(-1.3px)}}
+@keyframes agi-gt{0%,100%{transform:none}50%{transform:translateX(1.3px)}}
+@keyframes agi-blink{0%,100%{opacity:1;transform:none}50%{opacity:.45;transform:rotate(-8deg)}}
+@keyframes agi-up{0%{transform:translateY(2.5px);opacity:0}28%,62%{transform:none;opacity:1}100%{transform:translateY(-3px);opacity:0}}
+@keyframes agi-trace{to{stroke-dashoffset:-1.4}}
+@keyframes agi-twinkle{0%,100%{transform:none}50%{transform:scale(.84) rotate(14deg)}}
+@keyframes agi-twinkle2{0%,100%{transform:scale(.7);opacity:.55}50%{transform:scale(1.15) rotate(-18deg);opacity:1}}
+.agi-ps .agi-trace{opacity:1}
+.agi-ma{animation-delay:-0.0s}.agi-rs{animation-delay:-0.7s}.agi-po{animation-delay:-1.4s}.agi-sm{animation-delay:-2.1s}.agi-ta{animation-delay:-2.8s}.agi-dev{animation-delay:-3.5s}.agi-qa{animation-delay:-4.2s}.agi-bd{animation-delay:-4.9s}.agi-ps{animation-delay:-5.6s}.agi-pm{animation-delay:-6.3s}
+.ag-glance{display:grid;gap:clamp(16px,2.2cqi,26px)}
+.ag-glance-head{display:grid;gap:6px}
+.ag-glance-title{font-family:var(--ag-round);font-size:clamp(26px,3.6cqi,40px);font-weight:700;letter-spacing:-.025em;line-height:1.08}
+.ag-glance-next{font-size:clamp(15px,1.5cqi,17px);font-weight:600}
+.ag-glance-alert{justify-self:start;margin-top:4px!important;padding:6px 12px;border-radius:12px;font-size:14px;font-weight:600;color:color-mix(in srgb,var(--ag-warn) 62%,var(--ag-ink));background:color-mix(in srgb,var(--ag-warn) 14%,transparent)}
+.ag-glance-note{justify-self:start;margin-top:4px!important;padding:6px 12px;border-radius:12px;font-size:14px;font-weight:600;color:var(--ag-ink2);background:color-mix(in srgb,var(--ag-quiet) 14%,transparent)}
+.ag-glance-next:empty,.ag-glance-alert:empty,.ag-glance-note:empty{display:none}
+.ag-lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+@container (max-width:760px){.ag-lanes{grid-template-columns:1fr}}
+.ag-lane{display:flex;flex-direction:column;gap:10px;min-width:0;padding:14px 10px 10px;border-radius:22px;background:var(--ag-tile);border:1px solid var(--ag-line)}
+.ag-lane-now{background:color-mix(in srgb,var(--ag-run) 7%,var(--ag-tile));border-color:color-mix(in srgb,var(--ag-run) 24%,transparent)}
+.ag-lane-now:has(.ag-lchip){animation:ag-lane-glow 3.2s ease-in-out infinite}
+@keyframes ag-lane-glow{0%,100%{box-shadow:0 0 0 1px color-mix(in srgb,var(--ag-run) 14%,transparent),0 10px 30px -14px color-mix(in srgb,var(--ag-run) 40%,transparent)}50%{box-shadow:0 0 0 1px color-mix(in srgb,var(--ag-run) 30%,transparent),0 14px 44px -10px color-mix(in srgb,var(--ag-run) 62%,transparent)}}
+.ag-lane-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 6px;font-size:14px;font-weight:600;color:var(--ag-ink2)}
+.ag-lane-now .ag-lane-h{color:color-mix(in srgb,var(--ag-run) 78%,var(--ag-ink))}
+.ag-lane-n{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 8px;border-radius:999px;font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ag-ink);background:var(--ag-glass);border:1px solid var(--ag-edge);box-shadow:var(--ag-hi)}
+.ag-lane-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ag-lane-empty{padding:8px 6px 6px;font-size:14px;color:var(--ag-ink3)}
+.ag-lchip{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:11px;min-height:56px;padding:8px 10px 8px 8px;border-radius:16px;text-decoration:none;color:inherit;background:var(--ag-glass);border:1px solid var(--ag-edge);box-shadow:var(--ag-hi);transition:transform .2s var(--ag-ease)}
+.ag-lchip:hover{transform:translateY(-1px)}
+.ag-lchip-icon{position:relative;width:40px;height:40px;border-radius:50%;background:color-mix(in srgb,var(--a) 14%,transparent)}
+.ag-lchip-icon .ag-icon{width:22px;height:22px}
+.ag-lane-now .ag-icon{--s:.42;--g:color-mix(in srgb,var(--a) 75%,transparent)}
+.ag-lane-now .ag-lchip-icon::after{content:'';position:absolute;inset:-3px;border-radius:50%;border:2px solid color-mix(in srgb,var(--a) 55%,transparent);animation:ag-lchip-ring 2.4s var(--ag-ease) infinite}
+@keyframes ag-lchip-ring{0%{transform:scale(.92);opacity:.9}70%,100%{transform:scale(1.2);opacity:0}}
+.ag-lchip-text{display:grid;gap:1px;min-width:0}
+.ag-lchip-text b{font-size:14.5px;font-weight:600;line-height:1.25}
+.ag-lchip-when{font-size:13px;line-height:1.3;color:var(--ag-ink2)}
+.ag-lchip-when b{font-weight:600;font-variant-numeric:tabular-nums;color:var(--ag-ink)}
+@media (prefers-reduced-motion:reduce){.ag .ag-lane-now .ag-lchip-icon::after{animation:none}}
+.ag.ag-calm .ag-lane-now .ag-lchip-icon::after{animation:none}
+.ag-dialhow{max-width:38ch;text-align:center;font-size:13.5px;line-height:1.45;color:var(--ag-ink2)}
+@media (prefers-reduced-motion:reduce){.ag *{animation:none!important;transition:none!important}.ag .agi-trace{display:none}.ag .ag-track{stroke-dashoffset:0}}
+.ag.ag-calm *{animation:none!important;transition:none!important}
+.ag.ag-calm .ag-track{stroke-dashoffset:0}
+.ag.ag-calm .agi-trace{display:none}
+</style>
+<div class='ag'>
+<header class='ag-head'>
+<div>
+<h1>Circle Care agents</h1>
+<p class='ag-lede'>Ten agents and every run they make today, live, in Pacific time.</p>
+</div>
+<div class='ag-tools'>
+<button type='button' class='ag-btn' data-ag-replay>Replay</button>
+<button type='button' class='ag-btn' data-ag-motion aria-pressed='true'><span data-m='on'>Motion on</span><span data-m='off' hidden>Motion off</span></button>
+</div>
+</header>
+<section class='ag-panel ag-glance' id='glance' aria-labelledby='glance-h'>
+<div class='ag-glance-head'>
+<h2 class='ag-glance-title' id='glance-h' data-draw='glancetitle' data-source='runlog'>Checking the agents</h2>
+<p class='ag-glance-next' data-draw='glancenext'></p>
+<p class='ag-glance-alert' data-draw='glancealert' data-source='runlog'></p>
+<p class='ag-glance-note' data-draw='glancenote' data-source='runlog'></p>
+</div>
+<div class='ag-lanes'>
+<div class='ag-lane ag-lane-now' data-draw='lane' data-lane='now' data-source='runlog'></div>
+<div class='ag-lane ag-lane-next' data-draw='lane' data-lane='next' data-source='runlog'></div>
+<div class='ag-lane ag-lane-later' data-draw='lane' data-lane='later' data-source='runlog'></div>
+</div>
+</section>
+<section class='ag-panel ag-hero' id='now' aria-label='Today in detail'>
+<div class='ag-dialcol'>
+<div class='ag-dial' data-draw='dial' data-source='runlog' id='agent-day-dial'></div>
+<p class='ag-dialhow'>Today as a 24-hour clock, midnight at the top. Each ring is one agent and each mark on it is a run. The red hand is now.</p>
+<ul class='ag-key' aria-label='How to read the dial'>
+<li><i class='k-solid'></i>Done</li>
+<li><i class='k-live'></i>Running now</li>
+<li><i class='k-faint'></i>Still to come</li>
+<li><i class='k-hollow'></i>Missed or failed</li>
+<li><i class='k-grey'></i>Not logged</li>
+<li><i class='k-drop'></i>Dropped on purpose</li>
+</ul>
+</div>
+<div class='ag-side'>
+<div class='ag-nowblock'>
+<p class='ag-say' data-say='busy' hidden>At work right now</p>
+<p class='ag-say' data-say='quiet' hidden>All quiet. Every agent is between runs.</p>
+<span data-draw='say'></span>
+<ul class='ag-busy' data-draw='busylist'></ul>
+<p class='ag-doing' data-doing='morning' hidden>The Scrum Master and Product Owner are picking tonight’s sprint, 34 to 55 points, for your approval.</p>
+<p class='ag-doing' data-doing='building' hidden>Product building is refining the next stories in Notion. It plans only; code waits for a sprint you approve.</p>
+<p class='ag-doing' data-doing='watch' hidden>Production Support and Build &amp; Deploy are checking the live site, the pipeline and open pull requests.</p>
+<p class='ag-doing' data-doing='platform' hidden>Platform Modernization and the Technical Architect are reviewing dependencies, security and the stack.</p>
+<p class='ag-doing' data-doing='scan' hidden>Market Analysis is comparing Circle Care with similar products.</p>
+<p class='ag-doing' data-doing='ideas' hidden>The Researcher is writing today’s ideas: 6 a day, 20 on Sundays.</p>
+<p class='ag-doing' data-doing='shaping' hidden>The Researcher and Product Owner are ranking ideas and shaping the backlog.</p>
+<p class='ag-doing' data-doing='refresh' hidden>Production Support is refreshing the Circle Care status dashboard from GitHub.</p>
+<p class='ag-doing' data-doing='recap' hidden>The Scrum Master is writing today’s recap.</p>
+<p class='ag-doing' data-doing='delivery' hidden>A sprint you approved is being built, tested and merged.</p>
+</div>
+<div class='ag-facts3'>
+<div class='ag-fact'><span class='ag-fact-label'>Next run in</span><b class='ag-big' data-draw='nextin'>—</b><span class='ag-fact-sub' data-draw='nextwhat'>—</span></div>
+<div class='ag-fact'><span class='ag-fact-label'>Runs logged today</span><b class='ag-big' data-draw='today' data-source='runstoday'>—</b><span class='ag-fact-sub'>of <span data-draw='todaysched'>—</span> scheduled</span></div>
+<div class='ag-fact'><span class='ag-fact-label'>Last run</span><span data-draw='lastres'>—</span><span class='ag-fact-sub' data-draw='lastwhat'>—</span></div>
+</div>
+<div class='ag-legend-wrap'><p class='ag-legend-label'>Rings on the dial, from the outside in</p><nav class='ag-legend' aria-label='Agents on the dial'>
+<a href='#agent-ma' style='--a:#BF5AF2' data-hl='ma'>Market Analysis</a>
+<a href='#agent-rs' style='--a:#FF375F' data-hl='rs'>Researcher</a>
+<a href='#agent-po' style='--a:#0A84FF' data-hl='po'>Product Owner</a>
+<a href='#agent-sm' style='--a:#FF9F0A' data-hl='sm'>Scrum Master</a>
+<a href='#agent-ta' style='--a:#5E5CE6' data-hl='ta'>Technical Architect</a>
+<a href='#agent-dev' style='--a:#30D158' data-hl='dev'>Developer</a>
+<a href='#agent-qa' style='--a:#64D2FF' data-hl='qa'>QA</a>
+<a href='#agent-bd' style='--a:#FFCC00' data-hl='bd'>Build &amp; Deploy</a>
+<a href='#agent-ps' style='--a:#AC8E68' data-hl='ps'>Production Support</a>
+<a href='#agent-pm' style='--a:#00C7BE' data-hl='pm'>Platform Modernization</a>
+</nav></div>
+<p class='ag-note' data-draw='lognote'></p>
+<p class='ag-ticker' data-draw='ticker'>—</p>
+</div></section>
+<section id='agents' aria-labelledby='agents-h'><div class='ag-sec-head'><h2 id='agents-h'>The agents</h2><p class='ag-muted'>In the order work flows, from market scan to production.</p></div><div class='ag-grid-cards'>
+<article class='ag-card' id='agent-ma' style='--a:#BF5AF2' data-hl='ma' tabindex='-1'>
+<div class='ag-card-top'>
+<div class='ag-ringbox'><div data-draw='agring' data-key='ma' data-source='runlog'></div><svg class='ag-icon agi-ma' viewBox='0 0 24 24' aria-hidden='true'><path d='M4 20h16'/><path class='agi-bar' d='M7 16.5v-4'/><path class='agi-bar' d='M12 16.5V7'/><path class='agi-bar' d='M17 16.5v-7'/></svg></div>
+<div><h3>Market Analysis</h3><p class='ag-role'>Compares Circle Care with similar products, scores the gaps and suggests what to build.</p></div>
+</div>
+<div class='ag-state' data-draw='agstate' data-key='ma'></div>
+<dl class='ag-dl'>
+<div><dt>Next run</dt><dd data-draw='agnext' data-key='ma'>—</dd></div>
+<div><dt>Last run</dt><dd><span data-draw='aglast' data-key='ma' data-source='agentlast' data-where='key=ma' data-field='last'>—</span><span data-draw='aglastres' data-key='ma' data-source='agentlast' data-where='key=ma' data-field='result'></span></dd></div>
+<div><dt>Today</dt><dd><b data-draw='agtoday' data-key='ma' data-source='agentlast' data-where='key=ma' data-field='today'>—</b><span data-draw='agtodaysched' data-key='ma'></span></dd></div>
+</dl>
+<p class='ag-sum' data-draw='agsum' data-key='ma' data-source='agentlast' data-where='key=ma' data-field='summary'></p>
+<ul class='ag-sched' aria-label='When it runs'><li>Market scan, Saturdays at 5:47 PM</li></ul>
+</article>
+<article class='ag-card' id='agent-rs' style='--a:#FF375F' data-hl='rs' tabindex='-1'>
+<div class='ag-card-top'>
+<div class='ag-ringbox'><div data-draw='agring' data-key='rs' data-source='runlog'></div><svg class='ag-icon agi-rs' viewBox='0 0 24 24' aria-hidden='true'><path class='agi-fill' d='M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z'/><path d='M9.5 18h5'/><path d='M10.5 21h3'/><path d='M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z'/><path class='agi-ray' d='M2.6 9h1.4'/><path class='agi-ray' d='M20 9h1.4'/><path class='agi-ray' d='M4.4 3.6l1 1'/><path class='agi-ray' d='M19.6 3.6l-1 1'/></svg></div>
+<div><h3>Researcher</h3><p class='ag-role'>Speaks for the business. Writes 6 ideas a day, 20 on Sundays, and ranks them by value.</p></div>
+</div>
+<div class='ag-state' data-draw='agstate' data-key='rs'></div>
+<dl class='ag-dl'>
+<div><dt>Next run</dt><dd data-draw='agnext' data-key='rs'>—</dd></div>
+<div><dt>Last run</dt><dd><span data-draw='aglast' data-key='rs' data-source='agentlast' data-where='key=rs' data-field='last'>—</span><span data-draw='aglastres' data-key='rs' data-source='agentlast' data-where='key=rs' data-field='result'></span></dd></div>
+<div><dt>Today</dt><dd><b data-draw='agtoday' data-key='rs' data-source='agentlast' data-where='key=rs' data-field='today'>—</b><span data-draw='agtodaysched' data-key='rs'></span></dd></div>
+</dl>
+<p class='ag-sum' data-draw='agsum' data-key='rs' data-source='agentlast' data-where='key=rs' data-field='summary'></p>
+<ul class='ag-sched' aria-label='When it runs'><li>Daily ideas, nightly at 8:47 PM</li><li>Sunday backlog shaping, Sundays at 8:17 PM</li></ul>
+</article>
+<article class='ag-card' id='agent-po' style='--a:#0A84FF' data-hl='po' tabindex='-1'>
+<div class='ag-card-top'>
+<div class='ag-ringbox'><div data-draw='agring' data-key='po' data-source='runlog'></div><svg class='ag-icon agi-po' viewBox='0 0 24 24' aria-hidden='true'><path class='agi-line' pathLength='1' d='M9 6h11'/><path class='agi-line' pathLength='1' d='M9 12h11'/><path class='agi-line' pathLength='1' d='M9 18h11'/><path class='agi-dot' d='M4.5 6h.01'/><path class='agi-dot' d='M4.5 12h.01'/><path class='agi-dot' d='M4.5 18h.01'/></svg></div>
+<div><h3>Product Owner</h3><p class='ag-role'>Turns ideas into features, epics and stories with acceptance criteria and mockups.</p></div>
+</div>
+<div class='ag-state' data-draw='agstate' data-key='po'></div>
+<dl class='ag-dl'>
+<div><dt>Next run</dt><dd data-draw='agnext' data-key='po'>—</dd></div>
+<div><dt>Last run</dt><dd><span data-draw='aglast' data-key='po' data-source='agentlast' data-where='key=po' data-field='last'>—</span><span data-draw='aglastres' data-key='po' data-source='agentlast' data-where='key=po' data-field='result'></span></dd></div>
+<div><dt>Today</dt><dd><b data-draw='agtoday' data-key='po' data-source='agentlast' data-where='key=po' data-field='today'>—</b><span data-draw='agtodaysched' data-key='po'></span></dd></div>
+</dl>
+<p class='ag-sum' data-draw='agsum' data-key='po' data-source='agentlast' data-where='key=po' data-field='summary'></p>
+<ul class='ag-sched' aria-label='When it runs'><li>Sprint proposal, daily at 3:07 PM</li><li>Product building, 12:13 AM, 3:13 AM and 11:13 AM</li><li>Sunday backlog shaping, Sundays at 8:17 PM</li></ul>
+</article>
+<article class='ag-card' id='agent-sm' style='--a:#FF9F0A' data-hl='sm' tabindex='-1'>
+<div class='ag-card-top'>
+<div class='ag-ringbox'><div data-draw='agring' data-key='sm' data-source='runlog'></div><svg class='ag-icon agi-sm' viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='13.5' r='7'/><path class='agi-hand' d='M12 13.5v-3.6'/><path class='agi-hand2' d='M12 13.5l2.2 1.4'/><g class='agi-crown'><path d='M10 3h4'/><path d='M12 3v3.5'/></g><path d='M18.3 6.7l1.4-1.4'/></svg></div>
+<div><h3>Scrum Master</h3><p class='ag-role'>Plans each day’s sprint of 34 to 55 points, keeps work moving and writes the recap.</p></div>
+</div>
+<div class='ag-state' data-draw='agstate' data-key='sm'></div>
+<dl class='ag-dl'>
+<div><dt>Next run</dt><dd data-draw='agnext' data-key='sm'>—</dd></div>
+<div><dt>Last run</dt><dd><span data-draw='aglast' data-key='sm' data-source='agentlast' data-where='key=sm' data-field='last'>—</span><span data-draw='aglastres' data-key='sm' data-source='agentlast' data-where='key=sm' data-field='result'></span></dd></div>
+<div><dt>Today</dt><dd><b data-draw='agtoday' data-key='sm' data-source='agentlast' data-where='key=sm' data-field='today'>—</b><span data-draw='agtodaysched' data-key='sm'></span></dd></div>
+</dl>
+<p class='ag-sum' data-draw='agsum' data-key='sm' data-source='agentlast' data-where='key=sm' data-field='summary'></p>
+<ul class='ag-sched' aria-label='When it runs'><li>Sprint proposal, daily at 3:07 PM</li><li>Product building, 12:13 AM, 3:13 AM and 11:13 AM</li><li>Daily recap, nightly at 6:44 PM</li></ul>
+</article>
+<article class='ag-card' id='agent-ta' style='--a:#5E5CE6' data-hl='ta' tabindex='-1'>
+<div class='ag-card-top'>
+<div class='ag-ringbox'><div data-draw='agring' data-key='ta' data-source='runlog'></div><svg class='ag-icon agi-ta' viewBox='0 0 24 24' aria-hidden='true'><g class='agi-float'><path d='M12 3l8 4.5v9L12 21l-8-4.5v-9z'/><path class='agi-seam' pathLength='1' d='M4 7.5l8 4.5 8-4.5'/><path class='agi-seam agi-seam2' pathLength='1' d='M12 12v9'/></g></svg></div>
+<div><h3>Technical Architect</h3><p class='ag-role'>Checks that each story fits the design and keeps privacy, and reviews every sprint branch.</p></div>
+</div>
+<div class='ag-state' data-draw='agstate' data-key='ta'></div>
+<dl class='ag-dl'>
+<div><dt>Next run</dt><dd data-draw='agnext' data-key='ta'>—</dd></div>
+<div><dt>Last run</dt><dd><span data-draw='aglast' data-key='ta' data-source='agentlast' data-where='key=ta' data-field='last'>—</span><span data-draw='aglastres' data-key='ta' data-source='agentlast' data-where='key=ta' data-field='result'></span></dd></div>
+<div><dt>Today</dt><dd><b data-draw='agtoday' data-key='ta' data-source='agentlast' data-where='key=ta' data-field='today'>—</b><span data-draw='agtodaysched' data-key='ta'></span></dd></div>
+</dl>
+<p class='ag-sum' data-draw='agsum' data-key='ta' data-source='agentlast' data-where='key=ta' data-field='summary'></p>
+<ul class='ag-sched' aria-label='When it runs'><li>Product building, 12:13 AM, 3:13 AM and 11:13 AM</li><li>Platform review, Wednesdays at 1:41 AM</li><li>Sprint builds, when you approve a sprint</li></ul>
+</article>
+<article class='ag-card' id='agent-dev' style='--a:#30D158' data-hl='dev' tabindex='-1'>
+<div class='ag-card-top'>
+<div class='ag-ringbox'><div data-draw='agring' data-key='dev' data-source='runlog'></div><svg class='ag-icon agi-dev' viewBox='0 0 24 24' aria-hidden='true'><path class='agi-lt' d='M8.5 8l-4 4 4 4'/><path class='agi-gt' d='M15.5 8l4 4-4 4'/><path class='agi-slash' d='M13.5 5.5l-3 13'/></svg></div>
+<div><h3>Developer</h3><p class='ag-role'>Breaks stories into tasks and points, then writes the code for each approved sprint.</p></div>
+</div>
+<div class='ag-state' data-draw='agstate' data-key='dev'></div>
+<dl class='ag-dl'>
+<div><dt>Next run</dt><dd data-draw='agnext' data-key='dev'>—</dd></div>
+<div><dt>Last run</dt><dd><span data-draw='aglast' data-key='dev' data-source='agentlast' data-where='key=dev' data-field='last'>—</span><span data-draw='aglastres' data-key='dev' data-source='agentlast' data-where='key=dev' data-field='result'></span></dd></div>
+<div><dt>Today</dt><dd><b data-draw='agtoday' data-key='dev' data-source='agentlast' data-where='key=dev' data-field='today'>—</b><span data-draw='agtodaysched' data-key='dev'></span></dd></div>
+</dl>
+<p class='ag-sum' data-draw='agsum' data-key='dev' data-source='agentlast' data-where='key=dev' data-field='summary'></p>
+<ul class='ag-sched' aria-label='When it runs'><li>Product building, 12:13 AM, 3:13 AM and 11:13 AM</li><li>Sprint builds, when you approve a sprint</li></ul>
+</article>
+<article class='ag-card' id='agent-qa' style='--a:#64D2FF' data-hl='qa' tabindex='-1'>
+<div class='ag-card-top'>
+<div class='ag-ringbox'><div data-draw='agring' data-key='qa' data-source='runlog'></div><svg class='ag-icon agi-qa' viewBox='0 0 24 24' aria-hidden='true'><path class='agi-badge' d='M12 3l2.1 1.6 2.6-.2.9 2.5 2.3 1.3-.6 2.6.6 2.6-2.3 1.3-.9 2.5-2.6-.2L12 21l-2.1-1.6-2.6.2-.9-2.5-2.3-1.3.6-2.6-.6-2.6 2.3-1.3.9-2.5 2.6.2z'/><path class='agi-check' pathLength='1' d='M8.8 12.2l2.2 2.2 4.2-4.4'/></svg></div>
+<div><h3>QA</h3><p class='ag-role'>Runs the full end to end test pass before any sprint can merge to main.</p></div>
+</div>
+<div class='ag-state' data-draw='agstate' data-key='qa'></div>
+<dl class='ag-dl'>
+<div><dt>Next run</dt><dd data-draw='agnext' data-key='qa'>—</dd></div>
+<div><dt>Last run</dt><dd><span data-draw='aglast' data-key='qa' data-source='agentlast' data-where='key=qa' data-field='last'>—</span><span data-draw='aglastres' data-key='qa' data-source='agentlast' data-where='key=qa' data-field='result'></span></dd></div>
+<div><dt>Today</dt><dd><b data-draw='agtoday' data-key='qa' data-source='agentlast' data-where='key=qa' data-field='today'>—</b><span data-draw='agtodaysched' data-key='qa'></span></dd></div>
+</dl>
+<p class='ag-sum' data-draw='agsum' data-key='qa' data-source='agentlast' data-where='key=qa' data-field='summary'></p>
+<ul class='ag-sched' aria-label='When it runs'><li>Sprint builds, when you approve a sprint</li></ul>
+</article>
+<article class='ag-card' id='agent-bd' style='--a:#FFCC00' data-hl='bd' tabindex='-1'>
+<div class='ag-card-top'>
+<div class='ag-ringbox'><div data-draw='agring' data-key='bd' data-source='runlog'></div><svg class='ag-icon agi-bd' viewBox='0 0 24 24' aria-hidden='true'><g class='agi-up'><path d='M12 15V4'/><path d='M7.5 8.5L12 4l4.5 4.5'/></g><path d='M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4'/></svg></div>
+<div><h3>Build &amp; Deploy</h3><p class='ag-role'>Owns the pipeline, the sprint branches and their pull requests.</p></div>
+</div>
+<div class='ag-state' data-draw='agstate' data-key='bd'></div>
+<dl class='ag-dl'>
+<div><dt>Next run</dt><dd data-draw='agnext' data-key='bd'>—</dd></div>
+<div><dt>Last run</dt><dd><span data-draw='aglast' data-key='bd' data-source='agentlast' data-where='key=bd' data-field='last'>—</span><span data-draw='aglastres' data-key='bd' data-source='agentlast' data-where='key=bd' data-field='result'></span></dd></div>
+<div><dt>Today</dt><dd><b data-draw='agtoday' data-key='bd' data-source='agentlast' data-where='key=bd' data-field='today'>—</b><span data-draw='agtodaysched' data-key='bd'></span></dd></div>
+</dl>
+<p class='ag-sum' data-draw='agsum' data-key='bd' data-source='agentlast' data-where='key=bd' data-field='summary'></p>
+<ul class='ag-sched' aria-label='When it runs'><li>Production watch, daily at 1:29 AM</li><li>Sprint builds, when you approve a sprint</li></ul>
+</article>
+<article class='ag-card' id='agent-ps' style='--a:#AC8E68' data-hl='ps' tabindex='-1'>
+<div class='ag-card-top'>
+<div class='ag-ringbox'><div data-draw='agring' data-key='ps' data-source='runlog'></div><svg class='ag-icon agi-ps' viewBox='0 0 24 24' aria-hidden='true'><path class='agi-base' d='M3 12h4l2-5 4 10 2-5h6'/><path class='agi-trace' pathLength='1' d='M3 12h4l2-5 4 10 2-5h6'/></svg></div>
+<div><h3>Production Support</h3><p class='ag-role'>Merges to main once QA passes, publishes the wiki and keeps the live site healthy.</p></div>
+</div>
+<div class='ag-state' data-draw='agstate' data-key='ps'></div>
+<dl class='ag-dl'>
+<div><dt>Next run</dt><dd data-draw='agnext' data-key='ps'>—</dd></div>
+<div><dt>Last run</dt><dd><span data-draw='aglast' data-key='ps' data-source='agentlast' data-where='key=ps' data-field='last'>—</span><span data-draw='aglastres' data-key='ps' data-source='agentlast' data-where='key=ps' data-field='result'></span></dd></div>
+<div><dt>Today</dt><dd><b data-draw='agtoday' data-key='ps' data-source='agentlast' data-where='key=ps' data-field='today'>—</b><span data-draw='agtodaysched' data-key='ps'></span></dd></div>
+</dl>
+<p class='ag-sum' data-draw='agsum' data-key='ps' data-source='agentlast' data-where='key=ps' data-field='summary'></p>
+<ul class='ag-sched' aria-label='When it runs'><li>Production watch, daily at 1:29 AM</li><li>Dashboard refresh, nightly at 6:23 PM</li><li>Sprint builds, when you approve a sprint</li></ul>
+</article>
+<article class='ag-card' id='agent-pm' style='--a:#00C7BE' data-hl='pm' tabindex='-1'>
+<div class='ag-card-top'>
+<div class='ag-ringbox'><div data-draw='agring' data-key='pm' data-source='runlog'></div><svg class='ag-icon agi-pm' viewBox='0 0 24 24' aria-hidden='true'><path class='agi-star' d='M11 3c.6 4.4 2.6 6.4 7 7-4.4.6-6.4 2.6-7 7-.6-4.4-2.6-6.4-7-7 4.4-.6 6.4-2.6 7-7z'/><path class='agi-star2' d='M18.5 15c.2 1.6.9 2.3 2.5 2.5-1.6.2-2.3.9-2.5 2.5-.2-1.6-.9-2.3-2.5-2.5 1.6-.2 2.3-.9 2.5-2.5z'/></svg></div>
+<div><h3>Platform Modernization</h3><p class='ag-role'>Finds vulnerabilities and outdated parts, and keeps the stack and the look current.</p></div>
+</div>
+<div class='ag-state' data-draw='agstate' data-key='pm'></div>
+<dl class='ag-dl'>
+<div><dt>Next run</dt><dd data-draw='agnext' data-key='pm'>—</dd></div>
+<div><dt>Last run</dt><dd><span data-draw='aglast' data-key='pm' data-source='agentlast' data-where='key=pm' data-field='last'>—</span><span data-draw='aglastres' data-key='pm' data-source='agentlast' data-where='key=pm' data-field='result'></span></dd></div>
+<div><dt>Today</dt><dd><b data-draw='agtoday' data-key='pm' data-source='agentlast' data-where='key=pm' data-field='today'>—</b><span data-draw='agtodaysched' data-key='pm'></span></dd></div>
+</dl>
+<p class='ag-sum' data-draw='agsum' data-key='pm' data-source='agentlast' data-where='key=pm' data-field='summary'></p>
+<ul class='ag-sched' aria-label='When it runs'><li>Platform review, Wednesdays at 1:41 AM</li></ul>
+</article>
+</div></section>
+<section class='ag-panel' id='today' aria-labelledby='today-h'>
+<div class='ag-sec-head'><h2 id='today-h'>Today, run by run</h2><p class='ag-muted' data-draw='todaydate'>—</p></div>
+<div class='ag-tl' data-draw='timeline' data-source='runlog' id='agent-day-timeline'></div>
+<ul class='ag-key ag-tl-key' aria-label='How to read the timeline'>
+<li><i class='d d-worked'></i>Worked</li>
+<li><i class='d d-posted'></i>Posted</li>
+<li><i class='d d-quiet'></i>Quiet run</li>
+<li><i class='d d-run'></i>Running or starting</li>
+<li><i class='d d-up'></i>Still to come</li>
+<li><i class='d d-miss'></i>Missed or didn’t finish</li>
+<li><i class='d d-fail'></i>Failed</li>
+<li><i class='d d-drop'></i>Dropped on purpose</li>
+</ul>
+</section>
+<section class='ag-panel' id='log' aria-labelledby='log-h'>
+<div class='ag-sec-head'><h2 id='log-h'>Latest runs</h2><p class='ag-muted'>Newest first, from the Agent Run Log</p></div>
+<ul class='ag-loglist' data-draw='log' data-source='runlog'></ul>
+<p class='ag-log-foot'><a class='ag-link' href='https://app.notion.com/p/42f99d7af33a81b4b915c64fb47e245f' target='_blank' rel='noopener'>Open the Agent Run Log in Notion</a></p>
+</section>
+<details class='ag-panel ag-how' id='how'>
+<summary>How this page stays live</summary>
+<ul>
+<li>The top of the page shows who is working now, who runs in the next 3 hours and who runs later. The dial shows the whole day.</li>
+<li>It reads the Agent Run Log in Notion when it opens and again every 2 minutes. The clock, the countdown and each run’s state move on their own in between.</li>
+<li>The schedule matches the routines as set on Dec 7 at 1:21 PM PT, so runs still to come show before anything is logged.</li>
+<li>A run shows as running once it logs a start row. Until then it shows as starting for its first 15 minutes, then as not logged yet.</li>
+<li>A run counts as missed when nothing is logged 90 minutes after its time, but only for a routine that has logged before.</li>
+<li>When the schedule changes on purpose, the runs it drops show as dropped, not missed. We slowed delivery on purpose on Dec 7, so that day’s dropped runs aren’t misses. A log row named Schedule slowed or Schedule changed is a note like this, not a run.</li>
+<li>Sprint builds have no set time. They start when you approve a sprint and show here as they log.</li>
+<li>Each agent’s icon moves and glows in its own way, and speeds up while that agent is working or starting. Motion stops it, and so does your system’s reduce motion setting.</li><li>Every time is Pacific (PT).</li>
+</ul>
+</details>
+</div>
+<script src='ag-core.js'></script>
+<script src='ag-draw.js'></script>
