@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Plus, Stethoscope, FlaskConical, Pill, ClipboardList, MapPin, Car, Info, CheckCircle2, XCircle, CalendarDays, ListChecks, Coffee, type LucideIcon } from "lucide-react";
 import { useStore, useCan } from "../../data/store";
-import { clock, nameOf, todayOf } from "../../data/selectors";
+import { clock, meId, nameOf, todayOf } from "../../data/selectors";
 import { Avatar, EmptyState, IconTile, Sheet, useToast } from "../../components/ui";
 import { emptyCopy } from "../../components/emptyCopy";
 import type { Appointment, AppointmentKind } from "../../data/types";
@@ -13,6 +13,10 @@ import { BREAK_TITLE, breaksOn } from "../../data/breaks";
 import { GUARDIAN } from "../../data/demo";
 import "../../components/sprint32.css";
 import "../../components/sprint42-lists.css";
+// Sprint 41, CC-157: a yellow "Renew [name]" on a document's renewal date, for Guardian only.
+import { calendarTitle, renewalsOn, LINK as RENEWALS_LINK } from "../../data/docRenewals";
+import { CalendarClock } from "lucide-react";
+import "../../components/sprint41-guardian.css";
 
 // Categorical colors in fixed order (dataviz validator: all checks pass on light; contrast WARN
 // is relieved by an icon + text label on every chip and in the legend).
@@ -36,6 +40,7 @@ export default function Calendar() {
   const toast = useToast();
   const now = clock(state);
   const today = todayOf(state);
+  const viewer = meId(state.persona); // Sprint 41, CC-157: renewal dates show only to someone who may read them
   const [month, setMonth] = useState(() => new Date(now.getFullYear(), now.getMonth(), 1));
   const [selected, setSelected] = useState(today);
   const [editing, setEditing] = useState<Partial<Appointment> | null>(null);
@@ -112,7 +117,8 @@ export default function Calendar() {
                   const past = key < today;
                   // CC-279: Guardian's break shows on the calendar with no reason, only the time.
                   const brk = breaksOn(state, GUARDIAN, key);
-                  const label = `${fmtDay(key)}${list.length ? `, ${list.length} appointment${list.length > 1 ? "s" : ""}: ${list.map((a) => `${KINDS[a.kind].label} ${fmtTime(a.time)}`).join(", ")}` : ", no appointments"}${brk.map((b) => `, ${BREAK_TITLE} ${fmtTime(b.week.start)} to ${fmtTime(b.week.end)}`).join("")}`;
+                  const renew = renewalsOn(state, viewer, key); // Sprint 41, CC-157
+                  const label = `${fmtDay(key)}${list.length ? `, ${list.length} appointment${list.length > 1 ? "s" : ""}: ${list.map((a) => `${KINDS[a.kind].label} ${fmtTime(a.time)}`).join(", ")}` : ", no appointments"}${brk.map((b) => `, ${BREAK_TITLE} ${fmtTime(b.week.start)} to ${fmtTime(b.week.end)}`).join("")}${renew.map((r) => `, ${calendarTitle(r.name)}`).join("")}`;
                   return (
                     <button
                       key={key}
@@ -138,8 +144,13 @@ export default function Calendar() {
                             <span className="cal-chip-top"><Coffee size={12} aria-hidden="true" /><span className="cal-chip-t">{fmtTime(b.week.start).replace(":00", "").replace(" ", "").toLowerCase()}</span></span><span className="cal-chip-n">{BREAK_TITLE}</span>
                           </span>
                         ))}
+                        {renew.map((r) => (
+                          <span key={r.id} className="cal-chip chip-renew" data-testid="cal-renew">
+                            <span className="cal-chip-top"><CalendarClock size={12} aria-hidden="true" /><span className="cal-chip-t">Renew</span></span><span className="cal-chip-n">{calendarTitle(r.name)}</span>
+                          </span>
+                        ))}
                       </span>
-                      <span className="cal-dots" aria-hidden="true">{list.map((a) => <i key={a.id} style={{ background: KINDS[a.kind].color }} />)}</span>
+                      <span className="cal-dots" aria-hidden="true">{list.map((a) => <i key={a.id} style={{ background: KINDS[a.kind].color }} />)}{renew.map((r) => <i key={r.id} className="dot-renew" />)}</span>
                     </button>
                   );
                 })}
@@ -155,6 +166,12 @@ export default function Calendar() {
             <Link key={b.week.id} to="/app/guardian/breaks" className="cal-break small" style={{ color: "inherit", textDecoration: "none", marginBottom: 10 }}>
               <Coffee size={18} color="var(--blue)" aria-hidden="true" />
               <span className="grow"><b>{BREAK_TITLE}</b>, {fmtTime(b.week.start)} to {fmtTime(b.week.end)}<span className="tiny" style={{ display: "block" }}>{b.cover ? `${nameOf(state, b.cover)} has it` : "No one has it yet"}</span></span>
+            </Link>
+          ))}
+          {renewalsOn(state, viewer, selected).map((r) => (
+            <Link key={r.id} to={RENEWALS_LINK} className="cal-renew small">
+              <CalendarClock size={18} aria-hidden="true" />
+              <span className="grow"><b>{calendarTitle(r.name)}</b><span className="tiny" style={{ display: "block" }}>Renewal date, from your Documents list</span></span>
             </Link>
           ))}
           {dayAppts.length === 0 && (

@@ -57,6 +57,7 @@ import { AwayPage } from "./components/away";
 import { BreaksPage } from "./components/breaks";
 import { PlanBPage } from "./components/planB";
 import { CareSuppliesPage } from "./components/careSupplies";
+import { CredentialsPage } from "./components/credentials";
 import { CheckinCallPage } from "./components/checkinCalls";
 import { FamilyDecisionsPage } from "./components/decisions";
 import { CareCheckPage } from "./components/careCheck";
@@ -220,6 +221,8 @@ export default function App() {
               <Route path="help" element={<HelpBoard />} />
               {/* Sprint 40: Shared Care Supplies (CC-322 – CC-324). */}
               <Route path="supplies" element={<CareSuppliesPage />} />
+              {/* Sprint 41, CC-171: paid caregivers' credentials, Guardian only. */}
+              <Route path="credentials" element={<CredentialsPage />} />
               {/* Sprint 33: Phone Check-in (CC-285 – CC-287). Guardian sets up Elder's daily call. */}
               <Route path="check-in-call" element={<CheckinCallPage />} />
               <Route path="coming-home" element={<ComingHome />} />

@@ -1,4 +1,4 @@
-import type { State, CareSupply, SupplyCost, DoseLog, Checkin, TaskLog, Visit, Handoff, AuditEvent, DailyLog, Feeling, Meal, ChatMessage } from "./types";
+import type { State, CareSupply, SupplyCost, Credential, DocRenewal, DoseLog, Checkin, TaskLog, Visit, Handoff, AuditEvent, DailyLog, Feeling, Meal, ChatMessage } from "./types";
 import { chain } from "./audit";
 import { ymd, hm, toMin, minutesOfDay, addDays, uid, at as atTime } from "../lib/time";
 import { emptyRota } from "./rota";
@@ -232,6 +232,8 @@ export function seed(now = new Date()): State {
     rota: emptyRota(),
     // Sprint 40: three care supplies (dummy data), wipes flagged by Caregiver yesterday, and last month's and this month's costs.
     ...suppliesSeed(now),
+    // Sprint 41, CC-171 and CC-157: caregiver credentials and document renewal dates (dummy data).
+    ...guardianRecordsSeed(now),
     // Sprint 22: one note from Guardian that is always on Elder's home. Already read aloud once.
     quietDays: [],
     memoryAids: [{ id: "aid-keys", text: "Your keys are in the blue bowl by the door.", kind: "always", by: GUARDIAN, at: iso(ymd(addDays(now, -3)), "18:05"), spokenAt: iso(ymd(addDays(now, -3)), "18:30") }],
@@ -282,6 +284,32 @@ export function seed(now = new Date()): State {
         approvedAt: iso(ymd(addDays(now, -20)), "11:00"),
       },
     },
+  };
+}
+
+/**
+ * Sprint 41 (dummy data). CC-171: Caregiver's CPR expires in two weeks, so its reminder shows; Respite caregiver's CPR
+ * expired three days ago, so it keeps them off new shifts once they join. CC-157: two documents in Guardian's
+ * Documents list, named generically, one with its 30-day reminder due.
+ */
+function guardianRecordsSeed(now: Date): { credentials: Credential[]; docRenewals: DocRenewal[] } {
+  const day = (n: number) => ymd(addDays(now, n));
+  const entered = atTime(day(-45), "10:00").toISOString();
+  const c = (id: string, memberId: string, name: Credential["name"], days: number): Credential => ({ id, memberId, name, expiresOn: day(days), by: GUARDIAN, at: entered });
+  return {
+    credentials: [
+      c("cred-demo-1", CAREGIVER, "HCA registration", 210),
+      c("cred-demo-2", CAREGIVER, "CPR", 14),
+      c("cred-demo-3", CAREGIVER, "TB screening", 120),
+      c("cred-demo-4", CAREGIVER, "Training hours", 300),
+      c("cred-demo-5", RESPITE, "HCA registration", 160),
+      c("cred-demo-6", RESPITE, "CPR", -3),
+      c("cred-demo-7", RESPITE, "TB screening", 90),
+    ],
+    docRenewals: [
+      { id: "rn-demo-1", name: "Elder's photo ID", renewOn: day(25), by: GUARDIAN, at: entered },
+      { id: "rn-demo-2", name: "Home insurance card", renewOn: day(80), by: GUARDIAN, at: entered },
+    ],
   };
 }
 
