@@ -1,0 +1,19 @@
+/* Sprint 42, lists slice: CC-336 empty states and CC-338 one icon family.
+   The shared .empty-state, .icon-tile and .avatar rules live in src/styles.css; these are the page-level touches. */
+
+/* CC-338: the routine icon picker. Line icons on mist; the chosen one on a light teal tint with a teal ring. */
+.icon-pick { width: 44px; height: 44px; border: 0; border-radius: 12px; cursor: pointer; background: var(--mist); color: var(--ink-2); transition: background 0.15s var(--ease), box-shadow 0.15s var(--ease); }
+.icon-pick:hover { background: color-mix(in srgb, var(--care) 6%, var(--mist)); }
+.icon-pick[aria-pressed="true"] { background: color-mix(in srgb, var(--care) 10%, #fff); color: var(--care); box-shadow: inset 0 0 0 2px var(--care); }
+
+/* CC-336: an empty list inside a panel that already has a surface (Calendar's day, Notes' documents). */
+.cal-day .empty-state { margin-bottom: 4px; }
+
+/* CC-336: the family chat before its first message. Elder's chat keeps her large type and big targets. */
+.chat-empty { margin: 8px 0 4px; }
+.chat-large .chat-empty .empty-state-text { font-size: max(22px, var(--text-base)); }
+.chat-large .chat-empty .btn { min-height: 56px; font-size: max(19px, calc(var(--text-base) * 0.9)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .icon-pick { transition: none; }
+}

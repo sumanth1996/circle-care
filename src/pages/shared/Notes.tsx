@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { Lock, Users, FileText, Upload, ShieldCheck, Clock3, XCircle, Eye } from "lucide-react";
-import { useStore } from "../../data/store";
+import { Lock, Users, FileText, Upload, ShieldCheck, Clock3, XCircle, Eye, NotebookPen } from "lucide-react";
+import { useCan, useStore } from "../../data/store";
 import { member, nameOf, clock } from "../../data/selectors";
-import { Avatar, Segmented, Sheet, useToast } from "../../components/ui";
+import { Avatar, EmptyState, IconTile, Segmented, Sheet, useToast } from "../../components/ui";
+import { emptyCopy } from "../../components/emptyCopy";
 import { getFile, inspectUpload, putFile } from "../../lib/secureStorage";
 import { uid } from "../../lib/time";
 import { relative, fmtShortDay } from "../../lib/time";
@@ -16,6 +17,8 @@ export default function Notes() {
   const [vis, setVis] = useState<"everyone" | "guardian">("everyone");
   const [kind, setKind] = useState<CareDoc["kind"]>("Care plan");
   const file = useRef<HTMLInputElement>(null);
+  const noteBox = useRef<HTMLTextAreaElement>(null);
+  const canNote = useCan("write", "notes");
   const [viewing, setViewing] = useState<CareDoc | null>(null);
   const [uploadError, setUploadError] = useState("");
 
@@ -34,6 +37,7 @@ export default function Notes() {
   // Visibility is enforced here in the demo; production enforces it server-side.
   const notes = state.notes.filter((n) => n.visibility === "everyone" || isGuardian || n.by === me).sort((a, b) => b.at.localeCompare(a.at));
   const docs = state.docs.filter((d) => isGuardian || d.kind !== "Legal authority");
+  const canUpload = isGuardian || state.persona === "caregiver";
 
   useEffect(() => { actions.logView("care notes"); }, [actions]);
 
@@ -43,7 +47,7 @@ export default function Notes() {
 
       <form className="panel stack" style={{ "--gap": "12px" } as React.CSSProperties} onSubmit={(e) => { e.preventDefault(); if (!text.trim()) return; actions.addNote(text.trim(), vis); setText(""); toast("Note posted"); }}>
         <label htmlFor="note" className="sr-only">New note</label>
-        <textarea id="note" className="input" placeholder="Share an update with the circle…" value={text} onChange={(e) => setText(e.target.value)} />
+        <textarea id="note" ref={noteBox} className="input" placeholder="Share an update with the circle…" value={text} onChange={(e) => setText(e.target.value)} />
         <div className="row between wrap">
           <Segmented label="Who can see this note" value={vis} onChange={setVis} options={[{ value: "everyone", label: "Everyone" }, { value: "guardian", label: "Guardian only" }]} />
           <button className="btn" disabled={!text.trim()}>Post note</button>
@@ -51,7 +55,9 @@ export default function Notes() {
         <p className="hint">{vis === "everyone" ? "Elder and everyone in her circle will see this." : "Only Guardian will see this. Elder can see notes about her unless Guardian restricts them for a documented reason."}</p>
       </form>
 
-      <div className="list">
+      {/* CC-336: the empty list points back to the box above, where the first note is written. */}
+      {notes.length === 0 && <EmptyState icon={NotebookPen} {...emptyCopy("notes", canNote)} onAction={() => noteBox.current?.focus()} />}
+      {notes.length > 0 && <div className="list">
         {notes.map((n) => (
           <div key={n.id} className="list-row" style={{ alignItems: "flex-start" }}>
             <Avatar m={member(state, n.by)} size={40} />
@@ -62,14 +68,15 @@ export default function Notes() {
             </div>
           </div>
         ))}
-      </div>
+      </div>}
 
       <section className="stack" style={{ "--gap": "10px" } as React.CSSProperties}>
         <div className="section-head"><h2 className="section-title">Documents</h2></div>
-        <div className="list">
+        {docs.length === 0 && <EmptyState icon={FileText} {...emptyCopy("docs", canUpload)} onAction={() => file.current?.click()} />}
+        {docs.length > 0 && <div className="list">
           {docs.map((d) => (
             <div key={d.id} className="list-row">
-              <span className="icon-tile" style={{ background: "var(--blue-soft)", color: "var(--blue)" }}><FileText size={20} /></span>
+              <IconTile icon={FileText} color="var(--blue)" />
               <span className="grow"><span className="list-title" style={{ display: "block" }}>{d.name}</span><span className="list-sub">{d.kind} · {d.size} · {nameOf(state, d.by)}, {fmtShortDay(d.at)}</span></span>
               {d.status === "verified" && <span className="badge green"><ShieldCheck size={13} /> Verified</span>}
               {d.status === "pending" && <span className="badge yellow"><Clock3 size={13} /> In review</span>}
@@ -77,8 +84,8 @@ export default function Notes() {
               <button className="btn sm plain" onClick={() => { setViewing(d); actions.docViewed(d.name); }} aria-label={`View ${d.name}`}><Eye size={16} /> View</button>
             </div>
           ))}
-        </div>
-        {(isGuardian || state.persona === "caregiver") && (
+        </div>}
+        {canUpload && (
           <div className="panel flat row wrap">
             <select className="input" style={{ width: "auto", minHeight: 40 }} value={kind} onChange={(e) => setKind(e.target.value as CareDoc["kind"])} aria-label="Document type">
               <option>Care plan</option><option>Discharge summary</option>{isGuardian && <option>Legal authority</option>}<option>Other</option>

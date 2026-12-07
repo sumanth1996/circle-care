@@ -7,10 +7,12 @@ import { CHAT_MAX, chatMembers, chatMessages, inChat, lastChatMessage, phiHint, 
 import { clock, member, meId, nameOf } from "../data/selectors";
 import { canChange, canPin, chatMutedUntil, messageText, readByNames } from "../data/circleMessages";
 import { ChatSearch, MessageBody, MessageOptions, MutedBanner, MuteSheet, PinnedNotes, ReadAloudPanel, ScheduledList, ScheduleSheet, messageTags, useReadAloudLines } from "./circleMessages";
-import { Avatar, Sheet, Toggle, useToast } from "./ui";
+import { Avatar, EmptyState, Sheet, Toggle, useToast } from "./ui";
+import { emptyCopy } from "./emptyCopy";
 import { fmtTime, fmtShortDay, ymd } from "../lib/time";
 import { voiceSupport } from "../lib/voice";
 import "./chat.css";
+import "./sprint42-lists.css";
 
 // CC-164 – CC-165: the circle's private family chat, as designed in Figma
 // ("Circle Care · Sprint 12 · Family chat"). Guardian's and Caregiver's view is a regular chat;
@@ -182,6 +184,7 @@ export function ChatView({ large = false }: { large?: boolean }) {
   const [voice, setVoice] = useState<{ initial?: string; typing?: boolean } | null>(null);
   const [people, setPeople] = useState(false);
   const end = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
   const msgs = chatMessages(state, me);
   const isIn = inChat(state, me);
   const unread = unreadChat(state, me);
@@ -266,8 +269,12 @@ export function ChatView({ large = false }: { large?: boolean }) {
       {large && <ReadAloudPanel lines={aloud} />}
       <PinnedNotes large={large} me={me} onSpeak={large ? speakOne : undefined} />
 
+      {/* CC-336: before the first message, one sentence and the way to write it. Elder's opens her talk-or-type sheet. */}
+      {msgs.length === 0 && (
+        <EmptyState className="chat-empty" icon={MessageCircleHeart} {...emptyCopy(large ? "chatElder" : "chat", true)} onAction={() => (large ? setVoice({}) : input.current?.focus())} />
+      )}
+
       <div className="chat-list" role="log" aria-live="polite" aria-label="Messages">
-        {msgs.length === 0 && <p className="chat-day">Say hello to your family</p>}
         {msgs.map((m) => {
           const mine = m.by === me;
           const day = ymd(new Date(m.at));
@@ -312,7 +319,7 @@ export function ChatView({ large = false }: { large?: boolean }) {
         <form className="composer glass" onSubmit={(e) => { e.preventDefault(); trySend(draft); }}>
           <button type="button" className="icon-btn" aria-label="Talk instead of typing" onClick={() => setVoice({})}><Mic size={20} /></button>
           <label className="sr-only" htmlFor="chat-input">Message</label>
-          <input id="chat-input" className="input grow" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Message the family" autoComplete="off" aria-invalid={over || undefined} />
+          <input id="chat-input" ref={input} className="input grow" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Message the family" autoComplete="off" aria-invalid={over || undefined} />
           <button type="button" className="icon-btn" aria-label="Send later" onClick={() => setLater(draft)}><Clock size={20} /></button>
           <button className="btn send" disabled={!draft.trim() || over} aria-label="Send"><Send size={18} /></button>
         </form>

@@ -3,12 +3,13 @@
 
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, CalendarOff, Pill, Volume2, UserRound, Repeat, Clock } from "lucide-react";
+import { Check, CalendarOff, Pill, Volume2, UserRound, Repeat, Clock, CalendarClock } from "lucide-react";
 import { useStore } from "../data/store";
 import { member, nameOf, todayOf } from "../data/selectors";
 import { askedOf, comingToday, comingTodaySay, movedLine, myShifts, personTag, shiftPeople, unavailableFor, REASON_MAX, TYPE_LABEL } from "../data/rota";
 import type { RotaShift } from "../data/types";
-import { Avatar, Sheet, useSpeech, useToast } from "./ui";
+import { Avatar, EmptyState, Sheet, useSpeech, useToast } from "./ui";
+import { emptyCopy } from "./emptyCopy";
 import { fmtShortDay, fmtTime } from "../lib/time";
 
 /** CC-266, CC-267, CC-268: the signed-in caregiver's rota shifts for the next two weeks. */
@@ -40,8 +41,9 @@ export function MyShifts({ empty = false }: { empty?: boolean }) {
         </div>
       ))}
 
-      {shifts.length === 0 && <div className="panel muted">No rota shifts in the next two weeks.</div>}
-      <div className="list">
+      {/* CC-336: Guardian plans the rota, so an empty list says so instead of offering a button. */}
+      {shifts.length === 0 && <EmptyState icon={CalendarClock} {...emptyCopy("shifts", false)} />}
+      {shifts.length > 0 && <div className="list">
         {shifts.map(({ shift, tasks }) => (
           <div key={shift.id} className="list-row" style={{ alignItems: "flex-start", flexDirection: "column", gap: 8 }} data-testid="my-shift">
             <div className="row" style={{ width: "100%" }}>
@@ -70,7 +72,7 @@ export function MyShifts({ empty = false }: { empty?: boolean }) {
             </ul>
           </div>
         ))}
-      </div>
+      </div>}
 
       {mine.length > 0 && (
         <div className="list" aria-label="Days you can't work">
