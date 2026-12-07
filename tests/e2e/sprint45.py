@@ -154,7 +154,7 @@ with sync_playwright() as p:
         axe("Guardian's coming-home plan with the hospital list")
         sec.get_by_role("checkbox", name="Confirm: Stopped, Atorvastatin").uncheck()
         sec.get_by_role("button", name="Confirm these changes").click()
-        expect(sec.get_by_role("status")).to_contain_text("Confirmed by Legal guardian")
+        expect(sec.get_by_role("status")).to_contain_text("Confirmed by Guardian")
         go("/app/guardian/meds")
         main = pg.locator("main")
         expect(main.locator("h2", has_text="Furosemide")).to_contain_text(TAG)

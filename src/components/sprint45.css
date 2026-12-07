@@ -70,7 +70,7 @@
 .nlb-bubble { max-width: 85%; display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 18px; overflow-wrap: anywhere; }
 .nlb-bubble.out { align-self: flex-start; background: #fff; box-shadow: var(--shadow-soft); border-bottom-left-radius: 6px; }
 .nlb-bubble.in { align-self: flex-end; background: var(--blue); color: #fff; border-bottom-right-radius: 6px; }
-.nlb-bubble.in .tiny { color: rgba(255, 255, 255, 0.85); }
+.nlb-bubble.in .tiny { color: #fff; }
 .nlb-bubble.held { background: var(--yellow-soft); color: #5c4300; font-style: italic; }
 .nlb-replies { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
