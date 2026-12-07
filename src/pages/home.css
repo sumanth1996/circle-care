@@ -30,14 +30,22 @@
 .home-ctas.center { justify-content: center; }
 
 /* ---------- Type ---------- */
-.home-h1 { font-size: clamp(48px, 6.4vw, 84px); line-height: 1.0; font-weight: 700; letter-spacing: -0.045em; }
-.home-h2 { font-size: clamp(38px, 4.6vw, 60px); line-height: 1.04; font-weight: 700; letter-spacing: -0.04em; }
+.home-h1 { font-size: clamp(48px, 6vw, 80px); line-height: 1.0; font-weight: 700; letter-spacing: -0.045em; }
+.home-h2 { font-size: clamp(40px, 4.6vw, 60px); line-height: 1.04; font-weight: 700; letter-spacing: -0.04em; }
 .home-h3 { font-size: clamp(28px, 3vw, 38px); line-height: 1.08; font-weight: 700; letter-spacing: -0.03em; }
-.home-lede { font-size: calc(clamp(19px, 1.7vw, 22px) * var(--hs)); line-height: 1.45; color: var(--ink-2); max-width: 560px; }
-.home-sub { font-size: calc(20px * var(--hs)); line-height: 1.45; color: var(--ink-2); max-width: 640px; margin: 14px auto 0; }
+.home-lede { font-size: calc(21px * var(--hs)); line-height: 1.45; color: var(--ink-2); max-width: 560px; }
+.home-sub { font-size: calc(21px * var(--hs)); line-height: 1.45; color: var(--ink-2); max-width: 640px; margin: 14px auto 0; }
 .home-sub.left { margin-left: 0; }
 .home-eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .home p { font-size: calc(17px * var(--hs)); }
+/* CC-325: .home p (17px) used to outrank .home-lede and .home-sub as well, so the intro line and every subhead showed at
+   17px against the Full Circle canvas's 21, 19 and 20px. These rules name the page, so they win; tests/e2e/textsizes.py
+   checks each size against tests/e2e/type-scale.json. */
+.home .home-lede { font-size: calc(21px * var(--hs)); }
+.home .home-sub { font-size: calc(21px * var(--hs)); }
+.home .home-sub.left { font-size: calc(19px * var(--hs)); }
+.home .home-close .home-sub { font-size: calc(20px * var(--hs)); }
+.home .home-close .home-h2 { font-size: clamp(44px, 5vw, 68px); }
 
 /* ---------- Hero ---------- */
 .home-hero { position: relative; width: min(1200px, 100% - 48px); margin: 0 auto; padding: clamp(56px, 7vw, 96px) 0 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 48px; }
@@ -180,6 +188,13 @@
 /* ---------- Phones ---------- */
 @media (max-width: 760px) {
   .home-hero { width: calc(100% - 40px); gap: 24px; padding-top: 72px; }
+  /* CC-325: the Full Circle phone frame (390px). */
+  .home-h1 { font-size: 46px; }
+  .home-h2 { font-size: 36px; }
+  .home .home-close .home-h2 { font-size: 40px; }
+  .home .home-lede { font-size: calc(18px * var(--hs)); }
+  .home .home-sub, .home .home-sub.left { font-size: calc(17px * var(--hs)); }
+  .home .home-close .home-sub { font-size: calc(16px * var(--hs)); }
   .home-hero-copy { gap: 20px; }
   .home-ctas { width: 100%; flex-direction: column; }
   .home-ctas .hbtn { width: 100%; }

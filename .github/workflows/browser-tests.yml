@@ -65,7 +65,6 @@ jobs:
 
       # CC-325 discovery run (temporary): measure every page's text sizes, keep the numbers, then the rest runs.
       - name: Text sizes discovery (temporary)
-        continue-on-error: true
         run: |
           TEXTSIZE_DISCOVER=1 python tests/e2e/textsizes.py
           mv tests/e2e/out/textsizes-discovery.json tests/e2e/out/textsizes-discovery-preview.json

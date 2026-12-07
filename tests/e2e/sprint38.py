@@ -110,8 +110,9 @@ with sync_playwright() as p:
         fine(".home-demo-note", "homepage hero")
         expect(pg.locator(".home-demo-note")).to_contain_text("Everyone shown is a fictional demo profile.")
         fine("footer .fine-print", "homepage footer")
+        # CC-325: the exact size from the Full Circle canvas, not just "17px or more" (textsizes.py checks every role).
         lede = measure(".home-lede")[0]["size"]
-        assert lede >= 17, f"the homepage lede is {lede}px; body text should stay at its size"
+        assert abs(lede - 21) <= 0.5, f"the homepage intro line is {lede}px; the design size is 21px"
         axe("Homepage (standard text)")
     step("Homepage: hero note and footer are fine print, body text stays large", homepage_standard)
 
