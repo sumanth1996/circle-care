@@ -155,8 +155,9 @@ with sync_playwright() as p:
 
         expect(pg).to_have_url(url("/app/caregiver"), timeout=8000)
         c = on_step(4, "Caregiver")
-        given = marked(r"^Given$")
-        expect(given.locator("xpath=ancestor::*[contains(concat(' ', normalize-space(@class), ' '), ' dose-row ')][1]")).to_contain_text("Lisinopril")
+        # Caregiver Today (CC-332) shows the late dose in its Now card, or as a row, each with Mark given.
+        given = marked(r"^Mark given$")
+        expect(given.locator("xpath=ancestor::*[contains(concat(' ', normalize-space(@class), ' '), ' cg-now ') or contains(concat(' ', normalize-space(@class), ' '), ' dose-row ')][1]")).to_contain_text("Lisinopril")
         given.click()
         expect(c).to_contain_text("Marked given. The dose alert is closed.")
 

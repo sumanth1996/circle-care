@@ -1049,7 +1049,17 @@ function useStoreState(initial: State) {
       /** CC-335: Guardian hides the setup checklist. */
       hideSetup: () => update((s) => { setup.hideSetup(s); }),
       /** CC-335 presenter control: the demo as a family that has just signed up. Starts from the demo's own data. */
-      loadNewAccount: () => { const s = seed(); setup.loadNewAccountDemo(s); setState(s); viewed.current = {}; },
+      loadNewAccount: () => {
+        // Keep the presenter where they are: Guardian stays signed in on this device, and the demo clock stays put.
+        const cur = latest.current;
+        const s = seed();
+        setup.loadNewAccountDemo(s);
+        s.persona = cur.persona;
+        s.signedIn = { ...s.signedIn, guardian: cur.signedIn.guardian };
+        s.clockOffsetMin = cur.clockOffsetMin;
+        setState(s);
+        viewed.current = {};
+      },
     };
   }, [update]);
 

@@ -255,10 +255,13 @@ with sync_playwright() as p:
     def more_has_approvals():
         bar = pg.get_by_role("navigation", name="Tabs")
         more = bar.get_by_role("button", name=re.compile(r"^More"))
-        m = re.fullmatch(r"More, (\d+) waiting in Approvals", more.get_attribute("aria-label") or "")
-        assert m, f"the More tab is named {more.get_attribute('aria-label')!r}, without the Approvals count"
+        # The name lists every count behind More, Approvals first, such as "More, 2 waiting in Approvals, 1 new in Care supplies".
+        label = more.get_attribute("aria-label") or ""
+        m = re.fullmatch(r"More, (\d+) waiting in Approvals((?:, \d+ [a-z ]+ in [A-Za-z ]+)*)", label)
+        assert m, f"the More tab is named {label!r}, without the Approvals count first"
         n = m.group(1)
-        expect(more.locator(".dot-count")).to_have_text(n)
+        total = sum(int(x) for x in re.findall(r"(\d+) [a-z ]+ in ", label))
+        expect(more.locator(".dot-count")).to_have_text(str(total))
         more.click()
         sheet = pg.get_by_role("dialog", name="More")
         approvals = sheet.get_by_role("link", name=f"Approvals, {n} waiting", exact=True)

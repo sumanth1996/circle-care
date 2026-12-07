@@ -58,6 +58,8 @@
 html:has(.eh-bar) { scroll-padding-bottom: calc(var(--eh-bar-h, 120px) + 32px + env(safe-area-inset-bottom)); }
 /* CC-274's large confirmation rises above the bar instead of covering it. Off her home the variable is unset: 24 px, as before. */
 .app-elder .elder-say-wrap { bottom: calc(24px + var(--eh-bar-h, 0px) + env(safe-area-inset-bottom)); }
+/* On her home the bar sits 12px off the bottom; 28px above it keeps the confirmation clear even while it rises into place. */
+html:has(.eh-bar) .app-elder .elder-say-wrap { bottom: calc(40px + var(--eh-bar-h, 0px) + env(safe-area-inset-bottom)); }
 
 /* ---------- Her day ring with I'm OK (AC4) ---------- */
 .eh-day { display: flex; flex-direction: column; align-items: center; gap: 10px; border-radius: var(--r-lg); }

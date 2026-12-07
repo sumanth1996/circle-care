@@ -127,8 +127,9 @@ with sync_playwright() as p:
         tabs = pg.locator("nav.tabbar").bounding_box()
         assert g["y"] >= top["y"] + top["height"], f"Mark given ({g['y']}) is under the shift bar"
         assert g["y"] + g["height"] <= tabs["y"], f"Mark given ends at {g['y'] + g['height']}px, under the tab bar at {tabs['y']}px"
-        # It shows alone: Lisinopril isn't listed again under Next or Later.
-        expect(pg.locator(".list-row .list-title", has_text="Lisinopril")).to_have_count(0)
+        # It shows alone: Lisinopril isn't listed again as a dose under Next or Later. (Medicine history further down
+        # names every medicine on purpose, so only dose rows count here.)
+        expect(pg.locator(".dose-row .list-title", has_text="Lisinopril")).to_have_count(0)
 
     step("AC2 AC5 The dose due now shows alone under Now, with Mark given in sight without scrolling", now_in_view)
 

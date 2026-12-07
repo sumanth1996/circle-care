@@ -196,8 +196,10 @@ textarea.input { min-height: 96px; resize: vertical; line-height: 1.4; }
 
 /* Notification banner (iOS style) */
 .banner-stack { position: fixed; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 90; width: min(420px, calc(100% - 24px)); display: flex; flex-direction: column; gap: 8px; }
-.banner { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 22px; background: rgba(255, 255, 255, 0.86); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); box-shadow: var(--shadow-lift); border: 1px solid rgba(0, 0, 0, 0.05); animation: drop 0.4s var(--ease); cursor: pointer; text-align: left; width: 100%; }
+.banner { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 22px; background: rgba(255, 255, 255, 0.92); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); box-shadow: var(--shadow-lift); border: 1px solid rgba(0, 0, 0, 0.05); animation: drop 0.4s var(--ease); cursor: pointer; text-align: left; width: 100%; }
 .banner.critical { background: rgba(255, 236, 235, 0.94); }
+/* Its small print stays readable over anything the glass sits on (WCAG AA 4.5:1 even over black). */
+.banner .tiny { color: var(--muted); }
 @keyframes drop { from { transform: translateY(-24px); opacity: 0; } to { transform: none; opacity: 1; } }
 
 /* Toast */

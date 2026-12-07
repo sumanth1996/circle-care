@@ -149,10 +149,11 @@ with sync_playwright() as p:
         expect(pg.locator(".avatar").first).to_be_attached()
 
         go("/app/guardian/circle")
-        expect(pg.locator(".avatar").first).to_be_visible()
+        # Only the page's own avatars: the desktop side menu's avatar is in the page too, hidden on a phone.
+        expect(pg.locator("#main .avatar").first).to_be_visible()
         no_photo_avatars("Circle")
         for role, rgb in ROLE_RGB.items():
-            av = pg.locator(f".avatar[data-role={role}]").first
+            av = pg.locator(f"#main .avatar[data-role={role}]").first
             expect(av).to_be_visible()
             expect(av).to_have_css("color", rgb)
             if role in INITIALS:

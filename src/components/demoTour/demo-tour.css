@@ -57,3 +57,5 @@ html.dt-on body { padding-bottom: 260px; }
 @media (prefers-reduced-motion: reduce) {
   .dt-coach, [data-demo-target] { animation: none !important; }
 }
+/* On Elder's home the coach sits above her SOS bar (CC-331), so it never covers SOS or Call my person. */
+html:has(.eh-bar) .dt-coach { bottom: calc(24px + var(--eh-bar-h, 120px) + env(safe-area-inset-bottom)); }

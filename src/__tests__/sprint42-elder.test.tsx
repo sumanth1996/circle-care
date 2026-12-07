@@ -175,6 +175,7 @@ describe("CC-331 the help bar", () => {
     expect(css).toMatch(/\.eh-sos \{[^}]*background: var\(--red\)/);
     expect(css).toMatch(/\.app-elder \.eh-page \{ padding-bottom: calc\(var\(--eh-bar-h/);
     expect(css).toMatch(/\.app-elder \.elder-say-wrap \{ bottom: calc\(24px \+ var\(--eh-bar-h, 0px\)/);
+    expect(css).toMatch(/html:has\(\.eh-bar\) \.app-elder \.elder-say-wrap \{ bottom: calc\(40px \+ var\(--eh-bar-h, 0px\)/);
     expect(css).toContain("@media (prefers-reduced-motion: reduce)");
   });
 });
