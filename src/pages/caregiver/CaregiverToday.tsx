@@ -1,31 +1,52 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState, type CSSProperties, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { MapPin, LogIn, LogOut, Check, X, BadgeCheck, Sun, AlertTriangle, ClipboardCheck, Pencil, Lock, MessageSquarePlus, BookOpen } from "lucide-react";
+import { MapPin, LogIn, LogOut, Check, X, BadgeCheck, Sun, AlertTriangle, ClipboardCheck, Pencil, Lock, MessageSquarePlus, BookOpen, Phone, Undo2, ChevronDown, CircleCheck } from "lucide-react";
 import { useStore } from "../../data/store";
 import { clock, todayOf, dosesFor, lastNightDoses, tasksFor, todayVisit, member, nameOf, checkinToday, isOpen, type DoseSlot } from "../../data/selectors";
 import { Avatar, PillArt, Sheet, IconTile, taskIcons, useToast, Segmented } from "../../components/ui";
-import { fmtDay, fmtTime, toMin } from "../../lib/time";
-import type { Medication } from "../../data/types";
+import { ClosingRing } from "../../components/ring";
+import { fmtDay, fmtTime, toMin, minutesOfDay } from "../../lib/time";
+import type { DoseStatus, Medication } from "../../data/types";
+import { GUARDIAN } from "../../data/demo";
 import { SupplyRow } from "../../components/guardianEveryday";
 import { lowSupply } from "../../data/everyday";
+import { undoable, undoLeft } from "../../data/saferDoses";
 import "./caregiver.css";
+import "./sprint42-caregiver.css";
 import { MyNextSteps } from "../../components/visitNotes";
 import { ShiftAboutMe } from "../../components/aboutMe";
 import { DoseMarked, DuplicateNote } from "../../components/saferDoses";
 import { MedHistoryLinks, PrnList } from "../../components/asNeeded";
 import { HandoffChange, MyChangeNotes } from "../../components/changes";
+import { planToday, shiftRingLabel, shiftLeftLine, lateWords, listWords, doneSummary, pillsSummary, type PlanItem } from "./todayPlan";
 
+/* Badges on a dose row that has no buttons. Late and overdue are orange: red is kept for emergencies (Sprint 42).
+   An upcoming dose shows no badge; its time is on the row. */
 const stateBadge: Record<DoseSlot["state"], [string, string]> = {
   taken: ["green", "Given"], skipped: ["yellow", "Skipped"], refused: ["yellow", "Declined"],
-  upcoming: ["", "Later"], due: ["blue", "Due now"], late: ["orange", "Late"], escalated: ["red", "Overdue"],
+  upcoming: ["", ""], due: ["blue", "Due now"], late: ["orange", "Late"], escalated: ["orange", "Overdue"],
 };
 
-/** Caregiver "Today": CC-38 today's schedule · CC-41 verified doses · CC-45 tasks · CC-56 check-in · CC-59 acknowledge hand-off. */
+/** What a Caregiver calls each mark in the "Just marked" note. */
+const markedWord: Record<DoseStatus, string> = { taken: "given", skipped: "skipped", refused: "declined" };
+
+type TaskEntry = ReturnType<typeof tasksFor>[number];
+/** One thing on today's plan: a dose (today's or last night's) or a care task. */
+type Entry = { kind: "dose"; slot: DoseSlot } | { kind: "task"; t: TaskEntry };
+
+/**
+ * Caregiver "Today": CC-38 today's schedule · CC-41 verified doses · CC-45 tasks · CC-56 check-in · CC-59 acknowledge hand-off.
+ * CC-332 (Sprint 42): a sticky shift bar with the shift's closing ring, Call Guardian and End shift and hand off; the
+ * one thing due now on its own with its main action; the next 3 under Next and the rest folded under Later; Done
+ * today and Pills on hand as one-line summaries that open to the full lists. Nothing the page showed is lost.
+ */
 export default function CaregiverToday() {
   const { state, actions, me } = useStore();
   const nav = useNavigate();
   const toast = useToast();
   const now = clock(state);
+  const today = todayOf(state);
+  const nowMin = minutesOfDay(now);
   const visit = todayVisit(state, me);
   const shift = state.shifts.find((s) => s.id === visit?.shiftId) ?? state.shifts.find((s) => s.caregiverId === me && s.days.includes(now.getDay()));
   const onShift = !!visit?.checkIn && !visit.checkOut;
@@ -42,23 +63,60 @@ export default function CaregiverToday() {
   const [noteFor, setNoteFor] = useState<{ id: string; title: string } | null>(null);
   const [taskNote, setTaskNote] = useState("");
   const ci = checkinToday(state);
+
+  // The shift's own work, for the ring: doses from an hour before the shift to its end, and Caregiver's tasks.
   const shiftDoses = shift ? doses.filter((d) => toMin(d.time) >= toMin(shift.start) - 60 && toMin(d.time) <= toMin(shift.end)) : doses;
-  const given = shiftDoses.filter((d) => d.state === "taken").length;
+  const shiftTotal = shiftDoses.length + tasks.length;
+  const shiftDone = shiftDoses.filter((d) => d.log).length + tasks.filter((t) => t.log).length;
+  const shiftEnd = shift ? fmtTime(shift.end) : null;
+  const endPassed = !!shift && nowMin >= toMin(shift.end);
+
+  // CC-332: one plan for the day, doses and tasks together.
+  const items: PlanItem<Entry>[] = [
+    ...[...lastNight, ...doses].map((d): PlanItem<Entry> => ({
+      id: `dose:${d.date}:${d.key}`, kind: "dose", title: `${d.med.name} ${d.med.strength}`,
+      dueMin: toMin(d.time) - (d.date === today ? 0 : 1440), done: !!d.log,
+      overdue: d.state === "late" || d.state === "escalated", due: isOpen(d), critical: d.med.critical,
+      ref: { kind: "dose", slot: d },
+    })),
+    ...tasks.map((t): PlanItem<Entry> => ({
+      id: `task:${t.task.id}`, kind: "task", title: t.task.title, dueMin: toMin(t.task.time), done: !!t.log, overdue: t.overdue,
+      ref: { kind: "task", t },
+    })),
+  ];
+  const plan = planToday(items, nowMin);
+  const notGivenCount = plan.done.filter((i) => i.ref.kind === "dose" && i.ref.slot.log?.status !== "taken").length;
+  const timeOf = (i: PlanItem<Entry>) => (i.ref.kind === "dose" ? i.ref.slot.time : i.ref.t.task.time);
+
+  const pillMeds = [...state.meds].filter((m) => !m.paused);
+  const low = lowSupply(state);
+  const isLow = (id: string) => low.some((l) => l.med.id === id);
+
+  // CC-244: the dose Caregiver just marked, with its Undo, stays in sight after it leaves Now.
+  const recent = onShift ? undoable(state, me) : undefined;
+  const recentMed = recent && state.meds.find((m) => m.id === recent.medId);
+
+  const guardian = member(state, GUARDIAN);
+  const callHref = guardian?.phone ? `tel:${guardian.phone.replace(/[^+\d]/g, "")}` : "#/app/caregiver/card";
 
   useEffect(() => { if (onShift) actions.logView("today's care plan"); }, [actions, onShift]);
+
+  const giveDose = (d: DoseSlot) => { actions.recordDose(d.med.id, d.time, "taken", undefined, d.date); toast(`${d.med.name} marked as given`); };
+  const finishTask = (id: string, title: string) => { actions.completeTask(id); toast(`${title} done`); };
+  const openNote = (t: TaskEntry) => { setTaskNote(t.log?.note ?? ""); setNoteFor({ id: t.task.id, title: t.task.title }); };
 
   /** One dose row. `d.date` is the day it was due, so one from last night settles its own alerts (CC-199). */
   const doseRow = (d: DoseSlot) => {
     const [tone, label] = stateBadge[d.state];
     const open = isOpen(d);
-    const lastNightDose = d.date !== todayOf(state);
+    const lastNightDose = d.date !== today;
     return (
       <div key={`${d.date}-${d.key}`} className={`list-row dose-row ${open ? "open" : ""}`}>
         <PillArt med={d.med} size={44} />
         <div className="grow">
-          <div className="row wrap" style={{ "--gap": "6px" } as React.CSSProperties}>
+          <div className="row wrap" style={{ "--gap": "6px" } as CSSProperties}>
             <span className="list-title">{d.med.name} {d.med.strength}</span>
-            {d.med.critical && <span className="badge red">High priority</span>}
+            {d.med.critical && <span className="badge orange">High priority</span>}
           </div>
           <p className="list-sub">{lastNightDose ? `Last night, ${fmtTime(d.time)}` : fmtTime(d.time)} · {d.med.dose} · {d.med.instructions}</p>
           {/* CC-243, CC-244: who marked it and when, Undo for 10 minutes, then "Correct this". */}
@@ -71,120 +129,239 @@ export default function CaregiverToday() {
         <div className="dose-actions">
           {open ? (
             <>
-              <button className="btn sm" style={{ background: "var(--green)" }} onClick={() => { actions.recordDose(d.med.id, d.time, "taken", undefined, d.date); toast(`${d.med.name} marked as given`); }}><Check size={16} /> Given</button>
+              <button className="btn sm" style={{ background: "var(--green)" }} onClick={() => giveDose(d)}><Check size={16} /> Mark given</button>
               <button className="btn sm plain" onClick={() => setNotGiven(d)}>Not given</button>
             </>
           ) : d.log?.status === "taken" && !d.log.verified ? (
             <button className="btn sm secondary" onClick={() => { actions.verifyDose(d.med.id, d.time); toast("Verified"); }}><BadgeCheck size={16} /> Verify</button>
-          ) : (
+          ) : label ? (
             <span className={`badge ${tone}`}>{label}</span>
-          )}
+          ) : null}
           <button className="btn sm ghost" aria-label={`Request a change to ${d.med.name}`} onClick={() => setChange(d.med)}><Pencil size={15} /></button>
         </div>
       </div>
     );
   };
 
+  /** One care task row: the box to tick, its steps (CC-282, CC-283) and a note. */
+  const taskRow = (t: TaskEntry) => {
+    const { task, log, overdue } = t;
+    return (
+    <label key={task.id} className="list-row has-icon" style={{ cursor: "pointer" }}>
+      <IconTile icon={taskIcons[task.icon]} color={log ? "var(--green)" : "var(--care)"} />
+      <span className="grow">
+        <span className="list-title" style={{ display: "block", textDecoration: log ? "line-through" : undefined, color: log ? "var(--muted)" : undefined }}>{task.title}</span>
+        <span className="list-sub">{fmtTime(task.time)}{log ? ` · done by ${nameOf(state, log.by)} at ${fmtTime(log.at)}` : overdue ? " · overdue" : ""}</span>
+        {log?.note && <span className="small" style={{ display: "block", marginTop: 2 }}>“{log.note}”</span>}
+      </span>
+      <Link className="btn sm ghost" to={`/app/caregiver/tasks/${task.id}`} aria-label={`How to do ${task.title}`}><BookOpen size={16} /></Link>
+      <button type="button" className="btn sm ghost" aria-label={`Add a note to ${task.title}`} onClick={(e) => { e.preventDefault(); openNote(t); }}><MessageSquarePlus size={16} /></button>
+      <input type="checkbox" className="check" checked={!!log} onChange={(e) => { if (e.target.checked) finishTask(task.id, task.title); else actions.undoTask(task.id); }} aria-label={`${task.title} done`} />
+    </label>
+    );
+  };
+
+  const row = (i: PlanItem<Entry>) => (i.ref.kind === "dose" ? doseRow(i.ref.slot) : taskRow(i.ref.t));
+
+  /** AC2, AC5: the one thing due now, alone, with its main action near the top of the screen. */
+  const nowCard = () => {
+    const item = plan.now;
+    if (!item) {
+      const first = plan.next[0];
+      return (
+        <section className="cg-now calm" aria-labelledby="cg-now-h">
+          <div className="cg-now-top"><h2 id="cg-now-h" className="cg-now-label">Now</h2></div>
+          <div className="cg-now-body">
+            <span className="cg-now-icon" aria-hidden="true"><CircleCheck size={26} strokeWidth={1.75} /></span>
+            <div className="grow">
+              <h3 className="cg-now-title">{first ? "Nothing due right now" : "Everything's done for today"}</h3>
+              <p className="cg-now-sub">{first ? `Next at ${fmtTime(timeOf(first))}: ${first.title}.` : shiftEnd && !endPassed ? `Hand off when your shift ends at ${shiftEnd}.` : "Hand off when you're ready to leave."}</p>
+            </div>
+          </div>
+        </section>
+      );
+    }
+    const late = item.overdue;
+    if (item.ref.kind === "dose") {
+      const d = item.ref.slot;
+      const fromLastNight = d.date !== today;
+      const when = `${fromLastNight ? "Due last night at" : "Due at"} ${fmtTime(d.time)}${late ? ` · ${lateWords(d.minutesLate)}` : ""}`;
+      return (
+        <section className={`cg-now ${late ? "late" : ""}`} aria-labelledby="cg-now-h">
+          <div className="cg-now-top"><h2 id="cg-now-h" className="cg-now-label">Now</h2><span className="cg-now-when">{when}</span></div>
+          <div className="cg-now-body">
+            <PillArt med={d.med} size={52} />
+            <div className="grow">
+              <h3 className="cg-now-title">{d.med.name} {d.med.strength}</h3>
+              {d.med.critical && <span className="badge orange cg-now-badge">High priority</span>}
+              <p className="cg-now-sub">{d.med.dose} · {d.med.instructions}</p>
+              {fromLastNight && <p className="cg-now-note">From last night, not confirmed yet. Marking it lets Guardian know.</p>}
+            </div>
+          </div>
+          <div className="cg-now-actions">
+            <button type="button" className="btn cg-now-main" onClick={() => giveDose(d)}><Check size={20} /> Mark given</button>
+            <button type="button" className="btn plain" onClick={() => setNotGiven(d)}>Not given, add a reason</button>
+          </div>
+          <div className="cg-now-more">
+            <button type="button" className="link cg-now-link" aria-label={`Request a change to ${d.med.name}`} onClick={() => setChange(d.med)}><Pencil size={15} aria-hidden="true" /> Request a change</button>
+          </div>
+        </section>
+      );
+    }
+    const t = item.ref.t;
+    const when = `Due at ${fmtTime(t.task.time)}${late ? ` · ${lateWords(nowMin - toMin(t.task.time))}` : ""}`;
+    return (
+      <section className={`cg-now ${late ? "late" : ""}`} aria-labelledby="cg-now-h">
+        <div className="cg-now-top"><h2 id="cg-now-h" className="cg-now-label">Now</h2><span className="cg-now-when">{when}</span></div>
+        <div className="cg-now-body">
+          <IconTile icon={taskIcons[t.task.icon]} color="var(--care)" size={52} />
+          <div className="grow">
+            <h3 className="cg-now-title">{t.task.title}</h3>
+            <p className="cg-now-sub">Care task for your shift.</p>
+          </div>
+        </div>
+        <div className="cg-now-actions">
+          <button type="button" className="btn cg-now-main" onClick={() => finishTask(t.task.id, t.task.title)}><Check size={20} /> Mark done</button>
+          <button type="button" className="btn plain" aria-label={`Add a note to ${t.task.title}`} onClick={() => openNote(t)}><MessageSquarePlus size={18} aria-hidden="true" /> Add a note</button>
+        </div>
+        <div className="cg-now-more">
+          <Link className="link cg-now-link" to={`/app/caregiver/tasks/${t.task.id}`}><BookOpen size={15} aria-hidden="true" /> How to do {t.task.title}</Link>
+        </div>
+      </section>
+    );
+  };
+
   return (
-    <div className="page stack">
+    <div className="page stack cg-today">
       <div className="page-head">
         <div><p className="page-kicker">{fmtDay(now)}</p><h1>Today with Elder</h1></div>
         <Avatar m={member(state, state.elderId)} size={56} />
       </div>
 
-      <section className={`shift-card ${onShift ? "on" : ""}`}>
-        <div className="grow">
-          <p className="small" style={{ fontWeight: 600 }}>{shift ? `Your shift · ${fmtTime(shift.start)}–${fmtTime(shift.end)}` : "No shift scheduled today"}</p>
-          <p className="t-md" style={{ color: "inherit" }}>{done ? `Checked out at ${fmtTime(visit!.checkOut!)}` : onShift ? `On shift since ${fmtTime(visit!.checkIn!)}` : "Not checked in"}</p>
-          {onShift && <p className="small">{given} of {shiftDoses.length} doses given this shift</p>}
+      {/* AC1: the shift bar stays at the top while the page scrolls. */}
+      <section className={`cg-bar ${onShift ? "on" : ""}`} aria-label="Your shift">
+        {onShift && (
+          <ClosingRing className="cg-bar-ring" total={shiftTotal} done={shiftDone} size={52} stroke={6} glow label={shiftRingLabel(shiftDone, shiftTotal)}>
+            <span className="cr-count cg-bar-count">{shiftDone}/{shiftTotal}</span>
+          </ClosingRing>
+        )}
+        <div className="cg-bar-text">
+          {onShift ? (
+            <>
+              <p className="cg-bar-title">On shift since {fmtTime(visit!.checkIn!)}</p>
+              <p className="cg-bar-sub">{shiftLeftLine(shiftDone, shiftTotal, shiftEnd, endPassed)}</p>
+            </>
+          ) : (
+            <>
+              <p className="cg-bar-title">{shift ? `Your shift · ${fmtTime(shift.start)}–${fmtTime(shift.end)}` : "No shift scheduled today"}</p>
+              <p className="cg-bar-sub">{done ? `Checked out at ${fmtTime(visit!.checkOut!)}` : "Not checked in"}</p>
+            </>
+          )}
         </div>
-        {!onShift && !done && shift && <button className="btn lg" onClick={() => setCheckInSheet(true)}><LogIn size={20} /> Check in</button>}
-        {onShift && <button className="btn lg" style={{ background: "#fff", color: "var(--care)" }} onClick={() => nav("/app/caregiver/handoff")}><LogOut size={20} /> End shift</button>}
+        {!onShift && !done && shift && (
+          <div className="cg-bar-actions">
+            <button type="button" className="btn cg-bar-main" onClick={() => setCheckInSheet(true)}><LogIn size={18} /> Check in</button>
+          </div>
+        )}
+        {onShift && (
+          <div className="cg-bar-actions">
+            <a className="btn cg-bar-call" href={callHref}><Phone size={17} aria-hidden="true" /> Call Guardian</a>
+            <button type="button" className="btn cg-bar-main" onClick={() => nav("/app/caregiver/handoff")}><LogOut size={17} aria-hidden="true" /> End shift and hand off</button>
+          </div>
+        )}
       </section>
 
-      {onShift && needsAck && (
-        <section className="panel stack" style={{ "--gap": "10px", boxShadow: "0 0 0 2px var(--care), var(--shadow-soft)" } as React.CSSProperties}>
-          <div className="row"><ClipboardCheck color="var(--care)" /><b className="grow">Last hand-off from {nameOf(state, prevHandoff.by)}</b><span className="tiny">{fmtDay(prevHandoff.at)}</span></div>
-          {/* CC-257: the change noticed at that hand-off, at the top. */}
-          <HandoffChange handoffId={prevHandoff.id} visitId={prevHandoff.visitId} />
-          <p><b>Mood:</b> {prevHandoff.mood} · <b>Meals:</b> {prevHandoff.meals}</p>
-          {prevHandoff.concerns && prevHandoff.concerns !== "None" && <p style={{ color: "#9a6700" }}><AlertTriangle size={16} style={{ verticalAlign: "-3px" }} /> {prevHandoff.concerns}</p>}
-          <p className="muted">{prevHandoff.notes}</p>
-          <button className="btn" style={{ alignSelf: "flex-start" }} onClick={() => { actions.acknowledgeHandoff(prevHandoff.id); toast("Hand-off acknowledged"); }}><Check size={18} /> I've read this</button>
-        </section>
-      )}
-
-      <MyNextSteps />
-
-      {/* CC-219: what Elder shares with Caregiver, only while she's on shift. */}
-      {onShift && <ShiftAboutMe />}
-
-      {/* CC-261: Caregiver's own change notes, with Settled, during her shift. */}
-      {onShift && <MyChangeNotes />}
-
       {!onShift ? (
-        <div className="panel center stack" style={{ "--gap": "8px", padding: 36 } as React.CSSProperties}>
-          <Lock size={36} color="var(--muted)" style={{ margin: "0 auto" }} />
-          <h2 className="t-sm">{done ? "Thanks, Caregiver — your shift is complete" : "Check in to see today's care plan"}</h2>
-          <p className="muted small balance" style={{ maxWidth: 420, margin: "0 auto" }}>To protect Elder's privacy, caregivers see medicines and tasks only during their shifts.</p>
-          <Link to="/app/caregiver/schedule" className="link" style={{ marginTop: 6 }}>See your schedule</Link>
-        </div>
-      ) : (
         <>
-          <div className="row wrap" style={{ "--gap": "8px" } as React.CSSProperties}>
-            <span className={`badge ${ci ? "green" : "yellow"}`}><Sun size={14} /> {ci ? `Elder checked in at ${fmtTime(ci.at)}` : "Elder hasn't checked in yet"}</span>
+          <MyNextSteps />
+          <div className="panel center stack" style={{ "--gap": "8px", padding: 36 } as CSSProperties}>
+            <Lock size={36} color="var(--muted)" style={{ margin: "0 auto" }} />
+            <h2 className="t-sm">{done ? "Thanks, Caregiver — your shift is complete" : "Check in to see today's care plan"}</h2>
+            <p className="muted small balance" style={{ maxWidth: 420, margin: "0 auto" }}>To protect Elder's privacy, caregivers see medicines and tasks only during their shifts.</p>
+            <Link to="/app/caregiver/schedule" className="link" style={{ marginTop: 6 }}>See your schedule</Link>
+          </div>
+        </>
+      ) : (
+        <div className="cg-layout">
+          <div className="cg-col cg-main">
+            {nowCard()}
+
+            {recent && recentMed && (
+              <section className="cg-just" aria-label="Just marked">
+                <Check size={18} color="var(--green)" aria-hidden="true" />
+                <p className="grow">{recentMed.name} at {fmtTime(recent.time)} marked as {markedWord[recent.status]}.</p>
+                <button type="button" className="btn sm secondary" onClick={() => { actions.undoDose(recent.id); toast(`${recentMed.name} at ${fmtTime(recent.time)} mark undone`); }}>
+                  <Undo2 size={15} aria-hidden="true" /> Undo <span className="muted">({undoLeft(state, recent)} min)</span>
+                </button>
+              </section>
+            )}
+
+            {needsAck && (
+              <section className="panel stack" style={{ "--gap": "10px", boxShadow: "0 0 0 2px var(--care), var(--shadow-soft)" } as CSSProperties}>
+                <div className="row"><ClipboardCheck color="var(--care)" /><b className="grow">Last hand-off from {nameOf(state, prevHandoff.by)}</b><span className="tiny">{fmtDay(prevHandoff.at)}</span></div>
+                {/* CC-257: the change noticed at that hand-off, at the top. */}
+                <HandoffChange handoffId={prevHandoff.id} visitId={prevHandoff.visitId} />
+                <p><b>Mood:</b> {prevHandoff.mood} · <b>Meals:</b> {prevHandoff.meals}</p>
+                {prevHandoff.concerns && prevHandoff.concerns !== "None" && <p style={{ color: "#9a6700" }}><AlertTriangle size={16} style={{ verticalAlign: "-3px" }} /> {prevHandoff.concerns}</p>}
+                <p className="muted">{prevHandoff.notes}</p>
+                <button className="btn" style={{ alignSelf: "flex-start" }} onClick={() => { actions.acknowledgeHandoff(prevHandoff.id); toast("Hand-off acknowledged"); }}><Check size={18} /> I've read this</button>
+              </section>
+            )}
+
+            {/* AC3: the next 3, then the rest folded under Later. */}
+            {(plan.next.length > 0 || plan.now) && (
+              <section className="cg-card" aria-labelledby="cg-next-h">
+                <div className="cg-card-head"><h2 id="cg-next-h" className="cg-h">Next</h2></div>
+                {plan.next.length > 0
+                  ? <div className="cg-card-body"><div className="list">{plan.next.map(row)}</div></div>
+                  : <p className="cg-card-empty">Nothing after this today.</p>}
+              </section>
+            )}
+
+            {plan.later.length > 0 && (
+              <Folded title="Later" what="later today" count={plan.later.length}
+                summary={`${plan.later.length} more today, until ${fmtTime(timeOf(plan.later[plan.later.length - 1]))}`}
+                detail={listWords(plan.later.map((i) => i.title))}>
+                <div className="list">{plan.later.map(row)}</div>
+              </Folded>
+            )}
           </div>
 
-          {lastNight.length > 0 && (
-            <section className="stack" style={{ "--gap": "10px" } as React.CSSProperties} aria-label="From last night">
-              <h2 className="section-title">From last night</h2>
-              <p className="small muted">Not confirmed yet. Marking them lets Guardian know.</p>
-              <div className="list">{lastNight.map(doseRow)}</div>
-            </section>
-          )}
-
-          <section className="stack" style={{ "--gap": "10px" } as React.CSSProperties}>
-            <h2 className="section-title">Medicines</h2>
-            <div className="list">{doses.map(doseRow)}</div>
-          </section>
-
-          {/* CC-241, CC-242: as-needed medicines with the label limits (Caregiver can't change them). CC-245: history. */}
-          <PrnList />
-          <MedHistoryLinks />
-
-          {/* CC-120: count pills when a new bottle arrives; low ones first. */}
-          <section className="stack" style={{ "--gap": "10px" } as React.CSSProperties}>
-            <h2 className="section-title">Pills on hand{lowSupply(state).length ? ` · ${lowSupply(state).length} low` : ""}</h2>
-            <div className="grid-2">
-              {[...state.meds].filter((m) => !m.paused).sort((a, b) => Number(lowSupply(state).some((l) => l.med.id === b.id)) - Number(lowSupply(state).some((l) => l.med.id === a.id))).map((m) => (
-                <div key={m.id} className="panel stack" style={{ "--gap": "8px", padding: 16 } as React.CSSProperties}>
-                  <div className="row"><PillArt med={m} size={32} /><b className="grow">{m.name} {m.strength}</b></div>
-                  <SupplyRow med={m} state={state} />
-                </div>
-              ))}
+          <div className="cg-col cg-side">
+            <div className="row wrap" style={{ "--gap": "8px" } as CSSProperties}>
+              <span className={`badge ${ci ? "green" : "yellow"}`}><Sun size={14} /> {ci ? `Elder checked in at ${fmtTime(ci.at)}` : "Elder hasn't checked in yet"}</span>
             </div>
-          </section>
 
-          <section className="stack" style={{ "--gap": "10px" } as React.CSSProperties}>
-            <h2 className="section-title">Care tasks</h2>
-            <div className="list">
-              {tasks.map(({ task, log, overdue }) => (
-                <label key={task.id} className="list-row has-icon" style={{ cursor: "pointer" }}>
-                  <IconTile icon={taskIcons[task.icon]} color={log ? "var(--green)" : "var(--care)"} />
-                  <span className="grow">
-                    <span className="list-title" style={{ display: "block", textDecoration: log ? "line-through" : undefined, color: log ? "var(--muted)" : undefined }}>{task.title}</span>
-                    <span className="list-sub">{fmtTime(task.time)}{log ? ` · done by ${nameOf(state, log.by)} at ${fmtTime(log.at)}` : overdue ? " · overdue" : ""}</span>
-                    {log?.note && <span className="small" style={{ display: "block", marginTop: 2 }}>“{log.note}”</span>}
-                  </span>
-                  {/* CC-282, CC-283: the task's steps, and asking to be shown how. */}
-                  <Link className="btn sm ghost" to={`/app/caregiver/tasks/${task.id}`} aria-label={`How to do ${task.title}`}><BookOpen size={16} /></Link>
-                  <button type="button" className="btn sm ghost" aria-label={`Add a note to ${task.title}`} onClick={(e) => { e.preventDefault(); setTaskNote(log?.note ?? ""); setNoteFor({ id: task.id, title: task.title }); }}><MessageSquarePlus size={16} /></button>
-                  <input type="checkbox" className="check" checked={!!log} onChange={(e) => e.target.checked ? actions.completeTask(task.id) : actions.undoTask(task.id)} aria-label={`${task.title} done`} />
-                </label>
-              ))}
-            </div>
-          </section>
-        </>
+            {/* AC4: Done today and Pills on hand as one-line summaries; Show all opens the full lists. */}
+            <Folded title="Done today" what="done today" count={plan.done.length}
+              summary={doneSummary(plan.done.length - notGivenCount, notGivenCount)}
+              detail={listWords(plan.done.map((i) => i.title))}>
+              <div className="list">{plan.done.map(row)}</div>
+            </Folded>
+
+            {/* CC-120: count pills when a new bottle arrives; low ones first. */}
+            <Folded title="Pills on hand" what="pills on hand" count={pillMeds.length}
+              summary={pillsSummary(low.map((l) => l.med.name), pillMeds.length)}>
+              <div className="grid-2 cg-pills">
+                {pillMeds.sort((a, b) => Number(isLow(b.id)) - Number(isLow(a.id))).map((m) => (
+                  <div key={m.id} className="panel stack" style={{ "--gap": "8px", padding: 16 } as CSSProperties}>
+                    <div className="row"><PillArt med={m} size={32} /><b className="grow">{m.name} {m.strength}</b></div>
+                    <SupplyRow med={m} state={state} />
+                  </div>
+                ))}
+              </div>
+            </Folded>
+
+            <MyNextSteps />
+            {/* CC-219: what Elder shares with Caregiver, only while she's on shift. */}
+            <ShiftAboutMe />
+            {/* CC-261: Caregiver's own change notes, with Settled, during her shift. */}
+            <MyChangeNotes />
+            {/* CC-241, CC-242: as-needed medicines with the label limits (Caregiver can't change them). CC-245: history. */}
+            <PrnList />
+            <MedHistoryLinks />
+          </div>
+        </div>
       )}
 
       {checkInSheet && (
@@ -204,6 +381,33 @@ export default function CaregiverToday() {
       )}
       {change && <ChangeSheet med={change} onClose={() => setChange(null)} onDone={(m, reason) => { actions.requestMedChange(m, reason); setChange(null); toast("Sent to Guardian for approval"); }} />}
     </div>
+  );
+}
+
+/**
+ * CC-332: a section that shows one line and opens to its full list. The list stays in the page, hidden until
+ * Show all, so everything Today showed before is still one tap away.
+ */
+function Folded({ title, summary, detail, count, what, children }: { title: string; summary: string; detail?: string; count: number; what: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  return (
+    <section className="cg-card cg-fold" aria-labelledby={`${id}-h`}>
+      <div className="cg-card-head">
+        <div className="grow">
+          <h2 id={`${id}-h`} className="cg-h">{title}</h2>
+          <p className="cg-sum">{summary}</p>
+          {detail && !open && <p className="cg-detail">{detail}</p>}
+        </div>
+        {count > 0 && (
+          <button type="button" className="btn sm plain cg-fold-btn" aria-expanded={open} aria-controls={`${id}-list`} onClick={() => setOpen((o) => !o)}>
+            {open ? "Show less" : `Show all ${count}`}<span className="sr-only">, {what}</span>
+            <ChevronDown size={16} aria-hidden="true" />
+          </button>
+        )}
+      </div>
+      {count > 0 && <div id={`${id}-list`} className="cg-card-body" hidden={!open}>{children}</div>}
+    </section>
   );
 }
 
