@@ -55,6 +55,7 @@ import { AwayPage } from "./components/away";
 import { BreaksPage } from "./components/breaks";
 import { PlanBPage } from "./components/planB";
 import { CareSuppliesPage } from "./components/careSupplies";
+import { CheckinCallPage } from "./components/checkinCalls";
 import { FamilyDecisionsPage } from "./components/decisions";
 import { CareCheckPage } from "./components/careCheck";
 import { TaskPage, CareTasksPage } from "./components/training";
@@ -117,6 +118,8 @@ export default function App() {
               <Route path="decisions" element={<ElderDecisions />} />
               {/* Sprint 40: Shared Care Supplies (CC-322 – CC-324). */}
               <Route path="supplies" element={<CareSuppliesPage />} />
+              {/* Sprint 33: Phone Check-in (CC-285 – CC-287). Her daily check-in call. */}
+              <Route path="check-in-call" element={<CheckinCallPage />} />
               <Route path="card" element={<EmergencyCard />} />
               <Route path="chat" element={<ChatView large />} />
               <Route path="help" element={<HelpBoard />} />
@@ -165,6 +168,8 @@ export default function App() {
               <Route path="chat" element={<ChatView />} />
               {/* Sprint 40: Shared Care Supplies (CC-322, CC-323). */}
               <Route path="supplies" element={<CareSuppliesPage />} />
+              {/* Sprint 33: Elder's check-in call, with the number masked (CC-285). */}
+              <Route path="check-in-call" element={<CheckinCallPage />} />
               <Route path="card" element={<EmergencyCard />} />
               <Route path="alerts" element={<Alerts />} />
               <Route path="sos" element={<SosResponder />} />
@@ -209,6 +214,8 @@ export default function App() {
               <Route path="help" element={<HelpBoard />} />
               {/* Sprint 40: Shared Care Supplies (CC-322 – CC-324). */}
               <Route path="supplies" element={<CareSuppliesPage />} />
+              {/* Sprint 33: Phone Check-in (CC-285 – CC-287). Guardian sets up Elder's daily call. */}
+              <Route path="check-in-call" element={<CheckinCallPage />} />
               <Route path="coming-home" element={<ComingHome />} />
               <Route path="questions" element={<VisitQuestions />} />
               <Route path="visit-notes/:id" element={<VisitNotesPage />} />

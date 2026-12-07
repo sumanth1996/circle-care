@@ -19,6 +19,7 @@ import { coverView } from "../data/away";
 import { myCover } from "../data/breaks";
 import { showsPlanB } from "../data/planB";
 import { lowCount, showsSupplies } from "../data/careSupplies";
+import { callView } from "../data/checkinCalls";
 import { canSeeDecisions } from "../data/decisions";
 import { checkToAnswer } from "../data/careCheck";
 import { checksToAnswer, hasSafeWord } from "../data/safeWord";
@@ -99,6 +100,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
           { to: "/app/guardian/help", label: "Help board", icon: HandHeart },
           // CC-322: the shared care supplies list, with how many are running low.
           { to: "/app/guardian/supplies", label: "Care supplies", icon: Package, badge: lowCount(state, meId("guardian")) },
+          // CC-285: Elder's daily check-in call.
+          { to: "/app/guardian/check-in-call", label: "Check-in call", icon: PhoneIncoming },
           { to: "/app/guardian/coming-home", label: "Coming home", icon: HousePlus },
           { to: "/app/guardian/questions", label: "Visit questions", icon: ListChecks },
           { to: "/app/guardian/calls", label: "Call log", icon: Phone },
@@ -158,6 +161,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
               { to: "/app/family/doses", label: "Today's doses", icon: Pill },
               // CC-322: the care supplies list. Without the names, only "Care supplies" and how many are low.
               ...(showsSupplies(state, meId("family")) ? [{ to: "/app/family/supplies", label: "Care supplies", icon: Package }] : []),
+              // CC-285: Elder's check-in call, once one is set up, with the number masked.
+              ...(callView(state, meId("family")) ? [{ to: "/app/family/check-in-call", label: "Check-in call", icon: PhoneIncoming }] : []),
               { to: "/app/family/shifts", label: "My shifts", icon: CalendarDays },
               { to: "/app/family/questions", label: "Questions", icon: ListChecks, tab: true },
               { to: "/app/family/card", label: "Emergency card", icon: IdCard, tab: true },

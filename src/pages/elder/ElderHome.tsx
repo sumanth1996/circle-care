@@ -8,7 +8,8 @@ import { nextUp, clock, checkinToday, checkinButtonShows, member, isOpen, todayO
 import { Avatar, PillArt, taskIcons, IconTile, useSpeech, useToast } from "../../components/ui";
 import { fmtTime, fmtDay, greeting } from "../../lib/time";
 import { elderHelpLines } from "../../data/help";
-import { Package } from "lucide-react";
+import { Package, PhoneIncoming } from "lucide-react";
+import { ElderCallPrompt, ElderIncomingCall } from "../../components/checkinCalls";
 import { MyNextSteps } from "../../components/visitNotes";
 import { ElderCovering } from "../../components/away";
 import { activeAway } from "../../data/away";
@@ -87,6 +88,10 @@ export default function ElderHome() {
         <p className="elder-date">{fmtDay(now)}</p>
         <h1 className="elder-hello">{greeting(now)}, Elder</h1>
       </div>
+
+      {/* CC-285, CC-286: her check-in call ringing, or Guardian's setup waiting for her yes. */}
+      <ElderIncomingCall />
+      <ElderCallPrompt />
 
       {showCheckin && (
         <div className="elder-checkin" role="region" aria-label="Daily check-in">
@@ -183,6 +188,8 @@ export default function ElderHome() {
         <Link to="/app/elder/calls"><PhoneCall size={20} /> Calls about my care</Link>
         {/* CC-322: her care supplies list. */}
         <Link to="/app/elder/supplies"><Package size={20} /> My care supplies</Link>
+        {/* CC-285: her daily check-in call. */}
+        <Link to="/app/elder/check-in-call"><PhoneIncoming size={20} /> My check-in call</Link>
         <Link to="/app/elder/privacy"><Shield size={20} /> My privacy</Link>
         <Link to="/app/elder/card"><IdCard size={20} /> Emergency card</Link>
         <Link to="/app/elder/safe-word"><KeyRound size={20} /> Family safe word</Link>

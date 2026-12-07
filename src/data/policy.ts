@@ -12,6 +12,7 @@ export type Resource =
   | "supply" | "wellbeing" | "chat" | "help" | "plan" | "questions" | "visitNotes"
   | "careSupplies" | "careSupplies.cost"
   | "calls" | "calls.admin" | "calls.ref" | "aboutMe" | "away"
+  | "checkinCall" | "checkinCall.number"
   | "quietDays" | "memoryAids" | "scams" | "tips" | "decisions" | "changes" | "careCheck"
   | "safeWord" | "callChecks" | "power" | "weatherCheck";
 export type Action = "read" | "write" | "propose" | "approve" | "invite" | "revoke" | "export" | "delete" | "review" | "respond";
@@ -72,6 +73,10 @@ export const MATRIX: Record<Resource, Partial<Record<Action, Rule[]>>> = {
   aboutMe:         { read: ["elder", "guardian", "family", "pro@shift"], write: ["elder", "guardian"] },
   // Sprint 20 — Away mode (CC-229 – CC-231). Only Guardian sets her dates; Elder and family see who covers.
   away:            { read: ["elder", "guardian", "family"], write: ["guardian"] },
+  // Sprint 33 — Phone Check-in (CC-285 – CC-287). Elder and Guardian set up the daily call; only Elder turns it on
+  // (checkinCalls.ts). Family see that it's set up, with the number masked; only Elder and Guardian see the number.
+  checkinCall:     { read: ["elder", "guardian", "family"], write: ["elder", "guardian"] },
+  "checkinCall.number": { read: ["elder", "guardian"], write: ["elder", "guardian"] },
   // Sprint 22 — Confident at Home. CC-129: only Elder says she's resting or away; Guardian and family see it.
   quietDays:       { read: ["elder", "guardian", "family"], write: ["elder"] },
   // CC-138, CC-139: family write notes for Elder; a caregiver reads them only while on shift. Elder turns any off.

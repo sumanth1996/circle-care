@@ -170,7 +170,22 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
   },
   Checkin: {
     resource: "history",
-    fields: { date: P, at: P, mood: P },
+    // CC-286: "call" for a check-in by phone. Says only how she checked in.
+    fields: { date: P, at: P, mood: P, via: O },
+  },
+  // CC-285: the daily check-in call's setup. The number is personal data (a dummy number in the POC); the rest only
+  // says a call is set up and who turned it on or off.
+  CheckinCall: {
+    resource: "checkinCall",
+    fields: {
+      number: I, time: O, setBy: O, setAt: O, on: O, consentAt: O, consentBy: O, declinedAt: O,
+      offAt: O, offBy: O, offHow: O, failNext: O,
+    },
+  },
+  // CC-286, CC-287: each call, and whether Elder answered and checked in: health information, with who and when.
+  CallAttempt: {
+    resource: "checkinCall",
+    fields: { id: O, date: P, attempt: O, at: P, demo: O, answeredAt: P, outcome: P, endedAt: P },
   },
   DailyLog: {
     resource: "wellbeing",
