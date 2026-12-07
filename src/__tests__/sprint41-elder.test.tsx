@@ -256,8 +256,8 @@ describe("CC-135 the practice screen", () => {
     expect(html).toContain("Practice spotting a scam");
     expect(html).toContain("Example 1 of 10");
     expect(count(html, 'class="sp-card ')).toBe(1);
-    expect(html).toContain(">Looks safe</button>");
-    expect(html).toContain(">Looks like a scam</button>");
+    expect(html).toContain("</svg> Looks safe</button>");
+    expect(html).toContain("</svg> Looks like a scam</button>");
     expect(html).toContain('role="group" aria-label="What do you think?"');
     expect(html).not.toContain("You practiced");
     expect(html).not.toContain("Tell Guardian I practiced");
