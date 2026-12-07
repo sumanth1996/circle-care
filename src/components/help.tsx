@@ -19,6 +19,7 @@ import { PickupCost } from "./careSupplies";
 import { MyNextSteps } from "./visitNotes";
 import { FamilyVisitChanges, MyChangeNotes } from "./changes";
 import { FamilyCareCheckCard } from "./careCheck";
+import { CallChecksToAnswer } from "./safeWord";
 
 const KIND_ICON: Record<HelpKind, typeof Car> = { ride: Car, groceries: ShoppingBasket, company: Coffee, visit: Home, phone: Smartphone, other: Sparkles };
 const STATUS_LABEL: Record<HelpRequest["status"], string> = { open: "Open", claimed: "Taken", done: "Done", cancelled: "Cancelled" };
@@ -71,6 +72,8 @@ export function HelpBoard() {
         {isGuardian && <button className="btn" onClick={() => setCompose(true)}><Plus size={18} /> New request</button>}
       </div>
 
+      {/* CC-317: "Did you just call Elder?" comes first, because Elder is waiting on the answer. */}
+      {state.persona === "family" && <CallChecksToAnswer />}
       {/* CC-218: Family member's next steps from visit notes sit at the top of his board. */}
       {state.persona === "family" && <CoverCard />}
       {state.persona === "family" && <BreakCoverCard />}

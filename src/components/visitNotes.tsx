@@ -5,6 +5,7 @@ import { useStore } from "../data/store";
 import { meId, nameOf, member, todayOf } from "../data/selectors";
 import { notesView, nextStepsFor, noteTaker, stepOwners, recentVisits, ANSWER_MAX, SUMMARY_MAX, STEP_MAX } from "../data/visitNotes";
 import { phiHint } from "../data/everyday";
+import { taskTitleFor } from "../data/powerOut";
 import { ELDER } from "../data/demo";
 import { useToast } from "./ui";
 import { HealthHint } from "./chat";
@@ -175,13 +176,13 @@ export function MyNextSteps() {
     <section className="panel stack my-steps" style={{ "--gap": "10px" } as CSSProperties} aria-label="Your next steps">
       <h2 className="notes-h" style={{ margin: 0 }}>Your next steps</h2>
       <ul className="notes-steps">
-        {steps.map((x) => (
-          <li key={x.task.id} aria-label={x.task.title}>
+        {steps.map((x) => { const title = taskTitleFor(state, me, x.task); return (
+          <li key={x.task.id} aria-label={title}>
             {x.done ? <CheckCircle2 size={20} color="var(--green)" aria-hidden="true" /> : <CalendarCheck size={20} color={x.overdue ? "#9a6700" : "var(--blue)"} aria-hidden="true" />}
-            <span className="grow"><b>{x.task.title}</b><span className="muted small" style={{ display: "block" }}>{x.task.date === today ? "Today" : fmtShortDay(x.task.date!)}{x.covering ? " · Covering for Guardian" : ""}{x.overdue ? " · past its day" : ""}{x.done ? " · Done" : ""}{x.task.apptId ? <> · <Link to={`/app/${state.persona}/visit-notes/${x.task.apptId}`} style={{ textDecoration: "underline" }}>From the visit notes</Link></> : x.task.callId ? <> · <Link to={`/app/${state.persona}/calls`} style={{ textDecoration: "underline" }}>From the call log</Link></> : null}</span></span>
+            <span className="grow"><b>{title}</b><span className="muted small" style={{ display: "block" }}>{x.task.date === today ? "Today" : fmtShortDay(x.task.date!)}{x.covering ? " · Covering for Guardian" : ""}{x.overdue ? " · past its day" : ""}{x.done ? " · Done" : ""}{x.task.apptId ? <> · <Link to={`/app/${state.persona}/visit-notes/${x.task.apptId}`} style={{ textDecoration: "underline" }}>From the visit notes</Link></> : x.task.callId ? <> · <Link to={`/app/${state.persona}/calls`} style={{ textDecoration: "underline" }}>From the call log</Link></> : null}</span></span>
             {!x.done && <button className="btn secondary sm" onClick={() => { actions.finishNextStep(x.task.id); toast("Marked done"); }}><Check size={16} /> Done</button>}
           </li>
-        ))}
+        ); })}
       </ul>
     </section>
   );

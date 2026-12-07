@@ -45,7 +45,7 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
   State: {
     resource: null,
     fields: {
-      version: O, persona: O, signedIn: O, clockOffsetMin: O, lastRunAt: O, elderId: O, filesToDelete: O, demoScenario: O, careCheckStart: O,
+      version: O, persona: O, signedIn: O, clockOffsetMin: O, lastRunAt: O, elderId: O, filesToDelete: O, demoScenario: O, careCheckStart: O, callCheckNoteAt: O,
       "health.heightCm": P, "health.birthYear": I, "health.device": O,
       "health.overrides.at": P, "health.overrides.hr": P, "health.overrides.spo2": P, "health.overrides.addedAt": P,
     },
@@ -95,7 +95,7 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
   },
   CareTask: {
     resource: "tasks",
-    fields: { id: P, title: P, icon: P, time: P, recurrence: P, assignee: P, date: P, apptId: P, callId: P, decisionId: P },
+    fields: { id: P, title: P, icon: P, time: P, recurrence: P, assignee: P, date: P, apptId: P, callId: P, decisionId: P, backupLineId: P, powerItemId: P },
   },
   // CC-283: who asked to be shown how to do one of Elder's care tasks says who cares for her, and how.
   TrainingFlag: {
@@ -392,8 +392,40 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
     resource: "scams",
     fields: {
       id: O, kind: I, note: S, photoId: S, by: I, at: I, checked: O, status: O, resolvedBy: I, resolvedAt: O,
-      reply: I, elderSeenAt: O, photoRemovedAt: O,
+      reply: I, elderSeenAt: O, photoRemovedAt: O, callCheckId: O,
     },
+  },
+  // CC-316: the family safe word. The word itself is only in the device's encrypted file store, never in the state; the
+  // salted hash and its word count are classed like an SSN, so they never leave the device or reach an export screen.
+  // Who Elder picked says who she trusts, so it's personal.
+  SafeWord: {
+    resource: "safeWord",
+    fields: { fileId: S, salt: S, hash: S, words: S, people: I, setAt: O, changedAt: O },
+  },
+  SafeWordSuggestion: {
+    resource: "safeWord",
+    fields: { fileId: S, salt: S, hash: S, words: S, by: I, at: O },
+  },
+  // CC-317, CC-318: "Is this really them?" Who was asked, when and the answer. The call itself is never recorded.
+  CallCheck: {
+    resource: "callChecks",
+    fields: {
+      id: O, askedId: I, by: I, at: I, answer: I, answeredBy: I, answeredAt: O, scamId: O, lateAt: O, seenAt: O, spokenAt: O,
+    },
+  },
+  // CC-319: equipment that needs power and medicines that need the fridge say what care Elder needs: health
+  // information, with who and when. Names never go in an alert, a recap or the audit log.
+  PowerPlan: { resource: "power", fields: { cardProposedBy: P, cardProposedAt: P } },
+  PowerItem: { resource: "power", fields: { id: O, name: P, kind: P, by: P, at: P } },
+  // CC-321: a backup plan line can name the equipment, so its words and the task it became are health information.
+  BackupLine: {
+    resource: "power",
+    fields: { id: O, kind: O, text: P, owner: P, itemId: P, taskId: P, by: P, at: P },
+  },
+  // CC-320: Guardian's weather or power check-in and Elder's answer. Says she may need help, not why.
+  WeatherCheck: {
+    resource: "weatherCheck",
+    fields: { id: O, by: I, at: O, answer: I, answeredAt: O, helpId: O, missedAt: O, spokenAt: O, seenAt: O },
   },
   // CC-134: which weekly tips Elder has finished.
   ScamTips: {
@@ -431,10 +463,14 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       careSupplyNamesTo: O,
       "dailyLog.shareWithGuardian": O, "dailyLog.waterGoal": O, "dailyLog.sharedSince": O,
       recapNotify: O, elderChatOnHome: O, elderShowsRead: O, elderChatReading: O, helpFrom: O, adminTo: O, decisionsTo: O, changeNotesTo: O, careCheckAnswersTo: O,
+      // CC-319: who sees the names of Elder's home equipment.
+      equipmentNamesTo: O,
       // CC-272: which tiles Elder shows on her home, and a layout Guardian suggested.
       elderHiddenTiles: O, "elderTileSuggestion.hidden": O, "elderTileSuggestion.by": O, "elderTileSuggestion.at": O,
       "emergencyCard.allergies": P, "emergencyCard.conditions": P, "emergencyCard.directives": P,
       "emergencyCard.bloodType": P, "emergencyCard.approvedByElder": O, "emergencyCard.approvedAt": P,
+      // CC-319: "Power-dependent equipment: yes" says Elder relies on equipment: health information.
+      "emergencyCard.power": P,
     },
   },
 };

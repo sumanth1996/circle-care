@@ -12,7 +12,8 @@ export type Resource =
   | "supply" | "wellbeing" | "chat" | "help" | "plan" | "questions" | "visitNotes"
   | "careSupplies" | "careSupplies.cost"
   | "calls" | "calls.admin" | "calls.ref" | "aboutMe" | "away"
-  | "quietDays" | "memoryAids" | "scams" | "tips" | "decisions" | "changes" | "careCheck";
+  | "quietDays" | "memoryAids" | "scams" | "tips" | "decisions" | "changes" | "careCheck"
+  | "safeWord" | "callChecks" | "power" | "weatherCheck";
 export type Action = "read" | "write" | "propose" | "approve" | "invite" | "revoke" | "export" | "delete" | "review" | "respond";
 
 /** A rule is a role, or "pro@shift": a professional caregiver currently checked in. */
@@ -90,10 +91,25 @@ export const MATRIX: Record<Resource, Partial<Record<Action, Rule[]>>> = {
   // a paid caregiver is never asked and sees nothing. Only Guardian runs the review: Later, Continue and next steps
   // (respond). Who reads each answer is narrowed further (careCheck.ts): Elder's go to the people she picks.
   careCheck:       { read: ["elder", "guardian", "family"], write: ["elder", "guardian", "family"], respond: ["guardian"] },
+  // Sprint 39 — Safe Word & Power-Out (CC-316 – CC-321).
+  // CC-316: everyone in the circle may know Elder has a family safe word; only Elder sets it, and Guardian may suggest
+  // one. Seeing the word itself needs Elder to have picked you (see can()), and a paid caregiver is never picked.
+  safeWord:        { read: ["elder", "guardian", "family", "pro"], write: ["elder"], propose: ["guardian"] },
+  // CC-317, CC-318: Elder asks "Is this really them?". The list is Elder's and Guardian's alone; the person asked only
+  // answers their own question (safeWord.ts).
+  callChecks:      { read: ["elder", "guardian"], write: ["elder"], respond: ["guardian", "family"] },
+  // CC-319, CC-321: home equipment and the power backup plan. Item names are narrowed further to the people Elder
+  // picks (powerOut.ts); everyone else sees "Needs power or cold: yes". A paid caregiver only while on shift.
+  power:           { read: ["elder", "guardian", "family", "pro@shift"], write: ["elder", "guardian"] },
+  // CC-320: Guardian's "Weather or power trouble" check-in; Elder answers it.
+  weatherCheck:    { read: ["elder", "guardian"], write: ["guardian"], respond: ["elder"] },
 };
 
-/** Even when sharing is paused, these stay available to family and caregivers. */
-const ALWAYS_SHARED: Resource[] = ["sos", "emergencyCard", "circle"];
+/**
+ * Even when sharing is paused, these stay available to family and caregivers. CC-317: a family member Elder asks
+ * "Is this really them?" can still answer, because Elder asked them herself.
+ */
+const ALWAYS_SHARED: Resource[] = ["sos", "emergencyCard", "circle", "callChecks"];
 
 export function roleOf(s: State, actorId: string): Rule | null {
   if (actorId === "trust-safety") return "reviewer";
@@ -158,6 +174,17 @@ export function can(s: State, actorId: string, action: Action, resource: Resourc
   if (resource === "changes" && role !== "elder" && !changeNotesPeople(s).includes(actorId)) return false;
   if (resource === "changes" && role === "guardian" && s.settings.sharingPaused) return false;
   return true;
+}
+
+/**
+ * CC-316: whether someone may see the family safe word itself: Elder, or a guardian or family member she picked who
+ * can still read it. A paid caregiver never can.
+ */
+export function canRevealSafeWord(s: State, actorId: string): boolean {
+  const role = roleOf(s, actorId);
+  if (!s.safeWord || !role || !can(s, actorId, "read", "safeWord")) return false;
+  if (role === "elder") return true;
+  return (role === "guardian" || role === "family") && s.safeWord.people.includes(actorId);
 }
 
 /** Plain-language summary of the matrix, for docs and the Privacy Center. */

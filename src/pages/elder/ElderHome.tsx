@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useEffect } from "react";
-import { Phone, Volume2, Shield, Type, Bell, IdCard, Sun, CheckCircle2, MessageCircleHeart, HandHeart, ListChecks, Heart, PhoneCall, Scale, Eye, CalendarCheck, LayoutGrid } from "lucide-react";
+import { Phone, Volume2, Shield, Type, Bell, IdCard, Sun, CheckCircle2, MessageCircleHeart, HandHeart, ListChecks, Heart, PhoneCall, Scale, Eye, CalendarCheck, LayoutGrid, KeyRound, CloudLightning } from "lucide-react";
 import { useStore } from "../../data/store";
 import { DailyCheckins } from "../../components/everyday";
 import { ElderChatTile } from "../../components/chat";
@@ -26,6 +26,8 @@ import { ElderCareCheckPrompt } from "../../components/careCheck";
 import { checkToAnswer } from "../../data/careCheck";
 import { showsTile } from "../../data/homeTiles";
 import { ElderLayoutPrompt } from "../../components/homeTiles";
+import { ElderCallCheckTile, ElderCallChecks, ElderSafeWordPrompt } from "../../components/safeWord";
+import { ElderCardLinePrompt, ElderWeatherCard } from "../../components/powerOut";
 import type { HomeTileId } from "../../data/types";
 import "./elder.css";
 
@@ -95,6 +97,10 @@ export default function ElderHome() {
       )}
       {!showCheckin && done && <p className="small muted" style={{ marginTop: -8 }}><CheckCircle2 size={16} color="var(--green)" style={{ verticalAlign: "-3px" }} /> You checked in at {fmtTime(done.at)}</p>}
 
+      {/* CC-320: a weather or power check-in from Guardian. CC-317: answers to "Is this really them?". */}
+      <ElderWeatherCard />
+      <ElderCallChecks />
+
       {/* CC-244: a large Undo for 10 minutes after Elder marks a dose. */}
       <ElderUndoBanner />
 
@@ -108,6 +114,9 @@ export default function ElderHome() {
       <ElderCareCheckPrompt />
       {/* CC-272: Guardian suggested a home layout; Elder decides on "My home". */}
       <ElderLayoutPrompt />
+      {/* CC-316: Guardian suggested a safe word. CC-319: Guardian asked to add a line to her card. */}
+      <ElderSafeWordPrompt />
+      <ElderCardLinePrompt />
 
       {/* CC-270: who is coming today. */}
       {show("coming") && <ComingTodayTile />}
@@ -138,6 +147,8 @@ export default function ElderHome() {
         </Link>}
         {/* CC-211: ask the circle for a hand. */}
         {show("scam") && <ElderScamTile />}
+        {/* CC-317: "Is this really them?", next to "Is this a scam?". */}
+        {show("scam") && <ElderCallCheckTile />}
         {show("hand") && <Link to="/app/elder/ask" className="elder-tile hand">
           <HandHeart size={56} aria-hidden="true" />
           <span className="grow"><span className="v" style={{ display: "block" }}>I could use a hand</span><span className="s" style={{ display: "block" }}>Groceries, a ride, company</span></span>
@@ -174,6 +185,8 @@ export default function ElderHome() {
         <Link to="/app/elder/supplies"><Package size={20} /> My care supplies</Link>
         <Link to="/app/elder/privacy"><Shield size={20} /> My privacy</Link>
         <Link to="/app/elder/card"><IdCard size={20} /> Emergency card</Link>
+        <Link to="/app/elder/safe-word"><KeyRound size={20} /> Family safe word</Link>
+        <Link to="/app/elder/power"><CloudLightning size={20} /> If the power goes out</Link>
         <Link to="/app/elder/my-home"><LayoutGrid size={20} /> My home</Link>
         <Link to="/app/elder/settings"><Type size={20} /> Text size</Link>
       </nav>

@@ -1,10 +1,12 @@
 import { useNavigate } from "react-router-dom";
-import { FastForward, Pill, Sun, Clock3, Siren, Lock, RotateCcw, Globe, Check, ShieldAlert, MessageSquareHeart, BarChart3, FileCheck2, Hourglass, HeartPulse, Droplets, PackageOpen, Utensils, Moon, Sunset, ShieldCheck, MessageCircle, CalendarRange, Eye, CalendarCheck } from "lucide-react";
+import { FastForward, Pill, Sun, Clock3, Siren, Lock, RotateCcw, Globe, Check, ShieldAlert, MessageSquareHeart, BarChart3, FileCheck2, Hourglass, HeartPulse, Droplets, PackageOpen, Utensils, Moon, Sunset, ShieldCheck, MessageCircle, CalendarRange, Eye, CalendarCheck, KeyRound } from "lucide-react";
 import { useStore } from "../data/store";
 import { member, meId, clock } from "../data/selectors";
 import type { Persona } from "../data/types";
 import { Avatar, Sheet, useToast } from "./ui";
 import { fmtTime } from "../lib/time";
+import { storeWord } from "./safeWord";
+import { DEMO_WORD } from "../data/safeWord";
 
 const options: { p: Persona; role: string }[] = [
   { p: "elder", role: "Elder" },
@@ -70,6 +72,8 @@ export default function PersonaSheet({ onClose }: { onClose: () => void }) {
           <button className="list-row has-icon" onClick={() => run("Noticed a Change scenario loaded (dummy profiles)", () => actions.loadNoticedChange())}><Eye size={22} color="var(--blue)" /><span className="grow">Load the Noticed a Change scenario</span></button>
           {/* CC-303: Sprint 35's 3-month check, 90 days ahead over dummy data. */}
           <button className="list-row has-icon" onClick={() => run("3-Month Care Check scenario loaded (dummy profiles, 90 days ahead)", () => actions.loadCareCheck())}><CalendarCheck size={22} color="var(--guard)" /><span className="grow">Load the 3-Month Care Check scenario</span></button>
+          {/* CC-316 – CC-321: Sprint 39's safe word and power-out story, on labelled dummy profiles. */}
+          <button className="list-row has-icon" onClick={async () => { const id = await storeWord(DEMO_WORD); run("Safe Word & Power-Out scenario loaded (dummy profiles)", () => actions.loadSafeWordPower(id)); }}><KeyRound size={22} color="var(--guard)" /><span className="grow">Load the Safe Word &amp; Power-Out scenario</span></button>
           <button className="list-row has-icon" onClick={() => run("Family member opened 9 records in a minute", () => actions.simulate("suspicious-access"))}><ShieldAlert size={22} color="var(--orange, #ff9f0a)" /><span className="grow">Simulate suspicious access</span></button>
           <button className="list-row has-icon" onClick={() => { onClose(); window.dispatchEvent(new Event("cc:lock")); }}><Lock size={22} color="var(--blue)" /><span className="grow">Lock the app now</span></button>
           <button className="list-row has-icon" onClick={() => { onClose(); window.dispatchEvent(new Event("cc:nps")); }}><MessageSquareHeart size={22} color="var(--blue)" /><span className="grow">Show the feedback survey</span></button>

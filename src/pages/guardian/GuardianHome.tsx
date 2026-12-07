@@ -17,6 +17,8 @@ import { BreakHome } from "../../components/breaks";
 import { PlanBHome } from "../../components/planB";
 import { GuardianCareCheckCard } from "../../components/careCheck";
 import { GuardianScams, QuietNotice } from "../../components/confident";
+import { CallChecksToAnswer } from "../../components/safeWord";
+import { GuardianPowerCard } from "../../components/powerOut";
 
 /** CC-61 "today at a glance" dashboard. Sprint 12: low supply (CC-121). */
 export default function GuardianHome() {
@@ -85,6 +87,9 @@ export default function GuardianHome() {
 
       {/* CC-132, CC-133: scam checks. CC-129: resting or away. */}
       <GuardianScams />
+      {/* CC-317: "Did you just call Elder?". CC-320, CC-321: the weather check-in and backup steps. */}
+      <CallChecksToAnswer />
+      <GuardianPowerCard />
       <QuietNotice />
 
       <MyNextSteps />

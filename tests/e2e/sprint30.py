@@ -20,6 +20,7 @@ import json
 import os
 import re
 import sys
+import time
 
 from playwright.sync_api import sync_playwright, expect
 
@@ -201,12 +202,15 @@ with sync_playwright() as p:
         pg.evaluate("window.__said.length = 0")
         pg.get_by_role("switch", name="Call my person").uncheck()
         box = confirmation("Saved. Your home now shows 10 tiles.")
+        shown_at = time.monotonic()  # the confirmation is up; it should last about 4 s from here
         # Large: at least the size of Elder's body text, and spoken with Read aloud on.
         assert float(box.evaluate("e => parseFloat(getComputedStyle(e).fontSize)")) >= 24, "the confirmation isn't large"
         assert said()[-1:] == ["Saved. Your home now shows 10 tiles."], f"heard {said()}"
         axe("My home with a confirmation")
-        pg.wait_for_timeout(3000)
-        expect(box).to_be_visible()  # still there after 3 s
+        # Still there 3 s after it appeared. Count from when it showed, not from after the
+        # accessibility scan, which can take long enough on a busy runner to pass the 4 s mark.
+        pg.wait_for_timeout(max(0, int((3.0 - (time.monotonic() - shown_at)) * 1000)))
+        expect(box).to_be_visible(timeout=500)  # still there after 3 s
         expect(pg.locator(".elder-say")).to_have_count(0, timeout=2500)  # gone by about 4 s
         expect(pg.get_by_text("Your home shows 10 tiles.")).to_be_visible()
         pg.get_by_role("button", name="Home").click()
