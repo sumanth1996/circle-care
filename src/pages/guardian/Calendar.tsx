@@ -124,7 +124,7 @@ export default function Calendar() {
                   const brk = breaksOn(state, GUARDIAN, key);
                   const renew = renewalsOn(state, viewer, key); // Sprint 41, CC-157
                   const calls = callsFor(key);
-                  const label = `${fmtDay(key)}${list.length ? `, ${list.length} appointment${list.length > 1 ? "s" : ""}: ${list.map((a) => `${KINDS[a.kind].label} ${fmtTime(a.time)}`).join(", ")}` : ", no appointments"}${brk.map((b) => `, ${BREAK_TITLE} ${fmtTime(b.week.start)} to ${fmtTime(b.week.end)}`).join("")}${renew.map((r) => `, ${calendarTitle(r.name)}`).join("")}${calls.map((c) => `, weekly call ${fmtTime(c.call.time)}${c.skipped ? " (skipped)" : ""}`).join("")}`;
+                  const label = `${fmtDay(key)}${list.length ? `, ${list.length} appointment${list.length > 1 ? "s" : ""}: ${list.map((a) => `${KINDS[a.kind].label} ${fmtTime(a.time)}`).join(", ")}` : ", no appointments"}${brk.map((b) => `, ${BREAK_TITLE} ${fmtTime(b.week.start)} to ${fmtTime(b.week.end)}`).join("")}${calls.map((c) => `, weekly call ${fmtTime(c.call.time)}${c.skipped ? " (skipped)" : ""}`).join("")}${renew.map((r) => `, ${calendarTitle(r.name)}`).join("")}`;
                   return (
                     <button
                       key={key}

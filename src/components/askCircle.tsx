@@ -1,4 +1,5 @@
-import { useId, useState, type CSSProperties } from "react";
+import { useId, useState, type CSSProperties, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { HandHeart, Undo2, Users } from "lucide-react";
 import { useStore } from "../data/store";
 import { member, nameOf, tasksFor, todayOf } from "../data/selectors";
@@ -17,8 +18,16 @@ import "./askCircle.css";
 
 type Target = { kind: "task"; id: string; title: string; when: string } | { kind: "shift"; id: string; title: string; when: string };
 
+/** The sheet opens from a button inside a task row, and a task row is a <label>. Drawn into the body instead, so a click
+ * inside the sheet can never reach the row and tick or open something on it. */
+const OnTop = ({ children }: { children: ReactNode }) => (typeof document === "undefined" ? <>{children}</> : createPortal(children, document.body));
+
 /** AC1, AC2: the ask, with an optional note of up to 280 characters that gets the same health-detail check as the Help board. */
-function AskSheet({ target, onClose }: { target: Target; onClose: () => void }) {
+function AskSheet(props: { target: Target; onClose: () => void }) {
+  return <OnTop><AskSheetBody {...props} /></OnTop>;
+}
+
+function AskSheetBody({ target, onClose }: { target: Target; onClose: () => void }) {
   const { state, actions, me } = useStore();
   const toast = useToast();
   const [note, setNote] = useState("");

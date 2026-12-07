@@ -3,7 +3,9 @@
 
 /* Nav: Apple-style translucent bar */
 .lp-nav { position: sticky; top: 0; z-index: 50; background: rgba(251, 251, 253, 0.78); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
-.lp-nav-inner { width: min(1080px, 100% - 32px); margin: 0 auto; height: 56px; display: flex; align-items: center; gap: 24px; }
+/* Sprint 41, CC-111: one row of 56px as before, but when the words are longer (a translation, or text at 200%) the
+   button wraps to a second row instead of running off the screen. */
+.lp-nav-inner { width: min(1080px, 100% - 32px); margin: 0 auto; min-height: 56px; padding-block: 4px; display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 6px 24px; }
 .lp-brand { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--ink); font-size: 18px; letter-spacing: -0.02em; text-decoration: none !important; }
 .lp-links { display: flex; gap: 22px; margin-left: auto; font-size: 14px; }
 .lp-links a { color: var(--ink-2); text-decoration: none; }

@@ -326,7 +326,8 @@ def run():
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH") or None)
         # Reduced motion, so nothing is mid-animation while it's measured.
-        opts = dict(timezone_id="America/New_York", locale="en-US", reduced_motion="reduce", service_workers="block")
+        opts = dict(timezone_id="America/New_York", locale="en-US", reduced_motion="reduce", service_workers="block",
+                    bypass_csp=True)  # the page's CSP blocks string scripts, and the measuring runs as one, as in a11y.py
         ctx = b.new_context(viewport={"width": 1280, "height": 900}, **opts)
 
         def new_page(context=ctx):

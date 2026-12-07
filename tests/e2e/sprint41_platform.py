@@ -55,19 +55,29 @@ errs = []
 results = []
 
 
+def why(e):
+    # The first line of a failed expect says only "expected to be visible"; add the locator it waited for.
+    lines = [l.strip() for l in str(e).splitlines() if l.strip()]
+    wait = next((l for l in lines if l.startswith("- waiting for") or l.startswith("waiting for")), "")
+    return (lines[0][:300] if lines else repr(e)) + (f" ({wait[:200]})" if wait else "")
+
+
 def step(name, fn):
     try:
         fn(); results.append(f"PASS  {name}"); print(results[-1], flush=True)
     except Exception as e:
         try: pg.screenshot(path=f"{OUT}/s41-platform-fail-{len(results)}.png", full_page=True)
         except Exception: pass
-        results.append(f"FAIL  {name}: {str(e).splitlines()[0][:300]}"); print(results[-1], flush=True)
+        results.append(f"FAIL  {name}: {why(e)}"); print(results[-1], flush=True)
 
 
 # ---------- What the first download is, read from the build the way a browser reads it ----------
 
 STATIC_IMPORT = re.compile(r"""(?:^|[^\w$.])(?:import|export)\s*(?:[\w$*{},\s]*?\bfrom\s*)?["'](\.{1,2}/[^"']+?\.js)["']""")
-DYNAMIC_IMPORT = re.compile(r"""\bimport\(\s*["'](\.{1,2}/[^"']+?\.js)["']\s*\)""")
+# A built chunk can name the screens it loads later in more than one way: import("./X.js"), or Vite's preload list
+# (__vite__mapDeps), which names them from the site root as "assets/X.js". Any quoted script path counts, as long as
+# it's a file in dist/assets.
+CHUNK_NAME = re.compile(r"""["'`]((?:\.{1,2}/|/)?(?:[\w.-]+/)*[\w.-]+\.js)["'`]""")
 
 
 def fetch(base, path):
@@ -100,7 +110,10 @@ def first_download(base):
         first.append(f)
         code = fetch(base, f)
         queue += [join(f, d) for d in STATIC_IMPORT.findall(code)]
-        later |= {join(f, d) for d in DYNAMIC_IMPORT.findall(code)}
+        for d in CHUNK_NAME.findall(code):
+            path = join(f, d) if d.startswith(".") else d.lstrip("/")
+            if path.startswith("assets/") and os.path.isfile(os.path.join(DIST, path)):
+                later.add(path)
     return set(first), later - set(first)
 
 

@@ -30,13 +30,20 @@ errs = []
 results = []
 
 
+def why(e):
+    # The first line of a failed expect says only "expected to be visible"; add the locator it waited for.
+    lines = [l.strip() for l in str(e).splitlines() if l.strip()]
+    wait = next((l for l in lines if l.startswith("- waiting for") or l.startswith("waiting for")), "")
+    return (lines[0][:300] if lines else repr(e)) + (f" ({wait[:200]})" if wait else "")
+
+
 def step(name, fn):
     try:
         fn(); results.append(f"PASS  {name}"); print(results[-1], flush=True)
     except Exception as e:
         try: pg.screenshot(path=f"{OUT}/s41-guardian-fail-{len(results)}.png", full_page=True)
         except Exception: pass
-        results.append(f"FAIL  {name}: {str(e).splitlines()[0][:300]}"); print(results[-1], flush=True)
+        results.append(f"FAIL  {name}: {why(e)}"); print(results[-1], flush=True)
 
 
 with sync_playwright() as p:

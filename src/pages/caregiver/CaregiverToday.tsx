@@ -152,7 +152,9 @@ export default function CaregiverToday() {
   const taskRow = (t: TaskEntry) => {
     const { task, log, overdue } = t;
     return (
-    <label key={task.id} className="list-row has-icon" style={{ cursor: "pointer" }}>
+    // The row's label points at its note button, as before Sprint 41: without it a tap on the row would press the
+    // first button inside, which is now Ask the circle, or Take it back once she has asked (CC-149).
+    <label key={task.id} className="list-row has-icon" style={{ cursor: "pointer" }} htmlFor={`cg-note-${task.id}`}>
       <IconTile icon={taskIcons[task.icon]} color={log ? "var(--green)" : "var(--care)"} />
       <span className="grow">
         <span className="list-title" style={{ display: "block", textDecoration: log ? "line-through" : undefined, color: log ? "var(--muted)" : undefined }}>{task.title}</span>
@@ -162,7 +164,7 @@ export default function CaregiverToday() {
       </span>
       <AskTaskButton taskId={task.id} title={task.title} time={task.time} />
       <Link className="btn sm ghost" to={`/app/caregiver/tasks/${task.id}`} aria-label={`How to do ${task.title}`}><BookOpen size={16} /></Link>
-      <button type="button" className="btn sm ghost" aria-label={`Add a note to ${task.title}`} onClick={(e) => { e.preventDefault(); openNote(t); }}><MessageSquarePlus size={16} /></button>
+      <button type="button" id={`cg-note-${task.id}`} className="btn sm ghost" aria-label={`Add a note to ${task.title}`} onClick={(e) => { e.preventDefault(); openNote(t); }}><MessageSquarePlus size={16} /></button>
       <input type="checkbox" className="check" checked={!!log} onChange={(e) => { if (e.target.checked) finishTask(task.id, task.title); else actions.undoTask(task.id); }} aria-label={`${task.title} done`} />
     </label>
     );

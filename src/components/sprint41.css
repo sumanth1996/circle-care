@@ -104,8 +104,10 @@
 .wc-other { align-items: center; gap: 10px; padding: 12px 14px; }
 .wc-warn { color: #9a6700; margin: 0; }
 
-/* CC-141 AC1: a weekly call on Guardian's calendar, beside her break. */
-.chip-call { background: rgba(30, 127, 54, 0.12); color: var(--green); }
+/* CC-141 AC1: a weekly call on Guardian's calendar, beside the break. Like every chip, its text stays dark and the
+   green is on the edge and the icon only, so the time reads at full contrast. Two classes, so it holds whichever
+   stylesheet loads first. */
+.cal-chip.chip-call { --k: var(--green); --ks: rgba(30, 127, 54, 0.12); background: var(--ks); color: #1d1d1f; }
 .cal-call { background: rgba(30, 127, 54, 0.07); }
 
 /* ---------- CC-135: practice spotting a scam ---------- */
