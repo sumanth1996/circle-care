@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Plus, Stethoscope, FlaskConical, Pill, ClipboardList, MapPin, Car, Info, CheckCircle2, XCircle, CalendarDays, ListChecks, Coffee, type LucideIcon } from "lucide-react";
 import { useStore, useCan } from "../../data/store";
 import { clock, nameOf, todayOf } from "../../data/selectors";
-import { Avatar, Sheet, useToast } from "../../components/ui";
+import { Avatar, EmptyState, IconTile, Sheet, useToast } from "../../components/ui";
+import { emptyCopy } from "../../components/emptyCopy";
 import type { Appointment, AppointmentKind } from "../../data/types";
 import { addDays, fmtDay, fmtTime, fromMin, pad, toMin, ymd } from "../../lib/time";
 import "./calendar.css";
@@ -11,6 +12,7 @@ import { hasPassed } from "../../data/visitNotes";
 import { BREAK_TITLE, breaksOn } from "../../data/breaks";
 import { GUARDIAN } from "../../data/demo";
 import "../../components/sprint32.css";
+import "../../components/sprint42-lists.css";
 
 // Categorical colors in fixed order (dataviz validator: all checks pass on light; contrast WARN
 // is relieved by an icon + text label on every chip and in the legend).
@@ -56,6 +58,8 @@ export default function Calendar() {
   const upcoming = appts.filter((a) => a.status === "scheduled" && (a.date > today || (a.date === today && toMin(a.time) + a.durationMin >= toMin(fromMin(now.getHours() * 60 + now.getMinutes())))));
   const next = upcoming[0];
   const dayAppts = byDay.get(selected) ?? [];
+  // CC-336: with nothing on the calendar at all, the empty day says what the calendar is for.
+  const anyAppts = appts.some((a) => a.status !== "cancelled");
 
   const go = (delta: number) => setMonth(new Date(first.getFullYear(), first.getMonth() + delta, 1));
   const medNames = (ids: string[]) => ids.map((id) => state.meds.find((m) => m.id === id)?.name).filter(Boolean).join(", ");
@@ -69,7 +73,7 @@ export default function Calendar() {
 
       {next && (
         <button className="cal-next" style={{ "--k": KINDS[next.kind].color, "--ks": KINDS[next.kind].soft } as CSSProperties} onClick={() => { setSelected(next.date); setMonth(new Date(Number(next.date.slice(0, 4)), Number(next.date.slice(5, 7)) - 1, 1)); }}>
-          <span className="cal-next-icon">{(() => { const I = KINDS[next.kind].icon; return <I size={26} />; })()}</span>
+          <IconTile icon={KINDS[next.kind].icon} color={KINDS[next.kind].color} size={52} />
           <span className="grow">
             <span className="cal-next-k">Up next · {whenText(daysBetween(today, next.date))}</span>
             <b className="cal-next-title">{next.title}</b>
@@ -154,7 +158,7 @@ export default function Calendar() {
             </Link>
           ))}
           {dayAppts.length === 0 && (
-            <div className="cal-empty"><CalendarDays size={28} color="var(--muted)" /><p className="muted">No appointments.</p>{canEdit && <button className="btn sm secondary" onClick={() => setEditing({ date: selected, time: "10:00", durationMin: 30, kind: "doctor", medIds: [] })}><Plus size={16} /> Add one</button>}</div>
+            <EmptyState className="flat" icon={CalendarDays} {...emptyCopy(anyAppts ? "day" : "appointments", canEdit)} onAction={() => setEditing({ date: selected, time: "10:00", durationMin: 30, kind: "doctor", medIds: [] })} />
           )}
           <div className="stack" style={{ "--gap": "12px" } as CSSProperties}>
             {dayAppts.map((a) => {

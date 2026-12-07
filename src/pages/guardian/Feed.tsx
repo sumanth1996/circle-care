@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Pill, ListChecks, LogIn, StickyNote, Siren, Sun, CheckCircle2, ClipboardCheck } from "lucide-react";
 import { useStore } from "../../data/store";
 import { feed, clock, nameOf } from "../../data/selectors";
-import { Segmented, Empty } from "../../components/ui";
+import { Segmented, Empty, IconTile } from "../../components/ui";
 import { fmtDay, fmtTime, ymd, addDays } from "../../lib/time";
 
 const icon = { dose: Pill, task: ListChecks, visit: LogIn, note: StickyNote, sos: Siren, checkin: Sun, approval: CheckCircle2, handoff: ClipboardCheck };
@@ -43,7 +43,7 @@ export default function Feed() {
               const color = f.tone === "bad" ? "var(--red)" : f.tone === "warn" ? "var(--elder)" : f.tone === "good" ? "var(--green)" : "var(--blue)";
               return (
                 <div key={i} className="list-row has-icon" style={{ alignItems: "flex-start" }}>
-                  <span className="icon-tile" style={{ background: color }}><I size={18} /></span>
+                  <IconTile icon={I} color={color} />
                   <span className="grow"><span style={{ display: "block" }}>{f.text}</span><span className="tiny">{nameOf(state, f.by)} · {fmtTime(f.at)}</span></span>
                 </div>
               );

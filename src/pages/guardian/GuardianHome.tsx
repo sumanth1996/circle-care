@@ -5,7 +5,7 @@ import { useStore, GUARDIAN } from "../../data/store";
 import { can } from "../../data/policy";
 import { readingsFor, detectEvents } from "../../lib/health";
 import { clock, dosesFor, lastNightDoses, tasksFor, checkinToday, checkinMissed, checkinMissedLastNight, caregiverOnShift, alertsFor, pendingApprovals, lateCheckins, coverageGaps, member, nameOf, feed, activeSos, northStar, checkinStreak, todayOf } from "../../data/selectors";
-import { Avatar, Ring } from "../../components/ui";
+import { Avatar, IconTile, Ring } from "../../components/ui";
 import { fmtTime, greeting, fmtShortDay, relative } from "../../lib/time";
 import { PackageOpen } from "lucide-react";
 import { lowSupply, sharedLogFor, feelingOf, recapOpen } from "../../data/everyday";
@@ -141,7 +141,7 @@ export default function GuardianHome() {
           <div className="list">
             {attention.map((a) => (
               <Link key={a.key} to={a.to} className="list-row has-icon">
-                <span className="icon-tile" style={{ background: a.color }}><a.icon size={20} /></span>
+                <IconTile icon={a.icon} color={a.color} />
                 <span className="grow"><span className="list-title" style={{ display: "block" }}>{a.title}</span><span className="list-sub">{a.sub}</span></span>
                 <ChevronRight size={20} color="var(--faint)" />
               </Link>
