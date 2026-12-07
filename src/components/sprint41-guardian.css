@@ -1,0 +1,79 @@
+/* Sprint 41, Guardian slice: caregiver credentials (CC-171) and document renewal dates (CC-157).
+   Uses the shared panel, list, badge and icon-tile styles from src/styles.css. Status is always in words too, never
+   colour alone: Current is green, Expires soon is yellow, Expired is red. */
+
+/* The date leaf: a small calendar page with the month above the day, tinted by status. It's the one new shape here,
+   because both stories are about a date. */
+.date-leaf {
+  flex: none; width: 52px; min-height: 52px; border-radius: 14px; display: grid; place-content: center; text-align: center; gap: 0;
+  background: var(--mist); color: var(--ink-2); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.04);
+}
+.date-leaf .leaf-m { font-size: 12px; font-weight: 600; line-height: 1.2; }
+.date-leaf .leaf-d { font-size: 22px; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; }
+.date-leaf.current { background: var(--green-soft); color: #1a7f37; }
+.date-leaf.soon { background: var(--yellow-soft); color: #9a6700; }
+.date-leaf.expired { background: var(--red-soft); color: #b3261e; }
+.date-leaf.none { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); color: var(--muted); }
+
+/* CC-171: one card per paid caregiver. A card with an expired credential gets a red edge and its blocking line. */
+.cred-card { display: flex; flex-direction: column; gap: 14px; border: 1px solid transparent; }
+.cred-card.has-expired { border-color: color-mix(in srgb, var(--red) 35%, transparent); box-shadow: var(--shadow-soft), 0 0 0 4px color-mix(in srgb, var(--red) 6%, transparent); }
+.cred-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.cred-head h2 { margin: 0; }
+.cred-head .grow { min-width: min(12ch, 100%); overflow-wrap: anywhere; }
+.cred-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.cred-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 12px; border-radius: 16px; background: rgba(0, 0, 0, 0.02); }
+.cred-row.expired { background: color-mix(in srgb, var(--red) 6%, #fff); }
+.cred-row.soon { background: color-mix(in srgb, #ff9f0a 7%, #fff); }
+.cred-row .grow { min-width: min(14ch, 100%); overflow-wrap: anywhere; }
+.cred-row .btn { flex: none; }
+.cred-block { margin: 0; color: #b3261e; display: flex; gap: 8px; align-items: flex-start; }
+.cred-block svg { flex: none; margin-top: 2px; }
+.cred-flag { color: #b3261e; font-weight: 600; }
+.cred-note { margin: 0; }
+.cred-line { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; text-decoration: none; color: var(--accent); }
+.cred-line.expired { color: #b3261e; font-weight: 600; }
+.cred-line.soon { color: #9a6700; font-weight: 600; }
+
+/* The add and renew sheets. */
+.cred-form { display: flex; flex-direction: column; gap: 14px; }
+.cred-error, .rn-error { margin: 0; color: #b3261e; }
+.cred-back { align-self: flex-start; padding-left: 0; }
+
+/* CC-157: Guardian's renewal dates, inside the Documents list. */
+.rn-panel { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 80px; }
+.rn-panel h3 { margin: 0; display: flex; align-items: center; gap: 8px; }
+.rn-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.rn-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 12px; border-radius: 16px; background: rgba(0, 0, 0, 0.02); }
+.rn-row.soon { background: color-mix(in srgb, #ff9f0a 7%, #fff); }
+.rn-row.expired { background: color-mix(in srgb, var(--red) 6%, #fff); }
+.rn-row .grow { min-width: min(14ch, 100%); overflow-wrap: anywhere; }
+.rn-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+.rn-form { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 10px 12px; align-items: end; }
+.rn-form .rn-wide { grid-column: 1 / -1; }
+@media (max-width: 560px) { .rn-form { grid-template-columns: 1fr; } }
+
+/* CC-157: the yellow "Renew [name]" entry on Guardian's Calendar. */
+/* Two classes, so it holds whichever stylesheet loads first; the chip's own rule draws the bar and icon from --k. */
+.cal-chip.chip-renew { --k: #9a6700; --ks: var(--yellow-soft); background: var(--yellow-soft); }
+/* On a phone the calendar shows dots instead of chips: a yellow one marks a renewal date. */
+.cal-dots i.dot-renew { background: #f0b400; box-shadow: 0 0 0 1px #9a6700; }
+.cal-renew { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 10px; border-radius: 12px; background: var(--yellow-soft); color: #6b4800; text-decoration: none; margin-bottom: 10px; }
+.cal-renew svg { color: #9a6700; flex: none; }
+
+/* Phones, and text at 200%: rows stack instead of squeezing, and status badges may wrap. */
+@media (max-width: 420px) {
+  .panel.cred-card, .panel.rn-panel { padding: 18px; }
+  .cred-row, .rn-row { padding: 10px; }
+  .cred-row .btn, .rn-actions { width: 100%; }
+  .rn-actions .btn { flex: 1; }
+  .cred-card .badge, .rn-row .badge { white-space: normal; height: auto; min-height: 24px; padding: 3px 10px; }
+  .cred-card .btn, .rn-panel .btn, .cred-form .btn { white-space: normal; text-align: center; }
+  .cred-page .page-head h1 { overflow-wrap: break-word; }
+}
+
+/* Text at 200% on a phone leaves about 200px across: buttons drop their icons and keep their words. */
+@media (max-width: 300px) {
+  .cred-card .btn, .rn-panel .btn { padding: 0 12px; }
+  .cred-card .btn svg, .rn-panel .btn:not(.rn-remove) svg { display: none; }
+}

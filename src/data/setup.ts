@@ -49,4 +49,7 @@ export function loadNewAccountDemo(s: State) {
   s.shifts = [];
   s.visits = [];
   s.handoffs = [];
+  // Sprint 41, CC-171 and CC-157: a new account has no caregiver credentials or renewal dates yet.
+  s.credentials = [];
+  s.docRenewals = [];
 }

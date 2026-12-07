@@ -6,6 +6,7 @@ import { member, nameOf } from "../../data/selectors";
 import { Avatar, Sheet, Segmented, useToast } from "../../components/ui";
 import { fmtShortDay, ymd, addDays } from "../../lib/time";
 import type { Member } from "../../data/types";
+import { CredentialLine } from "../../components/credentials"; // Sprint 41, CC-171
 
 const roleLabel: Record<Member["role"], string> = { elder: "Elder", guardian: "Legal guardian", family: "Family caregiver", pro: "Professional caregiver" };
 
@@ -45,6 +46,8 @@ export default function Circle() {
               </div>
               <p className="list-sub">{m.relation === "You" ? "Elder" : m.relation}</p>
               {m.expiresOn && <p className="small" style={{ color: "#9a6700" }}><Clock3 size={14} style={{ verticalAlign: "-2px" }} /> Access ends automatically {fmtShortDay(m.expiresOn)}</p>}
+              {/* Sprint 41, CC-171: a paid caregiver's credentials, with an expired one shown first, in red. */}
+              <CredentialLine m={m} />
             </div>
             {m.status === "pending" && (
               <div className="row" style={{ "--gap": "4px" } as React.CSSProperties}>

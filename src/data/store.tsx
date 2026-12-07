@@ -38,6 +38,10 @@ import * as careCheck from "./careCheck";
 import * as safeWord from "./safeWord";
 import * as powerOut from "./powerOut";
 import * as homeTiles from "./homeTiles";
+// Sprint 41, CC-171 and CC-157.
+import * as credentials from "./credentials";
+import * as renewals from "./docRenewals";
+import type { CredentialName } from "./types";
 import type { ChangeInput } from "./changeNotes";
 import type { PatternInput, ShiftChange } from "./rota";
 import type { ShiftType } from "./types";
@@ -415,6 +419,12 @@ export function evaluate(s: State) {
   // CC-132: a resolved scam report's photo is removed after 30 days.
   scams.runScams(s);
 
+  // Sprint 41, CC-171: one reminder each to Guardian and the caregiver, 30 days before a credential expires.
+  credentials.runCredentials(s);
+
+  // Sprint 41, CC-157: calm reminders 60, 30 and 7 days before a document's renewal date.
+  renewals.runRenewals(s);
+
   // CC-208: when quiet hours end, what waited overnight goes out as one morning summary.
   releaseHeld(s);
 
@@ -633,6 +643,8 @@ function useStoreState(initial: State) {
         if (!guard(s, "approve", "approvals")) return;
         const a = s.approvals.find((x) => x.id === id);
         if (!a) return;
+        // Sprint 41, CC-171: a swap to a caregiver with an expired credential isn't approved; the request stays open.
+        if (approve && a.kind === "shift-swap" && credentials.shiftBlock(s, a.payload?.to as string | undefined)) { audit(s, GUARDIAN, "denied", `approve ${a.title}`); return; }
         a.status = approve ? "approved" : "declined";
         a.decidedAt = clock(s).toISOString();
         a.note = note;
@@ -756,6 +768,8 @@ function useStoreState(initial: State) {
       saveShift: (sh: Shift) => update((s) => {
         if (!guard(s, "write", "schedule")) return;
         const i = s.shifts.findIndex((x) => x.id === sh.id);
+        // Sprint 41, CC-171: nobody with an expired credential goes on a new shift; one they already have stays.
+        if (sh.caregiverId && sh.caregiverId !== s.shifts[i]?.caregiverId && credentials.shiftBlock(s, sh.caregiverId)) return;
         if (i >= 0) s.shifts[i] = sh; else s.shifts.push(sh);
         if (sh.caregiverId && !sh.accepted) pushAlert(s, { to: ["caregiver"], severity: "info", title: "You have a new shift in Circle Care", detail: `Guardian offered you a shift, ${sh.start}–${sh.end}.`, link: "/app/caregiver/schedule" });
       }),
@@ -872,6 +886,13 @@ function useStoreState(initial: State) {
       askSupplyPickup: (id: string, audience: string[]) => update((s) => { supplies.askPickup(s, actor(s), id, audience); }),
       addPickupCost: (helpId: string, cents: number) => update((s) => { supplies.addPickupCost(s, actor(s), helpId, cents); }),
       addSupplyCost: (supplyId: string, cents: number) => update((s) => { supplies.addCost(s, actor(s), supplyId, cents); }),
+      // Sprint 41, CC-171: caregiver credentials (name and expiry date only). CC-157: document renewal dates.
+      addCredential: (memberId: string, name: CredentialName, expiresOn: string) => update((s) => { credentials.addCredential(s, actor(s), memberId, name, expiresOn); }),
+      renewCredential: (id: string, expiresOn: string) => update((s) => { credentials.renewCredential(s, actor(s), id, expiresOn); }),
+      removeCredential: (id: string) => update((s) => { credentials.removeCredential(s, actor(s), id); }),
+      addDocRenewal: (name: string, renewOn: string) => update((s) => { renewals.addRenewal(s, actor(s), name, renewOn); }),
+      renewDoc: (id: string, renewOn: string) => update((s) => { renewals.markRenewed(s, actor(s), id, renewOn); }),
+      removeDocRenewal: (id: string) => update((s) => { renewals.removeRenewal(s, actor(s), id); }),
       // Sprint 33: Phone Check-in (CC-285 – CC-287). Simulated calls only; nothing is ever dialled.
       setUpCheckinCall: (input: calls.CallInput) => update((s) => { calls.setUpCall(s, actor(s), input); }),
       checkinCallYes: () => update((s) => { calls.elderSaysYes(s, actor(s)); }),

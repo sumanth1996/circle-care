@@ -4,7 +4,7 @@ import {
   Bell, Home, Pill, CheckCircle2, Users, CalendarDays, Activity, BarChart3, StickyNote, Shield, Settings, MoreHorizontal, IdCard, Siren, Lock, ScanFace, PauseCircle, ChevronDown, HeartPulse, CalendarHeart, MessageCircleHeart, HandHeart,
   HousePlus, ListChecks, Phone, Heart, Plane, NotebookPen, Package,
   CalendarRange, Coffee, ClipboardCheck, LifeBuoy, Scale, CalendarCheck,
-  ShieldQuestion, KeyRound, CloudLightning, PhoneIncoming,
+  ShieldQuestion, KeyRound, CloudLightning, PhoneIncoming, ShieldCheck,
 } from "lucide-react";
 import { useStore } from "../data/store";
 import { activeSos, alertsFor, alertLink, member, meId, nameOf, pendingApprovals, unreadCount, clock } from "../data/selectors";
@@ -18,6 +18,7 @@ import { inChat, unreadChat } from "../data/everyday";
 import { coverView } from "../data/away";
 import { myCover } from "../data/breaks";
 import { showsPlanB } from "../data/planB";
+import { expiredCount } from "../data/credentials"; // Sprint 41, CC-171
 import { lowCount, showsSupplies } from "../data/careSupplies";
 import { callView } from "../data/checkinCalls";
 import { canSeeDecisions } from "../data/decisions";
@@ -112,6 +113,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
           // CC-264, CC-268: repeating rotas and four weeks of coverage.
           { to: "/app/guardian/rota", label: "Rota & coverage", icon: CalendarRange },
           { to: "/app/guardian/circle", label: "Care circle", icon: Users },
+          // Sprint 41, CC-171: paid caregivers' credentials, with how many have expired.
+          { to: "/app/guardian/credentials", label: "Caregiver credentials", icon: ShieldCheck, badge: expiredCount(state) },
           { to: "/app/guardian/feed", label: "Activity", icon: Activity },
           { to: "/app/guardian/digest", label: "Weekly digest", icon: BarChart3 },
           { to: "/app/guardian/help", label: "Help board", icon: HandHeart },

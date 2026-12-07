@@ -36,6 +36,8 @@ const LINKS = {
   "State.safeWord": "SafeWord", "State.safeWordSuggestion": "SafeWordSuggestion", "State.callChecks": "CallCheck",
   "State.power": "PowerPlan", "PowerPlan.items": "PowerItem", "PowerPlan.backup": "BackupLine", "State.weatherChecks": "WeatherCheck",
   "CareTask.trainingFlags": "TrainingFlag", "CareTask.shownHow": "ShownHow", "CareTask.howTo": "HowTo",
+  // Sprint 41, CC-171 and CC-157.
+  "State.credentials": "Credential", "State.docRenewals": "DocRenewal",
   "State.settings": "Settings",
 };
 
@@ -49,7 +51,7 @@ const SLOW_DB = { timeout: 20_000 };
  * name: a new who or when field with another kind of name (`checkIn`,
  * `expiresOn`) isn't caught by it, so name new ones `…By`/`…At` or add them here.
  */
-const MEMBER_REFS = ["caregiverId", "responderId", "escortId", "actorId", "assignee", "askedTo", "movedFrom"];
+const MEMBER_REFS = ["caregiverId", "responderId", "escortId", "actorId", "assignee", "askedTo", "movedFrom", "memberId"];
 
 /* ---------- The checks ---------- */
 

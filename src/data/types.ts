@@ -763,6 +763,10 @@ export interface State {
   /** Encrypted photos to remove from this device's file store (a deleted memory aid, an old scam photo). */
   filesToDelete: string[];
   settings: Settings;
+  // Sprint 41, CC-171: paid caregivers' credentials, by name and expiry date only. Guardian's alone. Made on first use.
+  credentials?: Credential[];
+  // Sprint 41, CC-157: renewal dates in Guardian's Documents list, by name and date only. Guardian's alone. Made on first use.
+  docRenewals?: DocRenewal[];
 }
 
 /* ---------------- Sprint 22: Confident at Home (CC-129, CC-132 – CC-134, CC-138, CC-139) ---------------- */
@@ -1363,4 +1367,46 @@ export interface CallAttempt {
    *  couldn't connect and counts as unanswered. Cancelled = Elder checked in another way, or the calls were turned off. */
   outcome?: "fine" | "callMe" | "stop" | "unanswered" | "failed" | "cancelled";
   endedAt?: string;
+}
+
+/* ---------------- Sprint 41: Caregiver credentials (CC-171) and document renewal dates (CC-157) ---------------- */
+
+/** CC-171: the credentials Guardian keeps a date for. A TB screening keeps only its date, never a result. */
+export type CredentialName = "HCA registration" | "CPR" | "TB screening" | "Training hours";
+
+/**
+ * CC-171: one credential a paid caregiver holds, as Guardian entered it: its name, the date it expires and who
+ * entered it. Never a document, a number or a result. Kept apart from the member record, which the whole circle reads.
+ */
+export interface Credential {
+  id: string;
+  /** The paid caregiver it belongs to (a member whose role is "pro"). */
+  memberId: string;
+  name: CredentialName;
+  /** YYYY-MM-DD: the last day it's good for. */
+  expiresOn: string;
+  /** Who entered it, and when. */
+  by: string;
+  at: string;
+  /** Who last renewed it (entered a new expiry date), and when. */
+  renewedBy?: string;
+  renewedAt?: string;
+}
+
+/**
+ * CC-157: a document's renewal date in Guardian's Documents list: its name and the date only. Never a file, a photo
+ * or a document number.
+ */
+export interface DocRenewal {
+  id: string;
+  /** Up to 40 characters, like "Elder's photo ID". */
+  name: string;
+  /** YYYY-MM-DD: the day it needs renewing by. */
+  renewOn: string;
+  /** Who added it, and when. */
+  by: string;
+  at: string;
+  /** Who last tapped Renewed and gave a new date, and when. */
+  renewedBy?: string;
+  renewedAt?: string;
 }

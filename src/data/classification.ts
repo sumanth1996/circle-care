@@ -460,6 +460,18 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       escortId: P, prep: P, notesReminded: O, status: O, autoCancelled: O, createdBy: P,
     },
   },
+  // Sprint 41, CC-171: a paid caregiver's credential: its name and expiry date, and who entered or renewed it. About the
+  // caregiver, not Elder's health, so personal information. Never a document, a number or a result.
+  Credential: {
+    resource: "careCredentials",
+    fields: { id: O, memberId: I, name: I, expiresOn: I, by: I, at: O, renewedBy: I, renewedAt: O },
+  },
+  // Sprint 41, CC-157: a document's renewal date. Guardian types the name, which can say what care Elder gets
+  // ("Medicare card"), so all of it is PHI, with who and when. Never a file, a photo or a document number.
+  DocRenewal: {
+    resource: "docs.renewals",
+    fields: { id: O, name: P, renewOn: P, by: P, at: P, renewedBy: P, renewedAt: P },
+  },
   Settings: {
     resource: ["settings", "emergencyCard", "vitals", "wellbeing"],
     fields: {

@@ -8,6 +8,7 @@ import { getFile, inspectUpload, putFile } from "../../lib/secureStorage";
 import { uid } from "../../lib/time";
 import { relative, fmtShortDay } from "../../lib/time";
 import type { CareDoc } from "../../data/types";
+import { DocRenewals } from "../../components/docRenewals"; // Sprint 41, CC-157
 
 /** CC-66 care notes with visibility · CC-67 secure documents · CC-23 legal document upload. */
 export default function Notes() {
@@ -103,6 +104,8 @@ export default function Notes() {
         {docs.some((d) => d.status === "rejected") && isGuardian && (
           <div className="panel flat small">{docs.filter((d) => d.status === "rejected").map((d) => <p key={d.id}><b>{d.name}</b> couldn't be verified: {d.rejectReason ?? "no reason given"}. Upload a new copy as “Legal authority”.</p>)}</div>
         )}
+        {/* Sprint 41, CC-157: Guardian's renewal dates, by name and date only. Renders nothing for anyone else. */}
+        <DocRenewals />
       </section>
       {viewing && <DocViewer doc={viewing} viewer={nameOf(state, me)} at={clock(state)} onClose={() => setViewing(null)} />}
     </div>

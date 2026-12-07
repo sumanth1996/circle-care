@@ -14,7 +14,9 @@ export type Resource =
   | "calls" | "calls.admin" | "calls.ref" | "aboutMe" | "away"
   | "checkinCall" | "checkinCall.number"
   | "quietDays" | "memoryAids" | "scams" | "tips" | "decisions" | "changes" | "careCheck"
-  | "safeWord" | "callChecks" | "power" | "weatherCheck";
+  | "safeWord" | "callChecks" | "power" | "weatherCheck"
+  // Sprint 41, CC-171 and CC-157.
+  | "careCredentials" | "docs.renewals";
 export type Action = "read" | "write" | "propose" | "approve" | "invite" | "revoke" | "export" | "delete" | "review" | "respond";
 
 /** A rule is a role, or "pro@shift": a professional caregiver currently checked in. */
@@ -108,6 +110,12 @@ export const MATRIX: Record<Resource, Partial<Record<Action, Rule[]>>> = {
   power:           { read: ["elder", "guardian", "family", "pro@shift"], write: ["elder", "guardian"] },
   // CC-320: Guardian's "Weather or power trouble" check-in; Elder answers it.
   weatherCheck:    { read: ["elder", "guardian"], write: ["guardian"], respond: ["elder"] },
+  // Sprint 41, CC-171: paid caregivers' credentials (name and expiry date only). Guardian's alone: Elder, family and
+  // caregivers never see the list. The caregiver it belongs to is only told when one of theirs expires soon.
+  careCredentials: { read: ["guardian"], write: ["guardian"] },
+  // Sprint 41, CC-157: renewal dates in Guardian's Documents list (name and date only). Guardian's alone; nothing in
+  // the app shares it yet.
+  "docs.renewals": { read: ["guardian"], write: ["guardian"] },
 };
 
 /**

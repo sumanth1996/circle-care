@@ -186,6 +186,10 @@ jobs:
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
         run: python tests/e2e/sprint42_guardian.py
 
+      - name: Caregiver credentials and document renewal dates (sprint41_guardian.py)
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: python tests/e2e/sprint41_guardian.py
+
       # CC-325: every page the accessibility sweep opens, at 390px and 1280px, against the design sizes in type-scale.json.
       - name: Text sizes on every page (textsizes.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
