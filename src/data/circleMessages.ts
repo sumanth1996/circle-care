@@ -10,6 +10,7 @@ import { clock, nameOf, member } from "./selectors";
 import { ELDER, GUARDIAN, FAMILY } from "./demo";
 import { DEMO_LABEL } from "./saferDoses";
 import { addDays, at as atTime, uid, ymd } from "../lib/time";
+import { matchesSafeWord } from "./safeWord";
 
 const minutesSince = (s: State, iso: string) => (clock(s).getTime() - new Date(iso).getTime()) / 60000;
 const now = (s: State) => clock(s).toISOString();
@@ -42,6 +43,7 @@ export const changeLeft = (s: State, m: ChatMessage) => Math.max(0, Math.ceil(ED
 export function editChat(s: State, by: string, id: string, text: string) {
   const m = find(s, id);
   const t = valid(text);
+  if (t && matchesSafeWord(s, t)) return false;
   if (!m || !t) return false;
   if (!canChange(s, by, m)) { audit(s, by, "denied", "edit a family chat message"); return false; }
   if (!allowed(s, by, "write", "chat")) return false;
@@ -155,6 +157,7 @@ export const scheduledBy = (s: State, who: string) =>
 
 export function scheduleChat(s: State, by: string, text: string, sendAt: string) {
   const t = valid(text);
+  if (t && matchesSafeWord(s, t)) return false;
   if (!t || !(sendAt > now(s)) || Number.isNaN(Date.parse(sendAt))) return false;
   if (!allowed(s, by, "write", "chat")) return false;
   const item: ScheduledMessage = { id: uid("sch"), by, text: t, sendAt: new Date(sendAt).toISOString(), createdAt: now(s) };
@@ -168,6 +171,7 @@ const ownScheduled = (s: State, by: string, id: string) => (s.chat.scheduled ?? 
 export function changeScheduled(s: State, by: string, id: string, text: string, sendAt: string) {
   const x = ownScheduled(s, by, id);
   const t = valid(text);
+  if (t && matchesSafeWord(s, t)) return false;
   if (!x || !t || !(sendAt > now(s)) || Number.isNaN(Date.parse(sendAt))) return false;
   x.text = t;
   x.sendAt = new Date(sendAt).toISOString();
