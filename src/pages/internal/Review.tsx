@@ -4,7 +4,7 @@ import { ArrowLeft, FileText, ShieldCheck, XCircle, Clock3 } from "lucide-react"
 import { useStore } from "../../data/store";
 import { nameOf, clock } from "../../data/selectors";
 import { fmtShortDay, relative } from "../../lib/time";
-import { Sheet, useToast } from "../../components/ui";
+import { IconTile, Sheet, useToast } from "../../components/ui";
 import { Logo } from "../../components/Logo";
 import type { CareDoc } from "../../data/types";
 import "./internal.css";
@@ -36,7 +36,7 @@ export default function Review() {
         <div className="list">
           {legal.map((d) => (
             <div key={d.id} className="list-row" style={{ alignItems: "flex-start" }}>
-              <span className="icon-tile" style={{ background: "var(--blue-soft)", color: "var(--blue)" }}><FileText size={20} /></span>
+              <IconTile icon={FileText} color="var(--blue)" />
               <div className="grow">
                 <b>{d.name}</b>
                 <p className="list-sub">Uploaded by {nameOf(state, d.by)} · {fmtShortDay(d.at)} ({relative(d.at, now)})</p>

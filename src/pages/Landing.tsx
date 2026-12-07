@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Link } from "react-router-dom";
 import { ShieldCheck, Lock, Eye, Pill, Sun, Volume2, Clock3, Phone, ChevronRight, ClipboardCheck, HeartHandshake, CalendarClock, BellRing } from "lucide-react";
 import { SiteNav, SiteFooter } from "../components/Site";
+import { RingArcs } from "../components/ring";
+import { TrustFacts, Plans, Questions } from "./site/HomeSections";
 import "./landing.css";
 import "./home.css";
 
@@ -9,32 +11,10 @@ import "./home.css";
    The day is a ring of four moments: I'm OK, doses, the caregiver visit and the evening recap.
    Everyone shown is a fictional demo profile. */
 
-const RING = [
-  { color: "#FF9F6B" }, // morning I'm OK
-  { color: "#2BB59A" }, // doses
-  { color: "#4F8DFF" }, // caregiver visit
-  { color: "#8B7BF5" }, // evening recap
-];
-
-/** A ring of four arcs. `closed` arcs are full; `partial` (0..1) fills the next one. */
+/** A ring of four arcs. `closed` arcs are full; `partial` (0..1) fills the next one.
+    CC-328: drawn by the shared closing ring, so the app's rings match this one exactly. */
 export function DayRing({ size, stroke, closed = 4, partial = 0, glow = false }: { size: number; stroke: number; closed?: number; partial?: number; glow?: boolean }) {
-  const c = size / 2;
-  const r = c - stroke / 2 - 2;
-  const gap = 11.5;
-  const seg = 90 - gap;
-  const arcs = RING.map((a, i) => {
-    const len = i < closed ? seg : i === closed ? seg * partial : 0;
-    return len > 0 ? (
-      <circle key={i} cx={c} cy={c} r={r} pathLength={360} stroke={a.color} strokeDasharray={`${len} ${360 - len}`} transform={`rotate(${-90 + gap / 2 + i * 90} ${c} ${c})`} />
-    ) : null;
-  });
-  return (
-    <svg className="dr" width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
-      <circle cx={c} cy={c} r={r} fill="none" stroke="#E7E7EE" strokeWidth={stroke} opacity={0.75} />
-      {glow && <g className="dr-glow" fill="none" strokeWidth={stroke} strokeLinecap="round">{arcs}</g>}
-      <g fill="none" strokeWidth={stroke} strokeLinecap="round">{arcs}</g>
-    </svg>
-  );
+  return <RingArcs total={4} done={closed} partial={partial} size={size} stroke={stroke} glow={glow} />;
 }
 
 const TEXT_KEY = "cc-home-large-text";
@@ -103,7 +83,6 @@ export default function Landing() {
               <li><Lock size={17} aria-hidden="true" />Elder-controlled sharing</li>
               <li><Eye size={17} aria-hidden="true" />Every view logged</li>
             </ul>
-            <p className="fine-print home-demo-note">Everyone shown is a fictional demo profile.</p>
           </div>
 
           <figure className="home-ringfig" aria-label="Elder's day as a ring of four moments: morning check-in, medication, caregiver visit and evening recap. Three of four are closed.">
@@ -122,6 +101,9 @@ export default function Landing() {
             <div className="home-toast glass t4"><span className="av" style={{ background: "#5E5CE6" }} aria-hidden="true">G</span><span><b>Nothing needs Guardian today</b><small>Recap arrives at 7:30 PM</small></span></div>
           </figure>
         </section>
+
+        {/* ---------- What you can count on (CC-334) ---------- */}
+        <TrustFacts />
 
         {/* ---------- One circle, three views ---------- */}
         <section className="home-sec" id="views" aria-labelledby="views-title">
@@ -277,6 +259,10 @@ export default function Landing() {
             <div className="home-tags"><span className="glass">Text up to 200%</span><span className="glass">Read aloud</span><span className="glass">High contrast</span></div>
           </div>
         </section>
+
+        {/* ---------- Plans and questions (CC-334) ---------- */}
+        <Plans />
+        <Questions />
 
         {/* ---------- Closing ---------- */}
         <section className="home-close" aria-labelledby="close-title">

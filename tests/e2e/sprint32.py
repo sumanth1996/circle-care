@@ -133,6 +133,8 @@ with sync_playwright() as p:
 
     def caregiver_asks():
         signin("caregiver")
+        # CC-332: the shower is done by 10 AM, so its row waits under Done today's Show all.
+        pg.get_by_role("region", name="Done today").get_by_role("button", name=re.compile("^Show all")).click()
         pg.get_by_role("link", name=f"How to do {TASK}").click()
         expect(pg.get_by_role("heading", name=TASK)).to_be_visible()
         expect(pg.get_by_text("Lock the shower chair brakes", exact=False)).to_be_visible()

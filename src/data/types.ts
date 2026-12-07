@@ -602,6 +602,8 @@ export interface Settings {
   toured: Partial<Record<Persona, boolean>>;
   /** Pilot setup-call requests (CC-75). */
   setupCallRequested?: string;
+  /** CC-335: a new account's "Set up Elder's circle" checklist. Absent on an account that never started setup. */
+  setup?: { startedAt: string; hidden?: boolean };
   /** Health readings from Elder's watch (CC-84 – CC-88). */
   vitals: {
     /** Minutes between readings; 30 by default. */

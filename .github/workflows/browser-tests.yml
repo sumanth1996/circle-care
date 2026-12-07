@@ -158,6 +158,34 @@ jobs:
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
         run: python tests/e2e/sprint39.py
 
+      - name: Market-Ready Polish, Guardian menu (sprint42_menu.py)
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: python tests/e2e/sprint42_menu.py
+
+      - name: Market-Ready Polish, Elder home (sprint42_elder.py)
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: python tests/e2e/sprint42_elder.py
+
+      - name: Market-Ready Polish, Caregiver today (sprint42_caregiver.py)
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: python tests/e2e/sprint42_caregiver.py
+
+      - name: Market-Ready Polish, Guided demo (sprint42_demo.py)
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: python tests/e2e/sprint42_demo.py
+
+      - name: Market-Ready Polish, Website and pricing (sprint42_website.py)
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: python tests/e2e/sprint42_website.py
+
+      - name: Market-Ready Polish, Empty states and icons (sprint42_lists.py)
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: python tests/e2e/sprint42_lists.py
+
+      - name: Market-Ready Polish, Guardian home and setup (sprint42_guardian.py)
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: python tests/e2e/sprint42_guardian.py
+
       # CC-313: accounts.py needs the real server (API and an in-memory database), not the static preview.
       # It wasn't run here before, which is how the sign out everywhere message went missing unnoticed.
       - name: Accounts, two-step sign-in and sign out everywhere (accounts.py)

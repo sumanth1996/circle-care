@@ -469,7 +469,7 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       "channels.push": O, "channels.sms": O, "channels.email": O, criticalBypass: O,
       textSize: O, highContrast: O, readAloud: O, sharingPaused: O,
       "consent.version": O, "consent.at": P, "consent.by": P, "consent.onBehalfReason": P,
-      sessionLockMin: O, elderLockMin: O, toured: O, setupCallRequested: O,
+      sessionLockMin: O, elderLockMin: O, toured: O, setupCallRequested: O, "setup.startedAt": O, "setup.hidden": O,
       "vitals.intervalMin": O,
       "vitals.thresholds.hrHigh": P, "vitals.thresholds.hrLow": P, "vitals.thresholds.hrJump": P,
       "vitals.thresholds.spo2Low": P, "vitals.thresholds.spo2Drop": P,

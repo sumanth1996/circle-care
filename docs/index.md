@@ -15,7 +15,7 @@
 | **Answer** | A shared daily plan, gentle reminders, verified caregiver check-ins, a self-drafting shift hand-off, a hold-to-send SOS that escalates until someone answers, and a Privacy Center where the elder sees and controls access. |
 | **Principles** | Privacy-first · Elder in control · Minimum necessary access. |
 | **Status** | Working prototype **v0.4**. Care data runs entirely in the browser with encrypted demo data; an accounts server handles sign-in, profiles and test payment methods. No real notifications, not for real patients. |
-| **North Star** | *Verified care tasks completed on time per week* — shown on the guardian's home screen and weekly digest. |
+| **North Star** | *Verified care tasks completed on time per week* — tracked by the product team (since Sprint 42 it is no longer shown on the guardian's home screen or weekly digest). |
 
 <figure markdown="span">
   ![Circle Care website home page with the headline "Care, in one circle." and buttons "Try the demo" and "See how it works"](wiki/assets/screens/site-home.webp){ loading=lazy }
@@ -61,7 +61,7 @@ Circle Care's research plan (see [Research & Compliance](wiki/research-and-compl
     **Value: peace of mind from a distance, without micromanaging.**
 
     - **Today at a glance**: check-in, doses, tasks, who is with Elder now, health and next appointment.
-    - A short **Needs your attention** list instead of a stream of notifications.
+    - A day ring and one short list of what needs you, each with one action, instead of a stream of notifications.
     - **Approvals** for medicine changes, new members and shift swaps — Elder sees every decision.
     - Health readings (only while Elder shares them), a medication-appointment calendar and a weekly digest.
     - Care circle management, SOS order, alert timing and quiet hours.

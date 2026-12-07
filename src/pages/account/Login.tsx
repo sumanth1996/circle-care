@@ -1,6 +1,7 @@
 // Sign in with email and password (CC-174, CC-175), then the code from an
 // authenticator app or a recovery code when two-step sign-in is on (CC-200),
 // or a reset of two-step sign-in when the phone and codes are lost (CC-235).
+// CC-337 (Sprint 42): Show password, a message under each empty field, and a "Just looking?" card for the demo.
 
 import { useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
@@ -10,7 +11,8 @@ import { useToast } from "../../components/ui";
 import { useAccount } from "../../data/account";
 import { auth, type RecoveryWait } from "../../lib/api";
 import { signOutMessage } from "../../lib/signOutNotice";
-import { apiErrors, Field, FormError, type Errors } from "./parts";
+import { apiErrors, describedBy, Field, FormError, type Errors } from "./parts";
+import { JustLookingCard, PasswordInput, missingFields } from "./loginParts";
 import { CodeStep } from "./security";
 import "./account.css";
 
@@ -40,7 +42,7 @@ export default function Login() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const errs: Errors = { email: f.email.trim() ? undefined : "Enter your email", password: f.password ? undefined : "Enter your password" };
+    const errs: Errors = missingFields(f);
     setErrors(errs); setMessage(undefined);
     if (errs.email || errs.password) { ref.current?.querySelector<HTMLInputElement>(`[name="${errs.email ? "email" : "password"}"]`)?.focus(); return; }
     setBusy(true);
@@ -79,10 +81,10 @@ export default function Login() {
           <form ref={ref} className="stack" onSubmit={submit} noValidate>
             <FormError message={message} />
             <Field id="li-email" label="Email" error={errors.email}>
-              <input id="li-email" name="email" className="input" type="email" autoComplete="username" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} aria-invalid={!!errors.email} />
+              <input id="li-email" name="email" className="input" type="email" autoComplete="username" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} aria-invalid={!!errors.email} aria-describedby={describedBy("li-email", errors.email)} />
             </Field>
             <Field id="li-password" label="Password" error={errors.password}>
-              <input id="li-password" name="password" className="input" type="password" autoComplete="current-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} aria-invalid={!!errors.password} />
+              <PasswordInput id="li-password" name="password" autoComplete="current-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} error={errors.password} />
             </Field>
             <button className="btn lg block" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
             <Link to="/app/forgot-password" className="btn plain block">Forgot your password?</Link>
@@ -90,9 +92,9 @@ export default function Login() {
           </form>
         )}
       </section>
+      {!challenge && <JustLookingCard />}
       <div className="acct-foot">
         <p>New to Circle Care? <Link to="/app/join" className="link">Create an account</Link></p>
-        <p className="small muted"><Link to="/app" className="link">Explore the demo</Link> — no account needed.</p>
       </div>
     </main>
   );

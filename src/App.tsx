@@ -10,6 +10,7 @@ import WhoItsFor from "./pages/site/WhoItsFor";
 import Privacy from "./pages/site/Privacy";
 import Pilot from "./pages/site/Pilot";
 import Welcome from "./pages/Welcome";
+import { DemoNotice, DemoTourCoach } from "./components/demoTour/DemoTour";
 import SignIn from "./pages/SignIn";
 import TwoStep from "./pages/account/TwoStep";
 import { ForgotPassword, ResetPassword } from "./pages/account/PasswordReset";
@@ -39,6 +40,7 @@ import Digest from "./pages/guardian/Digest";
 import GuardianSettings from "./pages/guardian/GuardianSettings";
 import Health from "./pages/guardian/Health";
 import Calendar from "./pages/guardian/Calendar";
+import GuardianTools from "./pages/guardian/Tools";
 import Notes from "./pages/shared/Notes";
 import EmergencyCard from "./pages/shared/EmergencyCard";
 import SosResponder from "./pages/shared/SosResponder";
@@ -85,6 +87,8 @@ export default function App() {
         <HashRouter>
           <ScrollTop />
           <AccountProvider>
+          {/* CC-333: the fictional-demo line on every demo screen, and the guided demo's coach over the demo apps. */}
+          <DemoNotice />
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route path="/how-it-works" element={<HowItWorks />} />
@@ -208,6 +212,8 @@ export default function App() {
               <Route path="privacy" element={<PrivacyCenter />} />
               <Route path="card" element={<EmergencyCard />} />
               <Route path="settings" element={<GuardianSettings />} />
+              {/* Sprint 42, CC-330: every Guardian tool, behind "Plan ahead and more tools". */}
+              <Route path="tools" element={<GuardianTools />} />
               <Route path="alerts" element={<Alerts />} />
               <Route path="sos" element={<SosResponder />} />
               <Route path="chat" element={<ChatView />} />
@@ -247,6 +253,7 @@ export default function App() {
             <Route path="/app/call-check/:id" element={<SosRedirect to="call-check" />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          <DemoTourCoach />
           </AccountProvider>
         </HashRouter>
       </ToastProvider>

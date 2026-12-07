@@ -1,4 +1,5 @@
 import os
+import re
 import sys
 from playwright.sync_api import sync_playwright, expect
 
@@ -104,7 +105,8 @@ with sync_playwright() as p:
         pg.get_by_role("button", name="Continue").click()
         pg.get_by_label("6-digit code").fill("482913")
         pg.get_by_role("button", name="Sign in").click()
-        assert tour(finish=True), "tour did not show on first visit"
+        # CC-335: no tour blocks Guardian's first visit. A new account gets the setup checklist on Home instead.
+        assert not tour(), "a tour blocked Guardian's first visit"
         expect(pg.get_by_text("Good morning, Guardian").or_(pg.get_by_text("Good afternoon, Guardian")).or_(pg.get_by_text("Good evening, Guardian")).or_(pg.get_by_text("Hello, Guardian"))).to_be_visible()
     step("Guardian sign-in with MFA", signin_guardian)
 
@@ -153,15 +155,20 @@ with sync_playwright() as p:
         pg.wait_for_timeout(600); tour()
         if pg.get_by_role("button", name="Check in").count():
             pg.get_by_role("button", name="Check in").first.click(); pg.get_by_role("button", name="Check in — I'm here").click(); pg.wait_for_timeout(1200)
-        row = pg.locator(".dose-row.open").first
-        row.get_by_role("button", name="Given", exact=True).click()
+        # CC-332: the missed dose is the one thing due, so it shows alone under Now with Mark given.
+        now = pg.get_by_role("region", name="Now", exact=True)
+        expect(now).to_contain_text("Lisinopril")
+        now.get_by_role("button", name="Mark given", exact=True).click()
         pg.goto(B + "/app/guardian")
         expect(pg.get_by_text("Lisinopril not confirmed")).to_have_count(0)
     step("Missed dose escalates to guardian, caregiver gives it, alert clears", missed_dose)
 
     def task_note():
         pg.goto(B + "/app/caregiver")
-        pg.get_by_role("button", name="Add a note to", exact=False).first.click()
+        # CC-332: by 4:30 PM the day's care tasks are done, so their rows wait under Done today's Show all.
+        done = pg.get_by_role("region", name="Done today")
+        done.get_by_role("button", name=re.compile("^Show all")).click()
+        done.get_by_role("button", name="Add a note to", exact=False).first.click()
         pg.get_by_label("Note (optional)").fill("Walked 15 minutes, in good spirits")
         pg.get_by_role("button", name="Mark done").click()
         expect(pg.get_by_text("Walked 15 minutes, in good spirits")).to_be_visible()

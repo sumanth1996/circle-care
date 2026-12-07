@@ -99,6 +99,24 @@ with sync_playwright() as p:
         v = pg.evaluate(f"axe.run(document, {WCAG}).then(r => r.violations.map(v => v.impact + ' ' + v.id + ': ' + v.nodes.map(n => n.target.join(' ')).join(' | ')))")
         assert not v, f"{label} has accessibility problems: {v}"
 
+    def show_prompt(target):
+        """Sprint 42, CC-331: Elder's home shows what is waiting for her one card at a time ("1 of 3"). Step
+        through the card with Next, from the first card, until `target` (a locator) shows, and return it."""
+        stack = pg.get_by_role("region", name="For you", exact=True)
+        expect(stack).to_be_visible()
+        back = stack.get_by_role("button", name="Back", exact=True)
+        nxt = stack.get_by_role("button", name="Next", exact=True)
+        for _ in range(20):
+            if not back.count() or back.get_attribute("aria-disabled") == "true":
+                break
+            back.click(); pg.wait_for_timeout(100)
+        for _ in range(20):
+            if target.count() or not nxt.count() or nxt.get_attribute("aria-disabled") == "true":
+                break
+            nxt.click(); pg.wait_for_timeout(100)
+        expect(target).to_be_visible()
+        return target
+
     def signin(persona):
         go(f"/app/sign-in/{persona}")
         if persona == "elder":
@@ -171,8 +189,7 @@ with sync_playwright() as p:
         sug.get_by_role("button", name="Send the suggestion to Elder").click()
         expect(sug).to_contain_text("Nothing changes until Elder says yes.")
         signin("elder")
-        prompt = pg.get_by_role("link", name=re.compile("Guardian suggested a family safe word"))
-        expect(prompt).to_be_visible()
+        prompt = show_prompt(pg.get_by_role("link", name=re.compile("Guardian suggested a family safe word")))
         axe("Elder's home with a suggested safe word")
         prompt.click()
         pg.wait_for_url("**/app/elder/safe-word")
@@ -247,7 +264,7 @@ with sync_playwright() as p:
         # Ten minutes on with no answer.
         shift(11)
         go("/app/elder")
-        expect(pg.get_by_role("region", name="Is this really them?")).to_contain_text(LATE)
+        expect(show_prompt(pg.get_by_role("region", name="Is this really them?"))).to_contain_text(LATE)
 
     step("CC-317 Elder asks about Family member; the screen asks for the word, never shows it, then the 10-minute line", elder_asks)
 
@@ -268,7 +285,7 @@ with sync_playwright() as p:
 
     def elder_hears_answer():
         signin("elder")
-        card = pg.get_by_role("region", name="Is this really them?")
+        card = show_prompt(pg.get_by_role("region", name="Is this really them?"))
         expect(card).to_contain_text(ANSWER_NO)
         pg.wait_for_function(f"window.__spoken.some(t => t.includes({ANSWER_NO[:40]!r}))", timeout=4000)
         axe("Elder's home with the answer")
@@ -351,7 +368,7 @@ with sync_playwright() as p:
         send_check()
         axe("Guardian's power page waiting for Elder")
         signin("elder")
-        card = pg.get_by_role("region", name="Weather or power check-in")
+        card = show_prompt(pg.get_by_role("region", name="Weather or power check-in"))
         expect(card).to_contain_text(QUESTION)
         pg.wait_for_function("window.__spoken.some(t => t.includes('There may be weather or power trouble'))", timeout=4000)
         expect(card.get_by_role("button", name="I'm OK")).to_be_visible()
@@ -374,7 +391,7 @@ with sync_playwright() as p:
     def weather_help():
         send_check()
         signin("elder")
-        pg.get_by_role("region", name="Weather or power check-in").get_by_role("button", name="I need help").click()
+        show_prompt(pg.get_by_role("region", name="Weather or power check-in")).get_by_role("button", name="I need help").click()
         card = pg.get_by_role("status", name="Weather or power check-in")
         call = card.get_by_role("link", name="If it's an emergency, call 911")
         expect(call).to_have_attribute("href", "tel:911")

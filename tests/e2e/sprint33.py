@@ -108,6 +108,24 @@ with sync_playwright() as p:
         except Exception:
             pass
 
+    def show_prompt(target):
+        """Sprint 42, CC-331: Elder's home shows what is waiting for her one card at a time ("1 of 3"). Step
+        through the card with Next, from the first card, until `target` (a locator) shows, and return it."""
+        stack = pg.get_by_role("region", name="For you", exact=True)
+        expect(stack).to_be_visible()
+        back = stack.get_by_role("button", name="Back", exact=True)
+        nxt = stack.get_by_role("button", name="Next", exact=True)
+        for _ in range(20):
+            if not back.count() or back.get_attribute("aria-disabled") == "true":
+                break
+            back.click(); pg.wait_for_timeout(100)
+        for _ in range(20):
+            if target.count() or not nxt.count() or nxt.get_attribute("aria-disabled") == "true":
+                break
+            nxt.click(); pg.wait_for_timeout(100)
+        expect(target).to_be_visible()
+        return target
+
     def ringing():
         return pg.get_by_role("region", name=RINGING)
 
@@ -177,8 +195,7 @@ with sync_playwright() as p:
         signin("elder")
         # CC-285 criterion 1: 8:30 has come, but Elder hasn't said yes.
         expect(ringing()).to_have_count(0)
-        prompt = pg.get_by_role("region", name="A daily check-in call?")
-        expect(prompt).to_be_visible()
+        prompt = show_prompt(pg.get_by_role("region", name="A daily check-in call?"))
         expect(prompt).to_contain_text("Calls start only when you say yes.")
         axe("Elder's home, asked about the call")
         prompt.get_by_role("button", name="Yes, call me").click()

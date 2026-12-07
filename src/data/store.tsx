@@ -16,6 +16,7 @@ import * as help from "./help";
 import * as safer from "./saferDoses";
 import * as prn from "./asNeeded";
 import * as plans from "./comingHome";
+import * as setup from "./setup";
 import * as questions from "./visitQuestions";
 import * as visitNotes from "./visitNotes";
 import * as callLog from "./callLog";
@@ -1045,6 +1046,20 @@ function useStoreState(initial: State) {
       denied: (resource: string) => update((s) => { audit(s, actor(s), "denied", resource); }),
       toured: (p: Persona) => update((s) => { s.settings.toured = { ...s.settings.toured, [p]: true }; }),
       requestSetupCall: () => update((s) => { s.settings.setupCallRequested = clock(s).toISOString(); }),
+      /** CC-335: Guardian hides the setup checklist. */
+      hideSetup: () => update((s) => { setup.hideSetup(s); }),
+      /** CC-335 presenter control: the demo as a family that has just signed up. Starts from the demo's own data. */
+      loadNewAccount: () => {
+        // Keep the presenter where they are: Guardian stays signed in on this device, and the demo clock stays put.
+        const cur = latest.current;
+        const s = seed();
+        setup.loadNewAccountDemo(s);
+        s.persona = cur.persona;
+        s.signedIn = { ...s.signedIn, guardian: cur.signedIn.guardian };
+        s.clockOffsetMin = cur.clockOffsetMin;
+        setState(s);
+        viewed.current = {};
+      },
     };
   }, [update]);
 

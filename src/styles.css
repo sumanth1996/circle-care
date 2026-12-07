@@ -140,7 +140,8 @@ button.list-row:hover, a.list-row:hover { background: #fafafa; }
 .section-title { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin: 8px 0 2px; }
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 8px 2px 0; }
 
-.icon-tile { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; flex: none; color: #fff; }
+/* CC-338: a line icon on a light tint (IconTile sets the colour); never a solid blob with a white icon. */
+.icon-tile { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; flex: none; color: var(--ink-2); background: var(--mist); }
 .icon-tile.lg { width: 48px; height: 48px; border-radius: 14px; }
 
 .badge { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 10px; border-radius: 99px; font-size: 13px; font-weight: 600; background: var(--mist); color: var(--ink-2); white-space: nowrap; }
@@ -152,8 +153,8 @@ button.list-row:hover, a.list-row:hover { background: #fafafa; }
 .badge.teal { background: var(--care-soft); color: #137a8a; }
 .badge.orange { background: var(--elder-soft); color: #9a4f00; }
 
-.avatar { border-radius: 50%; flex: none; display: grid; place-items: center; color: #fff; font-weight: 700; overflow: hidden; background: var(--mist); }
-.avatar img { width: 100%; height: 100%; object-fit: cover; }
+/* CC-338: initials only, in the role colour on a light tint of it (Avatar sets both). */
+.avatar { border-radius: 50%; flex: none; display: grid; place-items: center; color: var(--ink-2); font-weight: 600; line-height: 1; letter-spacing: 0; overflow: hidden; background: var(--mist); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05); user-select: none; }
 
 /* Toggle (iOS switch) */
 .switch { position: relative; width: 51px; height: 31px; flex: none; }
@@ -195,8 +196,10 @@ textarea.input { min-height: 96px; resize: vertical; line-height: 1.4; }
 
 /* Notification banner (iOS style) */
 .banner-stack { position: fixed; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 90; width: min(420px, calc(100% - 24px)); display: flex; flex-direction: column; gap: 8px; }
-.banner { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 22px; background: rgba(255, 255, 255, 0.86); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); box-shadow: var(--shadow-lift); border: 1px solid rgba(0, 0, 0, 0.05); animation: drop 0.4s var(--ease); cursor: pointer; text-align: left; width: 100%; }
+.banner { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 22px; background: rgba(255, 255, 255, 0.92); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); box-shadow: var(--shadow-lift); border: 1px solid rgba(0, 0, 0, 0.05); animation: drop 0.4s var(--ease); cursor: pointer; text-align: left; width: 100%; }
 .banner.critical { background: rgba(255, 236, 235, 0.94); }
+/* Its small print stays readable over anything the glass sits on (WCAG AA 4.5:1 even over black). */
+.banner .tiny { color: var(--muted); }
 @keyframes drop { from { transform: translateY(-24px); opacity: 0; } to { transform: none; opacity: 1; } }
 
 /* Toast */
@@ -211,6 +214,13 @@ textarea.input { min-height: 96px; resize: vertical; line-height: 1.4; }
 
 hr.sep { border: 0; height: 1px; background: var(--line); margin: 4px 0; }
 .empty { padding: 28px; text-align: center; color: var(--muted); }
+/* CC-336: the shared empty state. */
+.empty-state { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 32px 24px; text-align: center; border-radius: var(--r-md); background: rgba(255, 255, 255, 0.7); border: 1px solid rgba(255, 255, 255, 0.9); box-shadow: var(--shadow-soft); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); }
+.empty-state-icon { width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center; background: var(--mist); }
+.empty-state-text { margin: 0; color: var(--ink-2); font-size: 17px; line-height: 1.4; max-width: 34ch; text-wrap: balance; }
+.empty-state-who { margin: 0; color: var(--muted); font-size: 15px; max-width: 34ch; text-wrap: balance; }
+.empty-state .btn { margin-top: 4px; }
+.empty-state.flat { background: transparent; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 20px 12px; }
 .kbd { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; background: var(--mist); padding: 2px 6px; border-radius: 6px; }
 
 /* Watermarked document viewer (CC-67) */
