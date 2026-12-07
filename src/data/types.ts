@@ -23,6 +23,8 @@ export interface Member {
   invitedAt?: string;
   /** CC-271: a person added by a demo scenario, shown as "Dummy profile (demo)". */
   demo?: boolean;
+  /** CC-223: a family member who gets Circle Care only by text: no app and no sign-in. */
+  textOnly?: boolean;
 }
 
 export interface Medication {
@@ -47,6 +49,8 @@ export interface Medication {
    * Elder or Guardian; either may be blank, and then Circle Care doesn't warn about timing. `by`/`at`: who copied them.
    */
   prn?: { minHours?: number; max24h?: number; by: string; at: string; demo?: boolean };
+  /** CC-215: changed when someone confirmed the hospital medicine list. Today's doses show a tag for 14 days. */
+  afterHospital?: { at: string; by: string; change: "new" | "dose" };
 }
 
 /** CC-120 – CC-121: how much of a medicine is left. */
@@ -562,6 +566,114 @@ export interface ComingHome {
   followUpReminded: string[];
   /** CC-213: read-only 30 days after coming home. */
   archived?: boolean;
+  /** CC-215: the hospital's medicine list, typed in from the discharge papers. Archives with the plan. */
+  discharge?: DischargeList;
+  /** CC-216: the warning signs to ask Elder about, copied from the hospital papers. Archives with the plan. */
+  signs?: WarningSigns;
+}
+
+/* ---------------- Sprint 45: Nothing Left Behind (CC-215, CC-216, CC-220, CC-223 – CC-225) ---------------- */
+
+/** CC-215: one line of the hospital's medicine list. "stop" is a medicine the papers say to stop. */
+export interface DischargeMed {
+  id: string;
+  name: string;
+  strength: string;
+  dose: string;
+  times: string[];
+  status: "take" | "stop";
+}
+
+/** CC-215: what someone confirmed from the comparison. Nothing changes on Elder's list until they do. */
+export interface DischargeChange {
+  kind: "new" | "dose" | "stopped";
+  name: string;
+  medId: string;
+}
+
+/** CC-215: the hospital's medicine list on a Coming Home plan. */
+export interface DischargeList {
+  meds: DischargeMed[];
+  by: string;
+  at: string;
+  confirmedBy?: string;
+  confirmedAt?: string;
+  applied?: DischargeChange[];
+}
+
+export interface WarningSign {
+  id: string;
+  text: string;
+}
+
+/** CC-216: Elder's Yes or No to one warning sign on one day. */
+export interface SignAnswer {
+  date: string;
+  signId: string;
+  answer: "yes" | "no";
+  at: string;
+}
+
+/** CC-216: up to 5 warning signs, asked on Elder's check-in card for 30 days after she comes home. */
+export interface WarningSigns {
+  items: WarningSign[];
+  /** The doctor's office to call, as Guardian typed it from the papers. */
+  officeName: string;
+  officePhone: string;
+  by: string;
+  at: string;
+  answers: SignAnswer[];
+  /** Days the 11 AM nudge went out because Elder hadn't answered. */
+  nudged: string[];
+  /** When Elder saw "A Yes goes to Guardian" the first time. */
+  noticeSeenAt?: string;
+}
+
+/** CC-220: a record that advance-care papers exist and where they're kept. Never the papers or what they say. */
+export interface AdvanceCare {
+  hasPapers: "yes" | "no" | "unsure";
+  where: string;
+  agentName: string;
+  agentPhone: string;
+  by: string;
+  at: string;
+  /** When Guardian was asked once whether a record over a year old is still right. */
+  askedAt?: string;
+  /** A Guardian proposal for the emergency card line, waiting for Elder. */
+  cardProposedBy?: string;
+  cardProposedAt?: string;
+  demo?: boolean;
+}
+
+/** CC-223: a text invite. It goes out only after Elder approves and lapses after 7 days without a YES. */
+export interface TextInvite {
+  id: string;
+  memberId: string;
+  by: string;
+  at: string;
+  approvedAt?: string;
+  declinedAt?: string;
+  sentAt?: string;
+  joinedAt?: string;
+  stoppedAt?: string;
+  lapsedAt?: string;
+}
+
+export type TextKind = "welcome" | "joined" | "info" | "stopped" | "recap" | "sos" | "call" | "request" | "claimed" | "covered" | "nothing" | "done" | "unknown";
+
+/** CC-223 – CC-225: a simulated text. In production a texting provider sends it; here it waits in the outbox. */
+export interface TextMessage {
+  id: string;
+  memberId: string;
+  /** "out" is from Circle Care; "in" is the member's reply. */
+  dir: "out" | "in";
+  kind: TextKind;
+  body: string;
+  at: string;
+  helpId?: string;
+  sosId?: string;
+  /** Held back because the health-detail check found something. Never sent. */
+  held?: boolean;
 }
 
 /** CC-217: one question or observation on an appointment's shared list. */
@@ -661,6 +773,8 @@ export interface Settings {
     approvedAt?: string;
     /** CC-319: "Power-dependent equipment: yes, call Guardian". Set only when Elder approves Guardian's proposal. */
     power?: boolean;
+    /** CC-220: "Advance-care papers: yes, call Guardian". Set only by Elder. */
+    advanceCare?: boolean;
   };
 }
 
@@ -682,7 +796,7 @@ export interface State {
   /** CC-247: questions for the next visit, waiting because no visit is booked yet. They join the next one booked. */
   waitingQuestions: VisitQuestion[];
   /** CC-248: a demo scenario the presenter loaded, shown with a "Dummy profile (demo)" banner. */
-  demoScenario?: "safer-doses" | "circle-messages" | "shift-patterns" | "noticed-change" | "care-check" | "safe-word-power";
+  demoScenario?: "safer-doses" | "circle-messages" | "shift-patterns" | "noticed-change" | "care-check" | "safe-word-power" | "nothing-left-behind";
   tasks: CareTask[];
   taskLogs: TaskLog[];
   shifts: Shift[];
@@ -782,6 +896,12 @@ export interface State {
   scamPractice?: ScamPractice;
   /** Sprint 41, CC-141: regular weekly calls to Elder from Guardian or family, newest last. Made on first use. */
   weeklyCalls?: WeeklyCall[];
+  /** Sprint 45, CC-220: whether Elder has advance-care papers and where they're kept. Made on first use. */
+  advanceCare?: AdvanceCare;
+  /** Sprint 45, CC-223: invites for text-only members, newest last. */
+  textInvites?: TextInvite[];
+  /** Sprint 45, CC-223 – CC-225: simulated texts to and from text-only members, oldest first. */
+  texts?: TextMessage[];
 }
 
 /* ---------------- Sprint 22: Confident at Home (CC-129, CC-132 – CC-134, CC-138, CC-139) ---------------- */

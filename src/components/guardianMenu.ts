@@ -60,6 +60,8 @@ export const GUARDIAN_TOOLS: Readonly<Record<string, ToolInfo>> = {
   "/app/guardian/circle": { group: "circle", hint: "Who's in Elder's circle", words: "people members invite family caregivers" },
   "/app/guardian/schedule": { group: "circle", hint: "When caregivers are with Elder", words: "shifts caregivers visits" },
   "/app/guardian/rota": { group: "circle", hint: "Repeating rotas and four weeks of coverage", words: "shifts cover" },
+  // Sprint 45, CC-223 – CC-225
+  "/app/guardian/text-members": { group: "circle", hint: "Family who get Circle Care by text, no app", words: "sms phone text message invite" },
   "/app/guardian/help": { group: "circle", hint: "Help requests and who took them", words: "errands hand" },
 
   "/app/guardian/notes": { group: "records", hint: "Notes and files shared with the circle", words: "documents files" },
@@ -68,6 +70,8 @@ export const GUARDIAN_TOOLS: Readonly<Record<string, ToolInfo>> = {
   "/app/guardian/digest": { group: "records", hint: "A summary of Elder's week", words: "weekly report summary" },
 
   "/app/guardian/coming-home": { group: "plan", hint: "Plan the first days after a hospital stay", words: "hospital discharge" },
+  // Sprint 45, CC-220
+  "/app/guardian/advance-care": { group: "plan", hint: "Where Elder's advance-care papers are and who to call", words: "directive living will health care proxy papers" },
   "/app/guardian/away": { group: "plan", hint: "Your away dates and who covers", words: "trip vacation holiday cover" },
   "/app/guardian/breaks": { group: "plan", hint: "A regular time off each week", words: "respite rest cover" },
   "/app/guardian/plan-b": { group: "plan", hint: "Who takes over if you can't be reached", words: "backup cover" },

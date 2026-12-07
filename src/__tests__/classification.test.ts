@@ -42,6 +42,10 @@ const LINKS = {
   "State.credentials": "Credential", "State.docRenewals": "DocRenewal",
   // Sprint 41, CC-152.
   "State.hoursCorrections": "HoursCorrection", "State.hoursWeeks": "HoursWeek",
+  // Sprint 45, CC-215, CC-216, CC-220, CC-223 – CC-225.
+  "ComingHome.discharge": "DischargeList", "DischargeList.meds": "DischargeMed", "DischargeList.applied": "DischargeChange",
+  "ComingHome.signs": "WarningSigns", "WarningSigns.items": "WarningSign", "WarningSigns.answers": "SignAnswer",
+  "State.advanceCare": "AdvanceCare", "State.textInvites": "TextInvite", "State.texts": "TextMessage",
   "State.settings": "Settings",
 };
 

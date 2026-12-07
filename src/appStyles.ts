@@ -49,5 +49,7 @@ import "./components/sprint41-guardian.css";
 import "./components/askCircle.css";
 import "./components/hours.css";
 import "./components/sprint41.css";
+// Sprint 45: Nothing Left Behind (CC-215, CC-216, CC-220, CC-223 – CC-225).
+import "./components/sprint45.css";
 // Sprint 44, CC-354 and CC-355: the logo moves and glows wherever it shows.
 import "./components/logo-motion.css";

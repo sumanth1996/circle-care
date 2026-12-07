@@ -72,6 +72,10 @@ Legend: R read · W write · P propose (needs approval) · A approve · I invite
 | `docs.renewals` | Renewal dates in Guardian's Documents list, by name and date only (CC-157) | — | R W ²⁶ | — | — | — | — |
 | `hours` | A caregiver's hours from check-in and check-out (CC-152) | — | R ²⁸ | — | R W ²⁸ | R W ²⁸ | — |
 | `weeklyCalls` | A regular weekly call to Elder: who calls, the day and time, and skipped weeks (CC-141) | R ²⁹ | R W ²⁹ | R W ²⁹ | — | — | — |
+| `discharge` | The hospital's medicine list on a Coming Home plan, and how it compares with Elder's (CC-215) | R W ³⁰ | R W ³⁰ | — | — | — | — |
+| `warningSigns` | Warning signs from the hospital papers and Elder's Yes or No answers (CC-216) | R S ³¹ | R W ³¹ | — | — | — | — |
+| `advanceCare` | Whether Elder has advance-care papers, where they're kept and her agent (CC-220) | R W ³² | R W P ³² | — | — | — | — |
+| `textMembers` | Family members who get Circle Care by text, their invites and the texts (CC-223 to CC-225) | R A ³³ | R W ³³ | — | — | — | — |
 
 ¹ Only while Elder shares check-ins (`settings.dailyLog.shareWithGuardian`) and hasn't paused all sharing.
 ²³ Sprint 40 Shared Care Supplies (CC-322 – CC-324). Item names are narrowed further to Elder and the people she picks under Care supply names (`settings.careSupplyNamesTo`, Guardian until she chooses, changed only by Elder through `setSupplyNamesTo()` in `src/data/careSupplies.ts`, checked by `canSeeSupplyNames()` in `src/data/policy.ts`). Everyone else who can read the list sees only "Care supplies" and how many are running low, and can't flag items. Respond means Running low and Restocked, for people who see the names; a paid caregiver only on shift. Only Elder and Guardian add or remove items. Guardian turns a low item into a help request titled "Pick up care supplies" (`askPickup()`), which follows `help`; only the people who see the names see which item. Names never go in a notification, a help request's title or the access log. Costs are read only by Elder and Guardian: the family member or caregiver who finished a pick-up writes its cost once and never sees it again (`addPickupCost()`), and only Elder and Guardian add other costs (`addCost()`). There's no Share button until cost sharing (CC-169) is built. Every refusal is audited.
@@ -103,69 +107,7 @@ Legend: R read · W write · P propose (needs approval) · A approve · I invite
 ²⁷ Sprint 41 Ask the circle (CC-149). Asking is its own action (`ask` on `help`), so a paid caregiver never gets `help` write. Only while checked in, she asks the circle to cover a care task on today's list that's hers and not done, or one of her upcoming rota shifts (`askCircle()` in `src/data/help.ts`). The ask goes to the people Guardian ticks under "Who a caregiver can ask" (`state.askCircleTo`, changed only by Guardian through `setAskCircleTo()`), or to everyone Guardian could pick for help requests until she does; a shift ask goes only to people who work shifts. The caregiver sees her own ask, can take it back while no one has it, and can't take it herself. The first "I'll do it" wins: a task leaves her list, and a shift moves to that person through the rota's `reassign()`, marked as changed; it goes back to her if they give it back or Guardian cancels. Guardian is told of every ask. The access log names what was asked about, never the note. Every refusal is audited.
 ²⁸ Sprint 41 hours (CC-152), hours only: nothing here pays, rates, approves or disputes a week (that's CC-153). A caregiver reads and writes only her own hours, on shift or off; Guardian reads every caregiver's; Elder and family members see none (`canSeeHours()` in `src/data/hours.ts`). Hours are worked out from visit check-in and check-out. A correction is a new record with a reason from a fixed list (`correctHours()`): the visit keeps its own time, and the access log keeps the time before. A week the caregiver sends to Guardian (`sendHours()`) is locked. Hidden from caregivers while sharing is paused. Every refusal is audited.
 ²⁹ Sprint 41 Weekly calls (CC-141). Guardian or a family member sets up their own weekly call to Elder (`setWeeklyCall()` in `src/data/weeklyCalls.ts`); only that person changes it, skips one week ("Can't make it this week", `skipWeek()`) or stops it (`stopWeeklyCall()`). Elder sees the day's call on her home and can't change it. Ten minutes before, the caller gets an in-app reminder, which waits for Guardian's quiet hours like her other updates. The access log keeps only who changed a weekly call and when. Caregivers never see it, and Elder's paused sharing hides it from family. Every refusal is audited.
-² Only once Elder or Guardian adds that caregiver (`state.chat.pros`); switching them off, removing them from the circle or their time limit ending takes them out at once. Pausing sharing also takes family and caregivers out of the chat, like every other non-emergency resource.
-
-## Rules explained
-
-### `pro@shift` — minimum necessary for paid caregivers
-
-The matrix uses a special rule, `pro@shift`, for anything about the elder's health or daily care. A professional caregiver matches it only while checked in to a visit today (`onShift()`): `visit.caregiverId === actor && visit.date === today && checkIn && !checkOut`. When the shift ends, access to medicines, doses, tasks, notes and documents ends with it. Off shift, a caregiver still sees what they need to do their job safely: the circle (who to call), their schedule, the emergency card, SOS — and they can propose schedule changes and swaps.
-
-### Sharing paused — `ALWAYS_SHARED`
-
-When the elder turns on **Pause sharing** in the Privacy Center (`settings.sharingPaused`, CC-81), `can()` refuses every action by **family** and **pro** roles except on four resources:
-
-```ts
-const ALWAYS_SHARED: Resource[] = ["sos", "emergencyCard", "circle", "callChecks"];
-```
-
-So emergencies still work (SOS and the emergency card), people still know who is in the circle, and Elder's "Is this really them?" check still reaches the person she asked about (Sprint 39). The **guardian keeps access** while sharing is paused because they hold legal authority; the public FAQ says the guardian "is told sharing is paused." The elder's own access is never affected.
-
-### Refused actions are logged
-
-Sprint 12 actions live in `src/data/everydayActions.ts` and use `allowed()` from the store, which does the same check and writes the same `denied` entry.
-
-Most change actions in the store go through `guard()` in `src/data/store.tsx` (recordDose, verifyDose, saveMed, requestMedChange, decide, task actions, sosAcknowledge, saveShift, requestSwap, reviewDoc, invite, revoke, settings, exported — exceptions listed under Coverage gaps): if `can()` returns false, nothing changes and an `audit` entry with action `"denied"` is written. Three denials by one person within 10 minutes raise a security notice to the guardian (CC-35). Read access in the UI is checked with `AccessGuard` / `useCan`, which call the same `can()`.
-
-### Notable design choices to review
-
-1. **The elder cannot read guardian-only notes** (`notes.private` read = guardian only). This conflicts with "the elder owns her data" and may conflict with a right of access where HIPAA applies (CC-8 Q13). Product decision needed.
-2. **The elder can read but not write circle settings** (`settings` write = guardian). The store makes an explicit exception: the elder may change her own fields in `ELDER_SETTINGS` (`textSize`, `highContrast`, `readAloud`, `sharingPaused`, `elderLockMin`, `emergencyCard`, `toured`, the chat settings from Sprint 12 and Sprint 27, and `elderHiddenTiles` from Sprint 30) without the matrix check, and only she may. Sprint 30's suggested home layout (`elderTileSuggestion`) can't be written through settings at all: Guardian suggests it with `suggestHomeLayout()` (her `settings` write) and only Elder accepts or keeps it (`src/data/homeTiles.ts`). Confirm whether she should also control things like her check-in window and quiet hours.
-3. **Family can write doses**, i.e., confirm a dose remotely. Consider requiring presence or limiting to "taken with me".
-4. **Approvals are proposable by an off-shift pro** (`"pro"` listed explicitly), unlike meds/tasks.
-
-## Coverage gaps (prototype)
-
-Closed on 2026-10-19 for the actions below. The CC-10 threat model (2026-11-15) found three that are still open: `acceptInvite` has no check, `invite` accepts any role from the caller, and the review queue at `/app/review` has no route guard. The demo controls (`skipAhead`, `simulate`, `resetDemo`, persona switching) are unguarded on purpose. All of these move to the server in CC-202.
-
-| Action | Check |
-|---|---|
-| `addNote`, `addDoc` | `notes` / `notes.private` write by visibility; `docs` / `docs.legal` write |
-| `submitHandoff`, `acknowledgeHandoff` | new `handoffs` resource — write: pro@shift; read/ack: guardian, family, pro |
-| `closeCircle` | `data` delete |
-| `visitCheckIn` | professional caregivers only |
-| `elderCheckin`, `elderAsk`, `elderSuggest` | the elder only |
-| `sosResolve` | the elder (`sos` write) or a responder (`sos` respond) |
-| `acceptShift` | the caregiver the shift was offered to |
-| `acceptConsent` | the elder; or a verified guardian with a written reason |
-| `addCredential`, `renewCredential`, `removeCredential` | `careCredentials` write (Guardian only); adding someone to a shift checks `shiftBlock()` (CC-171) |
-| `addDocRenewal`, `renewDoc`, `removeDocRenewal` | `docs.renewals` write (Guardian only) (CC-157) |
-
-`sosStart` stays open so the presenter can trigger SOS in the demo; in production only the elder's device can raise it. All of these must still be enforced server-side.
-
-## How it's tested
-
-`src/__tests__/policy.test.ts` generates one test per cell: for every resource × action, it checks elder, guardian and family against the matrix, and checks the professional caregiver both on shift and off shift. It also checks:
-
-- unknown and revoked people get nothing;
-- pausing sharing limits family and caregivers to emergencies while the guardian keeps access;
-- only the review team can review legal documents.
-
-Run `npm test`. On 2026-10-19 the full suite reported **180 tests passed** across 4 files.
-
-## Production enforcement (not built)
-
-- The same `MATRIX` and `can()` must run **in the API** on every request (CC-19); the client copy is for UX only and can be bypassed.
-- On-shift status must come from server-recorded check-ins, not the device clock.
-- Reviewer access must be a separate internal app with its own authentication, MFA and audit.
-- Field-level filtering in responses (e.g., strip `notes.private` for non-guardians) rather than hiding in the UI.
+³⁰ Sprint 45 hospital medicine list (CC-215). Elder or Guardian types it in and confirms each change (`applyChanges()` in `src/data/medChanges.ts`, which also needs `write` on `meds`); nothing on Elder's list changes until then, and a medicine missing from the hospital list is flagged, never stopped. Who confirmed is kept on the plan and in the audit log. It archives with the plan.
+³¹ Sprint 45 warning signs (CC-216). An entry of its own, apart from the daily check-in: Elder's choices about check-in sharing don't change it. Guardian writes up to 5 signs (`setSigns()` in `src/data/warningSigns.ts`); only Elder answers (`answerSign()`), and a Yes tells Guardian at once with the doctor's office number. A caregiver's 11 AM nudge never names a sign.
+³² Sprint 45 advance-care record (CC-220). A record only: no papers are uploaded and nothing explains them. Guardian proposes the emergency card line (`proposeCardLine()` in `src/data/advanceCare.ts`); only Elder approves it or turns it on or off (`setCardLine()`), and `applySettings()` refuses any other change to it.
+³³ Sprint 45 text-only members (CC-223 to CC-225). Guardian adds someone by text (`addTextMember()` in `src/data/textMembers.ts`); only Elder approves the invite (`approveTextInvite()`). The member has the family role with no sign-in, so the `help` row decides which requests they're texted, and Elder's paused sharing stops every text but an SOS. Texting is simulated until a provider with a signed BAA is chosen.

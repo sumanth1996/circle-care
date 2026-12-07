@@ -18,6 +18,7 @@ import { PrivacyCareCheck } from "../../components/careCheck";
 import { PrivacyChanges } from "../../components/changes";
 import { PrivacySafeWord } from "../../components/safeWord";
 import { PrivacyEquipmentNames } from "../../components/powerOut";
+import { PrivacySignAnswers } from "../../components/nothingLeftBehind";
 import { encryptWithPassphrase, decryptWithPassphrase } from "../../lib/secureStorage";
 
 const access: Record<Member["role"], string> = {
@@ -149,6 +150,8 @@ export default function PrivacyCenter() {
 
       {/* CC-316: the family safe word. CC-319: who sees the names of her home equipment. */}
       {(isElder || state.persona === "guardian") && <PrivacySafeWord />}
+      {/* CC-216: who sees her answers about warning signs. */}
+      <PrivacySignAnswers />
       {(isElder || state.persona === "guardian") && <PrivacyEquipmentNames />}
 
       <section className="stack" style={{ "--gap": "10px" } as React.CSSProperties}>

@@ -19,7 +19,9 @@ export type Resource =
   | "careCredentials" | "docs.renewals"
   | "hours" // Sprint 41, CC-152
   // Sprint 41, CC-141
-  | "weeklyCalls";
+  | "weeklyCalls"
+  // Sprint 45: CC-215, CC-216, CC-220, CC-223 – CC-225
+  | "discharge" | "warningSigns" | "advanceCare" | "textMembers";
 // Sprint 41, CC-149: "ask" is its own action, so asking the circle to cover never widens who may write help requests.
 export type Action = "read" | "write" | "propose" | "approve" | "invite" | "revoke" | "export" | "delete" | "review" | "respond" | "ask";
 
@@ -127,6 +129,16 @@ export const MATRIX: Record<Resource, Partial<Record<Action, Rule[]>>> = {
   // Sprint 41, CC-141: a regular weekly call to Elder. Guardian or a family member sets up their own; only its owner
   // changes, skips or stops it (weeklyCalls.ts). Elder sees it on her home. Caregivers don't.
   weeklyCalls:     { read: ["elder", "guardian", "family"], write: ["guardian", "family"] },
+  // Sprint 45, CC-215: the hospital's medicine list and how it compares with Elder's. Elder's and Guardian's alone.
+  discharge:       { read: ["elder", "guardian"], write: ["elder", "guardian"] },
+  // Sprint 45, CC-216: the warning signs and Elder's answers. Its own entry, apart from the daily check-in: Guardian
+  // writes the signs, only Elder answers, and only Guardian is told about a Yes.
+  warningSigns:    { read: ["elder", "guardian"], write: ["guardian"], respond: ["elder"] },
+  // Sprint 45, CC-220: that advance-care papers exist, where they're kept and who to call. Elder's and Guardian's alone;
+  // Guardian proposes the emergency card line and only Elder decides it (advanceCare.ts).
+  advanceCare:     { read: ["elder", "guardian"], write: ["elder", "guardian"], propose: ["guardian"] },
+  // Sprint 45, CC-223 – CC-225: family members who get Circle Care by text. Guardian adds them; only Elder approves.
+  textMembers:     { read: ["elder", "guardian"], write: ["guardian"], approve: ["elder"] },
 };
 
 /**
@@ -180,6 +192,9 @@ export function can(s: State, actorId: string, action: Action, resource: Resourc
   const rules = MATRIX[resource][action] ?? [];
   const allowed = rules.includes(role) || (role === "pro" && rules.includes("pro@shift") && onShift(s, actorId));
   if (!allowed) return false;
+  // Sprint 45, CC-223 – CC-225: someone in the circle only by text has no app and no sign-in. They can only see and
+  // take help requests, through their texts.
+  if (role === "family" && s.members.find((m) => m.id === actorId)?.textOnly && resource !== "help") return false;
   // The elder's "Pause sharing" switch (CC-81) limits family and caregivers to emergencies.
   if (s.settings.sharingPaused && (role === "family" || role === "pro") && !ALWAYS_SHARED.includes(resource)) return false;
   // Health readings reach the guardian only while Elder chooses to share them (CC-87).

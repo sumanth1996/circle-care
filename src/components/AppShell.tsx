@@ -7,6 +7,8 @@ import {
   ShieldQuestion, KeyRound, CloudLightning, PhoneIncoming, ShieldCheck,
   // Sprint 41, CC-141
   PhoneCall,
+  // Sprint 45: advance-care papers (CC-220) and family by text (CC-223 – CC-225).
+  FileText, MessageSquareText,
 } from "lucide-react";
 import { Clock as HoursIcon } from "lucide-react"; // Sprint 41, CC-152
 import { useStore } from "../data/store";
@@ -129,6 +131,9 @@ export default function AppShell({ persona }: { persona: Persona }) {
           // Sprint 41, CC-141: Guardian's regular weekly call to Elder.
           { to: "/app/guardian/weekly-call", label: "Weekly call", icon: PhoneCall },
           { to: "/app/guardian/coming-home", label: "Coming home", icon: HousePlus },
+          // Sprint 45, CC-220: where Elder's advance-care papers are. CC-223: family who use Circle Care only by text.
+          { to: "/app/guardian/advance-care", label: "Advance-care papers", icon: FileText },
+          { to: "/app/guardian/text-members", label: "Family by text", icon: MessageSquareText },
           { to: "/app/guardian/questions", label: "Visit questions", icon: ListChecks },
           { to: "/app/guardian/calls", label: "Call log", icon: Phone },
           { to: "/app/guardian/about-me", label: "What matters to Elder", icon: Heart },

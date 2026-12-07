@@ -12,12 +12,15 @@ import { ELDER } from "../../data/demo";
 import { waitingForElder as callWaitsForElder } from "../../data/checkinCalls";
 import { elderCallChecks } from "../../data/safeWord";
 import { cardProposal, elderWeatherCard } from "../../data/powerOut";
+import { signsWaiting } from "../../data/warningSigns";
+import { cardProposal as advanceProposal } from "../../data/advanceCare";
+import { invitesForElder } from "../../data/textMembers";
 import { fmtTime, toMin } from "../../lib/time";
 
 /* Sprint 42, CC-331: Elder's home shows what is waiting for her one at a time, in one card with "1 of N", so SOS and
    Call my person never drop below the fold. These are the pure rules behind that card and behind her day ring. */
 
-export type PromptId = "undo" | "pill" | "weather" | "planBRun" | "covering" | "planBAsk" | "callSetup" | "scam" | "callChecks" | "decision" | "careCheck" | "safeWord" | "cardLine" | "layout" | "notes";
+export type PromptId = "undo" | "pill" | "weather" | "signs" | "planBRun" | "covering" | "planBAsk" | "callSetup" | "scam" | "callChecks" | "decision" | "careCheck" | "safeWord" | "cardLine" | "advanceLine" | "textInvite" | "layout" | "notes";
 
 /**
  * Everything that can wait for Elder on her home, most urgent first. `title` is the name each card already has
@@ -31,6 +34,8 @@ export const PROMPTS: { id: PromptId; title: string; waiting: (s: State) => bool
   { id: "pill", title: "Time for your medicine", waiting: (s) => { const n = nextUp(s); return n.kind === "dose" && isOpen(n.slot); } },
   // CC-320: Guardian asked whether she is all right in a storm or power cut, so it comes straight after her medicine.
   { id: "weather", title: "Weather or power check-in", waiting: (s) => !!elderWeatherCard(s) },
+  // Sprint 45, CC-216: after a hospital stay, today's questions about the warning signs on her papers.
+  { id: "signs", title: "Questions about how you feel", waiting: (s) => signsWaiting(s) },
   { id: "planBRun", title: "Who is looking after things", waiting: (s) => !!activeRun(s) },
   { id: "covering", title: "Who is covering", waiting: (s) => !!activeAway(s) },
   { id: "planBAsk", title: "Guardian's Plan B", waiting: (s) => { const p = currentPlanB(s); return !activeRun(s) && !!p && p.status === "asked" && !p.elderYesAt; } },
@@ -44,6 +49,9 @@ export const PROMPTS: { id: PromptId; title: string; waiting: (s: State) => bool
   // CC-316: Guardian suggested a family safe word. CC-319: Guardian asked to add a line to her emergency card.
   { id: "safeWord", title: "A suggested family safe word", waiting: (s) => !!s.safeWordSuggestion },
   { id: "cardLine", title: "A change to your emergency card", waiting: (s) => !!cardProposal(s) },
+  // Sprint 45, CC-220: Guardian asked to add the advance-care line. CC-223: someone to add by text.
+  { id: "advanceLine", title: "A line about your advance-care papers", waiting: (s) => !!advanceProposal(s) },
+  { id: "textInvite", title: "Someone to add by text", waiting: (s) => invitesForElder(s).length > 0 },
   { id: "layout", title: "A new layout from Guardian", waiting: (s) => !!suggestionChanges(s) },
   // Family notes stay until she taps Got it, and an "always" note is there most days, so they come last.
   { id: "notes", title: "Notes from your family", waiting: (s) => { const d = aidsDue(s); return d.once.length + d.always.length > 0; } },

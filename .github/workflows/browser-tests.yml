@@ -212,6 +212,11 @@ jobs:
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
         run: python tests/e2e/sprint44_logo.py
 
+      # Sprint 45, CC-215, CC-216, CC-220, CC-223 to CC-225: the hospital list, warning signs, advance-care papers and family by text.
+      - name: Nothing Left Behind (sprint45.py)
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: python tests/e2e/sprint45.py
+
       # Sprint 41, CC-111: every page in the accessibility sweep with text 40% longer, then at 200% text size.
       - name: Sprint 41 Platform, longer translated text (sprint41_longtext.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
