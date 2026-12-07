@@ -493,6 +493,16 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       "emergencyCard.power": P,
     },
   },
+  // Sprint 41, CC-152: a caregiver's hours. The times say when someone was with Elder, so they're PHI, like Visit's.
+  // The reason is one of four fixed choices, never free text.
+  HoursCorrection: {
+    resource: "hours",
+    fields: { id: O, visitId: O, field: O, from: P, to: P, reason: P, by: P, at: P },
+  },
+  HoursWeek: {
+    resource: "hours",
+    fields: { id: O, caregiverId: P, weekStart: P, sentBy: P, sentAt: P },
+  },
 };
 
 const persona = { id: O, user_id: O, first_name: I, last_name: I, phone: I, email: I, ssn_enc: S, ssn_last4: S, created_at: O, updated_at: O } as const;

@@ -27,6 +27,7 @@ import ElderMyHome from "./pages/elder/ElderMyHome";
 import CaregiverToday from "./pages/caregiver/CaregiverToday";
 import CaregiverHandoff from "./pages/caregiver/CaregiverHandoff";
 import CaregiverSchedule from "./pages/caregiver/CaregiverSchedule";
+import CaregiverHours from "./pages/caregiver/CaregiverHours"; // Sprint 41, CC-152
 import GuardianHome from "./pages/guardian/GuardianHome";
 import Medications from "./pages/guardian/Medications";
 import Approvals from "./pages/guardian/Approvals";
@@ -147,6 +148,8 @@ export default function App() {
               <Route index element={<CaregiverToday />} />
               <Route path="handoff" element={<CaregiverHandoff />} />
               <Route path="schedule" element={<CaregiverSchedule />} />
+              {/* Sprint 41, CC-152: My hours, from check-in and check-out. */}
+              <Route path="hours" element={<CaregiverHours />} />
               <Route path="notes" element={<AccessGuard resource="notes"><Notes /></AccessGuard>} />
               <Route path="card" element={<EmergencyCard />} />
               <Route path="alerts" element={<Alerts />} />

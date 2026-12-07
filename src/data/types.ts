@@ -770,6 +770,10 @@ export interface State {
   /** Sprint 41, CC-149: who a caregiver's "Ask the circle" goes to, picked by Guardian. Unset: everyone who can be
    *  picked for help requests. Made on first use. */
   askCircleTo?: string[];
+  /** Sprint 41, CC-152: corrections to a check-in or check-out time, newest last. The visit itself keeps its time. */
+  hoursCorrections?: HoursCorrection[];
+  /** Sprint 41, CC-152: weeks of hours a caregiver sent to Guardian. A sent week is locked. */
+  hoursWeeks?: HoursWeek[];
 }
 
 /* ---------------- Sprint 22: Confident at Home (CC-129, CC-132 – CC-134, CC-138, CC-139) ---------------- */
@@ -1370,4 +1374,33 @@ export interface CallAttempt {
    *  couldn't connect and counts as unanswered. Cancelled = Elder checked in another way, or the calls were turned off. */
   outcome?: "fine" | "callMe" | "stop" | "unanswered" | "failed" | "cancelled";
   endedAt?: string;
+}
+
+/* ---------------- Sprint 41: Caregiver hours (CC-152) ---------------- */
+
+/** CC-152: why a time was corrected. A fixed list, so no free text about Elder ends up on a timesheet. */
+export type HoursReason = "forgot" | "phone" | "wrong" | "other";
+
+/** CC-152: a corrected check-in or check-out time. A new record each time; the visit keeps its own time. */
+export interface HoursCorrection {
+  id: string;
+  visitId: string;
+  field: "checkIn" | "checkOut";
+  /** The time before this correction, if there was one. */
+  from?: string;
+  to: string;
+  reason: HoursReason;
+  by: string;
+  at: string;
+}
+
+/** CC-152: a week of hours (Sunday to Saturday) a caregiver sent to Guardian. Guardian sees the same table; nothing here
+ *  approves, disputes or pays anything. */
+export interface HoursWeek {
+  id: string;
+  caregiverId: string;
+  /** The Sunday the week starts, YYYY-MM-DD. */
+  weekStart: string;
+  sentBy: string;
+  sentAt: string;
 }

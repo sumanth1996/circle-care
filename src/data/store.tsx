@@ -38,9 +38,11 @@ import * as careCheck from "./careCheck";
 import * as safeWord from "./safeWord";
 import * as powerOut from "./powerOut";
 import * as homeTiles from "./homeTiles";
+import * as hours from "./hours"; // Sprint 41, CC-152
 import type { ChangeInput } from "./changeNotes";
 import type { PatternInput, ShiftChange } from "./rota";
 import type { ShiftType } from "./types";
+import type { HoursReason } from "./types"; // Sprint 41, CC-152
 
 export const STATE_KEY = "circle-care-demo";
 
@@ -867,6 +869,9 @@ function useStoreState(initial: State) {
       askCircle: (input: help.CircleAskInput) => update((s) => { help.askCircle(s, actor(s), input); }),
       withdrawAsk: (id: string) => update((s) => { help.withdrawAsk(s, actor(s), id); }),
       setAskCircleTo: (ids: string[]) => update((s) => { help.setAskCircleTo(s, actor(s), ids); }),
+      // Sprint 41, CC-152: Caregiver's hours from check-in and check-out. Hours only.
+      correctHours: (visitId: string, field: "checkIn" | "checkOut", time: string, reason: HoursReason) => update((s) => { hours.correctHours(s, actor(s), visitId, field, time, reason); }),
+      sendHours: (weekStart: string) => update((s) => { hours.sendHours(s, actor(s), weekStart); }),
       // Sprint 40: Shared Care Supplies (CC-322 – CC-324).
       setSupplyNamesTo: (ids: string[]) => update((s) => { supplies.setSupplyNamesTo(s, actor(s), ids); }),
       addCareSupply: (name: string) => update((s) => { supplies.addSupply(s, actor(s), name); }),

@@ -13,6 +13,7 @@ python tests/e2e/sprint17.py  # Sprint 17: ask for a hand, who did what, Coming 
 python tests/e2e/sprint18.py  # Sprint 18: after-visit notes, next steps as tasks, who can write (5 scenarios)
 python tests/e2e/sprint32.py  # Sprint 32: weekly break covered by family, steps on a care task, asking for and recording training (10 scenarios)
 python tests/e2e/sprint38.py  # Sprint 38: disclaimers and photo credits are 12px fine print on every site page, the welcome screen, Larger text and 320px (6 scenarios)
+python tests/e2e/sprint41_caregiver.py  # Sprint 41: Caregiver asks the circle to cover a task; My hours, a missing check-out corrected, a week sent to Guardian (7 scenarios)
 python tests/e2e/a11y.py       # axe-core WCAG 2.1 A/AA audit of 36 screens (including after-visit notes) plus the evening recap card
 ```
 

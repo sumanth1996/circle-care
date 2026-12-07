@@ -6,6 +6,7 @@ import { Avatar, EmptyState, IconTile, useToast } from "../../components/ui";
 import { emptyCopy } from "../../components/emptyCopy";
 import { relative, fmtShortDay } from "../../lib/time";
 import type { Approval } from "../../data/types";
+import { HoursFromCaregiver } from "../../components/hours"; // Sprint 41, CC-152
 
 const icons = { "med-change": Pill, member: UserPlus, "shift-swap": Repeat };
 
@@ -36,6 +37,9 @@ export default function Approvals() {
         {pending.length === 0 && <EmptyState icon={CircleCheck} {...emptyCopy("approvals", false)} />}
         {pending.map((a) => <Pending key={a.id} a={a} />)}
       </section>
+
+      {/* Sprint 41, CC-152: weeks of hours caregivers sent, read only. Nothing to approve here (that's CC-153). */}
+      <HoursFromCaregiver />
 
       {done.length > 0 && <section className="stack" style={{ "--gap": "10px" } as React.CSSProperties}>
         <h2 className="section-title">Decided</h2>

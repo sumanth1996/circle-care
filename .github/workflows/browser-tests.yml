@@ -186,6 +186,11 @@ jobs:
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
         run: python tests/e2e/sprint42_guardian.py
 
+      # Sprint 41, CC-149 and CC-152: Caregiver asks the circle to cover a task, and her hours from check-in and check-out.
+      - name: Ask the circle and My hours (sprint41_caregiver.py)
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: python tests/e2e/sprint41_caregiver.py
+
       # CC-325: every page the accessibility sweep opens, at 390px and 1280px, against the design sizes in type-scale.json.
       - name: Text sizes on every page (textsizes.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
