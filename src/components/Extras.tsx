@@ -54,7 +54,7 @@ export function AccessGuard({ resource, children }: { resource: Resource; childr
 
 /* ---------- CC-75: first-run tour and setup help ---------- */
 
-export const TOURS: Record<Persona, { title: string; body: string }[]> = {
+export const TOURS: Partial<Record<Persona, { title: string; body: string }[]>> = {
   // CC-238 (Sprint 25, from the dummy-profile POC round): walk through the three big buttons once, and say where text size lives.
   elder: [
     { title: "Hello, Elder", body: "Circle Care helps you remember your medicines and lets the people you choose know you're OK. The text starts large. Tap Text size at the bottom of Home to change it." },
@@ -72,19 +72,15 @@ export const TOURS: Record<Persona, { title: string; body: string }[]> = {
     { title: "Welcome, Family member", body: "The Help board shows the small things Guardian asks for, like a ride or groceries for Elder." },
     { title: "Pick up what you can", body: "Tap “I'll do it” and everyone sees you have it. If plans change, tap “Can't anymore” and it opens again." },
   ],
-  guardian: [
-    { title: "Welcome, Guardian", body: "Home shows how Elder's day is going: check-in, medicines, visits and anything that needs you." },
-    { title: "You decide the big things", body: "Changes to medicines, new people and shift swaps come to Approvals. Elder sees every decision." },
-    { title: "Quiet unless it matters", body: "We alert you only for missed doses, missed check-ins, late caregivers and SOS. A weekly digest covers the rest." },
-  ],
+  // CC-335: Guardian has no tour. A new account shows the "Set up Elder's circle" checklist on Home instead.
 };
 
 export function WelcomeTour({ persona }: { persona: Persona }) {
   const { state, actions } = useStore();
   const toast = useToast();
   const [i, setI] = useState(0);
-  if (state.settings.toured?.[persona]) return null;
   const steps = TOURS[persona];
+  if (!steps || state.settings.toured?.[persona]) return null;
   const last = i === steps.length - 1;
   const done = () => actions.toured(persona);
   return (

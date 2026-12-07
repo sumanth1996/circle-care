@@ -44,3 +44,42 @@
 .rota-days .shift-chip.gap { background: repeating-linear-gradient(45deg, #fff8e1, #fff8e1 6px, #fff1c7 6px, #fff1c7 12px); color: #6b4500; }
 .rota-preview { width: 100%; border-collapse: collapse; font-size: 14px; }
 .rota-preview th, .rota-preview td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line, #e5e5ea); vertical-align: top; }
+
+/* CC-329 (Sprint 42): Guardian home opens on Elder's day as a ring, then one list of asks. */
+.g-day { flex-wrap: nowrap; gap: 22px; }
+.g-day-text { min-width: 0; }
+.g-day-count { display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.g-day-count b { font-size: 32px; font-weight: 700; letter-spacing: -0.03em; color: var(--ink); }
+.g-day-count small { font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 4px; }
+.g-day-sentence { margin: 0; font-size: 17px; line-height: 1.45; color: var(--ink-2); max-width: 56ch; }
+.g-asks { display: grid; gap: 10px; }
+.g-asks .section-title { margin: 0; }
+.g-ask-list { margin: 0; padding: 0; list-style: none; }
+.g-ask .grow { min-width: 0; }
+.g-ask-btn { flex: none; min-width: 84px; justify-content: center; }
+.g-asks-none { margin: 0; }
+@media (max-width: 520px) {
+  .g-day { padding: 18px; gap: 16px; align-items: center; }
+  .g-day .g-hero-title { font-size: 24px; }
+  .g-day-sentence { font-size: 16px; }
+  .g-ask-btn { min-width: 0; }
+}
+
+/* CC-335 (Sprint 42): the setup checklist on a new account's Home. */
+.setup-card { display: grid; gap: 14px; }
+.setup-head { display: flex; align-items: center; gap: 16px; }
+.setup-count { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+.setup-title { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+.setup-sub { margin: 2px 0 0; }
+.setup-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.setup-step { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.setup-step:first-child { border-top: 0; }
+.setup-tick { width: 24px; height: 24px; border-radius: 50%; flex: none; display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px var(--line); color: #fff; transition: background-color 0.3s ease, box-shadow 0.3s ease; }
+.setup-step.done .setup-tick { background: var(--green); box-shadow: 0 0 10px rgba(30, 127, 54, 0.35); }
+.setup-step-title { display: block; font-weight: 600; }
+.setup-step.done .setup-step-title { color: var(--muted); font-weight: 500; }
+.setup-step-sub { display: block; font-size: 14px; color: var(--muted); line-height: 1.4; }
+.setup-step .grow { min-width: 0; }
+.setup-step .btn { flex: none; }
+.setup-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+@media (prefers-reduced-motion: reduce) { .setup-tick { transition: none; } }

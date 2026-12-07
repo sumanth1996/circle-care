@@ -22,10 +22,12 @@
 
 ## User journey
 
-### Home — today at a glance (CC-61) {#home}
+### Home — today at a glance (CC-61, CC-329) {#home}
 
-1. Guardian opens **Home**: *"Good afternoon, Guardian"* and a headline that counts what needs her — *"Elder's day is on track."*, *"One thing needs you."* or *"3 things need you."* — plus the **North Star**: *"68 verified care tasks completed on time."*
-2. Seven tiles, each linking to detail:
+1. Guardian opens **Home** on Elder's day as one closing ring (Sprint 42, CC-329): *"Good afternoon, Guardian"*, the headline *"7 of 9 moments closed"* and one plain sentence such as *"Elder checked in at 8:40 AM, and next is medicines at 6:00 PM."* The ring counts today's moments: the morning check-in (not on a day Elder said she's resting or away), each medicine time, each care task and each covered caregiver visit. A screen reader hears *"7 of 9 moments closed today"*. The North Star stays a team metric and is no longer shown on Home or in the weekly digest.
+2. Under the ring, everything open is one list, titled *"3 things need you"*, *"1 thing needs you"* or *"Nothing needs you right now"*. Each row has one action: **Respond** (an active SOS), **Check in** (late or overdue doses, a missed check-in, a caregiver who hasn't arrived), **Reply** (new family chat messages), **Review** (hand-offs nobody has read in the last 3 days, pending approvals), **Refill** (a medicine running low) and **Find cover** (uncovered shifts this week). At 390px the ring and the first row are on the first screen.
+3. A new account sees **Set up Elder's circle** here instead of a welcome tour (Sprint 42, CC-335): a small ring (*"1 of 5 setup steps done"*) and five steps, each with one action: *Create your account* (ticked), *Add Elder's profile*, *Invite a Caregiver*, *Add medicines* and *Elder chooses who sees what* (ticked once Elder agrees on her own phone). Steps tick themselves from what is really there, the list goes once every step is done or Guardian taps **Hide this list**, and **I'd like a free setup call** is at its foot. The presenter control **Load the New Account scenario** shows it.
+4. Seven tiles, each linking to detail:
 
     | Tile | Shows |
     |---|---|
@@ -37,9 +39,8 @@
     | Next appointment | Title and *Today at 4:30 PM* |
     | Alerts | *4 new* — *Notifications never show health details* |
 
-3. **Needs your attention** lists, in priority order: an active SOS · late or overdue doses · a missed check-in · a caregiver who hasn't arrived · hand-offs nobody has read (last 3 days) · pending approvals · uncovered shifts this week.
-4. **Latest activity** shows the six most recent events with **See all**.
-5. **Evening recap** (CC-191), from 6 PM: a headline (*"A calm day for Elder."*, *"1 dose needs a look."*, *"1 dose is due now."*, *"Elder didn't check in today."*, *"Elder's check-in is still to come."*, *"One refill to sort out."* or *"2 refills to sort out."*) and five cells. **Medicines** gives doses given so far, names each dose not confirmed, skipped or refused with its time and any dose due now, or gives the next dose on a calm day. **Check-in** gives the time, *Not yet* while the window is open or *Missed* after it, and routines done. **Visits** lists today's caregiver visits. **Her day** shows Elder's feeling, water and meals only while she shares them, otherwise **Private**. **Tomorrow** shows the first appointment and its prep note, else the first caregiver visit, else *Nothing booked*. Under it: a refill line for each low medicine (with its Calendar date, or *Not on the Calendar yet*), **Review medicines** on a day with a dose that needs a look, a dose due now or a refill, **See the week** (weekly digest) and a chat chip when there are new messages.
+5. **Latest activity** shows the six most recent events with **See all**.
+6. **Evening recap** (CC-191), from 6 PM: a headline (*"A calm day for Elder."*, *"1 dose needs a look."*, *"1 dose is due now."*, *"Elder didn't check in today."*, *"Elder's check-in is still to come."*, *"One refill to sort out."* or *"2 refills to sort out."*) and five cells. **Medicines** gives doses given so far, names each dose not confirmed, skipped or refused with its time and any dose due now, or gives the next dose on a calm day. **Check-in** gives the time, *Not yet* while the window is open or *Missed* after it, and routines done. **Visits** lists today's caregiver visits. **Her day** shows Elder's feeling, water and meals only while she shares them, otherwise **Private**. **Tomorrow** shows the first appointment and its prep note, else the first caregiver visit, else *Nothing booked*. Under it: a refill line for each low medicine (with its Calendar date, or *Not on the Calendar yet*), **Review medicines** on a day with a dose that needs a look, a dose due now or a refill, **See the week** (weekly digest) and a chat chip when there are new messages.
 
 <figure markdown="span">
   ![Guardian home with headline 4 things need you, seven status tiles and a Needs your attention list](../assets/screens/guardian-home.webp){ loading=lazy }
@@ -47,8 +48,8 @@
 </figure>
 
 <figure markdown="span" class="cc-phone">
-  ![Guardian home on a phone with tiles stacked and a bottom tab bar with Home, Health, Calendar, Approvals and More](../assets/screens/guardian-home-mobile.webp){ loading=lazy }
-  <figcaption>On phones the side menu becomes a tab bar: Home, Health, Calendar, Approvals and More.</figcaption>
+  ![Guardian home on a phone with tiles stacked and a bottom tab bar with Home, Health, Calendar, Chat and More](../assets/screens/guardian-home-mobile.webp){ loading=lazy }
+  <figcaption>On phones the side menu becomes a tab bar: Home, Health, Calendar, Chat and More. More shows how many requests wait in Approvals.</figcaption>
 </figure>
 
 ### Approvals (CC-64, CC-65) {#approvals}

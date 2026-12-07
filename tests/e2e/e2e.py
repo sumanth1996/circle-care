@@ -105,7 +105,8 @@ with sync_playwright() as p:
         pg.get_by_role("button", name="Continue").click()
         pg.get_by_label("6-digit code").fill("482913")
         pg.get_by_role("button", name="Sign in").click()
-        assert tour(finish=True), "tour did not show on first visit"
+        # CC-335: no tour blocks Guardian's first visit. A new account gets the setup checklist on Home instead.
+        assert not tour(), "a tour blocked Guardian's first visit"
         expect(pg.get_by_text("Good morning, Guardian").or_(pg.get_by_text("Good afternoon, Guardian")).or_(pg.get_by_text("Good evening, Guardian")).or_(pg.get_by_text("Hello, Guardian"))).to_be_visible()
     step("Guardian sign-in with MFA", signin_guardian)
 
