@@ -183,6 +183,25 @@ with sync_playwright() as p:
         expect(box).to_have_attribute("role", "alert" if kind == "problem" else "status")
         return box
 
+    def show_prompt(name):
+        """CC-331: Elder's home shows what is waiting for her one card at a time ("1 of 3"). Step through the card
+        with Next, from the first card, until the prompt called `name` shows, and return it."""
+        target = pg.get_by_role("region", name=name)
+        stack = pg.get_by_role("region", name="For you", exact=True)
+        expect(stack).to_be_visible()
+        back = stack.get_by_role("button", name="Back", exact=True)
+        nxt = stack.get_by_role("button", name="Next", exact=True)
+        for _ in range(10):
+            if not back.count() or back.get_attribute("aria-disabled") == "true":
+                break
+            back.click(); pg.wait_for_timeout(100)
+        for _ in range(10):
+            if target.count() or not nxt.count() or nxt.get_attribute("aria-disabled") == "true":
+                break
+            nxt.click(); pg.wait_for_timeout(100)
+        expect(target).to_be_visible()
+        return target
+
     # ---------------- CC-272 and CC-274 ----------------
 
     def my_home():
@@ -244,7 +263,8 @@ with sync_playwright() as p:
         expect(sec.get_by_role("status")).to_have_text("Waiting for Elder to look at your suggestion: 9 tiles.")
         axe("Guardian's settings with a suggestion waiting")
         signin("elder")
-        prompt = pg.get_by_role("region", name="A new layout from Guardian")
+        # 8:15 AM: her 8:00 medicines lead the stack, so she steps to Guardian's suggestion (CC-331).
+        prompt = show_prompt("A new layout from Guardian")
         expect(prompt).to_contain_text("Nothing changes unless you say yes.")
         expect(pg.get_by_role("link", name=re.compile("Is this a scam"))).to_be_visible()  # nothing has changed yet
         axe("Elder's home with Guardian's suggestion")

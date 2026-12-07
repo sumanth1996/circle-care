@@ -1,0 +1,138 @@
+/* Sprint 42, CC-331: Elder's SOS and Call always on screen. */
+
+/* ---------- The bar (AC1, AC3) ----------
+   Fixed to the bottom of her home, above everything on the page and below sheets, banners and her confirmations.
+   ElderHome keeps --eh-bar-h at the bar's real height, so the page, its scroll and focus all clear it. */
+.eh-bar {
+  position: fixed; z-index: 40;
+  left: 0; right: 0; margin: 0 auto;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  width: min(600px, calc(100% - 24px));
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 10px;
+  padding: 10px;
+  border-radius: 38px;
+  background: rgba(255, 255, 255, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: var(--shadow-soft), 0 12px 40px rgba(29, 29, 31, 0.1);
+}
+/* She hid Call my person on My home: SOS fills the bar. */
+.eh-bar.solo { grid-template-columns: minmax(0, 1fr); }
+
+.eh-sos, .eh-call {
+  display: flex; align-items: center; justify-content: center; gap: 4px 10px;
+  min-width: 0; min-height: 68px; padding: 10px 14px;
+  border-radius: 28px;
+  line-height: 1.15;
+  text-decoration: none !important;
+  transition: transform 0.15s var(--ease);
+}
+/* Red is for SOS only. The icon goes above the word when the column is too narrow for both. */
+.eh-sos {
+  flex-wrap: wrap;
+  background: var(--red); color: #fff;
+  font-size: calc(var(--text-base) * 1.15); font-weight: 800; letter-spacing: 0.02em;
+  box-shadow: 0 8px 24px rgba(215, 0, 21, 0.24);
+}
+.eh-sos svg { flex: none; }
+/* Call is calm and secondary. */
+.eh-call { background: var(--paper); border: 1px solid var(--line); color: var(--ink); }
+.eh-call > svg { flex: none; color: var(--green); }
+.eh-call-txt { display: flex; flex-direction: column; min-width: 0; text-align: left; }
+.eh-call-txt .k { font-size: calc(var(--text-base) * 0.9); font-weight: 700; letter-spacing: -0.01em; }
+.eh-call-txt .v { font-size: calc(var(--text-base) * 0.8); font-weight: 600; color: var(--muted); }
+.eh-sos:active, .eh-call:active { transform: scale(0.98); }
+/* The global focus ring squares corners off to 10 px; these keep their own shape. */
+.eh-sos:focus-visible, .eh-call:focus-visible { border-radius: 28px; outline-offset: 3px; }
+/* On the narrowest phones the words get the room: the phone icon is decoration. */
+@media (max-width: 359px) {
+  .eh-call > svg { display: none; }
+  .eh-sos, .eh-call { padding: 10px 12px; }
+  .eh-sos { gap: 2px 6px; }
+  .eh-sos svg { width: 24px; height: 24px; }
+}
+
+/* The page clears the bar (the shell already adds 48 px under it), and so does scrolling to a focused control. */
+.app-elder .eh-page { padding-bottom: calc(var(--eh-bar-h, 120px) + env(safe-area-inset-bottom)); }
+html:has(.eh-bar) { scroll-padding-bottom: calc(var(--eh-bar-h, 120px) + 32px + env(safe-area-inset-bottom)); }
+/* CC-274's large confirmation rises above the bar instead of covering it. Off her home the variable is unset: 24 px, as before. */
+.app-elder .elder-say-wrap { bottom: calc(24px + var(--eh-bar-h, 0px) + env(safe-area-inset-bottom)); }
+
+/* ---------- Her day ring with I'm OK (AC4) ---------- */
+.eh-day { display: flex; flex-direction: column; align-items: center; gap: 10px; border-radius: var(--r-lg); }
+.eh-day:focus-visible { outline-offset: 6px; border-radius: var(--r-lg); }
+.eh-ask { margin: 0; text-align: center; font-size: calc(var(--text-base) * 1.05); font-weight: 600; }
+.eh-ring { max-width: 100%; }
+.eh-ok {
+  width: 72%; aspect-ratio: 1 / 1; min-width: 64px; min-height: 64px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  padding: 10px; border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 10px 30px rgba(29, 29, 31, 0.08);
+  color: var(--ink); font: inherit; text-align: center; cursor: pointer;
+  transition: transform 0.15s var(--ease), box-shadow 0.2s var(--ease);
+}
+.eh-ok:hover { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 14px 36px rgba(29, 29, 31, 0.12); }
+.eh-ok:active { transform: scale(0.97); }
+.eh-ok:focus-visible { border-radius: 50%; outline-offset: 4px; }
+.eh-ok-k { font-size: clamp(28px, calc(var(--text-base) * 1.45), 38px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; }
+.eh-ok-hint { max-width: 84%; font-size: clamp(14px, calc(var(--text-base) * 0.72), 18px); font-weight: 500; line-height: 1.2; color: var(--muted); }
+.eh-ring-count { display: flex; flex-direction: column; align-items: center; color: var(--ink); font-size: clamp(30px, calc(var(--text-base) * 1.6), 42px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; }
+.eh-ring-count small { margin-top: 4px; font-size: clamp(14px, calc(var(--text-base) * 0.75), 19px); font-weight: 600; letter-spacing: 0; color: var(--muted); }
+.eh-checked { display: inline-flex; align-items: center; gap: 8px; margin: 0; color: var(--green); font-size: calc(var(--text-base) * 0.85); font-weight: 600; }
+.eh-checked svg { flex: none; }
+
+/* ---------- One prompt at a time (AC2) ----------
+   The card is the prompt Elder already knows. No side padding is added around it, so it keeps its full width at
+   320 px and at 200% zoom. When more are waiting, a glass bar above it says "1 of 3", and the edges of the next
+   cards peek out underneath. */
+.eh-stack { display: flex; flex-direction: column; gap: 10px; }
+.eh-pager {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px;
+  padding: 6px 6px 6px 18px; border-radius: 34px;
+  background: rgba(255, 255, 255, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: var(--shadow-soft);
+}
+.eh-of { margin: 0; color: var(--ink); font-size: calc(var(--text-base) * 0.9); font-weight: 700; font-variant-numeric: tabular-nums; }
+.eh-pager-btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-left: auto; min-width: 0; }
+.eh-step {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-width: 56px; min-height: 56px; padding: 0 16px; border-radius: 28px;
+  border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+  font: inherit; font-size: calc(var(--text-base) * 0.85); font-weight: 600; cursor: pointer;
+}
+.eh-step svg { flex: none; }
+.eh-step[aria-disabled="true"] { border-color: transparent; background: transparent; color: var(--muted); cursor: default; }
+.eh-step:focus-visible { border-radius: 28px; }
+.eh-card { position: relative; isolation: isolate; border-radius: 30px; animation: eh-card-in 0.25s var(--ease); }
+.eh-card:focus-visible { outline-offset: 4px; border-radius: 30px; }
+.eh-stack.many .eh-card { margin-bottom: 14px; }
+.eh-stack.many .eh-card::before, .eh-stack.many .eh-card::after {
+  content: ""; position: absolute; left: 14px; right: 14px; bottom: -8px; height: 40px; z-index: -1;
+  border-radius: 0 0 24px 24px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.8); box-shadow: var(--shadow-soft);
+}
+.eh-stack.many .eh-card::after { left: 30px; right: 30px; bottom: -15px; z-index: -2; background: rgba(255, 255, 255, 0.6); }
+/* Slides in without fading, so its words are at full contrast from the first frame. */
+@keyframes eh-card-in { from { transform: translateY(8px); } to { transform: none; } }
+
+/* ---------- High contrast ---------- */
+.app-elder.hc .eh-bar, .app-elder.hc .eh-pager { background: #fff; border: 2px solid #1d1d1f; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.app-elder.hc .eh-call, .app-elder.hc .eh-step:not([aria-disabled="true"]), .app-elder.hc .eh-ok { border: 2px solid #1d1d1f; background: #fff; }
+.app-elder.hc .eh-stack.many .eh-card::before, .app-elder.hc .eh-stack.many .eh-card::after { border-color: #1d1d1f; }
+
+/* ---------- Reduced motion, print ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .eh-card { animation: none; }
+  .eh-sos, .eh-call, .eh-ok { transition: none; }
+  .eh-sos:active, .eh-call:active, .eh-ok:active { transform: none; }
+}
+@media print {
+  .eh-bar { display: none !important; }
+}
