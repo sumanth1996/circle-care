@@ -6,6 +6,7 @@ import {
   CalendarRange, Coffee, ClipboardCheck, LifeBuoy, Scale, CalendarCheck,
   ShieldQuestion, KeyRound, CloudLightning, PhoneIncoming, ShieldCheck,
 } from "lucide-react";
+import { Clock as HoursIcon } from "lucide-react"; // Sprint 41, CC-152
 import { useStore } from "../data/store";
 import { activeSos, alertsFor, alertLink, member, meId, nameOf, pendingApprovals, unreadCount, clock } from "../data/selectors";
 import type { Persona, Alert } from "../data/types";
@@ -154,6 +155,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
         ? [
             { to: "/app/caregiver", label: "Today", icon: Home, tab: true },
             { to: "/app/caregiver/schedule", label: "Schedule", icon: CalendarDays, tab: true },
+            // Sprint 41, CC-152: her hours from check-in and check-out, under More.
+            { to: "/app/caregiver/hours", label: "My hours", icon: HoursIcon },
             { to: "/app/caregiver/notes", label: "Notes", icon: StickyNote, tab: true },
             { to: "/app/caregiver/card", label: "Emergency card", icon: IdCard, tab: true },
             // CC-165: Caregiver gets a Chat tab only once Elder or Guardian adds her.

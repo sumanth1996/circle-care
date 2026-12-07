@@ -38,6 +38,8 @@ const LINKS = {
   "CareTask.trainingFlags": "TrainingFlag", "CareTask.shownHow": "ShownHow", "CareTask.howTo": "HowTo",
   // Sprint 41, CC-171 and CC-157.
   "State.credentials": "Credential", "State.docRenewals": "DocRenewal",
+  // Sprint 41, CC-152.
+  "State.hoursCorrections": "HoursCorrection", "State.hoursWeeks": "HoursWeek",
   "State.settings": "Settings",
 };
 

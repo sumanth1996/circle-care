@@ -16,8 +16,10 @@ export type Resource =
   | "quietDays" | "memoryAids" | "scams" | "tips" | "decisions" | "changes" | "careCheck"
   | "safeWord" | "callChecks" | "power" | "weatherCheck"
   // Sprint 41, CC-171 and CC-157.
-  | "careCredentials" | "docs.renewals";
-export type Action = "read" | "write" | "propose" | "approve" | "invite" | "revoke" | "export" | "delete" | "review" | "respond";
+  | "careCredentials" | "docs.renewals"
+  | "hours"; // Sprint 41, CC-152
+// Sprint 41, CC-149: "ask" is its own action, so asking the circle to cover never widens who may write help requests.
+export type Action = "read" | "write" | "propose" | "approve" | "invite" | "revoke" | "export" | "delete" | "review" | "respond" | "ask";
 
 /** A rule is a role, or "pro@shift": a professional caregiver currently checked in. */
 type Rule = Member["role"] | "pro@shift" | "reviewer";
@@ -58,7 +60,8 @@ export const MATRIX: Record<Resource, Partial<Record<Action, Rule[]>>> = {
   // Sprint 16 — Help board (CC-209, CC-210). Guardian posts and cancels; the people she picks claim and finish.
   // Who sees each request is narrowed further to its audience (see canSeeHelp in help.ts).
   // CC-211: Elder asks for a hand herself ("propose"), to the people she chose in her Privacy Center.
-  help:            { read: ["elder", "guardian", "family", "pro"], write: ["guardian"], respond: ["guardian", "family", "pro"], propose: ["elder"] },
+  // Sprint 41, CC-149: a paid caregiver asks the circle to cover a task or a visit only while checked in (ask).
+  help:            { read: ["elder", "guardian", "family", "pro"], write: ["guardian"], respond: ["guardian", "family", "pro"], propose: ["elder"], ask: ["pro@shift"] },
   // Sprint 17 — Coming Home plan (CC-213, CC-214). Guardian writes it; others see only items given to them, as help requests.
   plan:            { read: ["elder", "guardian"], write: ["guardian"] },
   // CC-217: the shared question list for an appointment. A paid caregiver only while on shift.
@@ -116,6 +119,9 @@ export const MATRIX: Record<Resource, Partial<Record<Action, Rule[]>>> = {
   // Sprint 41, CC-157: renewal dates in Guardian's Documents list (name and date only). Guardian's alone; nothing in
   // the app shares it yet.
   "docs.renewals": { read: ["guardian"], write: ["guardian"] },
+  // Sprint 41, CC-152: a paid caregiver's own hours from check-in and check-out. Only that caregiver (her own week,
+  // see hours.ts) and Guardian read them; only the caregiver corrects a time or sends a week. Hours only, no pay.
+  hours:           { read: ["guardian", "pro"], write: ["pro"] },
 };
 
 /**

@@ -107,6 +107,8 @@ nav:
       - Care supplies: wiki/features/care-supplies.md
       - Phone check-in: wiki/features/phone-check-in.md
       - Caregiver credentials & renewal dates: wiki/features/caregiver-credentials-and-renewals.md
+      - Ask the circle: wiki/features/ask-the-circle.md
+      - My hours: wiki/features/caregiver-hours.md
   - Architecture & Security:
       - System overview: wiki/architecture/system-overview.md
       - Data model: wiki/architecture/data-model.md

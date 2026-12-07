@@ -133,12 +133,20 @@ export function seed(now = new Date()): State {
   // Visits: past week + today (checked in if the shift has started).
   const visits: Visit[] = [];
   const handoffs: Handoff[] = [];
+  // Sprint 41, CC-152: Caregiver's oldest visit this past week has no check-out (she never handed off), so My hours
+  // shows "Check-out missing" for that day. The latest hand-off (yesterday's) stays as it was.
+  let missingOut = false;
   for (let d = 6; d >= 1; d--) {
     const date = addDays(now, -d);
     const day = date.getDay();
     const shift = shifts.find((s) => s.caregiverId && s.days.includes(day));
     if (!shift || !shift.caregiverId) continue;
     const id = uid("visit");
+    if (!missingOut && d >= 2 && shift.caregiverId === CAREGIVER) {
+      missingOut = true;
+      visits.push({ id, shiftId: shift.id, caregiverId: shift.caregiverId, date: ymd(date), checkIn: iso(ymd(date), shift.start.replace(/:00$/, ":02")) });
+      continue;
+    }
     visits.push({ id, shiftId: shift.id, caregiverId: shift.caregiverId, date: ymd(date), checkIn: iso(ymd(date), shift.start.replace(/:00$/, ":02")), checkOut: iso(ymd(date), shift.end.replace(/:00$/, ":05")) });
     handoffs.push({
       id: uid("ho"), visitId: id, by: shift.caregiverId, at: iso(ymd(date), shift.end.replace(/:00$/, ":04")),

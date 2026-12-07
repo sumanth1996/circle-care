@@ -528,6 +528,10 @@ export interface HelpRequest {
   /** CC-323: made from a care supply that's running low. Its title is "Pick up care supplies"; only the people Elder lets
    *  see care supply names see the item. */
   supplyId?: string;
+  /** Sprint 41, CC-149: a caregiver asked the circle to cover this care task (a CareTask id) on `date`. */
+  taskId?: string;
+  /** Sprint 41, CC-149: a caregiver asked the circle to cover this rota shift (a RotaShift id). */
+  shiftId?: string;
 }
 
 /* ---------------- Sprint 17: Coming Home, visit questions (CC-213, CC-214, CC-217) ---------------- */
@@ -767,6 +771,13 @@ export interface State {
   credentials?: Credential[];
   // Sprint 41, CC-157: renewal dates in Guardian's Documents list, by name and date only. Guardian's alone. Made on first use.
   docRenewals?: DocRenewal[];
+  /** Sprint 41, CC-149: who a caregiver's "Ask the circle" goes to, picked by Guardian. Unset: everyone who can be
+   *  picked for help requests. Made on first use. */
+  askCircleTo?: string[];
+  /** Sprint 41, CC-152: corrections to a check-in or check-out time, newest last. The visit itself keeps its time. */
+  hoursCorrections?: HoursCorrection[];
+  /** Sprint 41, CC-152: weeks of hours a caregiver sent to Guardian. A sent week is locked. */
+  hoursWeeks?: HoursWeek[];
 }
 
 /* ---------------- Sprint 22: Confident at Home (CC-129, CC-132 – CC-134, CC-138, CC-139) ---------------- */
@@ -1409,4 +1420,33 @@ export interface DocRenewal {
   /** Who last tapped Renewed and gave a new date, and when. */
   renewedBy?: string;
   renewedAt?: string;
+}
+
+/* ---------------- Sprint 41: Caregiver hours (CC-152) ---------------- */
+
+/** CC-152: why a time was corrected. A fixed list, so no free text about Elder ends up on a timesheet. */
+export type HoursReason = "forgot" | "phone" | "wrong" | "other";
+
+/** CC-152: a corrected check-in or check-out time. A new record each time; the visit keeps its own time. */
+export interface HoursCorrection {
+  id: string;
+  visitId: string;
+  field: "checkIn" | "checkOut";
+  /** The time before this correction, if there was one. */
+  from?: string;
+  to: string;
+  reason: HoursReason;
+  by: string;
+  at: string;
+}
+
+/** CC-152: a week of hours (Sunday to Saturday) a caregiver sent to Guardian. Guardian sees the same table; nothing here
+ *  approves, disputes or pays anything. */
+export interface HoursWeek {
+  id: string;
+  caregiverId: string;
+  /** The Sunday the week starts, YYYY-MM-DD. */
+  weekStart: string;
+  sentBy: string;
+  sentAt: string;
 }

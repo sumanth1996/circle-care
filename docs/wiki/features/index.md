@@ -39,6 +39,8 @@ Every feature area in the Circle Care prototype has its own page. All pages use 
 | F-31 | [Care supplies](care-supplies.md) | Elder, guardian, family, caregiver | <span class="cc-badge cc-badge--built">Built in prototype</span> | CC-322 – CC-324 |
 | F-32 | [Phone check-in](phone-check-in.md) | Elder, guardian, family | <span class="cc-badge cc-badge--built">Built in prototype</span> | CC-285 – CC-287 |
 | F-33 | [Caregiver credentials & renewal dates](caregiver-credentials-and-renewals.md) | Guardian, caregiver | <span class="cc-badge cc-badge--built">Built in prototype</span> | CC-171, CC-157 |
+| F-34 | [Ask the circle](ask-the-circle.md) | Caregiver, guardian, family, elder | <span class="cc-badge cc-badge--built">Built in prototype</span> | CC-149 |
+| F-35 | [My hours](caregiver-hours.md) | Caregiver, guardian | <span class="cc-badge cc-badge--built">Built in prototype</span> | CC-152 |
 
 ### Status definitions
 
