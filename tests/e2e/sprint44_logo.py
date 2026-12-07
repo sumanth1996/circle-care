@@ -135,6 +135,7 @@ with sync_playwright() as p:
     def hover_and_focus():
         go("/")
         sel = ".lp-brand svg.cc-logo"
+        expect(pg.locator(sel)).to_have_count(1, timeout=10000)  # mounted, so its place can be named
         saw(f"{key(sel)}|intro|rest|none|none", timeout=6000)
         pg.locator(".lp-brand").hover()
         pg.wait_for_function("s => getComputedStyle(document.querySelector(s)).animationName === 'cc-turn-again'", arg=sel + " .cc-seat", timeout=3000)
@@ -144,6 +145,7 @@ with sync_playwright() as p:
         pg.wait_for_function("s => getComputedStyle(document.querySelector(s)).animationName === 'none'", arg=sel + " .cc-seat", timeout=3000)
         # Keyboard: Tab to the logo link and it turns the same way.
         go("/")
+        expect(pg.locator(sel)).to_have_count(1, timeout=10000)  # mounted, so its place can be named
         saw(f"{key(sel)}|intro|rest|none|none", timeout=6000)
         for _ in range(8):
             pg.keyboard.press("Tab")
