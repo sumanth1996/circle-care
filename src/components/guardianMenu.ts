@@ -60,6 +60,8 @@ export const GUARDIAN_TOOLS: Readonly<Record<string, ToolInfo>> = {
   "/app/guardian/circle": { group: "circle", hint: "Who's in Elder's circle", words: "people members invite family caregivers" },
   "/app/guardian/schedule": { group: "circle", hint: "When caregivers are with Elder", words: "shifts caregivers visits" },
   "/app/guardian/rota": { group: "circle", hint: "Repeating rotas and four weeks of coverage", words: "shifts cover" },
+  // Sprint 45, CC-223 – CC-225
+  "/app/guardian/text-members": { group: "circle", hint: "Family who get Circle Care by text, no app", words: "sms phone text message invite" },
   "/app/guardian/help": { group: "circle", hint: "Help requests and who took them", words: "errands hand" },
 
   "/app/guardian/notes": { group: "records", hint: "Notes and files shared with the circle", words: "documents files" },
@@ -68,16 +70,22 @@ export const GUARDIAN_TOOLS: Readonly<Record<string, ToolInfo>> = {
   "/app/guardian/digest": { group: "records", hint: "A summary of Elder's week", words: "weekly report summary" },
 
   "/app/guardian/coming-home": { group: "plan", hint: "Plan the first days after a hospital stay", words: "hospital discharge" },
+  // Sprint 45, CC-220
+  "/app/guardian/advance-care": { group: "plan", hint: "Where Elder's advance-care papers are and who to call", words: "directive living will health care proxy papers" },
   "/app/guardian/away": { group: "plan", hint: "Your away dates and who covers", words: "trip vacation holiday cover" },
   "/app/guardian/breaks": { group: "plan", hint: "A regular time off each week", words: "respite rest cover" },
   "/app/guardian/plan-b": { group: "plan", hint: "Who takes over if you can't be reached", words: "backup cover" },
   "/app/guardian/family-decisions": { group: "plan", hint: "Bigger choices, with Elder's view first", words: "decide" },
   "/app/guardian/care-check": { group: "plan", hint: "A short look back every 3 months", words: "review three months" },
+  // Sprint 41, CC-141
+  "/app/guardian/weekly-call": { group: "plan", hint: "Your regular call with Elder each week", words: "phone sunday calendar" },
 
   "/app/guardian/questions": { group: "more", hint: "Questions for the doctor", words: "visit appointment ask" },
   "/app/guardian/calls": { group: "more", hint: "Calls about Elder's care", words: "phone" },
   "/app/guardian/about-me": { group: "more", hint: "Elder's routines, likes and how to help", words: "about wishes food" },
   "/app/guardian/memory-aids": { group: "more", hint: "Short notes shown on Elder's home", words: "reminders notes" },
+  // Sprint 41, CC-171.
+  "/app/guardian/credentials": { group: "more", hint: "Paid caregivers' CPR, TB screening and other dates", words: "cpr hca registration tb screening training hours expiry expired renew pro caregiver" },
 
   "/app/guardian/privacy": { group: "bottom", hint: "Who sees what about Elder", words: "sharing consent" },
   "/app/guardian/settings": { group: "bottom", hint: "How we reach you, recaps and security", words: "notifications alerts lock" },
@@ -182,6 +190,7 @@ export function badgeText(item: Pick<NavItem, "to" | "badge">): string {
   const n = item.badge ?? 0;
   if (/\/chat$/.test(item.to)) return `${n} unread`;
   if (/\/approvals$/.test(item.to)) return `${n} waiting`;
+  if (/\/credentials$/.test(item.to)) return `${n} expired`; // Sprint 41, CC-171
   return `${n} new`;
 }
 

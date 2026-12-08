@@ -6,6 +6,9 @@ import { Avatar, EmptyState, IconTile, useToast } from "../../components/ui";
 import { emptyCopy } from "../../components/emptyCopy";
 import { relative, fmtShortDay } from "../../lib/time";
 import type { Approval } from "../../data/types";
+import { shiftBlock } from "../../data/credentials"; // Sprint 41, CC-171
+import "../../components/sprint41-guardian.css";
+import { HoursFromCaregiver } from "../../components/hours"; // Sprint 41, CC-152
 
 const icons = { "med-change": Pill, member: UserPlus, "shift-swap": Repeat };
 
@@ -37,6 +40,9 @@ export default function Approvals() {
         {pending.map((a) => <Pending key={a.id} a={a} />)}
       </section>
 
+      {/* Sprint 41, CC-152: weeks of hours caregivers sent, read only. Nothing to approve here (that's CC-153). */}
+      <HoursFromCaregiver />
+
       {done.length > 0 && <section className="stack" style={{ "--gap": "10px" } as React.CSSProperties}>
         <h2 className="section-title">Decided</h2>
         <div className="list">
@@ -64,6 +70,8 @@ function Pending({ a }: { a: Approval }) {
   const toast = useToast();
   const [note, setNote] = useState("");
   const I = icons[a.kind];
+  // Sprint 41, CC-171: a swap to someone with an expired credential can't be approved until it's renewed.
+  const blocked = a.kind === "shift-swap" ? shiftBlock(state, a.payload?.to as string | undefined) : null;
   return (
     <article className="panel stack" style={{ "--gap": "12px" } as React.CSSProperties}>
       <div className="row" style={{ alignItems: "flex-start" }}>
@@ -74,9 +82,10 @@ function Pending({ a }: { a: Approval }) {
         </div>
       </div>
       <p>{a.detail}</p>
+      {blocked && <p className="small cred-block" role="note">{blocked}</p>}
       <input className="input" placeholder="Add a note (optional) — Elder and the requester will see it" value={note} onChange={(e) => setNote(e.target.value)} aria-label="Note" />
       <div className="row">
-        <button className="btn" onClick={() => { actions.decide(a.id, true, note || undefined); toast("Approved — Elder has been told"); }}><Check size={18} /> Approve</button>
+        <button className="btn" disabled={!!blocked} onClick={() => { actions.decide(a.id, true, note || undefined); toast("Approved — Elder has been told"); }}><Check size={18} /> Approve</button>
         <button className="btn plain" onClick={() => { actions.decide(a.id, false, note || undefined); toast("Declined"); }}><X size={18} /> Decline</button>
       </div>
     </article>

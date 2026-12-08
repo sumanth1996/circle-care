@@ -20,6 +20,7 @@ import { MyNextSteps } from "./visitNotes";
 import { FamilyVisitChanges, MyChangeNotes } from "./changes";
 import { FamilyCareCheckCard } from "./careCheck";
 import { CallChecksToAnswer } from "./safeWord";
+import { AskCircleTo, MyAskNote } from "./askCircle"; // Sprint 41, CC-149
 
 const KIND_ICON: Record<HelpKind, typeof Car> = { ride: Car, groceries: ShoppingBasket, company: Coffee, visit: Home, phone: Smartphone, other: Sparkles };
 const STATUS_LABEL: Record<HelpRequest["status"], string> = { open: "Open", claimed: "Taken", done: "Done", cancelled: "Cancelled" };
@@ -113,9 +114,12 @@ export function HelpBoard() {
             ) : (
               <HelpCard key={r.id} r={r}>
                 {r.remindedUnclaimed && isGuardian && <p className="small help-warn">No one has picked this up yet.</p>}
+                {/* Sprint 41, CC-149: the caregiver who asked sees where her ask stands, never "I'll do it" on her own ask.
+                    A shift goes only to someone who works shifts, so Guardian doesn't take one herself. */}
+                <MyAskNote r={r} />
                 <div className="row wrap" style={{ "--gap": "8px" } as CSSProperties}>
-                  {canRespond && !isGuardian && <button className="btn" onClick={() => claim(r)}>I'll do it</button>}
-                  {isGuardian && <button className="btn" onClick={() => claim(r)}>I'll do it myself</button>}
+                  {canRespond && !isGuardian && r.by !== me && <button className="btn" onClick={() => claim(r)}>I'll do it</button>}
+                  {isGuardian && !r.shiftId && <button className="btn" onClick={() => claim(r)}>I'll do it myself</button>}
                   {isGuardian && r.remindedUnclaimed && <button className="btn secondary" onClick={() => { actions.repostHelp(r.id); toast("Sent again to the same people"); }}>Post again</button>}
                   {isGuardian && <button className="btn plain" onClick={() => setCancel(r)}>Cancel request</button>}
                 </div>
@@ -172,6 +176,9 @@ export function HelpBoard() {
               </div>
             )}
           </section>
+
+          {/* Sprint 41, CC-149: Guardian picks who a caregiver's ask goes to. */}
+          {isGuardian && <AskCircleTo />}
 
 {isGuardian || isElder ? <WhoDidWhat /> : (
                     <section className="panel stack" style={{ "--gap": "10px" } as CSSProperties} aria-labelledby="help-week">

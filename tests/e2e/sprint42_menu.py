@@ -46,7 +46,7 @@ OLD_MENU = [
 SIDE_ORDER = ["Home", "Approvals", "Chat", "Care", "Circle", "Records", TOOLS, "Privacy Center", "Settings"]
 GROUPS = {
     "Care": ["Health", "Medications", "Calendar", "Care tasks"],
-    "Circle": ["Care circle", "Shift schedule", "Rota & coverage", "Help board"],
+    "Circle": ["Care circle", "Shift schedule", "Rota & coverage", "Family by text", "Help board"],
     "Records": ["Notes & documents", "Emergency card", "Activity", "Weekly digest"],
 }
 TOOL_SECTIONS = ["Plan ahead", "More tools", "Everyday", "Care", "Circle", "Records", "Privacy and settings"]

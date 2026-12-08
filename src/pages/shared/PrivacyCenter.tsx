@@ -18,6 +18,7 @@ import { PrivacyCareCheck } from "../../components/careCheck";
 import { PrivacyChanges } from "../../components/changes";
 import { PrivacySafeWord } from "../../components/safeWord";
 import { PrivacyEquipmentNames } from "../../components/powerOut";
+import { PrivacySignAnswers } from "../../components/nothingLeftBehind";
 import { encryptWithPassphrase, decryptWithPassphrase } from "../../lib/secureStorage";
 
 const access: Record<Member["role"], string> = {
@@ -53,9 +54,10 @@ export default function PrivacyCenter() {
   const visible = state.members.filter((m) => m.role !== "elder" && m.status !== "revoked");
   const revoked = state.members.filter((m) => m.status === "revoked");
 
-  if (consent) return <Consent review onDone={() => setConsent(false)} />;
-
+  // Every hook runs before the early return below, so the hooks keep the same order on every render (rules of hooks).
   const integrity = useMemo(() => verifyChain(state.audit), [state.audit]);
+
+  if (consent) return <Consent review onDone={() => setConsent(false)} />;
 
   // CC-32: the export is encrypted with a passphrase the person chooses (PBKDF2 → AES-256-GCM).
   const doExport = async () => {
@@ -149,6 +151,8 @@ export default function PrivacyCenter() {
 
       {/* CC-316: the family safe word. CC-319: who sees the names of her home equipment. */}
       {(isElder || state.persona === "guardian") && <PrivacySafeWord />}
+      {/* CC-216: who sees her answers about warning signs. */}
+      <PrivacySignAnswers />
       {(isElder || state.persona === "guardian") && <PrivacyEquipmentNames />}
 
       <section className="stack" style={{ "--gap": "10px" } as React.CSSProperties}>

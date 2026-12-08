@@ -5,6 +5,8 @@ import { clock, member, nameOf, personaOf, shiftForDay, todayOf } from "./select
 import { postHelp, helpCandidates } from "./help";
 import { addDays, fmtShortDay, fmtTime, toMin, uid, ymd } from "../lib/time";
 import { GUARDIAN, CAREGIVER } from "./demo";
+// Sprint 41, CC-171: an expired credential keeps a paid caregiver off new shifts.
+import { shiftBlock } from "./credentials";
 
 // Sprint 28: Shift Patterns & Coverage (CC-264 – CC-271).
 // Guardian sets a repeating rota once (CC-264). The app keeps 8 weeks of shifts made from it, topping up whenever the
@@ -103,7 +105,7 @@ export type PatternInput = {
 };
 
 /** Paid or family caregivers who can be put on a shift. */
-export const shiftPeople = (s: State) => s.members.filter((m) => (m.role === "pro" || m.role === "family") && m.status === "active");
+export const shiftPeople = (s: State) => s.members.filter((m) => (m.role === "pro" || m.role === "family") && m.status === "active" && !m.textOnly);
 
 /** Why a pattern can't be saved, or null when it can. */
 export function patternProblem(s: State, input: PatternInput): string | null {
@@ -118,7 +120,8 @@ export function patternProblem(s: State, input: PatternInput): string | null {
     return "Pick at least one day.";
   }
   if (input.caregiverId !== null && !shiftPeople(s).some((m) => m.id === input.caregiverId)) return "Pick someone from the circle.";
-  return null;
+  // Sprint 41, CC-171: "Caregiver's CPR expired on Mar 3. Renew it to add Caregiver to new shifts."
+  return shiftBlock(s, input.caregiverId);
 }
 
 const asPattern = (s: State, input: PatternInput, by: string): RotaPattern => ({
@@ -222,6 +225,7 @@ export function previewSplit(s: State, shiftId: string, ch: ShiftChange) {
   const r = view(s);
   const sh = r.shifts.find((x) => x.id === shiftId);
   if (!sh || changeProblem(s, ch)) return [];
+  if (ch.caregiverId !== sh.caregiverId && shiftBlock(s, ch.caregiverId)) return []; // Sprint 41, CC-171
   return r.shifts
     .filter((x) => x.patternId === sh.patternId && x.date >= sh.date)
     .sort((a, b) => a.date.localeCompare(b.date))
@@ -248,6 +252,9 @@ export function changeShift(s: State, by: string, shiftId: string, scope: "one" 
   const r = rotaOf(s);
   const sh = r.shifts.find((x) => x.id === shiftId);
   if (!sh || changeProblem(s, ch)) return false;
+  // Sprint 41, CC-171: a change or swap can't put someone with an expired credential on a shift. Changing the time of
+  // a shift they already have is fine.
+  if (ch.caregiverId !== sh.caregiverId && shiftBlock(s, ch.caregiverId)) return false;
   if (sh.date < todayOf(s)) return false;
   const now = clock(s).toISOString();
   if (scope === "one") {
@@ -354,7 +361,7 @@ export const movedLine = (s: State, t: ShiftTask) => (t.movedFrom ? `Moved from 
 
 const canMark = (s: State, by: string) => {
   const m = member(s, by);
-  return !!m && (m.role === "pro" || m.role === "family") && m.status === "active" && can(s, by, "propose", "schedule");
+  return !!m && (m.role === "pro" || m.role === "family") && m.status === "active" && !m.textOnly && can(s, by, "propose", "schedule");
 };
 
 /**
@@ -458,6 +465,7 @@ export function askToCover(s: State, by: string, shiftId: string, to: string) {
   const sh = rotaOf(s).shifts.find((x) => x.id === shiftId);
   if (!sh || sh.caregiverId || sh.date < todayOf(s)) return false;
   if (!shiftPeople(s).some((m) => m.id === to) || sh.unavailableBy === to) return false;
+  if (shiftBlock(s, to)) return false; // Sprint 41, CC-171
   sh.askedTo = to;
   sh.askedAt = clock(s).toISOString();
   tellPerson(s, to, `rota-ask-${sh.id}-${to}`, `Guardian asked if you can cover the ${TYPE_LABEL[sh.type].toLowerCase()} shift on ${fmtShortDay(sh.date)}, ${fmtTime(sh.start)} to ${fmtTime(sh.end)}.`);
@@ -472,6 +480,8 @@ export const askedOf = (s: State, who: string) => (s.rota?.shifts ?? []).filter(
 export function answerCover(s: State, by: string, shiftId: string, yes: boolean) {
   const sh = rotaOf(s).shifts.find((x) => x.id === shiftId);
   if (!sh || sh.askedTo !== by) { audit(s, by, "denied", "answer a request to cover a shift"); return false; }
+  // Sprint 41, CC-171: an ask made before a credential expired can't put them on the shift now.
+  if (yes && !sh.caregiverId && shiftBlock(s, by)) { audit(s, by, "denied", "cover a shift"); return false; }
   delete sh.askedTo; delete sh.askedAt;
   if (yes && !sh.caregiverId) {
     reassign(s, sh, by, by);

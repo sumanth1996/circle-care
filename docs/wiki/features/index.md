@@ -38,6 +38,12 @@ Every feature area in the Circle Care prototype has its own page. All pages use 
 | F-30 | [Safe word & power-out](safe-word-and-power-out.md) | Elder, guardian, family, caregiver | <span class="cc-badge cc-badge--built">Built in prototype</span> | CC-316 – CC-321 |
 | F-31 | [Care supplies](care-supplies.md) | Elder, guardian, family, caregiver | <span class="cc-badge cc-badge--built">Built in prototype</span> | CC-322 – CC-324 |
 | F-32 | [Phone check-in](phone-check-in.md) | Elder, guardian, family | <span class="cc-badge cc-badge--built">Built in prototype</span> | CC-285 – CC-287 |
+| F-33 | [Caregiver credentials & renewal dates](caregiver-credentials-and-renewals.md) | Guardian, caregiver | <span class="cc-badge cc-badge--built">Built in prototype</span> | CC-171, CC-157 |
+| F-34 | [Ask the circle](ask-the-circle.md) | Caregiver, guardian, family, elder | <span class="cc-badge cc-badge--built">Built in prototype</span> | CC-149 |
+| F-35 | [My hours](caregiver-hours.md) | Caregiver, guardian | <span class="cc-badge cc-badge--built">Built in prototype</span> | CC-152 |
+| F-36 | [Scam practice, voice calls & weekly calls](elder-practice-and-calls.md) | Elder, guardian, family | <span class="cc-badge cc-badge--built">Built in prototype</span> | CC-135, CC-137, CC-141 |
+| F-37 | [Unknown links, fast pages & longer text](platform-and-performance.md) | Everyone | <span class="cc-badge cc-badge--built">Built in prototype</span> | CC-326, CC-327, CC-111 |
+| F-38 | [Nothing left behind](nothing-left-behind.md) | Elder, guardian, caregiver, family by text | <span class="cc-badge cc-badge--built">Built in prototype</span> | CC-215, CC-216, CC-220, CC-223 – CC-225 |
 
 ### Status definitions
 

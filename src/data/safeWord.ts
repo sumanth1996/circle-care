@@ -79,7 +79,7 @@ export function sealed(word: string) {
 
 /** The guardians and family members Elder can pick. Never a paid caregiver or Elder herself. */
 export const safeWordCandidates = (s: State): Member[] =>
-  s.members.filter((m) => m.status === "active" && (m.role === "guardian" || m.role === "family"));
+  s.members.filter((m) => m.status === "active" && !m.textOnly && (m.role === "guardian" || m.role === "family"));
 
 /** The people who know the word now: those Elder picked who are still active guardians or family. */
 export function safeWordPeople(s: State) {
@@ -231,7 +231,7 @@ export function matchesSafeWord(s: State, text: string) {
 
 /** Who Elder can ask about: Guardian and family. Never a paid caregiver. */
 export const callCheckPeople = (s: State): Member[] =>
-  s.members.filter((m) => m.status === "active" && (m.role === "guardian" || m.role === "family"));
+  s.members.filter((m) => m.status === "active" && !m.textOnly && (m.role === "guardian" || m.role === "family"));
 
 /** CC-317 criterion 3: the check screen asks for the word when there is one, and never shows it. */
 export const checkScreenLine = (s: State) => (hasSafeWord(s) ? ASK_FOR_WORD : null);

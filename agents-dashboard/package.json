@@ -1,0 +1,17 @@
+{
+  "name": "circle-care-agents-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The Circle Care agents dashboard: its source and its QA checks.",
+  "scripts": {
+    "test": "node test/qa.cjs && node test/snapshot.cjs",
+    "test:snapshot": "node test/snapshot.cjs",
+    "snapshot": "node snapshot/build.cjs"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "css-tree": "^3.2.1",
+    "d3": "^7.9.2",
+    "jsdom": "^31.0.1"
+  }
+}

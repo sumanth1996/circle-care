@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref, type RefObject } from "react";
-import { Phone, Volume2, Shield, Type, Bell, IdCard, CheckCircle2, MessageCircleHeart, HandHeart, ListChecks, Heart, PhoneCall, Scale, Eye, CalendarCheck, LayoutGrid, CircleAlert, ChevronLeft, ChevronRight, KeyRound, CloudLightning } from "lucide-react";
+import { Phone, Volume2, Shield, Type, Bell, IdCard, CheckCircle2, MessageCircleHeart, HandHeart, ListChecks, Heart, PhoneCall, Scale, Eye, CalendarCheck, LayoutGrid, CircleAlert, ChevronLeft, ChevronRight, KeyRound, CloudLightning, FileText } from "lucide-react";
 import { useStore } from "../../data/store";
 import { DailyCheckins } from "../../components/everyday";
 import { ElderChatTile } from "../../components/chat";
@@ -30,6 +30,11 @@ import { showsTile } from "../../data/homeTiles";
 import { ElderLayoutPrompt } from "../../components/homeTiles";
 import { ElderCallCheckTile, ElderCallChecks, ElderSafeWordPrompt } from "../../components/safeWord";
 import { ElderCardLinePrompt, ElderWeatherCard } from "../../components/powerOut";
+// Sprint 41: call by voice (CC-137) and weekly calls (CC-141).
+import { ElderSpeak } from "../../components/elderVoice";
+import { ElderWeeklyCalls } from "../../components/weeklyCalls";
+// Sprint 45: Nothing Left Behind (CC-216, CC-220, CC-223).
+import { ElderAdvanceLinePrompt, ElderSignsCard, ElderSignsHelp, ElderTextInvitePrompt } from "../../components/nothingLeftBehind";
 import type { HomeTileId } from "../../data/types";
 import { elderDay, pickCurrent, promptCount, promptTitle, promptsWaiting, type PromptId } from "./homeStack";
 import "./elder.css";
@@ -127,6 +132,9 @@ export default function ElderHome() {
       case "callChecks": return <ElderCallChecks />; // CC-317: answers to "Is this really them?".
       case "safeWord": return <ElderSafeWordPrompt />; // CC-316: Guardian suggested a safe word.
       case "cardLine": return <ElderCardLinePrompt />; // CC-319: Guardian asked to add a line to her card.
+      case "signs": return <ElderSignsCard />; // CC-216: today's warning-sign questions.
+      case "advanceLine": return <ElderAdvanceLinePrompt />; // CC-220: the advance-care line on her card.
+      case "textInvite": return <ElderTextInvitePrompt />; // CC-223: someone to add by text.
       case "notes": return <ElderMemoryAids />; // CC-138, CC-139: notes from family.
     }
   };
@@ -152,6 +160,9 @@ export default function ElderHome() {
       {/* CC-285: her check-in call ringing. It shows the moment it rings, ahead of everything else. */}
       <ElderIncomingCall />
 
+      {/* Sprint 41, CC-137: Speak, only where her voice is recognised on this device. Nothing shows anywhere else. */}
+      <ElderSpeak />
+
       {/* CC-331 AC4: her day ring. Until she has checked in, I'm OK sits in its centre, inside the "Daily check-in" region. */}
       <div className="eh-day" ref={dayRef} tabIndex={-1} role={showCheckin ? "region" : undefined} aria-label={showCheckin ? "Daily check-in" : undefined}>
         {showCheckin && <p className="eh-ask">{hour >= 5 && hour < 12 ? "How are you this morning?" : "How are you doing?"}</p>}
@@ -172,11 +183,17 @@ export default function ElderHome() {
       {/* CC-331 AC2: what is waiting for her, one card at a time. */}
       <PromptStack ids={prompts} current={stack.current} go={stack.go} cardRef={stack.cardRef}>{stack.current && promptCard(stack.current)}</PromptStack>
 
+      {/* Sprint 45, CC-216: after a Yes today, the doctor's office and 911 stay on her home. */}
+      <ElderSignsHelp />
+
       {/* CC-242: "I took one" for a medicine taken as needed. */}
       <ElderPrn />
 
       {/* CC-270: who is coming today. */}
       {show("coming") && <ComingTodayTile />}
+
+      {/* Sprint 41, CC-141: a weekly call today, with the caller's picture. Tapping it opens her call screen. */}
+      <ElderWeeklyCalls />
 
       <div className="elder-tiles">
         {stack.current !== "pill" && nextTile}
@@ -222,6 +239,8 @@ export default function ElderHome() {
         <Link to="/app/elder/check-in-call"><PhoneIncoming size={20} /> My check-in call</Link>
         <Link to="/app/elder/privacy"><Shield size={20} /> My privacy</Link>
         <Link to="/app/elder/card"><IdCard size={20} /> Emergency card</Link>
+        {/* CC-220: where her advance-care papers are. */}
+        <Link to="/app/elder/advance-care"><FileText size={20} /> My advance-care papers</Link>
         <Link to="/app/elder/safe-word"><KeyRound size={20} /> Family safe word</Link>
         <Link to="/app/elder/power"><CloudLightning size={20} /> If the power goes out</Link>
         <Link to="/app/elder/my-home"><LayoutGrid size={20} /> My home</Link>

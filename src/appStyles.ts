@@ -1,0 +1,55 @@
+// Sprint 41, CC-327: every stylesheet of the website and the app, loaded with the first page, in the order they
+// had when the whole app was one bundle. The app screens now download only when someone opens them (App.tsx), but
+// their styles stay here: a stylesheet that came with a screen's download would land after src/styles.css and could
+// win where it lost before, so a page would look different. App.tsx imports this file first; src/main.tsx still
+// imports src/styles.css last.
+//
+// A new stylesheet goes at the end of this list. src/__tests__/sprint41-platform.test.tsx fails if one is missing, or if the ones above change order.
+import "./components/ring.css";
+import "./components/icon-motion.css";
+import "./pages/landing.css";
+import "./pages/site/sprint42-website.css";
+import "./pages/home.css";
+import "./components/demoTour/demo-start.css";
+import "./components/demoTour/demo-tour.css";
+import "./pages/welcome.css";
+import "./pages/account/account.css";
+import "./components/sprint39.css";
+import "./components/shell.css";
+import "./components/everyday.css";
+import "./components/chat.css";
+import "./components/sprint42-lists.css";
+import "./components/sprint33.css";
+import "./components/sprint18.css";
+import "./components/sprint20.css";
+import "./components/sprint34.css";
+import "./components/sprint22.css";
+import "./components/sprint35.css";
+import "./pages/elder/elder.css";
+import "./pages/elder/sprint42-elder.css";
+import "./components/sprint19.css";
+import "./components/sprint40.css";
+import "./components/sprint29.css";
+import "./pages/caregiver/caregiver.css";
+import "./pages/caregiver/sprint42-caregiver.css";
+import "./pages/guardian/guardian.css";
+import "./components/sprint32.css";
+import "./pages/guardian/health.css";
+import "./pages/guardian/calendar.css";
+import "./pages/guardian/tools.css";
+import "./components/help.css";
+import "./components/sprint17.css";
+import "./pages/internal/internal.css";
+import "./pages/account/sprint42-login.css";
+// Sprint 41, CC-326 and CC-327: the page for a link that doesn't exist, and the wait while a screen downloads.
+import "./pages/site/sprint41-platform.css";
+// Sprint 41: Guardian's credentials and renewal dates (CC-171, CC-157), the Caregiver's ask and hours (CC-149,
+// CC-152), and Elder's practice, voice calls and weekly calls (CC-135, CC-137, CC-141).
+import "./components/sprint41-guardian.css";
+import "./components/askCircle.css";
+import "./components/hours.css";
+import "./components/sprint41.css";
+// Sprint 45: Nothing Left Behind (CC-215, CC-216, CC-220, CC-223 – CC-225).
+import "./components/sprint45.css";
+// Sprint 44, CC-354 and CC-355: the logo moves and glows wherever it shows.
+import "./components/logo-motion.css";

@@ -23,6 +23,8 @@ export interface Member {
   invitedAt?: string;
   /** CC-271: a person added by a demo scenario, shown as "Dummy profile (demo)". */
   demo?: boolean;
+  /** CC-223: a family member who gets Circle Care only by text: no app and no sign-in. */
+  textOnly?: boolean;
 }
 
 export interface Medication {
@@ -47,6 +49,8 @@ export interface Medication {
    * Elder or Guardian; either may be blank, and then Circle Care doesn't warn about timing. `by`/`at`: who copied them.
    */
   prn?: { minHours?: number; max24h?: number; by: string; at: string; demo?: boolean };
+  /** CC-215: changed when someone confirmed the hospital medicine list. Today's doses show a tag for 14 days. */
+  afterHospital?: { at: string; by: string; change: "new" | "dose" };
 }
 
 /** CC-120 – CC-121: how much of a medicine is left. */
@@ -528,6 +532,10 @@ export interface HelpRequest {
   /** CC-323: made from a care supply that's running low. Its title is "Pick up care supplies"; only the people Elder lets
    *  see care supply names see the item. */
   supplyId?: string;
+  /** Sprint 41, CC-149: a caregiver asked the circle to cover this care task (a CareTask id) on `date`. */
+  taskId?: string;
+  /** Sprint 41, CC-149: a caregiver asked the circle to cover this rota shift (a RotaShift id). */
+  shiftId?: string;
 }
 
 /* ---------------- Sprint 17: Coming Home, visit questions (CC-213, CC-214, CC-217) ---------------- */
@@ -558,6 +566,114 @@ export interface ComingHome {
   followUpReminded: string[];
   /** CC-213: read-only 30 days after coming home. */
   archived?: boolean;
+  /** CC-215: the hospital's medicine list, typed in from the discharge papers. Archives with the plan. */
+  discharge?: DischargeList;
+  /** CC-216: the warning signs to ask Elder about, copied from the hospital papers. Archives with the plan. */
+  signs?: WarningSigns;
+}
+
+/* ---------------- Sprint 45: Nothing Left Behind (CC-215, CC-216, CC-220, CC-223 – CC-225) ---------------- */
+
+/** CC-215: one line of the hospital's medicine list. "stop" is a medicine the papers say to stop. */
+export interface DischargeMed {
+  id: string;
+  name: string;
+  strength: string;
+  dose: string;
+  times: string[];
+  status: "take" | "stop";
+}
+
+/** CC-215: what someone confirmed from the comparison. Nothing changes on Elder's list until they do. */
+export interface DischargeChange {
+  kind: "new" | "dose" | "stopped";
+  name: string;
+  medId: string;
+}
+
+/** CC-215: the hospital's medicine list on a Coming Home plan. */
+export interface DischargeList {
+  meds: DischargeMed[];
+  by: string;
+  at: string;
+  confirmedBy?: string;
+  confirmedAt?: string;
+  applied?: DischargeChange[];
+}
+
+export interface WarningSign {
+  id: string;
+  text: string;
+}
+
+/** CC-216: Elder's Yes or No to one warning sign on one day. */
+export interface SignAnswer {
+  date: string;
+  signId: string;
+  answer: "yes" | "no";
+  at: string;
+}
+
+/** CC-216: up to 5 warning signs, asked on Elder's check-in card for 30 days after she comes home. */
+export interface WarningSigns {
+  items: WarningSign[];
+  /** The doctor's office to call, as Guardian typed it from the papers. */
+  officeName: string;
+  officePhone: string;
+  by: string;
+  at: string;
+  answers: SignAnswer[];
+  /** Days the 11 AM nudge went out because Elder hadn't answered. */
+  nudged: string[];
+  /** When Elder saw "A Yes goes to Guardian" the first time. */
+  noticeSeenAt?: string;
+}
+
+/** CC-220: a record that advance-care papers exist and where they're kept. Never the papers or what they say. */
+export interface AdvanceCare {
+  hasPapers: "yes" | "no" | "unsure";
+  where: string;
+  agentName: string;
+  agentPhone: string;
+  by: string;
+  at: string;
+  /** When Guardian was asked once whether a record over a year old is still right. */
+  askedAt?: string;
+  /** A Guardian proposal for the emergency card line, waiting for Elder. */
+  cardProposedBy?: string;
+  cardProposedAt?: string;
+  demo?: boolean;
+}
+
+/** CC-223: a text invite. It goes out only after Elder approves and lapses after 7 days without a YES. */
+export interface TextInvite {
+  id: string;
+  memberId: string;
+  by: string;
+  at: string;
+  approvedAt?: string;
+  declinedAt?: string;
+  sentAt?: string;
+  joinedAt?: string;
+  stoppedAt?: string;
+  lapsedAt?: string;
+}
+
+export type TextKind = "welcome" | "joined" | "info" | "stopped" | "recap" | "sos" | "call" | "request" | "claimed" | "covered" | "nothing" | "done" | "unknown";
+
+/** CC-223 – CC-225: a simulated text. In production a texting provider sends it; here it waits in the outbox. */
+export interface TextMessage {
+  id: string;
+  memberId: string;
+  /** "out" is from Circle Care; "in" is the member's reply. */
+  dir: "out" | "in";
+  kind: TextKind;
+  body: string;
+  at: string;
+  helpId?: string;
+  sosId?: string;
+  /** Held back because the health-detail check found something. Never sent. */
+  held?: boolean;
 }
 
 /** CC-217: one question or observation on an appointment's shared list. */
@@ -657,6 +773,8 @@ export interface Settings {
     approvedAt?: string;
     /** CC-319: "Power-dependent equipment: yes, call Guardian". Set only when Elder approves Guardian's proposal. */
     power?: boolean;
+    /** CC-220: "Advance-care papers: yes, call Guardian". Set only by Elder. */
+    advanceCare?: boolean;
   };
 }
 
@@ -678,7 +796,7 @@ export interface State {
   /** CC-247: questions for the next visit, waiting because no visit is booked yet. They join the next one booked. */
   waitingQuestions: VisitQuestion[];
   /** CC-248: a demo scenario the presenter loaded, shown with a "Dummy profile (demo)" banner. */
-  demoScenario?: "safer-doses" | "circle-messages" | "shift-patterns" | "noticed-change" | "care-check" | "safe-word-power";
+  demoScenario?: "safer-doses" | "circle-messages" | "shift-patterns" | "noticed-change" | "care-check" | "safe-word-power" | "nothing-left-behind";
   tasks: CareTask[];
   taskLogs: TaskLog[];
   shifts: Shift[];
@@ -763,6 +881,27 @@ export interface State {
   /** Encrypted photos to remove from this device's file store (a deleted memory aid, an old scam photo). */
   filesToDelete: string[];
   settings: Settings;
+  // Sprint 41, CC-171: paid caregivers' credentials, by name and expiry date only. Guardian's alone. Made on first use.
+  credentials?: Credential[];
+  // Sprint 41, CC-157: renewal dates in Guardian's Documents list, by name and date only. Guardian's alone. Made on first use.
+  docRenewals?: DocRenewal[];
+  /** Sprint 41, CC-149: who a caregiver's "Ask the circle" goes to, picked by Guardian. Unset: everyone who can be
+   *  picked for help requests. Made on first use. */
+  askCircleTo?: string[];
+  /** Sprint 41, CC-152: corrections to a check-in or check-out time, newest last. The visit itself keeps its time. */
+  hoursCorrections?: HoursCorrection[];
+  /** Sprint 41, CC-152: weeks of hours a caregiver sent to Guardian. A sent week is locked. */
+  hoursWeeks?: HoursWeek[];
+  /** Sprint 41, CC-135: how many scam examples Elder practiced today. Only Elder sees it; made on first use. */
+  scamPractice?: ScamPractice;
+  /** Sprint 41, CC-141: regular weekly calls to Elder from Guardian or family, newest last. Made on first use. */
+  weeklyCalls?: WeeklyCall[];
+  /** Sprint 45, CC-220: whether Elder has advance-care papers and where they're kept. Made on first use. */
+  advanceCare?: AdvanceCare;
+  /** Sprint 45, CC-223: invites for text-only members, newest last. */
+  textInvites?: TextInvite[];
+  /** Sprint 45, CC-223 – CC-225: simulated texts to and from text-only members, oldest first. */
+  texts?: TextMessage[];
 }
 
 /* ---------------- Sprint 22: Confident at Home (CC-129, CC-132 – CC-134, CC-138, CC-139) ---------------- */
@@ -1363,4 +1502,108 @@ export interface CallAttempt {
    *  couldn't connect and counts as unanswered. Cancelled = Elder checked in another way, or the calls were turned off. */
   outcome?: "fine" | "callMe" | "stop" | "unanswered" | "failed" | "cancelled";
   endedAt?: string;
+}
+
+/* ---------------- Sprint 41: Caregiver credentials (CC-171) and document renewal dates (CC-157) ---------------- */
+
+/** CC-171: the credentials Guardian keeps a date for. A TB screening keeps only its date, never a result. */
+export type CredentialName = "HCA registration" | "CPR" | "TB screening" | "Training hours";
+
+/**
+ * CC-171: one credential a paid caregiver holds, as Guardian entered it: its name, the date it expires and who
+ * entered it. Never a document, a number or a result. Kept apart from the member record, which the whole circle reads.
+ */
+export interface Credential {
+  id: string;
+  /** The paid caregiver it belongs to (a member whose role is "pro"). */
+  memberId: string;
+  name: CredentialName;
+  /** YYYY-MM-DD: the last day it's good for. */
+  expiresOn: string;
+  /** Who entered it, and when. */
+  by: string;
+  at: string;
+  /** Who last renewed it (entered a new expiry date), and when. */
+  renewedBy?: string;
+  renewedAt?: string;
+}
+
+/**
+ * CC-157: a document's renewal date in Guardian's Documents list: its name and the date only. Never a file, a photo
+ * or a document number.
+ */
+export interface DocRenewal {
+  id: string;
+  /** Up to 40 characters, like "Elder's photo ID". */
+  name: string;
+  /** YYYY-MM-DD: the day it needs renewing by. */
+  renewOn: string;
+  /** Who added it, and when. */
+  by: string;
+  at: string;
+  /** Who last tapped Renewed and gave a new date, and when. */
+  renewedBy?: string;
+  renewedAt?: string;
+}
+
+/* ---------------- Sprint 41: Caregiver hours (CC-152) ---------------- */
+
+/** CC-152: why a time was corrected. A fixed list, so no free text about Elder ends up on a timesheet. */
+export type HoursReason = "forgot" | "phone" | "wrong" | "other";
+
+/** CC-152: a corrected check-in or check-out time. A new record each time; the visit keeps its own time. */
+export interface HoursCorrection {
+  id: string;
+  visitId: string;
+  field: "checkIn" | "checkOut";
+  /** The time before this correction, if there was one. */
+  from?: string;
+  to: string;
+  reason: HoursReason;
+  by: string;
+  at: string;
+}
+
+/** CC-152: a week of hours (Sunday to Saturday) a caregiver sent to Guardian. Guardian sees the same table; nothing here
+ *  approves, disputes or pays anything. */
+export interface HoursWeek {
+  id: string;
+  caregiverId: string;
+  /** The Sunday the week starts, YYYY-MM-DD. */
+  weekStart: string;
+  sentBy: string;
+  sentAt: string;
+}
+
+/* ---------------- Sprint 41: Elder practice, voice calls and weekly calls (CC-135, CC-137, CC-141) ---------------- */
+
+/**
+ * CC-135: Elder's scam practice. Only today's count is kept, never which examples she saw or what she answered, and
+ * it is never logged, synced or sent as an alert.
+ */
+export interface ScamPractice {
+  /** The day the count is for, YYYY-MM-DD. A new day starts again at 0. */
+  date: string;
+  count: number;
+  /** The day Elder last let Guardian know she practiced, YYYY-MM-DD. */
+  toldOn?: string;
+}
+
+/** CC-141: a regular weekly call to Elder, set up by the person who will call: Guardian or a family member. */
+export interface WeeklyCall {
+  id: string;
+  /** Who calls, and who set it up. Only they change, skip or stop it. */
+  by: string;
+  /** 0 = Sunday to 6 = Saturday. */
+  day: number;
+  /** HH:MM on the demo clock, in the circle's time zone. */
+  time: string;
+  at: string;
+  updatedAt?: string;
+  /** "Can't make it this week": the dates of the calls skipped, YYYY-MM-DD. */
+  skipped: string[];
+  /** Stopped by its owner: it leaves Elder's home and doesn't come back. */
+  stoppedAt?: string;
+  stoppedBy?: string;
+  demo?: boolean;
 }

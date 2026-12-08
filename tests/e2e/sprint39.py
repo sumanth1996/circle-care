@@ -87,7 +87,31 @@ with sync_playwright() as p:
 
     pg = new_page(MONDAY)
 
+    def stored():
+        """The saved (encrypted) state, or None on a page with no storage, like about:blank."""
+        try:
+            return pg.evaluate("() => localStorage.getItem('circle-care-demo')")
+        except Exception:
+            return None
+
+    def saved_since(before):
+        """Waits until the store has written a change made after `before` was read. Saving is encrypted, so it
+        finishes a moment after the screen updates; leaving the page before then can lose the change."""
+        for _ in range(50):
+            if stored() != before:
+                return
+            pg.wait_for_timeout(100)
+        raise AssertionError("The change was not saved within 5 seconds")
+
     def go(path):
+        # Let a save that is still encrypting finish first: the stored state must stay the same for 300 ms.
+        last = stored()
+        for _ in range(20):
+            pg.wait_for_timeout(300)
+            now = stored()
+            if now == last:
+                break
+            last = now
         # A hash-only change keeps the same document; load it fresh so the page reads the saved state again.
         pg.goto("about:blank")
         pg.goto(B + path)
@@ -186,8 +210,11 @@ with sync_playwright() as p:
         go("/app/guardian/safe-word")
         sug = pg.get_by_role("region", name="Suggest a safe word")
         sug.get_by_label("Safe word or short phrase").fill("blue heron")
+        before = stored()
         sug.get_by_role("button", name="Send the suggestion to Elder").click()
         expect(sug).to_contain_text("Nothing changes until Elder says yes.")
+        # The suggestion has to be saved before Elder signs in on a freshly loaded page.
+        saved_since(before)
         signin("elder")
         prompt = show_prompt(pg.get_by_role("link", name=re.compile("Guardian suggested a family safe word")))
         axe("Elder's home with a suggested safe word")

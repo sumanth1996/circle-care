@@ -35,7 +35,17 @@ const LINKS = {
   "State.careChecks": "CareCheck", "CareCheck.answers": "CareCheckAnswer", "CareCheck.steps": "CareCheckStep", "State.sharingPauses": "SharingPause",
   "State.safeWord": "SafeWord", "State.safeWordSuggestion": "SafeWordSuggestion", "State.callChecks": "CallCheck",
   "State.power": "PowerPlan", "PowerPlan.items": "PowerItem", "PowerPlan.backup": "BackupLine", "State.weatherChecks": "WeatherCheck",
+  // Sprint 41, CC-135, CC-141
+  "State.scamPractice": "ScamPractice", "State.weeklyCalls": "WeeklyCall",
   "CareTask.trainingFlags": "TrainingFlag", "CareTask.shownHow": "ShownHow", "CareTask.howTo": "HowTo",
+  // Sprint 41, CC-171 and CC-157.
+  "State.credentials": "Credential", "State.docRenewals": "DocRenewal",
+  // Sprint 41, CC-152.
+  "State.hoursCorrections": "HoursCorrection", "State.hoursWeeks": "HoursWeek",
+  // Sprint 45, CC-215, CC-216, CC-220, CC-223 – CC-225.
+  "ComingHome.discharge": "DischargeList", "DischargeList.meds": "DischargeMed", "DischargeList.applied": "DischargeChange",
+  "ComingHome.signs": "WarningSigns", "WarningSigns.items": "WarningSign", "WarningSigns.answers": "SignAnswer",
+  "State.advanceCare": "AdvanceCare", "State.textInvites": "TextInvite", "State.texts": "TextMessage",
   "State.settings": "Settings",
 };
 
@@ -49,7 +59,7 @@ const SLOW_DB = { timeout: 20_000 };
  * name: a new who or when field with another kind of name (`checkIn`,
  * `expiresOn`) isn't caught by it, so name new ones `…By`/`…At` or add them here.
  */
-const MEMBER_REFS = ["caregiverId", "responderId", "escortId", "actorId", "assignee", "askedTo", "movedFrom"];
+const MEMBER_REFS = ["caregiverId", "responderId", "escortId", "actorId", "assignee", "askedTo", "movedFrom", "memberId"];
 
 /* ---------- The checks ---------- */
 

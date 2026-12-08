@@ -109,7 +109,7 @@ flowchart TB
 | Location | Check-in flow and manual fallback | No GPS is read |
 | Calls and 911 | `tel:` links | No call routing or emergency-service integration |
 
-See [Release notes](wiki/product/release-notes.md) for what changed in each version and [Roadmap](wiki/roadmap.md) for what is planned.
+See [Release notes](wiki/product/release-notes.md) for what changed in each version, [Roadmap](wiki/roadmap.md) for what is planned, [Launch readiness](wiki/launch-readiness.md) for how ready the Christmas launch is, and the [Agents dashboard](wiki/agents-dashboard.md) for the ten role agents that help build it.
 
 ## How to navigate this wiki
 

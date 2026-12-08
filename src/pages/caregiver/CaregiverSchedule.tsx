@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Repeat, Check } from "lucide-react";
+import { Link } from "react-router-dom"; // Sprint 41, CC-152
+import { Repeat, Check, Clock } from "lucide-react";
 import { useStore, FAMILY } from "../../data/store";
 import { clock, shiftForDay, member, nameOf } from "../../data/selectors";
 import { Sheet, useToast, Avatar } from "../../components/ui";
@@ -21,7 +22,11 @@ export default function CaregiverSchedule() {
 
   return (
     <div className="page narrow stack">
-      <div className="page-head"><div><p className="page-kicker">Next two weeks</p><h1>Your schedule</h1></div></div>
+      <div className="page-head">
+        <div><p className="page-kicker">Next two weeks</p><h1>Your schedule</h1></div>
+        {/* Sprint 41, CC-152: her hours from check-in and check-out. */}
+        <Link to="/app/caregiver/hours" className="btn sm plain"><Clock size={16} aria-hidden="true" /> My hours</Link>
+      </div>
 
       {/* CC-266 – CC-268: shifts from Guardian's repeating rota, with their tasks. */}
       <MyShifts />

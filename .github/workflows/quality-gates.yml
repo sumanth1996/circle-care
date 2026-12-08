@@ -1,0 +1,103 @@
+# CI quality gates (Dec 7, 2026): fast checks that keep a weak change from reaching main.
+# They run beside Browser tests (browser-tests.yml), which holds the end-to-end and accessibility suites.
+# Every outside action is pinned to a full commit SHA, as in browser-tests.yml (CC-198), and checkout keeps no token.
+#
+# The gates:
+#   1. Lint and types: oxlint's correctness rules (rules of hooks included) with no warnings allowed, then TypeScript.
+#   2. Unit tests with a coverage floor: the thresholds live in vitest.config.ts. Raise them, never lower them.
+#   3. Dependency audit: no known high or critical advisory in any npm package.
+# The last job, "Quality gates", passes only when all three pass, so main's branch protection can require one name.
+name: Quality gates
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # As in browser-tests.yml: a newer push to a pull request replaces its older run; main and on-demand runs never cancel.
+  group: quality-gates-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint-and-types:
+    name: Lint and types
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Lint (oxlint, no warnings allowed)
+        run: npm run lint
+      - name: Type check (app and server)
+        run: npm run typecheck
+
+  unit-coverage:
+    name: Unit tests and coverage floor
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Unit and API tests with coverage (floor in vitest.config.ts)
+        run: npm run test:coverage
+      - name: Coverage on the run summary
+        if: ${{ !cancelled() }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const f = "coverage/coverage-summary.json";
+            if (!fs.existsSync(f)) process.exit(0);
+            const t = JSON.parse(fs.readFileSync(f, "utf8")).total;
+            const rows = ["statements", "branches", "functions", "lines"].map((k) => `| ${k} | ${t[k].pct}% | ${t[k].covered} of ${t[k].total} |`);
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, ["### Unit test coverage", "", "| Measure | Covered | Count |", "|---|---|---|", ...rows, ""].join("\n"));
+          '
+
+  dependency-audit:
+    name: Dependency audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: No high or critical advisories (npm audit)
+        run: npm run audit:deps
+
+  quality-gates:
+    name: Quality gates
+    if: ${{ always() }}
+    needs: [lint-and-types, unit-coverage, dependency-audit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Every gate passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Gate results: $RESULTS"
+          for r in $RESULTS; do
+            if [ "$r" != "success" ]; then echo "A quality gate did not pass ($r)."; exit 1; fi
+          done

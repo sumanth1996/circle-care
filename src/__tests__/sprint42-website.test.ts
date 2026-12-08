@@ -254,7 +254,9 @@ describe("CC-334 AC4: every website page ends with the full footer", () => {
 
   it("is on every page that uses the website's layout", () => {
     const users = files("src/pages").filter((f) => f.endsWith(".tsx") && /<(SitePage|SiteFooter)\b/.test(read(f)));
-    expect(users.sort()).toEqual(["src/pages/Landing.tsx", "src/pages/site/Features.tsx", "src/pages/site/HowItWorks.tsx", "src/pages/site/Pilot.tsx", "src/pages/site/Privacy.tsx", "src/pages/site/WhoItsFor.tsx"]);
+    // Sprint 41, CC-326: the page for a link that doesn't exist uses the website's layout too. Its footer is checked
+    // in sprint41-platform.test.tsx, which draws it with the store it reads.
+    expect(users.sort()).toEqual(["src/pages/Landing.tsx", "src/pages/site/Features.tsx", "src/pages/site/HowItWorks.tsx", "src/pages/site/NotFound.tsx", "src/pages/site/Pilot.tsx", "src/pages/site/Privacy.tsx", "src/pages/site/WhoItsFor.tsx"]);
   });
 });
 

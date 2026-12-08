@@ -10,6 +10,9 @@ import {
 } from "../../data/rota";
 import type { RotaRule, RotaShift, ShiftType } from "../../data/types";
 import "./guardian.css";
+// Sprint 41, CC-171: an expired credential keeps someone off new shifts; shifts they already have are flagged.
+import { shiftBlock, shiftFlag } from "../../data/credentials";
+import "../../components/sprint41-guardian.css";
 
 /**
  * Sprint 28 "Shift Patterns & Coverage": Guardian's repeating rotas (CC-264), changing one shift or all after it
@@ -51,6 +54,7 @@ export default function Rota() {
                     <span aria-hidden="true">{TYPE_LABEL[shift.type]} {fmtTime(shift.start)}–{fmtTime(shift.end)} · {gap ? "Uncovered" : nameOf(state, shift.caregiverId)}</span>
                     {soon && <span className="badge yellow" style={{ marginLeft: 6 }}>Soon</span>}
                     {shift.changed && !gap && <span className="tiny"> · changed</span>}
+                    {!gap && shiftFlag(state, shift.caregiverId) && <span className="tiny cred-flag"> · {shiftFlag(state, shift.caregiverId)}</span>}
                     {gap && shift.askedTo && <span className="tiny"> · asked {nameOf(state, shift.askedTo)}</span>}
                     {gap && shift.helpId && <span className="tiny"> · on the Help board</span>}
                     {guardian && (
@@ -192,9 +196,10 @@ function ChangeSheet({ shift, onClose, onSave }: { shift: RotaShift; onClose: ()
   const [scope, setScope] = useState<"one" | "after">("one");
   const [ch, setCh] = useState<ShiftChange>({ start: shift.start, end: shift.end, caregiverId: shift.caregiverId });
   const preview = scope === "after" ? previewSplit(state, shift.id, ch) : [];
+  const blocked = ch.caregiverId !== shift.caregiverId ? shiftBlock(state, ch.caregiverId) : null; // Sprint 41, CC-171
   return (
     <Sheet title={`${TYPE_LABEL[shift.type]} shift, ${fmtShortDay(shift.date)}`} onClose={onClose}>
-      <form className="stack" onSubmit={(e) => { e.preventDefault(); onSave(scope, ch); }}>
+      <form className="stack" onSubmit={(e) => { e.preventDefault(); if (!blocked) onSave(scope, ch); }}>
         <Segmented label="Change" value={scope} onChange={setScope} options={[{ value: "one", label: "Just this shift" }, { value: "after", label: "This and all after" }]} />
         <div className="grid-2">
           <div className="field"><label htmlFor="cs-s">Starts</label><input id="cs-s" type="time" className="input" value={ch.start} onChange={(e) => setCh({ ...ch, start: e.target.value })} /></div>
@@ -206,6 +211,7 @@ function ChangeSheet({ shift, onClose, onSave }: { shift: RotaShift; onClose: ()
             {shiftPeople(state).map((m) => <option key={m.id} value={m.id}>{m.name} ({m.relation})</option>)}
           </select>
           <span className="hint">The shift's open tasks go with it to whoever covers.</span>
+          {blocked && <p className="hint cred-block" role="alert">{blocked}</p>}
         </div>
         {scope === "after" && (
           <table className="rota-preview" aria-label="What changes">
@@ -213,7 +219,7 @@ function ChangeSheet({ shift, onClose, onSave }: { shift: RotaShift; onClose: ()
             <tbody>{preview.map((r) => <tr key={r.date}><th scope="row">{fmtShortDay(r.date)}</th><td>{r.before}</td><td>{r.after}</td></tr>)}</tbody>
           </table>
         )}
-        <button className="btn lg block">Save change</button>
+        <button className="btn lg block" disabled={!!blocked}>Save change</button>
       </form>
     </Sheet>
   );
@@ -223,9 +229,10 @@ function AskSheet({ shift, onClose, onAsk }: { shift: RotaShift; onClose: () => 
   const { state } = useStore();
   const people = shiftPeople(state).filter((m) => m.id !== shift.unavailableBy);
   const [to, setTo] = useState(people[0]?.id ?? "");
+  const blocked = shiftBlock(state, to); // Sprint 41, CC-171
   return (
     <Sheet title="Ask someone to cover" onClose={onClose}>
-      <form className="stack" onSubmit={(e) => { e.preventDefault(); if (to) onAsk(to); }}>
+      <form className="stack" onSubmit={(e) => { e.preventDefault(); if (to && !blocked) onAsk(to); }}>
         <p className="muted">{TYPE_LABEL[shift.type]} shift, {fmtShortDay(shift.date)}, {fmtTime(shift.start)} to {fmtTime(shift.end)}. They can say yes or no.</p>
         <fieldset className="list flat" style={{ border: 0, padding: 0 }}>
           <legend className="sr-only">Who to ask</legend>
@@ -236,7 +243,8 @@ function AskSheet({ shift, onClose, onAsk }: { shift: RotaShift; onClose: () => 
             </label>
           ))}
         </fieldset>
-        <button className="btn lg block" disabled={!to}>Send request</button>
+        {blocked && <p className="hint cred-block" role="alert">{blocked}</p>}
+        <button className="btn lg block" disabled={!to || !!blocked}>Send request</button>
       </form>
     </Sheet>
   );
