@@ -35,6 +35,13 @@ describe("CC-203: database TLS", () => {
     }
   });
 
+  it("keeps certificate checks for a Neon connection string (Railway + Neon hosting)", () => {
+    const c = pgConnection("postgresql://app:pw@ep-cool-name-123456.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require");
+    expect(c.ssl).toEqual({ rejectUnauthorized: true });
+    expect(c.connectionString).toBe("postgresql://app:pw@ep-cool-name-123456.us-east-2.aws.neon.tech/neondb?channel_binding=require");
+    expect(isReplitDevDb("postgresql://app:pw@ep-cool-name-123456.us-east-2.aws.neon.tech/neondb", { RAILWAY_ENVIRONMENT: "production" })).toBe(false);
+  });
+
   it("refuses to turn TLS off for a remote database", () => {
     expect(() => pgConnection("postgres://app:pw@db.example.com/cc?sslmode=disable")).toThrow(/sslmode=disable/);
   });

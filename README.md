@@ -50,6 +50,21 @@ Open the deployed URL in Safari (iOS) or Chrome (Android), then choose **Share â
 
 Circle Care has two parts: the React website/app and a Node API with a PostgreSQL database (accounts, profiles, SSNs, payments). `npm run dev` runs both on one port.
 
+### On Railway with a Neon database (free)
+
+The free way to run the whole app (website, demo, sign-up and sign-in) with deploys straight from GitHub. Both have free plans with no card; check their pricing pages for current limits. Everything stays test data only.
+
+1. **Database (Neon):** create a free Neon project and copy its connection string (it ends in `?sslmode=require`, which is fine: Circle Care always connects over TLS and verifies Neon's certificate).
+2. **App (Railway):** create a free Railway project, choose **Deploy from GitHub repo** and pick this repository on `main`. Railway builds with `npm run build` and starts with `npm start` on its own (Node version from `engines` in `package.json`); `.replit` is ignored there.
+3. **Variables** on the Railway service:
+   - `APP_ENV` = `staging`
+   - `DATABASE_URL` = the Neon connection string
+   - `DATA_ENCRYPTION_KEY` and `DATA_HMAC_KEY` = two *different* values, each from `openssl rand -base64 32`
+4. **Public address:** under the service's **Networking**, generate a Railway domain, then add `PUBLIC_URL` = that address with `https://` and no path (used in password-reset links).
+5. Optional: set the health check path to `/api/health`.
+
+Tables are created on first start. Every push to `main` redeploys. On the free plan the service sleeps after a few minutes with no traffic and wakes on the next visit, so the first page load after a quiet spell is slower and can briefly show an error; reload once.
+
 ### On Replit
 
 1. **Pull the latest code** (Shell): `git pull origin main`, then `npm install`.
@@ -99,7 +114,7 @@ Requires Node 22 or later (the same version CI uses).
 
 | Variable | Default | What it does |
 |---|---|---|
-| `TRUST_PROXY_HOPS` | `1` | How many proxies stand in front of the server (1 on Replit). The server takes the visitor's address from the `X-Forwarded-For` entry that many hops back, so rate limits can't be dodged by forging the header. A whole number from 0 to 5; anything else stops start-up. Set it to match the deploy. |
+| `TRUST_PROXY_HOPS` | `1` | How many proxies stand in front of the server (1 on Replit and Railway). The server takes the visitor's address from the `X-Forwarded-For` entry that many hops back, so rate limits can't be dodged by forging the header. A whole number from 0 to 5; anything else stops start-up. Set it to match the deploy. |
 | `RATE_LIMITS` | `on` (`off` in `APP_ENV=test`) | Shared rate limits for sign-in, sign-up, codes, password resets and account changes, counted in the `rate_limits` table so every instance sees the same numbers. Only the test environment may turn them off. |
 | `PUBLIC_URL` | `http://localhost:$PORT` | The app's origin (no path), used in password-reset links. Must be `https://` in staging and production. |
 
