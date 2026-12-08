@@ -64,6 +64,10 @@ with sync_playwright() as p:
 
     def axe(label, page=None):
         page = page or pg
+        # Let a sheet finish rising first: mid-animation text is faded and fails contrast. Endless animations (the
+        # living logo) never finish, so only the ones that end are waited for.
+        page.wait_for_function("""() => document.getAnimations().every(a => a.playState !== 'running'
+            || a.effect.getComputedTiming().iterations === Infinity)""", timeout=5000)
         page.add_script_tag(path=AXE)
         v = page.evaluate(f"axe.run(document, {WCAG}).then(r => r.violations.map(v => v.impact + ' ' + v.id + ': ' + v.nodes.map(n => n.target.join(' ')).join(' | ')))")
         assert not v, f"{label} has accessibility problems: {v}"
