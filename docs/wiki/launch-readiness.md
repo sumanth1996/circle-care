@@ -19,7 +19,7 @@ How ready the Circle Care website is for its Christmas launch, area by area. Cir
 | Performance | Ready | Homepage downloads 213 KB gzipped, 94% of its 227 KB budget, checked on every pull request | 14 KB of headroom: new homepage features need to stay small |
 | Security | On track | Two-step sign-in, lockout, AES-256-GCM encryption, HSTS and a strict content policy; the dependency audit finds no high or critical advisories | Required checks on main |
 | Privacy and security safeguards (technical self-check) | Partial | 25 safeguards checked: 6 covered, 12 partial, 7 gaps | 5 gap stories are ready to build; the rest need a privacy review or come after launch |
-| Docs and wiki | At risk | 39 feature pages, architecture, security and research docs | Release notes, traceability and roadmap to cover Sprints 13 to 45 |
+| Docs and wiki | At risk | 39 feature pages, architecture, security and research docs | Traceability and roadmap to cover Sprints 13 to 45 (release notes done Dec 8) |
 | Release operations | On track | One branch per sprint, a full QA round before every merge | Production hosting is a placeholder |
 | Legal and pricing | Parked | Placeholders only | Website claim wording, counsel review, vendor agreements and pricing come later |
 
@@ -28,7 +28,7 @@ How ready the Circle Care website is for its Christmas launch, area by area. Cir
 1. ~~**Main is green.**~~ Done Dec 7, 8:42 PM PT: the flaky safe-word browser test was fixed.
 2. ~~**Routing library update.**~~ Done: react-router moved to its fixed release, and every suite passed.
 3. **Required checks on main.** The Quality gates and Browser tests checks run on every pull request; making them required waits on the owner's OK.
-4. **Release notes.** Bring them up to Sprint 45.
+4. ~~**Release notes.**~~ Done Dec 8: [release notes](product/release-notes.md) now cover every merged sprint through Sprint 45.
 
 ## How this was measured
 
