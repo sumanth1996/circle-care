@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { seed, GUARDIAN, ELDER, FAMILY, CAREGIVER } from "../data/demo";
 import { evaluate } from "../data/store";
 import { clock, tasksFor, todayOf } from "../data/selectors";
-import { addQuestion, hideQuestion, questionsFor } from "../data/visitQuestions";
+import { addQuestion, hideQuestion } from "../data/visitQuestions";
 import { notesView, canWriteNotes, saveNotes, addNextStep, removeNextStep, finishNextStep, nextStepsFor, recentVisits, runVisitNotes, hasPassed, STEP_MAX } from "../data/visitNotes";
 import { verifyChain } from "../data/audit";
 import { addDays, minutesOfDay, toMin, ymd } from "../lib/time";

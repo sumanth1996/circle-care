@@ -54,9 +54,10 @@ export default function PrivacyCenter() {
   const visible = state.members.filter((m) => m.role !== "elder" && m.status !== "revoked");
   const revoked = state.members.filter((m) => m.status === "revoked");
 
-  if (consent) return <Consent review onDone={() => setConsent(false)} />;
-
+  // Every hook runs before the early return below, so the hooks keep the same order on every render (rules of hooks).
   const integrity = useMemo(() => verifyChain(state.audit), [state.audit]);
+
+  if (consent) return <Consent review onDone={() => setConsent(false)} />;
 
   // CC-32: the export is encrypted with a passphrase the person chooses (PBKDF2 → AES-256-GCM).
   const doExport = async () => {
