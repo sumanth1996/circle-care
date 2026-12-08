@@ -457,14 +457,47 @@
 /* Outside the drawings: light or dark glass, the Motion and Replay buttons, and the ring a reader points at. */
 (() => {
   const roots = () => [...document.querySelectorAll('.ag')];
+  /* How light a colour is, from 0 to 1, for any way the host writes it: hex, rgb, hsl, oklch, lab or color(srgb). */
+  const level = (c) => {
+    const s = String(c || '').trim().toLowerCase();
+    if (/^#[0-9a-f]{3}$/.test(s)) { const h = (i) => parseInt(s[i] + s[i], 16); return (0.2126 * h(1) + 0.7152 * h(2) + 0.0722 * h(3)) / 255; }
+    if (/^#[0-9a-f]{6}/.test(s)) { const h = (i) => parseInt(s.slice(i, i + 2), 16); return (0.2126 * h(1) + 0.7152 * h(3) + 0.0722 * h(5)) / 255; }
+    const n = (s.match(/-?[0-9]*[.]?[0-9]+/g) || []).map(Number);
+    if (n.length < 3 || (n.length > 3 && n[3] === 0)) return null;
+    if (/^rgba?[(]/.test(s)) return (0.2126 * n[0] + 0.7152 * n[1] + 0.0722 * n[2]) / 255;
+    if (/^color[(]srgb/.test(s)) return 0.2126 * n[0] + 0.7152 * n[1] + 0.0722 * n[2];
+    if (/^hsla?[(]/.test(s)) return n[2] / 100;
+    if (/^okl/.test(s)) return s.split(' ')[0].includes('%') ? n[0] / 100 : n[0];
+    if (/^l(ab|ch)[(]/.test(s)) return n[0] / 100;
+    return null;
+  };
+  /* Dark glass when the host's text colour is light; failing that, when the page behind is dark; failing that, the system setting. */
+  const scheme = (() => { try { return matchMedia('(prefers-color-scheme: dark)'); } catch (e) { return null; } })();
   const tone = () => {
     for (const root of roots()) {
-      const m = getComputedStyle(root).color.match(/[0-9]+([.][0-9]+)?/g);
-      const lum = m ? (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255 : 0;
-      root.classList.toggle('ag-dark', lum > 0.6);
+      const cs = getComputedStyle(root);
+      const token = cs.getPropertyValue('--color-fg').trim();
+      let fg = level(token);
+      if (fg === null && token) fg = level(cs.color);
+      let dark;
+      if (fg !== null) dark = fg > 0.6;
+      else {
+        let bg = level(getComputedStyle(document.body).backgroundColor);
+        if (bg === null) bg = level(getComputedStyle(document.documentElement).backgroundColor);
+        dark = bg !== null ? bg < 0.3 : !!(scheme && scheme.matches);
+      }
+      if (root.classList.contains('ag-dark') !== dark) root.classList.toggle('ag-dark', dark);
     }
   };
+  tone();
   dash.onData(tone);
+  if (scheme) { try { scheme.addEventListener('change', tone); } catch (e) { /* older browsers */ } }
+  try {
+    const watch = new MutationObserver(tone);
+    watch.observe(document.documentElement, { attributes: true });
+    if (document.body) watch.observe(document.body, { attributes: true });
+  } catch (e) { /* no observer */ }
+  setInterval(tone, 1500);
   let calm = false;
   try { calm = localStorage.getItem('ag-motion') === 'off'; } catch (e) { calm = false; }
   const setCalm = (v) => {

@@ -82,6 +82,12 @@ const hm = (p, t) => p.w.AG.fTime(t);
   csstree.parse(css, { onParseError: (e) => cssErrors.push(e.message) });
   check('CSS parses cleanly', css.length > 1000 && cssErrors.length === 0, cssErrors.slice(0, 3));
   check('CSS selectors are class or element based, scoped under the page', !/(^|})\s*#/.test(css));
+  const GUARANTEED = ['--color-fg', '--color-fg-muted', '--color-bg', '--color-panel', '--color-border-line', '--color-ok', '--color-warn', '--color-bad'];
+  const hostTokens = [...new Set((html + core + draw).match(/--color-[a-z-]+/g) || [])];
+  check('the page reads only the host colour tokens the host guarantees', hostTokens.every((t) => GUARANTEED.includes(t)), hostTokens.filter((t) => !GUARANTEED.includes(t)));
+  check('text colour follows the host token --color-fg', /\.ag\{[^}]*--ag-ink:var\(--color-fg,#1d1d1f\)/.test(css));
+  const lightRule = (css.match(/(^|\n)\.ag\{[^}]*\}/) || [''])[0];
+  check('light mode keeps its glass, base and lines', ['--ag-glass:rgba(255,255,255,.58)', '--ag-glass-solid:#fbfcff', '--ag-tile:rgba(255,255,255,.46)', '--ag-edge:rgba(255,255,255,.78)', '--ag-line:rgba(60,60,67,.12)', '--ag-base:color-mix(in srgb,var(--color-bg,#fff) 88%,#EEF2FB)'].every((t) => lightRule.includes(t)));
 
   console.log('Scenario: Dec 7, 1:30 PM PT, the day delivery was slowed on purpose');
   const AGENTS_ALL = ['Product Owner', 'Scrum Master', 'Technical Architect', 'Developer', 'Production Support', 'Build & Deploy', 'Researcher', 'Market Analysis', 'Platform Modernization'];
@@ -181,6 +187,97 @@ const hm = (p, t) => p.w.AG.fTime(t);
     check(status + ': the schedule still shows', /Product building/.test(p.txt('[data-draw=nextwhat]') || ''), p.txt('[data-draw=nextwhat]'));
     if (status === 'connect') check('connect: says the times come from the schedule only', p.txt('[data-draw=glancealert]') === 'The times below come from the schedule only.', p.txt('[data-draw=glancealert]'));
     p.close();
+  }
+
+  console.log('Scenario: the host switches between light and dark');
+  {
+    const p = await load({ now: [2026, 11, 8, 9, 0], rows: [] });
+    const host = p.doc.getElementById('dash-root');
+    const dark = () => [...p.doc.querySelectorAll('.ag')].every((n) => n.classList.contains('ag-dark'));
+    const flip = async (prop, value) => {
+      host.style.setProperty(prop, value);
+      p.doc.documentElement.setAttribute('data-theme', String(Math.random()));
+      await new Promise((r) => p.w.setTimeout(r, 0));
+    };
+    check('no script errors', p.errors.length === 0, p.errors);
+    check('starts light when the host gives no colours', !dark());
+    await flip('--color-fg', '#f5f5f7');
+    check('turns dark as soon as the host text colour turns light', dark());
+    await flip('--color-fg', '#1d1d1f');
+    check('turns back to light with dark host text', !dark());
+    await flip('--color-fg', 'oklch(0.97 0 0)');
+    check('reads an oklch host colour (light text means dark)', dark());
+    await flip('--color-fg', 'oklch(21% 0.01 260)');
+    check('reads an oklch percent host colour (dark text means light)', !dark());
+    await flip('--color-fg', 'hsl(0 0% 96%)');
+    check('reads an hsl host colour', dark());
+    host.style.removeProperty('--color-fg');
+    p.doc.body.style.backgroundColor = 'rgb(18, 18, 20)';
+    await flip('--unused', '1');
+    check('with no host text colour, a dark page background means dark', dark());
+    p.doc.body.style.backgroundColor = 'rgb(250, 250, 252)';
+    await flip('--unused', '2');
+    check('with no host text colour, a light page background means light', !dark());
+    check('no script errors after switching', p.errors.length === 0, p.errors);
+    p.close();
+  }
+
+  console.log('Contrast in dark mode (WCAG 2.2 AA: 4.5 to 1 for text)');
+  {
+    const hex = (h) => { h = h.replace('#', ''); if (h.length === 3) h = h.split('').map((c) => c + c).join(''); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); };
+    const lin = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+    const lum = (c) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
+    const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    const over = (c, a, bg) => c.map((v, i) => v * a + bg[i] * (1 - a));
+    const darkRule = (css.match(/\.ag\.ag-dark\{[^}]*\}/) || [''])[0];
+    const tok = (name) => { const m = darkRule.match(new RegExp(name + ':([^;}]+)')); return m ? m[1] : ''; };
+    const pct = (v) => Number((v.match(/ ([0-9.]+)%/) || [0, 100])[1]) / 100;
+    const rgba = (v) => { const n = v.match(/[0-9.]+/g).map(Number); return { c: n.slice(0, 3), a: n[3] }; };
+    const baseMix = tok('--ag-base').match(/var\(--color-bg,[^)]*\) ([0-9.]+)%,(#[0-9a-fA-F]{3,6})/);
+    check('dark rule sets its own ink, glass and base', !!(tok('--ag-ink') && tok('--ag-glass') && baseMix));
+    const glass = rgba(tok('--ag-glass')), tile = rgba(tok('--ag-tile'));
+    const ink2a = pct(tok('--ag-ink2')), ink3a = pct(tok('--ag-ink3'));
+    const aurora = ((css.match(/\.ag\.ag-dark::before\{[^}]*\}/) || [''])[0].match(/rgba\([^)]*\)/g) || []).map(rgba);
+    const mixRule = (sel) => { const m = css.match(new RegExp(sel.replace(/[.]/g, '[.]') + '\\{color:color-mix\\(in srgb,var\\([^)]*\\) ([0-9.]+)%')); return m ? Number(m[1]) / 100 : null; };
+    const tints = { link: mixRule('.ag.ag-dark .ag-link'), pill: mixRule('.ag.ag-dark .ag-pill'), chip: mixRule('.ag.ag-dark .ag-chip'), lane: mixRule('.ag.ag-dark .ag-lane-now .ag-lane-h') };
+    check('dark mode tints links, pills, chips and the live lane for contrast', Object.values(tints).every((v) => v !== null), tints);
+    const accents = [...new Set(core.match(/#[0-9A-Fa-f]{6}/g))];
+    const hosts = { bg: ['#000000', '#111111', '#1a1a1a', '#1e1e1e', '#262624', '#2b2b2b'], fg: ['#f5f5f7', '#faf9f5', '#ececec', '#e8e6e3'] };
+    const worst = { head: 99, lede: 99, panelText: 99, muted: 99, mutedTile: 99, tint: 99, lift: 99, glow: 99 };
+    for (const bgHex of hosts.bg) for (const fgHex of hosts.fg) {
+      const bg = hex(bgHex), fg = hex(fgHex);
+      const t = Number(baseMix[1]) / 100;
+      const base = over(bg, t, hex(baseMix[2]));
+      const glows = aurora.map((g) => over(g.c, g.a, base));
+      const backs = [base, ...glows];
+      const panel = over(glass.c, glass.a, base);
+      const tiled = over(tile.c, tile.a, panel);
+      for (const b of backs) {
+        worst.head = Math.min(worst.head, ratio(fg, b));
+        worst.lede = Math.min(worst.lede, ratio(over(fg, ink2a, b), b));
+        worst.muted = Math.min(worst.muted, ratio(over(fg, ink3a, b), b));
+      }
+      worst.panelText = Math.min(worst.panelText, ratio(over(fg, ink2a, panel), panel));
+      worst.muted = Math.min(worst.muted, ratio(over(fg, ink3a, panel), panel));
+      worst.mutedTile = Math.min(worst.mutedTile, ratio(over(fg, ink2a, tiled), tiled));
+      for (const a of accents) for (const k of Object.keys(tints)) {
+        const c = over(hex(a), tints[k], fg);
+        const behind = over(hex(a), 0.14, panel);
+        worst.tint = Math.min(worst.tint, ratio(c, behind));
+      }
+      worst.lift = Math.min(worst.lift, lum(panel) / Math.max(lum(base), 0.0001));
+      worst.glow = Math.min(worst.glow, Math.max(...glows.map((g) => ratio(g, base))));
+    }
+    const r = (v) => Math.round(v * 10) / 10;
+    console.log('       worst cases across ' + hosts.bg.length * hosts.fg.length + ' host themes: header ' + r(worst.head) + ', lede ' + r(worst.lede) + ', card text ' + r(worst.panelText) + ', muted text ' + r(worst.muted) + ', text on tiles ' + r(worst.mutedTile) + ', tinted text ' + r(worst.tint) + ', card lift ' + r(worst.lift) + ', glow ' + r(worst.glow));
+    check('main header reads at AAA (7 to 1) on the dark backdrop, glow included', worst.head >= 7, r(worst.head));
+    check('header lede meets AA', worst.lede >= 4.5, r(worst.lede));
+    check('card text meets AA', worst.panelText >= 4.5, r(worst.panelText));
+    check('muted text meets AA (4.5 to 1) on cards and backdrop', worst.muted >= 4.5, r(worst.muted));
+    check('text on tiles meets AA', worst.mutedTile >= 4.5, r(worst.mutedTile));
+    check('links, pills, chips and the live lane meet AA for every agent colour', worst.tint >= 4.5, r(worst.tint));
+    check('cards sit clearly lighter than the backdrop (at least 2.5 times its luminance)', worst.lift >= 2.5, r(worst.lift));
+    check('the dark backdrop shows its colour glow, so it never reads as flat host colour', worst.glow >= 1.4, r(worst.glow));
   }
 
   console.log('\n' + passes + ' passed, ' + failures + ' failed');
