@@ -11,3 +11,6 @@ tests/e2e/out/
 .data/
 audit-export/
 __pycache__/
+
+# Coverage reports from npm run test:coverage (CI quality gates)
+coverage/

@@ -115,7 +115,19 @@ Set `CHROMIUM_PATH` to use a specific Chromium binary. Failure screenshots and t
 
 Since CC-198 the workflow runs Node 22 on `ubuntu-24.04`, pins every outside action to a full commit SHA with its release in a comment, keeps no token after checkout, and cancels an older run only for a pull request; every other run gets a group of its own, so runs on `main` always finish. `src/__tests__/ci-workflow.test.ts` fails if any of that slips. It checks that each pin is a full SHA with a release in its comment, not that the SHA matches that release, so when you update an action, look up the release's commit SHA with `git ls-remote --tags` and change the SHA and the comment together. CC-221 moved `.replit`, `package.json`, the README and this wiki to Node 22, and turned on Dependabot for the action pins (`.github/dependabot.yml`): once a week, Monday 6 AM PT, it opens one grouped pull request that changes each SHA and its release comment together, and the Browser tests workflow must pass on it before it merges. Dependabot covers GitHub Actions only, not npm or pip.
 
-Still to add: `npm audit --audit-level=high`, `mkdocs build --strict` for this wiki, and branch protection so a red check blocks merging.
+### Quality gates (Dec 7, 2026)
+
+`.github/workflows/quality-gates.yml` runs on the same events as Browser tests, with the same lock-down, and reports one check named **Quality gates**. That check goes green only when all three of its jobs pass:
+
+| Job | What it runs | Fails when |
+|---|---|---|
+| Lint and types | `npm run lint` (oxlint, warnings count as errors) and `npm run typecheck` (app and server) | a correctness rule fires, rules of hooks included, or a type error |
+| Unit tests and coverage floor | `npm run test:coverage` (Vitest with V8 coverage of `src/` and `server/`) | a unit test fails, or coverage drops under the floor in `vitest.config.ts` |
+| Dependency audit | `npm run audit:deps` (`npm audit --audit-level=high`) | any high or critical advisory in the installed packages |
+
+The coverage floor sits about 2 points under what `main` measured on Dec 7, 2026 (statements 54%, branches 49%, functions 43%, lines 57%), so it catches a real drop without failing on noise. Raise it as tests are added; `src/__tests__/quality-gates.test.ts` fails if it is lowered, if a gate is dropped or allowed to fail, or if the workflow's lock-down slips. Lint uses oxlint because typescript-eslint does not yet support TypeScript 7; `.oxlintrc.json` keeps the correctness category and the rules of hooks, and turns off style-only rules.
+
+Still to add: `mkdocs build --strict` for this wiki, and branch protection on `main` so a red Quality gates or Browser tests check blocks merging. Branch protection is a repository setting, so it waits on the owner's yes.
 
 ## Related pages
 
