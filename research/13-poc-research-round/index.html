@@ -1,0 +1,4759 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Product, feature, architecture and roadmap documentation for Circle Care, a privacy-first care-coordination concept product.">
+      
+      
+        <meta name="author" content="Sumanth (Product Owner, CSPO)">
+      
+      
+        <link rel="canonical" href="https://sumanth1996.github.io/circle-care/research/13-poc-research-round/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>POC Research Round (Dummy Profiles) - Circle Care Product Wiki</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../wiki/assets/wiki.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#poc-research-round-dummy-profiles" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Circle Care Product Wiki" class="md-header__button md-logo" aria-label="Circle Care Product Wiki" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 5.5A3.5 3.5 0 0 1 15.5 9a3.5 3.5 0 0 1-3.5 3.5A3.5 3.5 0 0 1 8.5 9 3.5 3.5 0 0 1 12 5.5M5 8c.56 0 1.08.15 1.53.42-.15 1.43.27 2.85 1.13 3.96C7.16 13.34 6.16 14 5 14a3 3 0 0 1-3-3 3 3 0 0 1 3-3m14 0a3 3 0 0 1 3 3 3 3 0 0 1-3 3c-1.16 0-2.16-.66-2.66-1.62a5.54 5.54 0 0 0 1.13-3.96c.45-.27.97-.42 1.53-.42M5.5 18.25c0-2.07 2.91-3.75 6.5-3.75s6.5 1.68 6.5 3.75V20h-13zM0 20v-1.5c0-1.39 1.89-2.56 4.45-2.9-.59.68-.95 1.62-.95 2.65V20zm24 0h-3.5v-1.75c0-1.03-.36-1.97-.95-2.65 2.56.34 4.45 1.51 4.45 2.9z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Circle Care Product Wiki
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              POC Research Round (Dummy Profiles)
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/sumanth1996/circle-care" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    sumanth1996/circle-care
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../wiki/product/personas/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Product
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../wiki/features/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Features
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../wiki/architecture/system-overview/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Architecture & Security
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../wiki/roadmap/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Roadmap
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../wiki/agents-dashboard/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Agents dashboard
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../wiki/research-and-compliance/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Research & Compliance
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../wiki/how-to-contribute/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Contributing
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Circle Care Product Wiki" class="md-nav__button md-logo" aria-label="Circle Care Product Wiki" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 5.5A3.5 3.5 0 0 1 15.5 9a3.5 3.5 0 0 1-3.5 3.5A3.5 3.5 0 0 1 8.5 9 3.5 3.5 0 0 1 12 5.5M5 8c.56 0 1.08.15 1.53.42-.15 1.43.27 2.85 1.13 3.96C7.16 13.34 6.16 14 5 14a3 3 0 0 1-3-3 3 3 0 0 1 3-3m14 0a3 3 0 0 1 3 3 3 3 0 0 1-3 3c-1.16 0-2.16-.66-2.66-1.62a5.54 5.54 0 0 0 1.13-3.96c.45-.27.97-.42 1.53-.42M5.5 18.25c0-2.07 2.91-3.75 6.5-3.75s6.5 1.68 6.5 3.75V20h-13zM0 20v-1.5c0-1.39 1.89-2.56 4.45-2.9-.59.68-.95 1.62-.95 2.65V20zm24 0h-3.5v-1.75c0-1.03-.36-1.97-.95-2.65 2.56.34 4.45 1.51 4.45 2.9z"/></svg>
+
+    </a>
+    Circle Care Product Wiki
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/sumanth1996/circle-care" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    sumanth1996/circle-care
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Product
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Product
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/product/personas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Personas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/product/demo-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Demo guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/product/glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/product/release-notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release notes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/product/faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../wiki/features/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Features
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Features
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/features/website-and-onboarding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Website & onboarding
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/features/elder-experience/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Elder experience
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/features/sos-and-emergency/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SOS & emergency
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/features/medications-and-tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Medications & tasks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/features/caregiver-shifts-and-handoffs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Caregiver shifts & hand-offs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/features/guardian-dashboard-and-approvals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guardian dashboard & approvals
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/features/health-insights/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Health insights
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/features/care-calendar/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Care calendar
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/features/care-circle-and-access/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Care circle & access
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/features/notes-and-documents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notes & documents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/features/privacy-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Privacy Center
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/features/alerts-and-notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alerts & notifications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/features/pilot-and-feedback/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pilot & feedback
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/features/accounts-identity-payments/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accounts, identity & payments
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/features/help-board/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Help board
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/features/coming-home/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coming Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/features/visit-questions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visit questions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/features/after-visit-notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    After-visit notes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/features/call-log/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Call log
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/features/what-matters-to-me/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What matters to me
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/features/away-mode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Away mode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/features/confident-at-home/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Confident at home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/features/shift-patterns/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shift patterns & coverage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/features/breaks-and-training/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Covered breaks & training
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/features/plan-b/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plan B
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/features/family-decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Family decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/features/noticed-a-change/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Noticed a change
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/features/care-check/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3-month care check
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/features/easier-for-elder/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Easier for Elder
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/features/safe-word-and-power-out/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Safe word & power-out
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/features/care-supplies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Care supplies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/features/phone-check-in/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Phone check-in
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/features/caregiver-credentials-and-renewals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Caregiver credentials & renewal dates
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/features/ask-the-circle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ask the circle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/features/caregiver-hours/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    My hours
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/features/elder-practice-and-calls/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scam practice, voice calls & weekly calls
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/features/platform-and-performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Unknown links, fast pages & longer text
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/features/nothing-left-behind/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nothing left behind
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture & Security
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Architecture & Security
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/architecture/system-overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    System overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/architecture/data-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/architecture/security-and-privacy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security & privacy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/architecture/quality-and-testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quality & testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/traceability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Traceability matrix
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/agents-dashboard/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents dashboard
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research & Compliance
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Research & Compliance
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/research-and-compliance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research &amp; Compliance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_2" id="__nav_7_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Research
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-recruiting-screener/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CC-1 Recruiting screener
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-interview-guide-elders/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CC-2 Interview guide (elders)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-interview-guide-caregivers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CC-3 Interview guide (caregivers)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-interview-guide-guardians/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CC-4 Interview guide (guardians)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-journey-maps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CC-5 Journey maps
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-opportunity-solution-tree/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CC-6 Opportunity solution tree
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07-competitive-teardown/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CC-7 Competitive teardown
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08-outreach-kit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CC-1 Outreach kit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-fieldwork-plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CC-2 to CC-4 Fieldwork plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11-synthesis-kit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CC-5 Synthesis kit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../14-unassisted-task-test/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CC-277 Unassisted task test (synthetic)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_3" id="__nav_7_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Compliance
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Compliance
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../compliance/08-regulatory-memo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CC-8 Regulatory memo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../compliance/09-data-inventory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CC-9 Data inventory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../compliance/30-vendor-baa-register/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CC-30 Vendor & BAA register
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../compliance/79-hipaa-security-risk-analysis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CC-79 HIPAA security risk analysis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_4" id="__nav_7_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Security
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../security/10-threat-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CC-10 Threat model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../security/permission-matrix/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CC-18 Permission matrix
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../security/34-incident-response-runbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CC-34 Incident response runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../security/78-security-test-plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CC-78 Security test plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_5" id="__nav_7_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pilot
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Pilot
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pilot/74-pilot-plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CC-74 Pilot plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contributing
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiki/how-to-contribute/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to contribute
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reviews/2026-10-25-sprint-11-accounts-identity-payments/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code review: Sprint 11
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reviews/2026-11-14-sprint-12-refill-tracker/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code review: Sprint 12, refill tracker
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reviews/2026-11-14-sprint-12-daily-checkins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code review: Sprint 12, daily check-ins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reviews/2026-11-14-sprint-12-family-chat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code review: Sprint 12, family chat
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reviews/2026-11-14-sprint-12-evening-recap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code review: Sprint 12, evening recap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reviews/2026-11-14-sprint-13-chat-check/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code review: Sprint 13, chat check
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reviews/2026-11-14-sprint-13-architecture-wiki/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code review: Sprint 13, architecture wiki
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reviews/2026-11-14-sprint-13-browser-tests/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code review: Sprint 13, browser tests
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reviews/2026-11-15-sprint-14-data-inventory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code review: Sprint 14, data inventory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reviews/2026-11-15-sprint-14-threat-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code review: Sprint 14, threat model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reviews/2026-11-15-sprint-14-browser-tests-hardening/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code review: Sprint 14, browser tests hardening
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reviews/2026-11-15-sprint-14-save-before-close/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code review: Sprint 14, save before the tab closes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reviews/2026-11-15-sprint-14-regulatory-memo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code review: Sprint 14, regulatory memo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reviews/2026-11-15-sprint-14-research-kit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code review: Sprint 14, research kit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-this-round-shows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What this round shows
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#top-learnings-and-how-they-shaped-the-roadmap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Top learnings and how they shaped the roadmap
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#participants-dummy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Participants (dummy)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#method" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Method
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rolling-check-dummy-sessions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rolling check (dummy sessions)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hypothesis-scorecard-dummy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hypothesis scorecard (dummy)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#synthesis-dummy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Synthesis (dummy)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Synthesis (dummy)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#themes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Themes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#elders-top-5-pains-and-3-jobs-to-be-done-dummy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Elders: top 5 pains and 3 jobs to be done (dummy)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#caregivers-tools-workarounds-and-top-pains-dummy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Caregivers: tools, workarounds and top pains (dummy)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#guardians-decisions-and-alerts-ranked-dummy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Guardians: decisions and alerts, ranked (dummy)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#journey-map-checks-dummy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Journey-map checks (dummy)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#definition-of-done-checked-poc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Definition of done, checked (POC)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#built-from-this-round-sprint-25-poc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Built from this round (Sprint 25, POC)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="poc-research-round-dummy-profiles">POC Research Round (Dummy Profiles)<a class="headerlink" href="#poc-research-round-dummy-profiles" title="Permanent link">&para;</a></h1>
+<p>Notion stories: CC-2 elders · CC-3 caregivers · CC-4 guardians · CC-5 synthesis and journey maps (Sprint 24, POC)
+Status: POC ROUND, DUMMY PROFILES, 2026-11-16. This is a portfolio proof of concept, not real research. No real person was interviewed and no one was contacted. Every participant, answer, quote and score below is made up to show how the research would run and feed the roadmap. Nothing here is evidence; the verdicts are marked (dummy) and real interviews would replace them.</p>
+<h2 id="what-this-round-shows">What this round shows<a class="headerlink" href="#what-this-round-shows" title="Permanent link">&para;</a></h2>
+<p>Circle Care is a portfolio product. This round runs the whole research loop end to end, with 20 dummy participants standing in for real ones: recruit to quota, interview with the <a href="../02-interview-guide-elders/">guides</a>, score every hypothesis against its own threshold, find themes, check the <a href="../05-journey-maps/">journey maps</a>, and turn what was learned into roadmap changes. The method, the guides and the tables are real and reusable; the people and their answers are not.</p>
+<p>It builds on the <a href="../12-practice-round/">practice round</a>, which dry-ran the guides with 18 synthetic profiles and found gaps in them. Those gaps were fixed first (guides v3), and this round reuses those profiles as dummy participants, plus two new ones.</p>
+<h2 id="top-learnings-and-how-they-shaped-the-roadmap">Top learnings and how they shaped the roadmap<a class="headerlink" href="#top-learnings-and-how-they-shaped-the-roadmap" title="Permanent link">&para;</a></h2>
+<p>Dummy results, shown as they would be presented to a product team.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>What we learned (dummy)</th>
+<th>Evidence (dummy)</th>
+<th>Roadmap change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>People read <strong>Request refill</strong> as the app contacting the pharmacy.</td>
+<td>H-C8 and H-G9 not supported: 8 of 12 caregivers and guardians got it wrong.</td>
+<td>New story: reword the button and its confirmation so it says the person asked the pharmacy themselves. Highest priority, because a wrong reading can leave someone without medicine.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Caregivers want to see the plan before the shift, not only on it.</td>
+<td>H-C5 not supported: 4 of 6 professional caregivers.</td>
+<td>New story: a read-only preview of the next shift the evening before, which the guardian can turn off.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Older elders need one walkthrough and bigger text before the app feels easy.</td>
+<td>H-E6 and H-E7 mixed: 4 of 6 succeeded unaided on T1 and T5.</td>
+<td>New story: larger default text, a one-time walkthrough of the three buttons, and a visible <em>Saved</em> on <em>My day</em>.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Family helpers do hands-on care nobody taught them, alongside the aide.</td>
+<td>H-C12 supported (2 of 2); H-C13 mixed.</td>
+<td>New discovery story: a family-helper role with one shared "who did it" list. Not in the MVP.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Long-distance guardians want to hear about a missed dose at once.</td>
+<td>H-G3 supported overall (4 of 6), but both long-distance guardians disagreed.</td>
+<td>New story: an option to be told at the same time as the caregiver. Caregiver-first stays the default.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>The core guardian loop works.</td>
+<td>H-G7, H-G8, H-G6 and H-G10 supported.</td>
+<td>Today at a glance, the evening recap, the weekly digest and the elder's sharing choice stay in the MVP unchanged.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>MVP scope:</strong> it holds. Three of the changes are wording and small features inside existing screens; the family-helper role is the one new area, and it goes to discovery, not the MVP. Every new story is marked as coming from dummy data and needs real research before it is built.</p>
+<h2 id="participants-dummy">Participants (dummy)<a class="headerlink" href="#participants-dummy" title="Permanent link">&para;</a></h2>
+<p>IDs start with DP (dummy profile), apart from the real IDs (E1, C1, G1, F1) in the <a href="../09-recruiting-tracker.csv">recruiting tracker</a> and the practice IDs (PR-…). The mix follows the screener §2 quotas: 6 elders, 6 professional caregivers (4 agency, 2 private-pay), 2 family helpers and 6 guardians (2 long-distance, 1 court-appointed, 3 who work).</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kind</th>
+<th>Segment</th>
+<th>Dummy profile</th>
+<th>Built from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DP-E1</td>
+<td>DUMMY</td>
+<td>Elders</td>
+<td>82, lives alone, flip phone for calls only (from PR-E1)</td>
+<td>PR-E1, S6</td>
+</tr>
+<tr>
+<td>DP-E2</td>
+<td>DUMMY</td>
+<td>Elders</td>
+<td>76, lives with spouse, smartphone for calls and texts only (from PR-E2)</td>
+<td>PR-E2, S5, S7</td>
+</tr>
+<tr>
+<td>DP-E3</td>
+<td>DUMMY</td>
+<td>Elders</td>
+<td>88, lives alone, low vision (from PR-E3)</td>
+<td>PR-E3, S6</td>
+</tr>
+<tr>
+<td>DP-E4</td>
+<td>DUMMY</td>
+<td>Elders</td>
+<td>72, lives with an adult son, uses a tablet (from PR-E4)</td>
+<td>PR-E4, S5, S7</td>
+</tr>
+<tr>
+<td>DP-E5</td>
+<td>DUMMY</td>
+<td>Elders</td>
+<td>79, lives alone, hard of hearing (from PR-E5)</td>
+<td>PR-E5, S5</td>
+</tr>
+<tr>
+<td>DP-E6</td>
+<td>DUMMY</td>
+<td>Elders</td>
+<td>85, lives with a live-in aide (from PR-E6)</td>
+<td>PR-E6, S2</td>
+</tr>
+<tr>
+<td>DP-C1</td>
+<td>DUMMY</td>
+<td>Caregivers</td>
+<td>Agency aide, 4 clients a week, English second language (from PR-C1)</td>
+<td>PR-C1, S4</td>
+</tr>
+<tr>
+<td>DP-C2</td>
+<td>DUMMY</td>
+<td>Caregivers</td>
+<td>Agency aide, mostly overnight shifts (from PR-C2)</td>
+<td>PR-C2, S4</td>
+</tr>
+<tr>
+<td>DP-C3</td>
+<td>DUMMY</td>
+<td>Caregivers</td>
+<td>Agency aide, English second language (from PR-C3)</td>
+<td>PR-C3, S4</td>
+</tr>
+<tr>
+<td>DP-C4</td>
+<td>DUMMY</td>
+<td>Caregivers</td>
+<td>Private-pay aide, one long-term client (from PR-C4)</td>
+<td>PR-C4</td>
+</tr>
+<tr>
+<td>DP-C5</td>
+<td>DUMMY</td>
+<td>Caregivers</td>
+<td>Private-pay aide, two clients (from PR-C5)</td>
+<td>PR-C5, S4</td>
+</tr>
+<tr>
+<td>DP-C6</td>
+<td>DUMMY</td>
+<td>Caregivers</td>
+<td>Agency aide, two agencies, 2 years in (new dummy profile)</td>
+<td>S4, journey 2</td>
+</tr>
+<tr>
+<td>DP-F1</td>
+<td>DUMMY</td>
+<td>Family helpers</td>
+<td>Son, works full time, covers weekends (from PR-C6)</td>
+<td>PR-C6, S1, S7</td>
+</tr>
+<tr>
+<td>DP-F2</td>
+<td>DUMMY</td>
+<td>Family helpers</td>
+<td>Grandchild, a student who lives with the elder and helps with transfers and evening medicines (new dummy profile)</td>
+<td>S1, journey 1</td>
+</tr>
+<tr>
+<td>DP-G1</td>
+<td>DUMMY</td>
+<td>Guardians</td>
+<td>Healthcare POA, daughter, lives 3 hours away, works full time (from PR-G1)</td>
+<td>PR-G1, S1, S2, S3</td>
+</tr>
+<tr>
+<td>DP-G2</td>
+<td>DUMMY</td>
+<td>Guardians</td>
+<td>Court-appointed professional guardian, 12 clients (from PR-G2)</td>
+<td>PR-G2</td>
+</tr>
+<tr>
+<td>DP-G3</td>
+<td>DUMMY</td>
+<td>Guardians</td>
+<td>POA, son, lives 20 minutes away (from PR-G3)</td>
+<td>PR-G3, S1</td>
+</tr>
+<tr>
+<td>DP-G4</td>
+<td>DUMMY</td>
+<td>Guardians</td>
+<td>POA, niece, lives in another state (from PR-G4)</td>
+<td>PR-G4, S2</td>
+</tr>
+<tr>
+<td>DP-G5</td>
+<td>DUMMY</td>
+<td>Guardians</td>
+<td>POA, spouse of the elder's son, retired (from PR-G5)</td>
+<td>PR-G5</td>
+</tr>
+<tr>
+<td>DP-G6</td>
+<td>DUMMY</td>
+<td>Guardians</td>
+<td>POA, daughter, works shifts (from PR-G6)</td>
+<td>PR-G6, S2</td>
+</tr>
+</tbody>
+</table>
+<p>Sources S1 to S7 are listed in the <a href="../12-practice-round/#sources">practice round</a>.</p>
+<h2 id="method">Method<a class="headerlink" href="#method" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Sessions:</strong> each dummy session follows its guide (v3) and note template. Family helpers used the <a href="../03-interview-guide-caregivers/#family-helpers-in-place-of-2-to-4">family-helper part</a> of the caregiver guide.</li>
+<li><strong>Concept tests:</strong> scripted walkthroughs on the demo, scored 1 to 5 as the guides ask. The scores are invented to match each profile; they are not measurements. Optional tasks ran when the dummy session had time: elder T8 with 4 elders, guardian T5 with 4 guardians and T9 with 5. The rolling check lists the scores for the tasks that bear on a hypothesis.</li>
+<li><strong>Synthesis:</strong> the <a href="../11-synthesis-kit/">synthesis kit</a> tables, filled in order: rolling check, saturation, scorecard, themes, journey-map checks.</li>
+<li><strong>Scoring:</strong> each hypothesis is judged by its own <em>Validated if</em> column in its guide. Caregiver hypotheses H-C1 to H-C11 count the 6 professional caregivers; H-C12 and H-C13 count the 2 family helpers.</li>
+</ul>
+<h2 id="rolling-check-dummy-sessions">Rolling check (dummy sessions)<a class="headerlink" href="#rolling-check-dummy-sessions" title="Permanent link">&para;</a></h2>
+<p>One row per session, in the synthesis kit §2 format.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Date</th>
+<th>Top 3 observations (dummy words)</th>
+<th>New theme?</th>
+<th>Hypotheses touched (supported / against)</th>
+<th>Task scores (dummy)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DP-E1</td>
+<td>2026-11-16</td>
+<td>"I'd rather the phone reminded me than my daughter." · Never wears the pendant in the shower; would hold a button on the phone if it were nearby. · Couldn't find the big buttons until shown once; text too small.</td>
+<td>Y</td>
+<td>H-E1, H-E4, H-E5 / H-E2, H-E3, H-E6, H-E7, H-E8, H-E9</td>
+<td>T1 2/5, T5 2/5, T6 3/5, T7 2/5</td>
+</tr>
+<tr>
+<td>DP-E2</td>
+<td>2026-11-16</td>
+<td>Spouse fills the pill box; a phone reminder "doesn't nag like he does". · Fine with the aide seeing medicines, not notes about mood. · Read the text easily once it was bigger; asked for that first.</td>
+<td>Y</td>
+<td>H-E1, H-E2, H-E4, H-E6, H-E7, H-E8, H-E9, H-E10 / none</td>
+<td>T1 4/5, T5 4/5, T6 4/5, T7 4/5, T8 4/5</td>
+</tr>
+<tr>
+<td>DP-E3</td>
+<td>2026-11-16</td>
+<td>Large print matters more than the number of buttons. · Looked for a Submit button on <em>My day</em> and thought nothing had saved. · Wants the daughter told about any missed dose.</td>
+<td>N</td>
+<td>H-E1, H-E2, H-E5 / H-E3, H-E4, H-E6, H-E7, H-E8, H-E9</td>
+<td>T1 2/5, T5 1/5, T6 3/5, T7 2/5</td>
+</tr>
+<tr>
+<td>DP-E4</td>
+<td>2026-11-16</td>
+<td>Skips a tablet on purpose some days and doesn't want that "reported". · Would pause sharing during a hospital stay. · Doesn't want the evening recap on a bad day.</td>
+<td>Y</td>
+<td>H-E2, H-E3, H-E4, H-E6, H-E7, H-E8, H-E9 / H-E1, H-E10</td>
+<td>T1 5/5, T5 5/5, T6 5/5, T7 5/5, T8 2/5</td>
+</tr>
+<tr>
+<td>DP-E5</td>
+<td>2026-11-16</td>
+<td>Phone calls are hard, so short messages appeal. · Wants to choose who sees how she feels, day by day. · The phone is often in another room, so a phone SOS doesn't fully replace a pendant.</td>
+<td>N</td>
+<td>H-E1, H-E2, H-E4, H-E5, H-E6, H-E7, H-E8, H-E9, H-E10 / none</td>
+<td>T1 4/5, T5 4/5, T6 5/5, T7 4/5, T8 4/5</td>
+</tr>
+<tr>
+<td>DP-E6</td>
+<td>2026-11-16</td>
+<td>The guardian chose the aide without asking; "looked after" means asked first. · Would pause sharing the week the aide is away and family visits. · Prefers to call rather than message.</td>
+<td>N</td>
+<td>H-E2, H-E3, H-E4, H-E6, H-E7, H-E8, H-E10 / H-E1, H-E5, H-E9</td>
+<td>T1 4/5, T5 4/5, T6 4/5, T7 3/5, T8 4/5</td>
+</tr>
+<tr>
+<td>DP-C1</td>
+<td>2026-11-16</td>
+<td>Clocks in on the agency app, then texts the family "here": two check-ins for one arrival. · About 25 minutes a shift on notes and texts, much of it at home, unpaid. · Thought <strong>Request refill</strong> had told the pharmacy.</td>
+<td>Y</td>
+<td>H-C1, H-C2, H-C3, H-C4, H-C6, H-C7, H-C9, H-C10, H-C11 / H-C5, H-C8</td>
+<td>T1 4/5, T2 4/5, T3 4/5, T5 4/5, T6 4/5</td>
+</tr>
+<tr>
+<td>DP-C2</td>
+<td>2026-11-16</td>
+<td>Learns of medicine changes from a family text, not the agency. · Wants to read the plan the evening before a shift. · Would rather the daughter hears about a missed dose at once, "so she doesn't think I hid it".</td>
+<td>Y</td>
+<td>H-C1, H-C2, H-C4, H-C6, H-C7, H-C8 / H-C3, H-C5, H-C9, H-C10, H-C11</td>
+<td>T1 4/5, T2 5/5, T3 4/5, T5 4/5, T6 3/5</td>
+</tr>
+<tr>
+<td>DP-C3</td>
+<td>2026-11-16</td>
+<td>Door check-in is fine "if it proves I was there" in a dispute. · Doesn't want off-shift texts from family; the recap would cut them. · Expected the refill button to call the pharmacy.</td>
+<td>N</td>
+<td>H-C1, H-C2, H-C3, H-C4, H-C5, H-C6, H-C9, H-C10, H-C11 / H-C7, H-C8</td>
+<td>T1 5/5, T2 4/5, T3 4/5, T5 3/5, T6 4/5</td>
+</tr>
+<tr>
+<td>DP-C4</td>
+<td>2026-11-16</td>
+<td>Calls the pharmacy herself and read <strong>Request refill</strong> as the app doing it. · Learned to give the injection from the family, not a nurse. · Wants the plan the night before; private-pay has nothing like EVV.</td>
+<td>Y</td>
+<td>H-C3, H-C7 / H-C1, H-C2, H-C4, H-C5, H-C8, H-C9, H-C11</td>
+<td>T1 4/5, T2 4/5, T3 2/5, T5 4/5, T6 4/5</td>
+</tr>
+<tr>
+<td>DP-C5</td>
+<td>2026-11-16</td>
+<td>Already in the family group chat and feels watched there. · The health-detail check felt like being policed. · Thought <strong>Request refill</strong> had contacted the pharmacy.</td>
+<td>N</td>
+<td>H-C1, H-C2, H-C4, H-C7, H-C9, H-C11 / H-C3, H-C5, H-C8, H-C10</td>
+<td>T1 4/5, T2 4/5, T3 4/5, T5 4/5, T6 2/5</td>
+</tr>
+<tr>
+<td>DP-C6</td>
+<td>2026-11-16</td>
+<td>Two agency apps and a paper notebook for one client. · Would send the drafted hand-off after a quick edit. · Fine seeing the plan only on shift; explained the refill button correctly.</td>
+<td>N</td>
+<td>H-C1, H-C2, H-C3, H-C4, H-C5, H-C6, H-C7, H-C8, H-C9, H-C10, H-C11 / none</td>
+<td>T1 5/5, T2 5/5, T3 5/5, T5 5/5, T6 4/5</td>
+</tr>
+<tr>
+<td>DP-F1</td>
+<td>2026-11-16</td>
+<td>Was never shown how to give the injectable medicine; learned from a video. · Gave a dose the aide had already given, once. · Coordinates with the aide by text and wants one shared list.</td>
+<td>Y</td>
+<td>H-C12, H-C13 / none</td>
+<td>T2 3/5, T5 4/5, T6 4/5</td>
+</tr>
+<tr>
+<td>DP-F2</td>
+<td>2026-11-16</td>
+<td>Learned to help with transfers by watching the aide; nobody showed them properly. · A notebook on the fridge says who did what, so nothing doubles up. · Would use the app if the aide used it too.</td>
+<td>N</td>
+<td>H-C12 / H-C13</td>
+<td>T2 4/5, T5 4/5, T6 5/5</td>
+</tr>
+<tr>
+<td>DP-G1</td>
+<td>2026-11-16</td>
+<td>Calls four times a day; heard about a missed dose two days late. · Wants to be told at the same time as the aide, then let the aide fix it. · Read <strong>Request refill</strong> as the app calling the pharmacy.</td>
+<td>Y</td>
+<td>H-G1, H-G2, H-G4, H-G5, H-G6, H-G7, H-G8, H-G10, H-G11 / H-G3, H-G9</td>
+<td>T1 5/5, T2 4/5, T5 4/5, T6 5/5, T7 3/5, T9 4/5</td>
+</tr>
+<tr>
+<td>DP-G2</td>
+<td>2026-11-16</td>
+<td>Calls each client about once a day; finds out about missed visits days later. · A 1–2 day document review is normal for her. · Some decisions the elder needn't see; the chat check slowed her down.</td>
+<td>Y</td>
+<td>H-G2, H-G3, H-G4, H-G7, H-G8, H-G9 / H-G1, H-G5, H-G6, H-G10, H-G11</td>
+<td>T1 5/5, T2 5/5, T6 4/5, T7 4/5, T9 2/5</td>
+</tr>
+<tr>
+<td>DP-G3</td>
+<td>2026-11-16</td>
+<td>Repeats the same update to three siblings each week; the digest would end the calls. · Lives close, so hears about problems the same day. · Would hide some money decisions from Mom.</td>
+<td>N</td>
+<td>H-G3, H-G4, H-G6, H-G7, H-G8, H-G10, H-G11 / H-G1, H-G2, H-G5, H-G9</td>
+<td>T1 5/5, T2 4/5, T5 5/5, T6 4/5, T7 3/5, T9 4/5</td>
+</tr>
+<tr>
+<td>DP-G4</td>
+<td>2026-11-16</td>
+<td>Feels guilty and anxious between calls; the glance answered "is she OK?" fast. · Wants a missed dose at once, not after the aide's 30 minutes. · Wants proof of authority accepted the same day.</td>
+<td>N</td>
+<td>H-G1, H-G2, H-G5, H-G6, H-G7, H-G8, H-G10, H-G11 / H-G3, H-G4, H-G9</td>
+<td>T1 5/5, T2 4/5, T5 4/5, T6 5/5, T7 2/5, T9 4/5</td>
+</tr>
+<tr>
+<td>DP-G5</td>
+<td>2026-11-16</td>
+<td>Requests refills by phone herself and read the button the same way. · Found the evening recap but opened the medicines screen to be sure. · Wants to see check-ins whatever Mom chooses.</td>
+<td>N</td>
+<td>H-G1, H-G2, H-G3, H-G4, H-G7 / H-G5, H-G6, H-G8, H-G9, H-G10</td>
+<td>T1 4/5, T2 4/5, T6 3/5, T7 2/5</td>
+</tr>
+<tr>
+<td>DP-G6</td>
+<td>2026-11-16</td>
+<td>Accepts that Mom decides what she shares, "but not if she stops eating"; the meal note covers that. · The health-detail check was welcome. · Explained the refill button correctly.</td>
+<td>N</td>
+<td>H-G1, H-G2, H-G3, H-G4, H-G5, H-G6, H-G7, H-G8, H-G9, H-G10, H-G11 / none</td>
+<td>T1 5/5, T2 5/5, T5 4/5, T6 5/5, T7 4/5, T9 5/5</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Saturation.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Segment</th>
+<th>Sessions done</th>
+<th>Minimum</th>
+<th>Last two added a new theme?</th>
+<th>Stop recruiting?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Elders</td>
+<td>6</td>
+<td>6</td>
+<td>No</td>
+<td>Yes (dummy)</td>
+</tr>
+<tr>
+<td>Caregivers</td>
+<td>6</td>
+<td>6</td>
+<td>No</td>
+<td>Yes (dummy)</td>
+</tr>
+<tr>
+<td>Family helpers</td>
+<td>2</td>
+<td>2</td>
+<td>Yes</td>
+<td>At the stretch quota; the open theme is noted as a gap (dummy)</td>
+</tr>
+<tr>
+<td>Guardians</td>
+<td>6</td>
+<td>6</td>
+<td>No</td>
+<td>Yes (dummy)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="hypothesis-scorecard-dummy">Hypothesis scorecard (dummy)<a class="headerlink" href="#hypothesis-scorecard-dummy" title="Permanent link">&para;</a></h2>
+<p>Every hypothesis in the three guides, judged by its own threshold. Counts come from the rolling check above.</p>
+<table>
+<thead>
+<tr>
+<th>Hypothesis</th>
+<th>Validated if (from the guide)</th>
+<th>Supported by</th>
+<th>Against</th>
+<th>Verdict</th>
+<th>What it changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H-E1</td>
+<td>4+ of 6</td>
+<td>DP-E1, DP-E2, DP-E3, DP-E5</td>
+<td>DP-E4, DP-E6</td>
+<td>supported (dummy)</td>
+<td>Keep device reminders as the default; family reminders stay optional.</td>
+</tr>
+<tr>
+<td>H-E2</td>
+<td>4+ of 6</td>
+<td>DP-E2, DP-E3, DP-E4, DP-E5, DP-E6</td>
+<td>DP-E1</td>
+<td>supported (dummy)</td>
+<td>Keeps the Privacy Center split between aide and family.</td>
+</tr>
+<tr>
+<td>H-E3</td>
+<td>3+ of 6</td>
+<td>DP-E4, DP-E6</td>
+<td>DP-E1, DP-E3</td>
+<td>mixed (dummy)</td>
+<td>Two found "pause" confusing. Keep the control, test plainer wording; don't extend it.</td>
+</tr>
+<tr>
+<td>H-E4</td>
+<td>4+ of 6</td>
+<td>DP-E1, DP-E2, DP-E4, DP-E5, DP-E6</td>
+<td>DP-E3</td>
+<td>supported (dummy)</td>
+<td>Keep skip and refuse as recorded choices with no nagging.</td>
+</tr>
+<tr>
+<td>H-E5</td>
+<td>3+ of 6</td>
+<td>DP-E1, DP-E3, DP-E5</td>
+<td>DP-E6</td>
+<td>supported (dummy)</td>
+<td>Phone SOS stays; one elder keeps the phone in another room, so it doesn't replace a wearable.</td>
+</tr>
+<tr>
+<td>H-E6</td>
+<td>5+ of 6</td>
+<td>DP-E2, DP-E4, DP-E5, DP-E6</td>
+<td>DP-E1, DP-E3</td>
+<td>mixed (dummy)</td>
+<td>New story: larger default text and a one-time walkthrough of the three buttons.</td>
+</tr>
+<tr>
+<td>H-E7</td>
+<td>5+ of 6</td>
+<td>DP-E2, DP-E4, DP-E5, DP-E6</td>
+<td>DP-E1, DP-E3</td>
+<td>mixed (dummy)</td>
+<td>Same story: a visible <em>Saved</em> after each tap on <em>My day</em>.</td>
+</tr>
+<tr>
+<td>H-E8</td>
+<td>Half or more of T6</td>
+<td>DP-E2, DP-E4, DP-E5, DP-E6</td>
+<td>DP-E1, DP-E3</td>
+<td>supported (dummy)</td>
+<td>Keep the day-by-day sharing switch.</td>
+</tr>
+<tr>
+<td>H-E9</td>
+<td>Half or more of T7</td>
+<td>DP-E2, DP-E4, DP-E5</td>
+<td>DP-E1, DP-E3, DP-E6</td>
+<td>supported (dummy)</td>
+<td>Keep the chat; calls stay the main channel for some.</td>
+</tr>
+<tr>
+<td>H-E10</td>
+<td>Two-thirds of T8</td>
+<td>DP-E2, DP-E5, DP-E6</td>
+<td>DP-E4</td>
+<td>supported (dummy)</td>
+<td>Keep the recap; consider letting the elder skip a day.</td>
+</tr>
+<tr>
+<td>H-C1</td>
+<td>Median 15+ min across 6+</td>
+<td>DP-C1, DP-C2, DP-C3, DP-C5, DP-C6</td>
+<td>DP-C4</td>
+<td>supported (dummy)</td>
+<td>Documentation time is the caregiver pitch; measure it in the pilot.</td>
+</tr>
+<tr>
+<td>H-C2</td>
+<td>4+ of 6</td>
+<td>DP-C1, DP-C2, DP-C3, DP-C5, DP-C6</td>
+<td>DP-C4</td>
+<td>supported (dummy)</td>
+<td>Integration with agency apps moves up the later roadmap.</td>
+</tr>
+<tr>
+<td>H-C3</td>
+<td>4+ of 6</td>
+<td>DP-C1, DP-C3, DP-C4, DP-C6</td>
+<td>DP-C2, DP-C5</td>
+<td>supported (dummy)</td>
+<td>Keep door check-in, framed as protection.</td>
+</tr>
+<tr>
+<td>H-C4</td>
+<td>4+ of 6</td>
+<td>DP-C1, DP-C2, DP-C3, DP-C5, DP-C6</td>
+<td>DP-C4</td>
+<td>supported (dummy)</td>
+<td>Keep the drafted hand-off.</td>
+</tr>
+<tr>
+<td>H-C5</td>
+<td>4+ of 6</td>
+<td>DP-C3, DP-C6</td>
+<td>DP-C1, DP-C2, DP-C4, DP-C5</td>
+<td>not supported (dummy)</td>
+<td>New story: a read-only preview of the next shift, the evening before, that the guardian can turn off.</td>
+</tr>
+<tr>
+<td>H-C6</td>
+<td>Agency caregivers describe mandatory EVV</td>
+<td>DP-C1, DP-C2, DP-C3, DP-C6</td>
+<td>none</td>
+<td>supported (dummy)</td>
+<td>Circle Care sits beside EVV, never replaces it.</td>
+</tr>
+<tr>
+<td>H-C7</td>
+<td>4+ of 6</td>
+<td>DP-C1, DP-C2, DP-C4, DP-C5, DP-C6</td>
+<td>DP-C3</td>
+<td>supported (dummy)</td>
+<td>Keep <em>Pills on hand</em>.</td>
+</tr>
+<tr>
+<td>H-C8</td>
+<td>4+ of 6</td>
+<td>DP-C2, DP-C6</td>
+<td>DP-C1, DP-C3, DP-C4, DP-C5</td>
+<td>not supported (dummy)</td>
+<td>New story: change the refill wording (see the top learning).</td>
+</tr>
+<tr>
+<td>H-C9</td>
+<td>4+ of 6</td>
+<td>DP-C1, DP-C3, DP-C5, DP-C6</td>
+<td>DP-C2, DP-C4</td>
+<td>supported (dummy)</td>
+<td>Keep family-added chat membership.</td>
+</tr>
+<tr>
+<td>H-C10</td>
+<td>4+ of 6</td>
+<td>DP-C1, DP-C3, DP-C6</td>
+<td>DP-C2, DP-C5</td>
+<td>mixed (dummy)</td>
+<td>Keep the check; soften its wording for caregivers.</td>
+</tr>
+<tr>
+<td>H-C11</td>
+<td>Half or more of T7</td>
+<td>DP-C1, DP-C3, DP-C5, DP-C6</td>
+<td>DP-C2, DP-C4</td>
+<td>supported (dummy)</td>
+<td>Keep the evening recap in the MVP.</td>
+</tr>
+<tr>
+<td>H-C12</td>
+<td>Both family helpers</td>
+<td>DP-F1, DP-F2</td>
+<td>none</td>
+<td>supported (dummy)</td>
+<td>New discovery story: a family-helper role.</td>
+</tr>
+<tr>
+<td>H-C13</td>
+<td>Both family helpers</td>
+<td>DP-F1</td>
+<td>DP-F2</td>
+<td>mixed (dummy)</td>
+<td>Same story: one shared "who did it" list for family helper and aide.</td>
+</tr>
+<tr>
+<td>H-G1</td>
+<td>Median 3+ across 6+</td>
+<td>DP-G1, DP-G4, DP-G5, DP-G6</td>
+<td>DP-G2, DP-G3</td>
+<td>supported (dummy)</td>
+<td>Today at a glance stays the guardian's home screen.</td>
+</tr>
+<tr>
+<td>H-G2</td>
+<td>4+ of 6</td>
+<td>DP-G1, DP-G2, DP-G4, DP-G5, DP-G6</td>
+<td>DP-G3</td>
+<td>supported (dummy)</td>
+<td>Keep escalation alerts in the MVP.</td>
+</tr>
+<tr>
+<td>H-G3</td>
+<td>4+ of 6</td>
+<td>DP-G2, DP-G3, DP-G5, DP-G6</td>
+<td>DP-G1, DP-G4</td>
+<td>supported (dummy)</td>
+<td>Keep caregiver-first timers; new story for a "tell me at the same time" option.</td>
+</tr>
+<tr>
+<td>H-G4</td>
+<td>4+ of 6</td>
+<td>DP-G1, DP-G2, DP-G3, DP-G5, DP-G6</td>
+<td>DP-G4</td>
+<td>supported (dummy)</td>
+<td>Keep the 1–2 day review with a visible expected time.</td>
+</tr>
+<tr>
+<td>H-G5</td>
+<td>4+ of 6</td>
+<td>DP-G1, DP-G4, DP-G6</td>
+<td>DP-G2, DP-G3, DP-G5</td>
+<td>mixed (dummy)</td>
+<td>Keep every decision visible to the elder for now; revisit with real guardians.</td>
+</tr>
+<tr>
+<td>H-G6</td>
+<td>4+ of 6</td>
+<td>DP-G1, DP-G3, DP-G4, DP-G6</td>
+<td>DP-G2, DP-G5</td>
+<td>supported (dummy)</td>
+<td>Keep the weekly digest.</td>
+</tr>
+<tr>
+<td>H-G7</td>
+<td>T1 5+ of 6</td>
+<td>DP-G1, DP-G2, DP-G3, DP-G4, DP-G5, DP-G6</td>
+<td>none</td>
+<td>supported (dummy)</td>
+<td>No change.</td>
+</tr>
+<tr>
+<td>H-G8</td>
+<td>T6 5+ of 6</td>
+<td>DP-G1, DP-G2, DP-G3, DP-G4, DP-G6</td>
+<td>DP-G5</td>
+<td>supported (dummy)</td>
+<td>No change.</td>
+</tr>
+<tr>
+<td>H-G9</td>
+<td>4+ of 6</td>
+<td>DP-G2, DP-G6</td>
+<td>DP-G1, DP-G3, DP-G4, DP-G5</td>
+<td>not supported (dummy)</td>
+<td>Same refill wording story as H-C8.</td>
+</tr>
+<tr>
+<td>H-G10</td>
+<td>4+ of 6</td>
+<td>DP-G1, DP-G3, DP-G4, DP-G6</td>
+<td>DP-G2, DP-G5</td>
+<td>supported (dummy)</td>
+<td>Keep the elder's choice; the meal note covers the "stops eating" worry.</td>
+</tr>
+<tr>
+<td>H-G11</td>
+<td>Most of T9 (4+ of 6 if all did)</td>
+<td>DP-G1, DP-G3, DP-G4, DP-G6</td>
+<td>DP-G2</td>
+<td>supported (dummy)</td>
+<td>Keep the check.</td>
+</tr>
+</tbody>
+</table>
+<p>Totals (dummy): 25 supported, 6 mixed, 3 not supported, out of 34.</p>
+<h2 id="synthesis-dummy">Synthesis (dummy)<a class="headerlink" href="#synthesis-dummy" title="Permanent link">&para;</a></h2>
+<h3 id="themes">Themes<a class="headerlink" href="#themes" title="Permanent link">&para;</a></h3>
+<p>A theme needs 3 or more participants (journey maps, synthesis process step 4).</p>
+<table>
+<thead>
+<tr>
+<th>Theme (dummy participant voice)</th>
+<th>Segments</th>
+<th># participants</th>
+<th>Participants</th>
+<th>Hypotheses affected</th>
+<th>Opportunity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"I thought the button told the pharmacy."</td>
+<td>Caregivers, guardians</td>
+<td>8</td>
+<td>DP-C1, DP-C3, DP-C4, DP-C5, DP-G1, DP-G3, DP-G4, DP-G5</td>
+<td>H-C8, H-G9</td>
+<td>Reword <strong>Request refill</strong> and its confirmation</td>
+</tr>
+<tr>
+<td>"Let me read the plan the night before."</td>
+<td>Caregivers</td>
+<td>4</td>
+<td>DP-C1, DP-C2, DP-C4, DP-C5</td>
+<td>H-C5</td>
+<td>Next-shift preview, guardian can turn it off</td>
+</tr>
+<tr>
+<td>"Show me once, in bigger letters."</td>
+<td>Elders</td>
+<td>3</td>
+<td>DP-E1, DP-E2, DP-E3</td>
+<td>H-E6, H-E7</td>
+<td>Larger default text, one-time walkthrough, <em>Saved</em> feedback</td>
+</tr>
+<tr>
+<td>"Nobody showed me how to do it."</td>
+<td>Family helpers, caregivers</td>
+<td>3</td>
+<td>DP-F1, DP-F2, DP-C4</td>
+<td>H-C12, H-C13</td>
+<td>Family-helper role with a shared "who did it" list (discovery)</td>
+</tr>
+<tr>
+<td>"Tell me at the same time, then let the aide fix it."</td>
+<td>Guardians, caregivers</td>
+<td>3</td>
+<td>DP-G1, DP-G4, DP-C2</td>
+<td>H-G3</td>
+<td>Option to be told at the same time as the caregiver</td>
+</tr>
+<tr>
+<td>"How I feel is mine to share."</td>
+<td>Elders, guardians</td>
+<td>8</td>
+<td>DP-E2, DP-E4, DP-E5, DP-E6, DP-G1, DP-G3, DP-G4, DP-G6</td>
+<td>H-E8, H-G10</td>
+<td>None: confirms the sharing switch</td>
+</tr>
+<tr>
+<td>"One update instead of three calls."</td>
+<td>Guardians, caregivers</td>
+<td>8</td>
+<td>DP-G1, DP-G3, DP-G4, DP-G6, DP-C1, DP-C3, DP-C5, DP-C6</td>
+<td>H-G6, H-C11</td>
+<td>None: keeps the recap and the digest</td>
+</tr>
+</tbody>
+</table>
+<h3 id="elders-top-5-pains-and-3-jobs-to-be-done-dummy">Elders: top 5 pains and 3 jobs to be done (dummy)<a class="headerlink" href="#elders-top-5-pains-and-3-jobs-to-be-done-dummy" title="Permanent link">&para;</a></h3>
+<p>Pains, most participants first:
+1. Not knowing who reads what is written about them (5 of 6).
+2. Being reminded or checked on by family in a way that feels like monitoring (4 of 6).
+3. Small text and hidden buttons on phones (3 of 6).
+4. Decisions about their care made without asking them (1 of 6, said strongly).
+5. Doubt about whether a dose was taken (2 of 6).</p>
+<p>Jobs to be done:
+1. "Let my family know I'm fine without having to say it every day."
+2. "Help me keep my medicines straight without someone standing over me."
+3. "Let me decide, day by day, who sees what about me."</p>
+<h3 id="caregivers-tools-workarounds-and-top-pains-dummy">Caregivers: tools, workarounds and top pains (dummy)<a class="headerlink" href="#caregivers-tools-workarounds-and-top-pains-dummy" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Tools:</strong> agency apps with clock-in (4 of 6, one aide uses two), personal texts (6 of 6), a paper notebook in the home (3 of 6).</li>
+<li><strong>Workarounds:</strong> texting the family on arrival as well as clocking in; writing notes at home after the shift; asking the family by text whether a medicine changed.</li>
+<li><strong>Top pains:</strong> the same information entered in two or three places (5 of 6); 15 or more minutes a shift on notes and updates (5 of 6); not seeing the plan before the shift (4 of 6); medicine changes that arrive by text (3 of 6).</li>
+<li><strong>Family helpers:</strong> both learned a hands-on task with no training; one gave a dose the aide had already given.</li>
+</ul>
+<h3 id="guardians-decisions-and-alerts-ranked-dummy">Guardians: decisions and alerts, ranked (dummy)<a class="headerlink" href="#guardians-decisions-and-alerts-ranked-dummy" title="Permanent link">&para;</a></h3>
+<p>Decisions, most weighty first: medicine changes, care-schedule changes, who joins the circle, spending on care. Alerts, most wanted first: SOS (6 of 6), a missed dose (6 of 6, two want it at once), a missed visit (5 of 6), low medicine supply (4 of 6), a change in eating (3 of 6).</p>
+<h2 id="journey-map-checks-dummy">Journey-map checks (dummy)<a class="headerlink" href="#journey-map-checks-dummy" title="Permanent link">&para;</a></h2>
+<p>CC-5 asks for the maps to be checked with at least 5 participants, at least one per segment (synthesis kit §4). Seven dummy checks ran. One stage was called wrong and was rewritten in the <a href="../05-journey-maps/">journey maps</a> (v0.6).</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Segment</th>
+<th>Stages confirmed</th>
+<th>Stages changed</th>
+<th>Stages wrong</th>
+<th>Missing moment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DP-E2</td>
+<td>Elders</td>
+<td>Morning wake-up, Aide visit, Afternoon alone, Something goes wrong, Evening</td>
+<td>Medicines (a spouse fills the pill box)</td>
+<td>none</td>
+<td>Coming home from a hospital stay</td>
+</tr>
+<tr>
+<td>DP-E5</td>
+<td>Elders</td>
+<td>Medicines, Aide visit, Afternoon alone, Something goes wrong, Evening</td>
+<td>Morning wake-up (texts, not calls)</td>
+<td>none</td>
+<td>none</td>
+</tr>
+<tr>
+<td>DP-C1</td>
+<td>Caregivers</td>
+<td>Arrival, Doing the work, Medicines, Communicating, Leaving / hand-off</td>
+<td>Before shift (wants the plan the evening before)</td>
+<td>none</td>
+<td>none</td>
+</tr>
+<tr>
+<td>DP-C4</td>
+<td>Caregivers</td>
+<td>Before shift, Doing the work, Medicines, Communicating, Leaving / hand-off</td>
+<td>none</td>
+<td>Arrival (private-pay aides have no EVV app)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>DP-G1</td>
+<td>Guardians</td>
+<td>Morning, Problem appears, Coordinating family, End of week</td>
+<td>Decision (decides with Mom on a video call); At work (checks at lunch)</td>
+<td>none</td>
+<td>none</td>
+</tr>
+<tr>
+<td>DP-G4</td>
+<td>Guardians</td>
+<td>Morning, At work, Problem appears, Decision, Coordinating family, End of week</td>
+<td>none</td>
+<td>none</td>
+<td>Flying in when something goes wrong</td>
+</tr>
+<tr>
+<td>DP-F1</td>
+<td>Family helpers</td>
+<td>Weekday, Weekend, Hands-on task, Hand-back (journey 4)</td>
+<td>none</td>
+<td>none</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<h2 id="definition-of-done-checked-poc">Definition of done, checked (POC)<a class="headerlink" href="#definition-of-done-checked-poc" title="Permanent link">&para;</a></h2>
+<p>Against the <a href="../11-synthesis-kit/">synthesis kit</a> §5, for a POC with dummy profiles:</p>
+<ul>
+<li><strong>CC-2 elders:</strong> 6 dummy sessions; top 5 pains and 3 jobs written from the scorecard. Done (POC).</li>
+<li><strong>CC-3 caregivers:</strong> 6 professional (4 agency, 2 private-pay) and 2 family-helper dummy sessions; tools, workarounds and top pains written. Done (POC).</li>
+<li><strong>CC-4 guardians:</strong> 6 dummy sessions; decisions and alerts ranked. Done (POC).</li>
+<li><strong>CC-5 synthesis:</strong> 7 themes, the maps revised (v0.6) and 7 dummy checks, one per segment at least. Done (POC). The maps stay hypothesis journeys until real people check them.</li>
+</ul>
+<p>For real research, the <a href="../12-practice-round/#what-closes-cc-2-to-cc-5">practice round</a> still lists what each story would need.</p>
+<h2 id="built-from-this-round-sprint-25-poc">Built from this round (Sprint 25, POC)<a class="headerlink" href="#built-from-this-round-sprint-25-poc" title="Permanent link">&para;</a></h2>
+<p>Three changes from the learnings were built in Sprint 25. Each still needs real research before it counts as validated.</p>
+<ul>
+<li><strong>CC-236, learning 1:</strong> the refill button now says <strong>I asked the pharmacy</strong>. A hint under it and the line after it both say Circle Care doesn't contact pharmacies. The guides test the new wording (H-C8, H-G9).</li>
+<li><strong>CC-238, learning 3:</strong> elders start with the largest text. Their first sign-in shows a one-time walkthrough of What's next, SOS and Call my person, and My day shows a Saved tick that stays after each tap.</li>
+<li><strong>CC-239, learning 5:</strong> guardians can turn on "Tell me at the same time as the caregiver". It is off by default, so the caregiver still gets the first chance to fix a missed dose.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Circle Care is a concept product. All people and data in it are fictional.
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.indexes", "search.highlight", "content.code.copy", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>
