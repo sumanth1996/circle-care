@@ -88,6 +88,9 @@ const ElderScamPracticePage = appPage(() => import("./components/scamPractice").
 const WeeklyCallPage = appPage(() => import("./components/weeklyCalls").then((m) => ({ default: m.WeeklyCallPage })));
 const ElderAsk = appPage(() => import("./pages/elder/ElderAsk"));
 const ComingHome = appPage(() => import("./pages/guardian/ComingHome"));
+// Sprint 45: advance-care papers (CC-220) and family by text (CC-223 – CC-225).
+const AdvanceCarePage = appPage(() => import("./components/nothingLeftBehind").then((m) => ({ default: m.AdvanceCarePage })));
+const TextMembersPage = appPage(() => import("./components/nothingLeftBehind").then((m) => ({ default: m.TextMembersPage })));
 const Review = appPage(() => import("./pages/internal/Review"));
 const PilotDashboard = appPage(() => import("./pages/internal/PilotDashboard"));
 const AccessGuard = appPage(() => import("./components/Extras").then((m) => ({ default: m.AccessGuard })));
@@ -159,6 +162,8 @@ export default function App() {
               {/* Sprint 39: Safe Word & Power-Out (CC-316 – CC-321). */}
               <Route path="safe-word" element={<SafeWordPage />} />
               <Route path="call-check" element={<ElderCallCheckPage />} />
+              {/* Sprint 45, CC-220: where her advance-care papers are. */}
+              <Route path="advance-care" element={<AdvanceCarePage />} />
               <Route path="power" element={<PowerPage />} />
               <Route path="questions" element={<VisitQuestions />} />
               <Route path="visit-notes/:id" element={<VisitNotesPage />} />
@@ -258,6 +263,9 @@ export default function App() {
               {/* Sprint 41, CC-141: Guardian's regular weekly call to Elder. */}
               <Route path="weekly-call" element={<WeeklyCallPage />} />
               <Route path="coming-home" element={<ComingHome />} />
+              {/* Sprint 45: advance-care papers (CC-220) and family by text (CC-223 – CC-225). */}
+              <Route path="advance-care" element={<AdvanceCarePage />} />
+              <Route path="text-members" element={<TextMembersPage />} />
               <Route path="questions" element={<VisitQuestions />} />
               <Route path="visit-notes/:id" element={<VisitNotesPage />} />
               <Route path="calls" element={<CallLogPage />} />

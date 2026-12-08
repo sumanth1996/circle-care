@@ -57,7 +57,7 @@ export const linesOf = (s: State) => s.power?.backup ?? [];
 
 /** Who Elder can let see the names: active guardians, family members and caregivers. */
 export const nameCandidates = (s: State): Member[] =>
-  s.members.filter((m) => m.status === "active" && (m.role === "guardian" || m.role === "family" || m.role === "pro"));
+  s.members.filter((m) => m.status === "active" && !m.textOnly && (m.role === "guardian" || m.role === "family" || m.role === "pro"));
 
 /** CC-319 criterion 2: the people who see names. Elder always does; Guardian by default until Elder chooses. */
 export function equipmentNamesPeople(s: State) {

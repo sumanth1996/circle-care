@@ -10,6 +10,7 @@ import type { ComingHome as Plan, PlanItem } from "../../data/types";
 import { Segmented, Sheet, useToast } from "../../components/ui";
 import { HealthHint } from "../../components/chat";
 import { addDays, fmtDay, fmtShortDay, ymd } from "../../lib/time";
+import { DischargeSection, SignsSection } from "../../components/nothingLeftBehind";
 import "../../components/sprint17.css";
 
 const TONE_ICON = { done: CheckCircle2, waiting: Clock, open: Circle };
@@ -57,6 +58,9 @@ export default function ComingHome() {
           <button className="btn secondary" style={{ alignSelf: "flex-start" }} onClick={() => setAdding(true)}><Plus size={18} /> Add an item</button>
 
           <FollowUp plan={plan} />
+          {/* Sprint 45, CC-215: the hospital medicine list. CC-216: warning signs to watch for. */}
+          <DischargeSection plan={plan} />
+          <SignsSection plan={plan} />
         </>
       )}
 

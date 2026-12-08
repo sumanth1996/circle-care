@@ -33,7 +33,7 @@ const iso = (s: State) => clock(s).toISOString();
 const find = (s: State, id: string) => decisionsOf(s).find((d) => d.id === id);
 
 /** CC-297: the people Elder can add: active family members and paid caregivers. Guardian always sees decisions. */
-export const decisionCandidates = (s: State) => s.members.filter((m) => m.status === "active" && (m.role === "family" || m.role === "pro"));
+export const decisionCandidates = (s: State) => s.members.filter((m) => m.status === "active" && !m.textOnly && (m.role === "family" || m.role === "pro"));
 
 /** The people Elder has added, still in the circle. */
 export const decisionsPeople = (s: State) => {

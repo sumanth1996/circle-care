@@ -46,6 +46,12 @@ import * as hours from "./hours"; // Sprint 41, CC-152
 // Sprint 41: scam practice (CC-135) and weekly calls (CC-141).
 import * as practice from "./scamPractice";
 import * as weekly from "./weeklyCalls";
+// Sprint 45: Nothing Left Behind (CC-215, CC-216, CC-220, CC-223 – CC-225).
+import * as medChanges from "./medChanges";
+import * as signs from "./warningSigns";
+import * as advance from "./advanceCare";
+import * as texting from "./textMembers";
+import * as nlb from "./nothingLeftBehind";
 import type { ChangeInput } from "./changeNotes";
 import type { PatternInput, ShiftChange } from "./rota";
 import type { ShiftType } from "./types";
@@ -181,6 +187,8 @@ export function applySettings(s: State, who: string, patch: Partial<Settings>) {
   if (patch.equipmentNamesTo !== undefined) { audit(s, who, "denied", "change who sees the names of Elder's home equipment"); return; }
   // CC-319: the emergency card's power line changes only when Elder approves Guardian's proposal (powerOut.ts).
   if (patch.emergencyCard && !!patch.emergencyCard.power !== !!s.settings.emergencyCard.power) { audit(s, who, "denied", "change the emergency card's power line"); return; }
+  // CC-220: the advance-care line changes only through Elder's own switch or her yes (advanceCare.ts).
+  if (patch.emergencyCard && !!patch.emergencyCard.advanceCare !== !!s.settings.emergencyCard.advanceCare) { audit(s, who, "denied", "change the emergency card's advance-care line"); return; }
   const elderOnly = Object.keys(patch).every((k) => ELDER_SETTINGS.includes(k as keyof Settings));
   if (!(elderOnly && who === ELDER) && !allowed(s, who, "write", "settings")) return;
   const wasPaused = s.settings.sharingPaused;
@@ -239,6 +247,11 @@ export function evaluate(s: State) {
 
   // CC-320: a weather or power check-in with no answer after 30 minutes is a missed check-in for Guardian.
   powerOut.runWeatherChecks(s);
+
+  // Sprint 45, CC-216: no warning-sign answers by 11 AM nudges the caregiver on shift, or Guardian.
+  signs.runSigns(s);
+  // Sprint 45, CC-220: an advance-care record over a year old asks Guardian once whether it's still right.
+  advance.runAdvanceCare(s);
 
   // CC-252: scheduled family chat messages go out when they're due.
   circle.runScheduled(s);
@@ -431,6 +444,10 @@ export function evaluate(s: State) {
   renewals.runRenewals(s);
   // Sprint 41, CC-141: 10 minutes before a weekly call, its caller gets a reminder (it waits for quiet hours).
   weekly.runWeeklyCalls(s);
+
+  // Sprint 45, CC-223 – CC-225: text invites lapse, SOS and request texts go out, and the 6 PM evening note.
+  // After the help rules, so a request posted this turn is texted this turn.
+  texting.runTexts(s);
 
   // CC-208: when quiet hours end, what waited overnight goes out as one morning summary.
   releaseHeld(s);
@@ -1008,6 +1025,28 @@ function useStoreState(initial: State) {
       setBackupOwner: (id: string, owner?: string) => update((s) => { powerOut.setBackupOwner(s, actor(s), id, owner); }),
       removeBackupLine: (id: string) => update((s) => { powerOut.removeBackupLine(s, actor(s), id); }),
       loadSafeWordPower: (fileId: string) => update((s) => { powerOut.loadSafeWordPowerDemo(s, fileId); }),
+      // Sprint 45: Nothing Left Behind. CC-215: the hospital medicine list, compared and confirmed.
+      addDischargeMed: (planId: string, input: medChanges.DischargeInput) => update((s) => { medChanges.addDischargeMed(s, actor(s), planId, input); }),
+      removeDischargeMed: (planId: string, id: string) => update((s) => { medChanges.removeDischargeMed(s, actor(s), planId, id); }),
+      applyDischarge: (planId: string, keys: string[]) => update((s) => { medChanges.applyChanges(s, actor(s), planId, keys); }),
+      // CC-216: warning signs on Elder's check-in card.
+      setSigns: (planId: string, input: signs.SignsInput) => update((s) => { signs.setSigns(s, actor(s), planId, input); }),
+      answerSign: (signId: string, answer: "yes" | "no") => update((s) => { signs.answerSign(s, actor(s), signId, answer); }),
+      seeSignsNotice: () => update((s) => { signs.seeSignsNotice(s, actor(s)); }),
+      // CC-220: the advance-care record and its emergency card line.
+      saveAdvanceCare: (input: advance.AdvanceInput) => update((s) => { advance.saveAdvanceCare(s, actor(s), input); }),
+      confirmAdvanceCare: () => update((s) => { advance.confirmAdvanceCare(s, actor(s)); }),
+      proposeAdvanceLine: () => update((s) => { advance.proposeCardLine(s, actor(s)); }),
+      approveAdvanceLine: () => update((s) => { advance.approveCardLine(s, actor(s)); }),
+      declineAdvanceLine: () => update((s) => { advance.declineCardLine(s, actor(s)); }),
+      setAdvanceLine: (on: boolean) => update((s) => { advance.setCardLine(s, actor(s), on); }),
+      // CC-223 – CC-225: family members by text. The reply is the member's own phone, simulated in the demo.
+      addTextMember: (input: texting.TextMemberInput) => update((s) => { texting.addTextMember(s, actor(s), input); }),
+      approveTextInvite: (id: string) => update((s) => { texting.approveTextInvite(s, actor(s), id); }),
+      declineTextInvite: (id: string) => update((s) => { texting.declineTextInvite(s, actor(s), id); }),
+      removeTextMember: (memberId: string) => update((s) => { texting.removeTextMember(s, actor(s), memberId); }),
+      simulateTextReply: (memberId: string, body: string) => update((s) => { texting.receiveText(s, memberId, body); }),
+      loadNothingLeftBehind: () => update((s) => { nlb.loadNothingLeftBehindDemo(s); }),
       // Sprint 30: Easier for Elder. CC-272: Elder picks her home tiles; Guardian can only suggest a layout.
       setHomeTile: (id: HomeTileId, show: boolean) => update((s) => { homeTiles.setHomeTile(s, actor(s), id, show); }),
       suggestHomeLayout: (hidden: HomeTileId[]) => update((s) => { homeTiles.suggestHomeLayout(s, actor(s), hidden); }),

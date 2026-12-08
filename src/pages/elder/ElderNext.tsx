@@ -7,6 +7,7 @@ import { reminderState, SNOOZE_MIN } from "../../data/calmAlerts";
 import { PillArt, IconTile, taskIcons, useSpeech, useToast } from "../../components/ui";
 import { fmtTime } from "../../lib/time";
 import { voiceSupport, voiceMaybe, listenOnce, intentOf } from "../../lib/voice";
+import { AfterHospitalTag } from "../../components/nothingLeftBehind";
 import "./elder.css";
 
 /** CC-39 reminder card · CC-40 taken / skipped / refused (the elder's choice is respected) · CC-207 reminder count and snooze. */
@@ -76,6 +77,8 @@ export default function ElderNext() {
               <div>
                 <h1 style={{ fontSize: "1.9em", lineHeight: 1.05, letterSpacing: "-0.03em" }}>{d.med.name}</h1>
                 <p style={{ fontSize: "1.1em", fontWeight: 600 }}>{d.med.strength} · {d.med.dose}</p>
+                {/* CC-215: for 14 days after a change from the hospital list. */}
+                <AfterHospitalTag med={d.med} />
               </div>
             </div>
             {lastNight && <p style={{ fontWeight: 600 }}>Let us know if you took it last night.</p>}

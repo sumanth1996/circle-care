@@ -11,6 +11,7 @@ import { StoppedMeds, TodayDoses } from "../../components/saferDoses";
 import { stoppedLine, stoppedMatch } from "../../data/saferDoses";
 import { MedHistorySheet, PrnLabel, RecordPrnSheet } from "../../components/asNeeded";
 import { POC_NOTE } from "../../data/asNeeded";
+import { AfterHospitalTag } from "../../components/nothingLeftBehind";
 import "./guardian.css";
 import "../../components/sprint42-lists.css";
 
@@ -66,7 +67,7 @@ export default function Medications() {
               <PillArt med={m} size={56} />
               <div className="grow">
                 <div className="row wrap" style={{ "--gap": "6px" } as React.CSSProperties}>
-                  <h2 className="t-sm">{m.name} {m.strength}</h2>
+                  <h2 className="t-sm">{m.name} {m.strength}<AfterHospitalTag med={m} /></h2>
                   {m.critical && <span className="badge red"><AlertCircle size={13} /> High priority</span>}
                   {m.paused && <span className="badge">Paused</span>}
                 </div>

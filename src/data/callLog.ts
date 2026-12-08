@@ -212,7 +212,7 @@ export function runCalls(s: State) {
 export const doneBy = (s: State, viewer: string, by: string) => (by === viewer ? "you" : nameOf(s, by));
 
 /** The people Elder can let see insurance and admin details: active family and caregivers. Guardian always sees them. */
-export const adminCandidates = (s: State) => s.members.filter((m) => m.status === "active" && (m.role === "family" || m.role === "pro"));
+export const adminCandidates = (s: State) => s.members.filter((m) => m.status === "active" && !m.textOnly && (m.role === "family" || m.role === "pro"));
 
 export function adminPeople(s: State) {
   const ok = new Set(adminCandidates(s).map((m) => m.id));

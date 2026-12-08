@@ -105,7 +105,7 @@ export type PatternInput = {
 };
 
 /** Paid or family caregivers who can be put on a shift. */
-export const shiftPeople = (s: State) => s.members.filter((m) => (m.role === "pro" || m.role === "family") && m.status === "active");
+export const shiftPeople = (s: State) => s.members.filter((m) => (m.role === "pro" || m.role === "family") && m.status === "active" && !m.textOnly);
 
 /** Why a pattern can't be saved, or null when it can. */
 export function patternProblem(s: State, input: PatternInput): string | null {
@@ -361,7 +361,7 @@ export const movedLine = (s: State, t: ShiftTask) => (t.movedFrom ? `Moved from 
 
 const canMark = (s: State, by: string) => {
   const m = member(s, by);
-  return !!m && (m.role === "pro" || m.role === "family") && m.status === "active" && can(s, by, "propose", "schedule");
+  return !!m && (m.role === "pro" || m.role === "family") && m.status === "active" && !m.textOnly && can(s, by, "propose", "schedule");
 };
 
 /**

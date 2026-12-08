@@ -80,9 +80,9 @@ describe("CC-330 AC1: the side menu in groups", () => {
   it("puts each tool where it's used", () => {
     const of = (id: string) => labels(menu.groups.find((g) => g.id === id)!.items);
     expect(of("care")).toEqual(["Health", "Medications", "Calendar", "Care tasks"]);
-    expect(of("circle")).toEqual(["Care circle", "Shift schedule", "Rota & coverage", "Help board"]);
+    expect(of("circle")).toEqual(["Care circle", "Shift schedule", "Rota & coverage", "Family by text", "Help board"]);
     expect(of("records")).toEqual(["Notes & documents", "Emergency card", "Activity", "Weekly digest"]);
-    expect(labels(menu.tools).slice(0, 6)).toEqual(["Coming home", "Away mode", "Weekly break", "Plan B", "Family decisions", "3-month check"]);
+    expect(labels(menu.tools).slice(0, 6)).toEqual(["Coming home", "Advance-care papers", "Away mode", "Weekly break", "Plan B", "Family decisions"]);
   });
 
   it("keeps the titled groups short, 3 to 6 tools each", () => {

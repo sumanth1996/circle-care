@@ -57,6 +57,8 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
     fields: {
       id: O, name: I, short: I, role: I, relation: I, phone: I, color: O, photo: I,
       status: O, verification: I, expiresOn: O, favorite: O, invitedAt: O, demo: O,
+      // Sprint 45, CC-223: gets Circle Care only by text.
+      textOnly: O,
     },
   },
   Medication: {
@@ -68,6 +70,8 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       "stopped.at": P, "stopped.by": P, "stopped.reason": P, "stopped.demo": O,
       // CC-241: an as-needed medicine's label limits and who copied them.
       "prn.minHours": P, "prn.max24h": P, "prn.by": P, "prn.at": P, "prn.demo": O,
+      // Sprint 45, CC-215: changed when the hospital medicine list was confirmed, by whom and when.
+      "afterHospital.at": P, "afterHospital.by": P, "afterHospital.change": P,
     },
   },
   // CC-242: one dose of an as-needed medicine, with any label warning. Who gave Elder a medicine, and when.
@@ -462,6 +466,31 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
     resource: "weeklyCalls",
     fields: { id: O, by: I, day: O, time: O, at: O, updatedAt: O, skipped: O, stoppedAt: O, stoppedBy: I, demo: O },
   },
+  // Sprint 45, CC-215: the hospital's medicine list and what was confirmed from it are about Elder's health.
+  DischargeList: { resource: "discharge", fields: { by: P, at: P, confirmedBy: P, confirmedAt: P } },
+  DischargeMed: { resource: "discharge", fields: { id: O, name: P, strength: P, dose: P, times: P, status: P } },
+  DischargeChange: { resource: "discharge", fields: { kind: P, name: P, medId: P } },
+  // Sprint 45, CC-216: warning signs from the hospital papers and Elder's Yes or No answers are health information.
+  WarningSigns: { resource: "warningSigns", fields: { officeName: P, officePhone: P, by: P, at: P, nudged: P, noticeSeenAt: P } },
+  WarningSign: { resource: "warningSigns", fields: { id: O, text: P } },
+  SignAnswer: { resource: "warningSigns", fields: { date: P, signId: P, answer: P, at: P } },
+  // Sprint 45, CC-220: whether Elder has advance-care papers, where they're kept and her agent. Never the papers.
+  AdvanceCare: {
+    resource: "advanceCare",
+    fields: { hasPapers: P, where: P, agentName: P, agentPhone: P, by: P, at: P, askedAt: P, cardProposedBy: P, cardProposedAt: P, demo: O },
+  },
+  // Sprint 45, CC-223: a text invite says who joined the circle by text and when. No health information.
+  TextInvite: {
+    resource: "textMembers",
+    fields: { id: O, memberId: I, by: I, at: O, approvedAt: O, declinedAt: O, sentAt: O, joinedAt: O, stoppedAt: O, lapsedAt: O },
+  },
+  // Sprint 45, CC-223 – CC-225: texts to and from text-only members. They never carry a health detail (each one goes
+  // through the health-detail check and is held back if it might), but a reply is free text from the member, so the
+  // body is PHI to be safe, with who and when.
+  TextMessage: {
+    resource: "textMembers",
+    fields: { id: O, memberId: P, dir: O, kind: O, body: P, at: P, helpId: O, sosId: O, held: O },
+  },
   // CC-217: questions and observations for a visit describe Elder's health.
   VisitQuestion: {
     resource: "questions",
@@ -513,6 +542,8 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       "emergencyCard.bloodType": P, "emergencyCard.approvedByElder": O, "emergencyCard.approvedAt": P,
       // CC-319: "Power-dependent equipment: yes" says Elder relies on equipment: health information.
       "emergencyCard.power": P,
+      // Sprint 45, CC-220: that Elder has advance-care papers says something about her care wishes.
+      "emergencyCard.advanceCare": P,
     },
   },
   // Sprint 41, CC-152: a caregiver's hours. The times say when someone was with Elder, so they're PHI, like Visit's.

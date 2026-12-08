@@ -43,6 +43,7 @@ Every feature area in the Circle Care prototype has its own page. All pages use 
 | F-35 | [My hours](caregiver-hours.md) | Caregiver, guardian | <span class="cc-badge cc-badge--built">Built in prototype</span> | CC-152 |
 | F-36 | [Scam practice, voice calls & weekly calls](elder-practice-and-calls.md) | Elder, guardian, family | <span class="cc-badge cc-badge--built">Built in prototype</span> | CC-135, CC-137, CC-141 |
 | F-37 | [Unknown links, fast pages & longer text](platform-and-performance.md) | Everyone | <span class="cc-badge cc-badge--built">Built in prototype</span> | CC-326, CC-327, CC-111 |
+| F-38 | [Nothing left behind](nothing-left-behind.md) | Elder, guardian, caregiver, family by text | <span class="cc-badge cc-badge--built">Built in prototype</span> | CC-215, CC-216, CC-220, CC-223 – CC-225 |
 
 ### Status definitions
 

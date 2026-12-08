@@ -40,7 +40,7 @@ const find = (s: State, id: string) => suppliesOf(s).find((x) => x.id === id);
 
 /** Who Elder can let see the names: active guardians, family members and caregivers. */
 export const nameCandidates = (s: State): Member[] =>
-  s.members.filter((m) => m.status === "active" && (m.role === "guardian" || m.role === "family" || m.role === "pro"));
+  s.members.filter((m) => m.status === "active" && !m.textOnly && (m.role === "guardian" || m.role === "family" || m.role === "pro"));
 
 export { canSeeSupplyNames, supplyNamesPeople };
 

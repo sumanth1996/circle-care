@@ -111,6 +111,7 @@ nav:
       - My hours: wiki/features/caregiver-hours.md
       - Scam practice, voice calls & weekly calls: wiki/features/elder-practice-and-calls.md
       - Unknown links, fast pages & longer text: wiki/features/platform-and-performance.md
+      - Nothing left behind: wiki/features/nothing-left-behind.md
   - Architecture & Security:
       - System overview: wiki/architecture/system-overview.md
       - Data model: wiki/architecture/data-model.md

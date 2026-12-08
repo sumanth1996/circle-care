@@ -233,7 +233,7 @@ export function countLines(n: CareCounts): [string, string][] {
 /* ---------------- CC-304: the three questions ---------------- */
 
 /** CC-304: the people Elder can pick to see her answers: Guardian and active family. Never a paid caregiver. */
-export const answerCandidates = (s: State) => s.members.filter((m) => m.status === "active" && (m.role === "guardian" || m.role === "family"));
+export const answerCandidates = (s: State) => s.members.filter((m) => m.status === "active" && !m.textOnly && (m.role === "guardian" || m.role === "family"));
 
 /** Who sees Elder's answers: the people she picked, Guardian only until she chooses. */
 export function answersPeople(s: State) {

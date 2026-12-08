@@ -24,6 +24,7 @@ pages = ["/", "/how-it-works", "/features", "/who-its-for", "/privacy", "/pilot"
          "/app/elder/safe-word", "/app/guardian/safe-word", "/app/family/safe-word", "/app/caregiver/safe-word",  # Sprint 39: safe word
          "/app/elder/call-check", "/app/guardian/scam-help",  # Sprint 39: "Is this really them?" and Scam help
          "/app/elder/power", "/app/guardian/power", "/app/family/power", "/app/caregiver/power",  # Sprint 39: power & weather
+         "/app/elder/advance-care", "/app/guardian/advance-care", "/app/guardian/text-members",  # Sprint 45: Nothing Left Behind
          "/app/guardian/tools",  # Sprint 42, CC-330: every Guardian tool, with search
          "/app/guardian/credentials",  # Sprint 41, CC-171: caregiver credentials (CC-157's renewal dates are on /app/guardian/notes)
          "/app/caregiver/hours",  # Sprint 41, CC-152: My hours
