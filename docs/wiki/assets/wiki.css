@@ -74,3 +74,15 @@
 .md-typeset__table { display: block; }
 .md-typeset__table table:not([class]) { display: table; width: 100%; }
 .md-typeset table:not([class]) th:empty { padding: 0; }
+
+/* Agents dashboard: the snapshot shown inside the page. */
+.md-typeset .cc-agents-frame {
+  display: block;
+  width: 100%;
+  height: min(86vh, 1100px);
+  margin: 1.2em 0 0.4em;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 18px;
+  box-shadow: 0 6px 24px rgba(20, 20, 50, 0.10);
+  background: #f5f6fa;
+}

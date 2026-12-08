@@ -119,6 +119,7 @@ nav:
       - Quality & testing: wiki/architecture/quality-and-testing.md
       - Traceability matrix: wiki/traceability.md
   - Roadmap: wiki/roadmap.md
+  - Agents dashboard: wiki/agents-dashboard.md
   - Research & Compliance:
       - wiki/research-and-compliance.md
       - Research:
