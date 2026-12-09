@@ -215,8 +215,9 @@ describe("CC-333 AC5: the fictional-demo notice", () => {
 
   it("is mounted once at the top of the app, with the coach, outside every screen", () => {
     const app = read("src/App.tsx");
-    expect(app).toMatch(/<DemoNotice \/>\s*<Routes>/);
-    expect(app).toMatch(/<\/Routes>\s*<DemoTourCoach \/>/);
+    // Sprint 46, CC-375: around every /app screen, inside the store, which the website no longer downloads.
+    expect(app).toMatch(/<StoreProvider>\s*\{\/\*[^}]*\*\/\}\s*<DemoNotice \/>\s*<Outlet \/>\s*<DemoTourCoach \/>\s*<\/StoreProvider>/);
+    expect(app.match(/<DemoNotice \/>/g)).toHaveLength(1);
     expect(app.match(/<DemoTourCoach \/>/g)).toHaveLength(1);
     const coach = read("src/components/demoTour/DemoTour.tsx");
     expect(coach).toContain('role="dialog" aria-modal="false" aria-label="Guided demo"');

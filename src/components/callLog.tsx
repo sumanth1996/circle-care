@@ -126,7 +126,7 @@ function StepLine({ c, me }: { c: CallView; me: string }) {
   const owner = st.owner === me ? "You" : st.owner === ELDER ? "Elder" : member(state, st.owner)?.short ?? nameOf(state, st.owner);
   return (
     <div className={`call-step ${st.done ? "done" : st.overdue ? "late" : ""}`} aria-label={`Next step: ${st.text}`}>
-      {st.done ? <CheckCircle2 size={18} color="var(--green)" aria-hidden="true" /> : <CalendarCheck size={18} color={st.overdue ? "#9a6700" : "var(--blue)"} aria-hidden="true" />}
+      {st.done ? <CheckCircle2 size={18} color="var(--green)" aria-hidden="true" /> : <CalendarCheck size={18} color={st.overdue ? "var(--warn-ink)" : "var(--blue)"} aria-hidden="true" />}
       <span className="grow">
         <b>Next step:</b> {st.text}
         <span className="muted small" style={{ display: "block" }}>

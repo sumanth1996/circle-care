@@ -44,7 +44,7 @@ export default function EmergencyCard() {
           <div><h2 className="t-md">{elder?.name}</h2><p className="muted">Age 80 · Blood type {card.bloodType}</p></div>
         </div>
         <div className="grid-2">
-          <div><p className="tiny">Allergies</p><p style={{ fontWeight: 700, color: "#d70015" }}>{card.allergies || "None known"}</p></div>
+          <div><p className="tiny">Allergies</p><p style={{ fontWeight: 700, color: "var(--red)" }}>{card.allergies || "None known"}</p></div>
           <div><p className="tiny">Conditions</p><p style={{ fontWeight: 600 }}>{card.conditions}</p></div>
         </div>
         <div><p className="tiny">Current medicines</p><p>{meds.map((m) => `${m.name} ${m.strength}`).join(", ")}</p></div>

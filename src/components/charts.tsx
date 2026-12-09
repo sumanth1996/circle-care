@@ -7,9 +7,9 @@ import { TriangleAlert } from "lucide-react";
 // crosshair + tooltip on lines, per-mark tooltip on columns, keyboard focus,
 // and every value also reachable without hovering (tables / text).
 
-const SURFACE = "#ffffff";
-const GRID = "#e8e8ed";
-const AXIS_TEXT = "#6e6e73";
+const SURFACE = "var(--chart-surface)";
+const GRID = "var(--chart-grid)";
+const AXIS_TEXT = "var(--chart-axis)";
 export const STATUS_CRITICAL = "#d03b3b";
 
 export type Point = { x: number; y: number; label: string; flag?: string };
@@ -80,7 +80,7 @@ export function LineChart({ points, xDomain, yDomain, xTicks, yTicks, color, uni
             <stop offset="1" stopColor={color} stopOpacity="0.02" />
           </linearGradient>
         </defs>
-        {band && <rect x={m.l} width={W - m.l - m.r} y={sy(band[1])} height={sy(band[0]) - sy(band[1])} fill="#f2f2f7" />}
+        {band && <rect x={m.l} width={W - m.l - m.r} y={sy(band[1])} height={sy(band[0]) - sy(band[1])} fill="var(--chart-band)" />}
         {yTicks.map((t) => (
           <g key={t}>
             <line x1={m.l} x2={W - m.r} y1={sy(t)} y2={sy(t)} stroke={GRID} strokeWidth={1} />
@@ -102,12 +102,12 @@ export function LineChart({ points, xDomain, yDomain, xTicks, yTicks, color, uni
         {flagged.map((p) => (
           <g key={p.x}>
             <circle cx={sx(p.x)} cy={sy(p.y)} r={6} fill={STATUS_CRITICAL} stroke={SURFACE} strokeWidth={2} />
-            <text x={sx(p.x) + 10} y={sy(p.y) + 4} textAnchor="start" fontSize="11" fontWeight={600} fill="#1d1d1f" stroke={SURFACE} strokeWidth={3} paintOrder="stroke">{fmt(p.y)}</text>
+            <text x={sx(p.x) + 10} y={sy(p.y) + 4} textAnchor="start" fontSize="11" fontWeight={600} fill="var(--ink)" stroke={SURFACE} strokeWidth={3} paintOrder="stroke">{fmt(p.y)}</text>
           </g>
         ))}
         {hp && (
           <g pointerEvents="none">
-            <line x1={sx(hp.x)} x2={sx(hp.x)} y1={m.t} y2={H - m.b} stroke="#c7c7cc" strokeWidth={1} />
+            <line x1={sx(hp.x)} x2={sx(hp.x)} y1={m.t} y2={H - m.b} stroke="var(--chart-ref)" strokeWidth={1} />
             <circle cx={sx(hp.x)} cy={sy(hp.y)} r={5} fill={hp.flag ? STATUS_CRITICAL : color} stroke={SURFACE} strokeWidth={2} />
           </g>
         )}
@@ -151,7 +151,7 @@ export function ColumnChart({ values, labels, xTicks, color, unit, title, height
   return (
     <figure className="chart" aria-label={title}>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${title}. Highest ${Math.max(...values)} ${unit}.`}>
-        <line x1={m.l} x2={W - m.r} y1={sy(0)} y2={sy(0)} stroke="#c7c7cc" strokeWidth={1} />
+        <line x1={m.l} x2={W - m.r} y1={sy(0)} y2={sy(0)} stroke="var(--chart-ref)" strokeWidth={1} />
         <line x1={m.l} x2={W - m.r} y1={sy(nice)} y2={sy(nice)} stroke={GRID} strokeWidth={1} />
         <text x={m.l} y={sy(nice) - 6} textAnchor="start" fontSize="11" fill={AXIS_TEXT}>{nice.toLocaleString()} {unit}</text>
         {values.map((v, i) => {
@@ -188,7 +188,7 @@ export function Sparkline({ values, color, width = 120, height = 34 }: { values:
   const d = values.map((v, i) => `${i ? "L" : "M"}${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join("");
   return (
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
-      <path d={d} fill="none" stroke="#c7c7cc" strokeWidth={1.5} strokeLinejoin="round" />
+      <path d={d} fill="none" stroke="var(--chart-ref)" strokeWidth={1.5} strokeLinejoin="round" />
       <circle cx={sx(values.length - 1)} cy={sy(values.at(-1)!)} r={3.5} fill={color} stroke={SURFACE} strokeWidth={1.5} />
     </svg>
   );

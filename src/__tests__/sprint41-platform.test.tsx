@@ -21,9 +21,10 @@ import { check, homepageFiles, htmlScripts, staticImports } from "../../scripts/
 
 // The page reads who is signed in from the store. Here it reads a state this file sets.
 const store = vi.hoisted(() => ({ state: { persona: null, signedIn: {} } as unknown as State }));
-vi.mock("../data/store", async (importOriginal) => {
-  const real = await importOriginal<typeof import("../data/store")>();
-  return { ...real, useStore: () => ({ state: store.state, actions: new Proxy({}, { get: () => () => undefined }), me: null }) };
+vi.mock("../data/storeContext", async (importOriginal) => {
+  const real = await importOriginal<typeof import("../data/storeContext")>();
+  const fake = () => ({ state: store.state, actions: new Proxy({}, { get: () => () => undefined }), me: null });
+  return { ...real, useStore: fake, useOptionalStore: fake };
 });
 
 const ROOT = resolve(__dirname, "../..");
@@ -52,7 +53,10 @@ describe("CC-326 AC1: a link that doesn't exist says so", () => {
     expect(app).toContain('<Route path="*" element={<NotFound />} />');
     expect(app).not.toMatch(/path="\*" element=\{<Navigate/);
     expect(app.match(/path="\*"/g)).toHaveLength(1);
+    // Sprint 46, CC-375: part of the website's first download, reading only the small route and store-context modules.
     expect(app).toMatch(/^import NotFound from "\.\/pages\/site\/NotFound";$/m);
+    // Sprint 46, CC-375: a missing /app link is drawn inside the store, so it knows who is signed in.
+    expect(app).toContain('<Route path="/app/*" element={<NotFound />} />');
   });
 
   it("says it can't find the page, with Home and Sign in", () => {
@@ -153,9 +157,9 @@ describe("CC-326 AC5: the page records nothing", () => {
     for (const word of ["actions.", "logView", "audit", "pushAlert", "toast", "fetch(", "XMLHttpRequest", "sendBeacon", "localStorage", "sessionStorage", "indexedDB", "navigate("]) {
       expect(src, word).not.toContain(word);
     }
-    // It reads who is signed in, and nothing else, from the store.
-    expect(src.match(/useStore\(\)/g)).toHaveLength(1);
-    expect(src).toContain("const { state } = useStore();");
+    // It reads who is signed in, and nothing else, from the store (when there is one: the website has none).
+    expect(src.match(/useOptionalStore\(\)/g)).toHaveLength(1);
+    expect(src).toContain("const store = useOptionalStore();");
   });
 
   it("keeps every link the app has: each one in the source matches a route", () => {
@@ -236,8 +240,11 @@ describe("CC-327 AC1: the website's first download has none of the /app screens"
 
   it("finds the first download (self-check)", () => {
     expect(first).toContain("src/App.tsx");
-    expect(first).toContain("src/data/store.tsx");
-    for (const p of ["src/pages/Landing.tsx", "src/pages/site/HowItWorks.tsx", "src/pages/site/Features.tsx", "src/pages/site/WhoItsFor.tsx", "src/pages/site/Privacy.tsx", "src/pages/site/Pilot.tsx", "src/pages/site/NotFound.tsx"]) {
+    // Sprint 46, CC-375: the store, the data modules and the guided demo download later. The not-found page is part
+    // of the website, so a mistyped link opens it without downloading the data layer.
+    for (const p of ["src/data/store.tsx", "src/data/demo.ts", "src/data/selectors.ts", "src/components/demoTour/model.ts", "src/components/demoTour/DemoTour.tsx"]) expect(first, p).not.toContain(p);
+    expect(first).toContain("src/pages/site/NotFound.tsx");
+    for (const p of ["src/pages/Landing.tsx", "src/pages/site/HowItWorks.tsx", "src/pages/site/Features.tsx", "src/pages/site/WhoItsFor.tsx", "src/pages/site/Privacy.tsx", "src/pages/site/Pilot.tsx"]) {
       expect(first, p).toContain(p);
     }
   });
@@ -252,7 +259,7 @@ describe("CC-327 AC1: the website's first download has none of the /app screens"
 
   it("loads each app screen with one appPage line, and the website pages directly", () => {
     const app = read("src/App.tsx");
-    for (const name of ["Landing", "HowItWorks", "Features", "WhoItsFor", "Privacy", "Pilot", "NotFound"]) {
+    for (const name of ["Landing", "HowItWorks", "Features", "WhoItsFor", "Privacy", "Pilot"]) {
       expect(app, name).toMatch(new RegExp(`^import ${name} from "\\./pages/`, "m"));
     }
     // An app screen imported directly would pull it back into the first download.
@@ -260,15 +267,16 @@ describe("CC-327 AC1: the website's first download has none of the /app screens"
     expect(direct.filter((f) => APP_SCREEN.test(f))).toEqual([]);
     // Every element a route draws is either imported (the website) or an appPage screen.
     const drawn = new Set([...app.matchAll(/element=\{<(\w+)/g)].map((m) => m[1]));
-    const lazy = new Set([...app.matchAll(/^const (\w+) = appPage\(/gm)].map((m) => m[1]));
-    const eager = ["Landing", "HowItWorks", "Features", "WhoItsFor", "Privacy", "Pilot", "NotFound", "Navigate", "SosRedirect", "div"];
+    const lazy = new Set([...app.matchAll(/^const (\w+) = (?:appPage|lazy)\(/gm)].map((m) => m[1]));
+    const eager = ["Landing", "HowItWorks", "Features", "WhoItsFor", "Privacy", "Pilot", "NotFound", "AppData", "Navigate", "SosRedirect", "div"];
     expect([...drawn].filter((n) => !lazy.has(n) && !eager.includes(n))).toEqual([]);
   });
 
   it("waits for a screen inside Suspense, with the demo notice and coach where they were", () => {
     const app = read("src/App.tsx");
     expect(app).toMatch(/<AppScreensWarmer \/>\s*<ScreenLoadBoundary>\s*<Suspense fallback=\{<RouteWait \/>\}>/);
-    expect(app).toMatch(/<DemoTourCoach \/>\s*<\/Suspense>\s*<\/ScreenLoadBoundary>\s*<\/AccountProvider>/);
+    expect(app).toMatch(/<\/Routes>\s*<\/Suspense>\s*<\/ScreenLoadBoundary>\s*<\/AccountProvider>/);
+    expect(app).toMatch(/<DemoNotice \/>\s*<Outlet \/>\s*<DemoTourCoach \/>/);
   });
 });
 
@@ -288,7 +296,8 @@ describe("CC-327 AC2: nothing looks different (every stylesheet in the first dow
   const listed = [...read("src/appStyles.ts").matchAll(/^import "\.\/([^"]+\.css)";$/gm)].map((m) => `src/${m[1]}`);
 
   it("lists every stylesheet under src once, except styles.css, which main.tsx loads last as before", () => {
-    const all = sources("src", /\.css$/).filter((f) => f !== "src/styles.css");
+    // Sprint 46, CC-339: src/dark.css, generated from these sheets, loads after styles.css (sprint46-dark.test.ts).
+    const all = sources("src", /\.css$/).filter((f) => f !== "src/styles.css" && f !== "src/dark.css");
     expect(new Set(listed).size).toBe(listed.length);
     expect([...listed].sort()).toEqual([...all].sort());
     expect(read("src/App.tsx")).toMatch(/^(\/\/[^\n]*\n)*import "\.\/appStyles";\n/);
@@ -299,9 +308,10 @@ describe("CC-327 AC2: nothing looks different (every stylesheet in the first dow
     // The order the stylesheets loaded in when the app was one bundle (main at 1a51e90, before Sprint 41): each one
     // where the browser first reached it from src/main.tsx. A sheet added later can go anywhere after them.
     expect(listed.filter((f) => SINGLE_BUNDLE_ORDER.includes(f))).toEqual(SINGLE_BUNDLE_ORDER);
-    // The first download reaches every stylesheet through appStyles.ts first, in that order, and styles.css last.
+    // The first download reaches every stylesheet through appStyles.ts first, in that order, then styles.css, then
+    // (Sprint 46, CC-339) the generated dark mode sheet, which only applies when the phone is set to dark.
     const now = closure("src/main.tsx").filter((f) => f.endsWith(".css"));
-    expect(now).toEqual([...listed, "src/styles.css"]);
+    expect(now).toEqual([...listed, "src/styles.css", "src/dark.css"]);
   });
 });
 
@@ -408,8 +418,8 @@ describe("CC-327 AC3: CI checks the homepage's size", () => {
 describe("CC-327 AC4: the browser checks run in CI", () => {
   it("has a step for the unknown links and slow-phone checks after Sprint 42's Guardian step", () => {
     const wf = read(".github/workflows/browser-tests.yml");
-    const guardian = wf.indexOf("run: python tests/e2e/sprint42_guardian.py");
-    const platform = wf.indexOf("run: python tests/e2e/sprint41_platform.py");
+    const guardian = wf.indexOf("run: python tests/e2e/retry.py tests/e2e/sprint42_guardian.py");
+    const platform = wf.indexOf("run: python tests/e2e/retry.py tests/e2e/sprint41_platform.py");
     expect(guardian).toBeGreaterThan(0);
     expect(platform).toBeGreaterThan(guardian);
     expect(wf.slice(guardian, platform)).toContain("if: ${{ !cancelled() && steps.serve.outcome == 'success' }}");
@@ -433,7 +443,7 @@ describe("CC-111: the longer test language", () => {
     expect(py).toMatch(/EXPANSION = 1\.4\b/);
     expect(py).toContain("page.evaluate(LENGTHEN");
     const wf = read(".github/workflows/browser-tests.yml");
-    expect(wf.indexOf("run: python tests/e2e/sprint41_longtext.py")).toBeGreaterThan(wf.indexOf("run: python tests/e2e/sprint41_platform.py"));
+    expect(wf.indexOf("run: python tests/e2e/retry.py tests/e2e/sprint41_longtext.py")).toBeGreaterThan(wf.indexOf("run: python tests/e2e/retry.py tests/e2e/sprint41_platform.py"));
   });
 
   it("keeps its allowed exceptions in a file, each with a reason", () => {

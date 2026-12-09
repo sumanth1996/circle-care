@@ -47,7 +47,7 @@ describe("Browser tests workflow (CC-198)", () => {
   });
 
   it("still runs the unit tests and all three browser suites with nothing skipped", () => {
-    for (const step of ["run: npm test", "run: python tests/e2e/e2e.py", "run: python tests/e2e/everyday.py", "run: python tests/e2e/a11y.py"]) {
+    for (const step of ["run: npm test", "run: python tests/e2e/retry.py tests/e2e/e2e.py", "run: python tests/e2e/retry.py tests/e2e/everyday.py", "run: python tests/e2e/retry.py tests/e2e/a11y.py"]) {
       expect(CODE).toContain(step);
     }
     expect(CODE).not.toMatch(/continue-on-error|if:\s*false|if:\s*\$\{\{\s*false/);

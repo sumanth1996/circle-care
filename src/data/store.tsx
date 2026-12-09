@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { StoreCtx, useOptionalStore, useStore } from "./storeContext";
 import type { State, Persona, Alert, DoseStatus, Medication, Approval, Member, CareTask, Shift, Handoff, AuditEvent, Settings, CareDoc, Appointment, AboutKey, HomeTileId } from "./types";
 import { seed, STATE_VERSION, ELDER, GUARDIAN, CAREGIVER, FAMILY } from "./demo";
 import { clock, dosesFor, doseThresholds, meId, nameOf, lateCheckins, todayOf, yesterdayOf, activeSos, member, todayVisit, tasksFor, followUpDoses, checkinFollowUps, currentQuiet } from "./selectors";
@@ -46,6 +47,8 @@ import * as hours from "./hours"; // Sprint 41, CC-152
 // Sprint 41: scam practice (CC-135) and weekly calls (CC-141).
 import * as practice from "./scamPractice";
 import * as weekly from "./weeklyCalls";
+import * as visitPlan from "./visits"; // Sprint 46, CC-357 – CC-359
+import * as jobs from "./standingJobs"; // Sprint 46, CC-361 – CC-363
 // Sprint 45: Nothing Left Behind (CC-215, CC-216, CC-220, CC-223 – CC-225).
 import * as medChanges from "./medChanges";
 import * as signs from "./warningSigns";
@@ -1075,6 +1078,25 @@ function useStoreState(initial: State) {
       skipWeeklyCall: (id: string) => update((s) => { weekly.skipWeek(s, actor(s), id); }),
       unskipWeeklyCall: (id: string) => update((s) => { weekly.unskipWeek(s, actor(s), id); }),
       stopWeeklyCall: (id: string) => update((s) => { weekly.stopWeeklyCall(s, actor(s), id); }),
+      // Sprint 46, CC-357 – CC-359: the visits plan, holidays and Elder's quiet days.
+      addVisit: (input: visitPlan.VisitInput) => update((s) => { visitPlan.addVisit(s, actor(s), input); }),
+      moveVisit: (id: string, input: visitPlan.VisitInput) => update((s) => { visitPlan.moveVisit(s, actor(s), id, input); }),
+      removeVisit: (id: string) => update((s) => { visitPlan.removeVisit(s, actor(s), id); }),
+      markHoliday: (date: string, label?: string) => update((s) => { visitPlan.markHoliday(s, actor(s), date, label); }),
+      unmarkHoliday: (id: string) => update((s) => { visitPlan.unmarkHoliday(s, actor(s), id); }),
+      askForHoliday: (id: string) => update((s) => { visitPlan.askForHoliday(s, actor(s), id); }),
+      setVisitQuietDay: (date: string) => update((s) => { visitPlan.setQuietDay(s, actor(s), date); }),
+      undoVisitQuietDay: (date: string) => update((s) => { visitPlan.undoQuietDay(s, actor(s), date); }),
+      // Sprint 46, CC-361 – CC-363: standing jobs.
+      createJob: (input: jobs.JobInput) => update((s) => { jobs.createJob(s, actor(s), input); }),
+      askAdoptJob: (id: string, memberId: string) => update((s) => { jobs.askAdopt(s, actor(s), id, memberId); }),
+      adoptJob: (id: string) => update((s) => { jobs.adoptJob(s, actor(s), id); }),
+      markJobDone: (id: string) => update((s) => { jobs.markDone(s, actor(s), id); }),
+      handBackJob: (id: string) => update((s) => { jobs.handBack(s, actor(s), id); }),
+      askJobCover: (id: string) => update((s) => { jobs.askCover(s, actor(s), id); }),
+      acceptJobCover: (id: string) => update((s) => { jobs.acceptCover(s, actor(s), id); }),
+      nudgeJobOwner: (id: string) => update((s) => { jobs.nudgeOwner(s, actor(s), id); }),
+      endJob: (id: string) => update((s) => { jobs.endJob(s, actor(s), id); }),
       readChat: () => update((s) => everyday.readChat(s, actor(s))),
       setChatPro: (memberId: string, on: boolean) => update((s) => everyday.setChatPro(s, actor(s), memberId, on)),
       // Sprint 27: Circle Messages (CC-249 to CC-256)
@@ -1169,8 +1191,8 @@ async function loadState(): Promise<State> {
   return seed();
 }
 
-type Store = ReturnType<typeof useStoreState>;
-const Ctx = createContext<Store | null>(null);
+export type Store = ReturnType<typeof useStoreState>;
+const Ctx = StoreCtx;
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [initial, setInitial] = useState<State | null>(null);
@@ -1184,11 +1206,7 @@ function Loaded({ initial, children }: { initial: State; children: ReactNode }) 
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>;
 }
 
-export function useStore() {
-  const s = useContext(Ctx);
-  if (!s) throw new Error("useStore must be used inside StoreProvider");
-  return s;
-}
+export { useStore, useOptionalStore };
 
 /** UI-side permission check, mirroring the data-layer guard. */
 export function useCan(action: Action, resource: Resource) {

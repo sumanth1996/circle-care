@@ -83,7 +83,7 @@
 .tab {
   flex: 1 1 0; min-width: 0; max-width: 104px; min-height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   padding: 4px 2px; border: 0; border-radius: 14px; background: none; color: var(--ink-2);
-  font-size: 11px; font-weight: 600; cursor: pointer; text-decoration: none !important;
+  font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none !important; /* CC-341: 12px floor */
   transition: background 0.2s var(--ease), color 0.2s var(--ease);
 }
 .tab.active { color: var(--blue); background: rgba(255, 255, 255, 0.94); box-shadow: 0 1px 3px rgba(29, 29, 31, 0.1); }

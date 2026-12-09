@@ -100,7 +100,7 @@ describe("CC-336 the shared empty state", () => {
   it("draws its icon at Lucide's default stroke on a light tint", () => {
     const html = draw(createElement(EmptyState, { icon: Pill, text: "Medicines go here." }));
     expect(html).toMatch(/<svg[^>]*stroke-width="2"/);
-    expect(html).toMatch(/empty-state-icon" data-motion="tip" style="color:var\(--blue\);background:color-mix\(in srgb, var\(--blue\) 10%, #fff\);--ic:var\(--blue\)"/);
+    expect(html).toMatch(/empty-state-icon" data-motion="tip" style="color:var\(--blue\);background:color-mix\(in srgb, var\(--blue\) 10%, var\(--paper\)\);--ic:var\(--blue\)"/);
   });
 
   it("each list's words are one sentence, with the action for someone who can add and who adds for someone who can't", () => {
@@ -277,7 +277,7 @@ describe("CC-338 initials avatars in role colours", () => {
       const html = renderToStaticMarkup(createElement(Avatar, { m, size: 48 }));
       const tone = ROLE_TONE[role];
       expect(html).toContain(`data-role="${role}"`);
-      expect(html).toContain(`color:${tone};background:color-mix(in srgb, ${tone} ${AVATAR_TINT}%, #fff)`);
+      expect(html).toContain(`color:${tone};background:color-mix(in srgb, ${tone} ${AVATAR_TINT}%, var(--paper))`);
       expect(html).not.toContain(m.color); // the old per-person colour is gone
     }
   });
@@ -305,7 +305,7 @@ describe("CC-338 initials avatars in role colours", () => {
 describe("CC-338 icon tiles are line icons on a light tint", () => {
   it("has no solid fill and draws the icon in its colour at the default stroke", () => {
     const html = renderToStaticMarkup(createElement(IconTile, { icon: Heart, color: "var(--care)" }));
-    expect(html).toContain(`color:var(--care);background:color-mix(in srgb, var(--care) ${TILE_TINT}%, #fff)`);
+    expect(html).toContain(`color:var(--care);background:color-mix(in srgb, var(--care) ${TILE_TINT}%, var(--paper))`);
     expect(html).not.toMatch(/color:#fff|background:var\(--care\)/);
     expect(html).toMatch(/<svg[^>]*stroke-width="2"/);
     expect(html).not.toMatch(/stroke-width="(?!2")/);
@@ -332,7 +332,7 @@ describe("CC-338 icon tiles are line icons on a light tint", () => {
     const offenders = SOURCES.flatMap(({ file, src }) =>
       [...src.matchAll(/className="icon-tile[^"]*"[^>]*?style=\{\{([^}]*)\}\}/g)]
         .map((m) => m[1].match(/background:\s*([^,]+)/)?.[1].trim())
-        .filter((bg) => bg && !/^("var\(--mist\)"|"var\(--[\w-]+-soft\)"|`color-mix\(in srgb, \$\{\w+\} \$\{TILE_TINT\}%, #fff\)`)$/.test(bg))
+        .filter((bg) => bg && !/^("var\(--mist\)"|"var\(--[\w-]+-soft\)"|`color-mix\(in srgb, \$\{\w+\} \$\{TILE_TINT\}%, var\(--paper\)\)`)$/.test(bg))
         .map((bg) => `${file}: ${bg}`));
     expect(offenders).toEqual([]);
     expect(read("src/styles.css")).toMatch(/\.icon-tile \{[^}]*color: var\(--ink-2\); background: var\(--mist\);/);

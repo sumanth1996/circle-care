@@ -14,7 +14,8 @@ export type AuditAction =
   | "ratelimit.exceeded"
   | "auth.signout_all" | "password.changed" | "password.reset_requested" | "password.reset" | "email.undeliverable"
   | "auth.challenge" | "auth.mfa_failed" | "mfa.locked" | "mfa.enrolled" | "mfa.recovery_used" | "mfa.enrol_password_wrong"
-  | "mfa.reset_requested" | "mfa.reset_wait_started" | "mfa.reset_cancelled" | "mfa.reset_completed";
+  | "mfa.reset_requested" | "mfa.reset_wait_started" | "mfa.reset_cancelled" | "mfa.reset_completed"
+  | "security.reviewed";
 
 /** A standalone run of 9+ digits (SSN, account or card number) or a dashed SSN. Hex hashes don't match. */
 export const LOOKS_SENSITIVE = /(^|[^0-9a-z])\d{9,}([^0-9a-z]|$)|\b\d{3}-\d{2}-\d{4}\b/i;
@@ -62,6 +63,7 @@ export function describe(action: string, d: Record<string, unknown>): string {
     case "card.primary": return `${d.brand} ending ${d.last4} is now your primary payment method`;
     case "nonprod.blocked": return `A non-test ${d.field} was blocked in this test environment`;
     case "audit.exported": return "Masked audit export generated";
+    case "security.reviewed": return `Weekly security activity review marked done by ${d.reviewer ?? "a reviewer"}`;
     case "auth.signout_all": return `Signed out everywhere (${d.sessions} ${d.sessions === 1 ? "device" : "devices"})`;
     case "password.changed": return "Password changed — other devices signed out";
     case "password.reset_requested": return "Someone asked for a password reset link";

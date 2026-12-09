@@ -1,9 +1,6 @@
 {
   "about": "CC-325: text that textsizes.py lets differ from the type scale, each with a reason. selector matches the text or any element around it; pages and widths narrow an entry (pages: a list of paths, or site, app, elder, homepage); checks says which checks it skips (floor, scale, role; default floor and scale). Add an entry only with a reason and, where the size should change, the follow-up story that fixes it, so the list only shrinks.",
   "exceptions": [
-    { "selector": ".tab-label", "pages": "app", "widths": [390], "checks": ["floor", "scale"], "reason": "The bottom tab labels are 11px so five tabs fit on a 390px phone.", "follow_up": "CC-341" },
-    { "selector": ".cal-row", "pages": ["/app/guardian/calendar"], "checks": ["floor", "scale"], "reason": "The calendar's weekday letters are 11px on a phone.", "follow_up": "CC-341" },
-    { "selector": ".avatar, .me-avatar", "pages": "app", "checks": ["floor", "scale"], "reason": "Initials inside an avatar are sized to the circle (8px to 37px), and the person's name is always written beside it.", "follow_up": "CC-341 (at least 12px)" },
     { "selector": ".hp-k", "pages": "homepage", "checks": ["floor", "scale"], "reason": "A label inside the drawing of Elder's phone on the homepage, drawn smaller than life like the rest of the drawing." },
     { "selector": ".home-sizes span", "pages": "homepage", "checks": ["scale"], "reason": "The homepage shows one reminder line at three text sizes (17px, 25px and 34px) to explain Larger text; the sizes are the point of the picture." },
     { "selector": ".cr-count small", "pages": ["/app"], "checks": ["scale"], "reason": "The line under the ring's count is 0.42 of the count (16.8px), so it keeps its place inside the ring." }

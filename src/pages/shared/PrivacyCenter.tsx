@@ -169,7 +169,7 @@ export default function PrivacyCenter() {
                 </div>
                 <p className="list-sub">{m.relation}</p>
                 <p className="small" style={{ marginTop: 4 }}><Eye size={14} style={{ verticalAlign: "-2px" }} /> {access[m.role]}</p>
-                {m.expiresOn && <p className="small" style={{ color: "#9a6700" }}><Clock size={14} style={{ verticalAlign: "-2px" }} /> Access ends {fmtShortDay(m.expiresOn)}</p>}
+                {m.expiresOn && <p className="small" style={{ color: "var(--warn-ink)" }}><Clock size={14} style={{ verticalAlign: "-2px" }} /> Access ends {fmtShortDay(m.expiresOn)}</p>}
               </div>
               {isElder && m.role !== "guardian" && <button className="btn sm danger-soft" onClick={() => setRevoke(m)}>Remove</button>}
             </div>

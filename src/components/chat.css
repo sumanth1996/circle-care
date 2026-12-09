@@ -16,7 +16,7 @@
 .bubble.mine { border-radius: 22px 22px 8px 22px; background: linear-gradient(160deg, #3a86e6, #1a6fd6); color: #fff; }
 .bubble.elder { background: linear-gradient(160deg, rgba(255, 244, 229, 0.96), rgba(255, 255, 255, 0.82)); }
 .bubble .who { display: block; font-size: 13px; color: var(--ink-2); }
-.bubble p { margin: 2px 0 4px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.bubble p { margin: 2px 0 4px; overflow-wrap: anywhere; white-space: pre-line; } /* CC-343: pre-line keeps line breaks; spaces at a line end no longer hang outside the bubble */
 .bubble .when { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
 .bubble.mine .when { color: rgba(255, 255, 255, 0.88); }
 

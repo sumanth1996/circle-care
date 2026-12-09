@@ -22,7 +22,8 @@ function files(dir: string, ext: string): string[] {
 type Rule = { file: string; selector: string; body: string };
 
 /** Every rule in every stylesheet under src, rules inside @media included (they hold no braces of their own). */
-const RULES: Rule[] = files(resolve(ROOT, "src"), ".css").flatMap((p) => {
+// Sprint 46, CC-339: src/dark.css is generated from these sheets (colours only), so it is left out.
+const RULES: Rule[] = files(resolve(ROOT, "src"), ".css").filter((p) => p !== resolve(ROOT, "src", "dark.css")).flatMap((p) => {
   const css = readFileSync(p, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
   return [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap(([, sel, body]) =>
     sel.split(",").map((s) => ({ file: relative(ROOT, p), selector: s.trim().replace(/\s+/g, " "), body })),

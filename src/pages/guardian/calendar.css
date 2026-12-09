@@ -84,7 +84,7 @@
   .cal-chips { display: none; }
   .cal-dots { display: flex; gap: 3px; flex-wrap: wrap; justify-content: center; }
   .cal-dots i { width: 7px; height: 7px; border-radius: 50%; }
-  .cal-head span { text-align: center; padding: 6px 0; font-size: 11px; }
+  .cal-head span { text-align: center; padding: 6px 0; font-size: 12px; } /* CC-341: 12px floor */
   .cal-next-title { font-size: 20px; }
   .cal-next-more { padding-left: 0; }
   .grid-3 { grid-template-columns: 1fr 1fr; }

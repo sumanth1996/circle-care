@@ -9,7 +9,7 @@ import "./ring.css";
 
 /** The four colours of the day ring on the homepage, in order: morning I'm OK, doses, the caregiver visit, the evening recap. */
 export const RING_COLORS = ["#FF9F6B", "#2BB59A", "#4F8DFF", "#8B7BF5"];
-export const RING_TRACK = "#E7E7EE";
+export const RING_TRACK = "var(--ring-track, #E7E7EE)";
 
 export type RingArcsProps = {
   /** How many segments the ring has. One segment is a plain progress ring with no gap. */

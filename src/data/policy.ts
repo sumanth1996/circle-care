@@ -21,7 +21,9 @@ export type Resource =
   // Sprint 41, CC-141
   | "weeklyCalls"
   // Sprint 45: CC-215, CC-216, CC-220, CC-223 – CC-225
-  | "discharge" | "warningSigns" | "advanceCare" | "textMembers";
+  | "discharge" | "warningSigns" | "advanceCare" | "textMembers"
+  // Sprint 46: CC-357 – CC-359 and CC-361 – CC-363
+  | "visits" | "standingJobs";
 // Sprint 41, CC-149: "ask" is its own action, so asking the circle to cover never widens who may write help requests.
 export type Action = "read" | "write" | "propose" | "approve" | "invite" | "revoke" | "export" | "delete" | "review" | "respond" | "ask";
 
@@ -139,6 +141,12 @@ export const MATRIX: Record<Resource, Partial<Record<Action, Rule[]>>> = {
   advanceCare:     { read: ["elder", "guardian"], write: ["elder", "guardian"], propose: ["guardian"] },
   // Sprint 45, CC-223 – CC-225: family members who get Circle Care by text. Guardian adds them; only Elder approves.
   textMembers:     { read: ["elder", "guardian"], write: ["guardian"], approve: ["elder"] },
+  // Sprint 46, CC-357 – CC-359: the visits plan. Guardian and family add, move and remove their own visits; Elder sees the
+  // same plan and asks for a quiet day (propose). Guardian marks holidays (approve). Caregivers aren't in it.
+  visits:          { read: ["elder", "guardian", "family"], write: ["guardian", "family"], propose: ["elder"], approve: ["guardian"] },
+  // Sprint 46, CC-361 – CC-363: standing jobs. Guardian creates them and nudges; Guardian and family adopt, tick, hand
+  // back and cover rounds (respond). Elder and caregivers don't see family admin.
+  standingJobs:    { read: ["guardian", "family"], write: ["guardian"], respond: ["guardian", "family"] },
 };
 
 /**

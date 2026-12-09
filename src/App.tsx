@@ -1,9 +1,8 @@
 // Sprint 41, CC-327: every stylesheet first, in the order the single bundle had (see appStyles.ts).
 import "./appStyles";
-import { HashRouter, Routes, Route, Navigate } from "react-router-dom";
-import { Suspense, useEffect } from "react";
+import { HashRouter, Routes, Route, Navigate, Outlet } from "react-router-dom";
+import { Suspense, lazy, useEffect } from "react";
 import { useLocation, useParams } from "react-router-dom";
-import { StoreProvider } from "./data/store";
 import { ToastProvider } from "./components/ui";
 import Landing from "./pages/Landing";
 import HowItWorks from "./pages/site/HowItWorks";
@@ -12,12 +11,17 @@ import WhoItsFor from "./pages/site/WhoItsFor";
 import Privacy from "./pages/site/Privacy";
 import Pilot from "./pages/site/Pilot";
 // Sprint 41, CC-326: the page for a link that doesn't exist.
+// Sprint 46, CC-375: part of the website, so it reads only the small route and store-context modules, never the data layer.
 import NotFound from "./pages/site/NotFound";
-import { DemoNotice, DemoTourCoach } from "./components/demoTour/DemoTour";
 import { AccountProvider } from "./data/account";
 // Sprint 41, CC-327: the website above is in the first download. Every screen below is under /app and downloads
 // the first time it's needed: one appPage line per screen (src/components/lazyRoutes.tsx says how).
 import { AppScreensWarmer, RouteWait, ScreenLoadBoundary, appPage } from "./components/lazyRoutes";
+// Sprint 46, CC-375: the data layer (the store and every data module) and the guided demo download with the /app
+// screens, not with the homepage. The website never needed them; /app waits for them behind the same loading screen.
+const StoreProvider = lazy(() => import("./data/store").then((m) => ({ default: m.StoreProvider })));
+const DemoNotice = lazy(() => import("./components/demoTour/DemoTour").then((m) => ({ default: m.DemoNotice })));
+const DemoTourCoach = lazy(() => import("./components/demoTour/DemoTour").then((m) => ({ default: m.DemoTourCoach })));
 const Welcome = appPage(() => import("./pages/Welcome"));
 const SignIn = appPage(() => import("./pages/SignIn"));
 const TwoStep = appPage(() => import("./pages/account/TwoStep"));
@@ -86,6 +90,9 @@ const CaregiverHours = appPage(() => import("./pages/caregiver/CaregiverHours"))
 const CredentialsPage = appPage(() => import("./components/credentials").then((m) => ({ default: m.CredentialsPage })));
 const ElderScamPracticePage = appPage(() => import("./components/scamPractice").then((m) => ({ default: m.ElderScamPracticePage })));
 const WeeklyCallPage = appPage(() => import("./components/weeklyCalls").then((m) => ({ default: m.WeeklyCallPage })));
+// Sprint 46: holiday visits (CC-357 – CC-359) and standing jobs (CC-361 – CC-363).
+const VisitsPage = appPage(() => import("./components/visits").then((m) => ({ default: m.VisitsPage })));
+const StandingJobsPage = appPage(() => import("./components/standingJobs").then((m) => ({ default: m.StandingJobsPage })));
 const ElderAsk = appPage(() => import("./pages/elder/ElderAsk"));
 const ComingHome = appPage(() => import("./pages/guardian/ComingHome"));
 // Sprint 45: advance-care papers (CC-220) and family by text (CC-223 – CC-225).
@@ -104,9 +111,20 @@ function ScrollTop() {
   return null;
 }
 
-export default function App() {
+/** Every /app screen, inside the store, with the demo line above and the guided demo's coach over it. */
+function AppData() {
   return (
     <StoreProvider>
+      {/* CC-333: the fictional-demo line on every demo screen, and the guided demo's coach over the demo apps. */}
+      <DemoNotice />
+      <Outlet />
+      <DemoTourCoach />
+    </StoreProvider>
+  );
+}
+
+export default function App() {
+  return (
       <ToastProvider>
         <HashRouter>
           <ScrollTop />
@@ -115,8 +133,6 @@ export default function App() {
           <AppScreensWarmer />
           <ScreenLoadBoundary>
           <Suspense fallback={<RouteWait />}>
-          {/* CC-333: the fictional-demo line on every demo screen, and the guided demo's coach over the demo apps. */}
-          <DemoNotice />
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route path="/how-it-works" element={<HowItWorks />} />
@@ -124,6 +140,7 @@ export default function App() {
             <Route path="/who-its-for" element={<WhoItsFor />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/pilot" element={<Pilot />} />
+            <Route element={<AppData />}>
             <Route path="/app" element={<Welcome />} />
             <Route path="/app/join" element={<Join />} />
             <Route path="/app/join/:role" element={<Join />} />
@@ -210,6 +227,9 @@ export default function App() {
               <Route path="check-in-call" element={<CheckinCallPage />} />
               {/* Sprint 41, CC-141: Family member's regular weekly call to Elder. */}
               <Route path="weekly-call" element={<WeeklyCallPage />} />
+              {/* Sprint 46: the shared visit plan (CC-357, CC-358) and standing jobs (CC-361 – CC-363). */}
+              <Route path="visits" element={<VisitsPage />} />
+              <Route path="jobs" element={<StandingJobsPage />} />
               <Route path="card" element={<EmergencyCard />} />
               <Route path="alerts" element={<Alerts />} />
               <Route path="sos" element={<SosResponder />} />
@@ -262,6 +282,9 @@ export default function App() {
               <Route path="check-in-call" element={<CheckinCallPage />} />
               {/* Sprint 41, CC-141: Guardian's regular weekly call to Elder. */}
               <Route path="weekly-call" element={<WeeklyCallPage />} />
+              {/* Sprint 46: the shared visit plan (CC-357, CC-358) and standing jobs (CC-361 – CC-363). */}
+              <Route path="visits" element={<VisitsPage />} />
+              <Route path="jobs" element={<StandingJobsPage />} />
               <Route path="coming-home" element={<ComingHome />} />
               {/* Sprint 45: advance-care papers (CC-220) and family by text (CC-223 – CC-225). */}
               <Route path="advance-care" element={<AdvanceCarePage />} />
@@ -295,19 +318,19 @@ export default function App() {
             <Route path="/app/safe-word" element={<SosRedirect to="safe-word" />} />
             <Route path="/app/call-check/:id" element={<SosRedirect to="call-check" />} />
             {/* Sprint 41, CC-326: a link that doesn't exist says so, instead of jumping to Home without a word. */}
+            <Route path="/app/*" element={<NotFound />} />
+            </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>
-          <DemoTourCoach />
           </Suspense>
           </ScreenLoadBoundary>
           </AccountProvider>
         </HashRouter>
       </ToastProvider>
-    </StoreProvider>
   );
 }
 
-import { useStore } from "./data/store";
+import { useStore } from "./data/storeContext";
 /** Alert links like /app/sos, /app/chat and /app/help open the same page for whoever is signed in. */
 function SosRedirect({ to = "sos" }: { to?: "sos" | "chat" | "help" | "family-decisions" | "care-check" | "safe-word" | "call-check" }) {
   const { state } = useStore();

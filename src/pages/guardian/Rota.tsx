@@ -163,7 +163,7 @@ function PatternSheet({ onClose, onSave }: { onClose: () => void; onSave: (p: Pa
         ) : (
           <div className="field"><span className="label">On these days</span>
             <div className="row wrap" style={{ "--gap": "6px" } as React.CSSProperties}>
-              {dayNames.map((d, i) => <button type="button" key={d} aria-pressed={p.days.includes(i)} onClick={() => setP({ ...p, days: p.days.includes(i) ? p.days.filter((x) => x !== i) : [...p.days, i].sort() })} className="btn sm" style={{ background: p.days.includes(i) ? "var(--blue)" : "var(--mist)", color: p.days.includes(i) ? "#fff" : "var(--ink)", minWidth: 52 }}>{d}</button>)}
+              {dayNames.map((d, i) => <button type="button" key={d} aria-pressed={p.days.includes(i)} onClick={() => setP({ ...p, days: p.days.includes(i) ? p.days.filter((x) => x !== i) : [...p.days, i].sort() })} className="btn sm" style={{ background: p.days.includes(i) ? "var(--blue)" : "var(--mist)", color: p.days.includes(i) ? "var(--paper)" : "var(--ink)", minWidth: 52 }}>{d}</button>)}
             </div>
           </div>
         )}

@@ -1,9 +1,27 @@
 # Roadmap
 
-Future releases after the prototype. **Every item on this page is <span class="cc-badge cc-badge--planned">Planned</span> — none of it is built.** The plan mirrors the Circle Care roadmap in Notion (phases P4–P7); dates are planning targets, not commitments.
+Future releases after the prototype. **Every release below the Christmas launch is <span class="cc-badge cc-badge--planned">Planned</span> — none of it is built.** The plan mirrors the Circle Care roadmap in Notion (phases P4–P7); dates are planning targets, not commitments.
 
 !!! info "Where we are"
     The browser prototype (v0.1 – v0.4) delivered the MVP stories and approved additions described in [Features](features/index.md). The next step before any release below is a production foundation — a BAA-covered backend, real authentication and notification delivery — and the 8-week pilot described in the [pilot plan](../pilot/74-pilot-plan.md).
+
+## Christmas launch (website)
+
+The website and its demo go live before Christmas 2026. This part of the roadmap is set; the releases further down stay planning targets. All times are Pacific (PT).
+
+| Milestone | Date (PT) | What it means |
+|---|---|---|
+| Feature freeze | Mon Dec 21, 2026 | Only fixes merge after this. Each fix still gets a full round of end-to-end QA. |
+| Release candidate | Wed Dec 23, 2026 | The candidate is published and checked with the [smoke check](product/releasing.md). |
+| Live | Fri Dec 25, 2026 | The website and demo are live. Every person in the demo stays a fictional, clearly labelled dummy profile. |
+
+**What moves to the mobile app after Christmas.** The mobile app mirrors the website, and is tested and installed on the product owner's own phone first. The parts that need the phone itself move there and are not part of the website launch: notifications that arrive when the app is closed, signing in with the phone's own Face ID (the demo shows a stand-in), and anything that uses the phone's location or works with no signal. Until then the website shows them as demo-only.
+
+**Placeholders, not decided here.** These stay as placeholders on this page until the product owner decides them, and nothing on this page commits to them:
+
+- **Pricing:** placeholder. Prices and plan names are not set.
+- **Payments and payroll:** placeholder. Paying caregivers and approving or disputing hours stay out (CC-153).
+- **Legal and compliance wording:** placeholder. Site claims such as "HIPAA standards", the terms and the privacy policy wait for the product owner and counsel. The technical HIPAA safeguards and their documents are tracked in [Research & Compliance](research-and-compliance.md).
 
 ## Timeline
 

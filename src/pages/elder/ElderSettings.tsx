@@ -32,7 +32,7 @@ export default function ElderSettings() {
       <div className="stack" role="radiogroup" aria-label="Text size" style={{ "--gap": "10px" } as React.CSSProperties}>
         {sizes.map((x) => (
           <button key={x.v} role="radio" aria-checked={s.textSize === x.v} className="list-row" onClick={() => save({ textSize: x.v })}
-            style={{ background: "#fff", borderRadius: 20, boxShadow: s.textSize === x.v ? "0 0 0 3px var(--blue)" : "var(--shadow-soft)", fontSize: x.px, fontWeight: 600, minHeight: 72 }}>
+            style={{ background: "var(--paper)", borderRadius: 20, boxShadow: s.textSize === x.v ? "0 0 0 3px var(--blue)" : "var(--shadow-soft)", fontSize: x.px, fontWeight: 600, minHeight: 72 }}>
             <span className="grow">{x.label} text</span>
             {s.textSize === x.v && <span className="badge blue">Selected</span>}
           </button>
@@ -54,7 +54,7 @@ export default function ElderSettings() {
           const on = (s.elderChatReading ?? "full") === o.v;
           return (
             <button key={o.v} role="radio" aria-checked={on} className="list-row" onClick={() => save({ elderChatReading: o.v })}
-              style={{ background: "#fff", borderRadius: 20, boxShadow: on ? "0 0 0 3px var(--blue)" : "var(--shadow-soft)", minHeight: 72, textAlign: "left" }}>
+              style={{ background: "var(--paper)", borderRadius: 20, boxShadow: on ? "0 0 0 3px var(--blue)" : "var(--shadow-soft)", minHeight: 72, textAlign: "left" }}>
               <span className="grow"><span style={{ fontWeight: 600, display: "block" }}>{o.label}</span><span className="muted" style={{ fontSize: "0.8em", display: "block" }}>{o.sub}</span></span>
               {on && <span className="badge blue">Selected</span>}
             </button>
@@ -67,7 +67,7 @@ export default function ElderSettings() {
       <div className="stack" role="radiogroup" aria-label="Lock Circle Care" style={{ "--gap": "10px" } as React.CSSProperties}>
         {[{ v: 0, label: "Never lock" }, { v: 5, label: "After 5 minutes" }, { v: 15, label: "After 15 minutes" }].map((o) => (
           <button key={o.v} role="radio" aria-checked={s.elderLockMin === o.v} className="list-row" onClick={() => save({ elderLockMin: o.v })}
-            style={{ background: "#fff", borderRadius: 20, boxShadow: s.elderLockMin === o.v ? "0 0 0 3px var(--blue)" : "var(--shadow-soft)", fontWeight: 600, minHeight: 72 }}>
+            style={{ background: "var(--paper)", borderRadius: 20, boxShadow: s.elderLockMin === o.v ? "0 0 0 3px var(--blue)" : "var(--shadow-soft)", fontWeight: 600, minHeight: 72 }}>
             <span className="grow">{o.label}</span>
             {s.elderLockMin === o.v && <span className="badge blue">Selected</span>}
           </button>
@@ -76,7 +76,7 @@ export default function ElderSettings() {
 
       <h2 style={{ fontSize: "1.4em", marginTop: 8 }}>Who we call when you press SOS</h2>
       <ol className="list" style={{ paddingLeft: 0, listStyle: "none" }}>
-        {s.escalation.map((id, i) => <li key={id} className="list-row" style={{ minHeight: 64 }}><b style={{ width: 28 }}>{i + 1}.</b><span className="grow">{nameOf(state, id)}</span></li>)}
+        {s.escalation.map((id, i) => <li key={id} className="list-row" style={{ minHeight: 64 }}><b style={{ flex: "none", minWidth: 28 }}>{i + 1}.</b><span className="grow">{nameOf(state, id)}</span></li>)}
       </ol>
       <form className="stack" style={{ "--gap": "10px" } as React.CSSProperties} onSubmit={(e) => { e.preventDefault(); if (!suggest.trim()) { problem({ what: "Nothing was sent", todo: "Type your idea in the box, then tap Send suggestion" }); return; } actions.elderSuggest(suggest.trim()); setSuggest(""); toast("Sent to Guardian"); }}>
         <label htmlFor="suggest" style={{ fontWeight: 600 }}>Want a change? Tell Guardian.</label>

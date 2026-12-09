@@ -257,7 +257,7 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       supplyId: O,
       // Sprint 41, CC-149: the care task ("t-bath", a readable id) or the rota shift (an opaque id) a caregiver asked
       // the circle to cover.
-      taskId: P, shiftId: O,
+      taskId: P, shiftId: O, holidayId: O,
     },
   },
   HelpChange: {
@@ -465,6 +465,25 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
   WeeklyCall: {
     resource: "weeklyCalls",
     fields: { id: O, by: I, day: O, time: O, at: O, updatedAt: O, skipped: O, stoppedAt: O, stoppedBy: I, demo: O },
+  },
+  // Sprint 46, CC-357: who visits Elder and when. Names and times only, never why, so not health information.
+  FamilyVisit: {
+    resource: "visits",
+    fields: { id: O, by: I, date: O, start: O, end: O, at: O, updatedAt: O, removedAt: O, removedBy: I, demo: O },
+  },
+  // Sprint 46, CC-358: holidays Guardian marks on the plan, with a short name like "Christmas Day".
+  HolidayDay: { resource: "visits", fields: { id: O, date: O, label: O, by: I, at: O, helpId: O, removedAt: O } },
+  // Sprint 46, CC-359: a day Elder keeps free of visits. No reason is asked or kept.
+  VisitQuietDay: { resource: "visits", fields: { id: O, date: O, at: O, undoneAt: O, noted: O } },
+  // Sprint 46, CC-361: a standing job's title is free text ("Book Elder's eye check-up") and can say what care Elder
+  // gets, so it's PHI, and so are who made, owns and was asked to own it, and when.
+  StandingJob: {
+    resource: "standingJobs",
+    fields: { id: O, title: P, repeat: O, ownerId: P, adoptAskedTo: P, by: P, at: P, endedAt: P, demo: O },
+  },
+  JobRound: {
+    resource: "standingJobs",
+    fields: { due: O, doneAt: O, doneBy: I, coverAskedAt: O, coverAskedTo: I, coverBy: I, nudged: O },
   },
   // Sprint 45, CC-215: the hospital's medicine list and what was confirmed from it are about Elder's health.
   DischargeList: { resource: "discharge", fields: { by: P, at: P, confirmedBy: P, confirmedAt: P } },

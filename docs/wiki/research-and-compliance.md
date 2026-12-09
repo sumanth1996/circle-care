@@ -27,7 +27,12 @@ Working drafts for the backlog stories that need real people, counsel or vendors
 | CC-34 | [Incident response runbook](../security/34-incident-response-runbook.md) | Severity levels, roles, playbooks, notification table, tabletop | Yes — assign roles, confirm timelines, tabletop |
 | CC-74 | [Pilot plan](../pilot/74-pilot-plan.md) | 15–25 circles, 8 weeks, metrics, exit criteria | Yes — readiness gate, recruit, budget |
 | CC-78 | [Security test plan](../security/78-security-test-plan.md) | ASVS L2 / MASVS plan, pen-test RFP, SLAs | Yes — commission external pen test |
-| CC-79 | [HIPAA security risk analysis](../compliance/79-hipaa-security-risk-analysis.md) | HHS-style risk analysis with scored register | Yes — designate a security officer |
+| CC-79 | [HIPAA security risk analysis](../compliance/79-hipaa-security-risk-analysis.md) | HHS-style risk analysis with scored register | Partly — dummy security officer and owner roles named (CC-344); a real person before the pilot |
+| CC-344 | [Security officer](../compliance/security-officer.md) | The security officer role and its duties, held by a clearly labelled dummy role for the demo | Yes — name a real person before the pilot |
+| CC-345 | [Staff access rules](../security/staff-access-rules.md) and [awareness training](../security/hipaa-awareness-training.md) | Joiner and leaver checklists, no standing admin access, yearly training with a dummy acknowledgement log | Yes — adopt before real staff get access |
+| CC-346 | [Physical safeguards standard](../security/physical-safeguards-standard.md) | What a host must offer before it holds real health data, and the laptop checklist; no vendor chosen | Yes — check a host against it before choosing one |
+| CC-349 | [Weekly security activity review](../security/weekly-activity-review.md) | `npm run security:review`: last 7 days of security events, masked, marked reviewed in the audit trail | No for the demo |
+| CC-353 | [Policy index](../compliance/policy-index.md) | Every policy with owner, version, status and next review; a unit test keeps it honest | No — kept current by the test |
 
 ## Open findings {#open-findings}
 

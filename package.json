@@ -9,10 +9,13 @@
     "preview": "vite preview --host 0.0.0.0 --port 4173",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.server.json",
     "test": "vitest run",
+    "dark:css": "node scripts/build-dark-css.mjs",
     "test:coverage": "vitest run --coverage",
     "lint": "oxlint --deny-warnings src server scripts",
     "audit:deps": "npm audit --audit-level=high",
     "audit:export": "tsx server/cli/audit-export.ts",
+    "security:review": "tsx server/cli/security-review.ts",
+    "smoke": "python3 tests/e2e/smoke.py",
     "db:migrate": "tsx server/cli/migrate.ts",
     "reading-level": "tsx server/cli/reading-level.ts",
     "unassisted-test": "tsx server/cli/unassisted-test.ts"

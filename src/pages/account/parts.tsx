@@ -8,6 +8,7 @@ import {
   BRAND_LABEL, cardBrand, checkBank, checkCard, checkSsn, formatCardInput, formatSsnInput, maskSsn, passwordRules, type BankInput, type CardInput,
 } from "../../lib/validation";
 import { preparePhoto } from "../../lib/photos";
+import { initialsSize } from "../../components/ui";
 
 /* ---------------- Form plumbing ---------------- */
 
@@ -89,7 +90,7 @@ export function MeAvatar({ me, size = 96 }: { me: Pick<Me, "firstName" | "lastNa
   const initials = `${me.firstName[0] ?? ""}${me.lastName[0] ?? ""}`.toUpperCase();
   return me.hasPhoto
     ? <img className="me-avatar" src={`/api/me/photo?v=${photoKey}`} alt={`${me.firstName} ${me.lastName}`} width={size} height={size} style={{ width: size, height: size }} />
-    : <span className="me-avatar initials" style={{ width: size, height: size, fontSize: size * 0.36 }} aria-label={`${me.firstName} ${me.lastName}`} role="img">{initials}</span>;
+    : <span className="me-avatar initials" style={{ width: size, height: size, fontSize: initialsSize(size, 0.36) }} aria-label={`${me.firstName} ${me.lastName}`} role="img">{initials}</span>;
 }
 
 /* ---------------- Masked SSN (CC-181) ---------------- */

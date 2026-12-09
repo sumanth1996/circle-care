@@ -5,5 +5,7 @@
     "bytes": 746817
   },
   "reason": "CC-327, measured in CI on Dec 7, 2026: the first download is 211,105 bytes gzipped and 678,924 raw (the entry script and one shared chunk); each budget is that plus 10%.",
-  "minChunks": 5
+  "minChunks": 5,
+  "maxShare": 0.85,
+  "shareReason": "CC-375, Sprint 46 (Dec 8, 2026 PT): the homepage stays at or under 85% of the budget. The store and every data module now download with the /app screens, which took the homepage from 219,344 to about 115,800 bytes gzipped (50%)."
 }

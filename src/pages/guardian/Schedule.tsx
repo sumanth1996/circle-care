@@ -53,7 +53,7 @@ export default function Schedule() {
                 const m = member(state, s.caregiverId);
                 const isGap = !s.caregiverId || !s.accepted;
                 return (
-                  <button key={s.id} className={`shift-chip ${isGap ? "gap" : ""}`} onClick={() => setEdit(structuredClone(s))} style={isGap ? { border: 0, cursor: "pointer", textAlign: "left" } : { border: 0, cursor: "pointer", textAlign: "left", background: `color-mix(in srgb, ${m?.color} 16%, white)`, color: "var(--ink)" }}>
+                  <button key={s.id} className={`shift-chip ${isGap ? "gap" : ""}`} onClick={() => setEdit(structuredClone(s))} style={isGap ? { border: 0, cursor: "pointer", textAlign: "left" } : { border: 0, cursor: "pointer", textAlign: "left", background: `color-mix(in srgb, ${m?.color} 16%, var(--paper))`, color: "var(--ink)" }}>
                     {fmtTime(s.start)}–{fmtTime(s.end)}<br />
                     <span style={{ fontWeight: 500 }}>{isGap ? (s.caregiverId ? `${nameOf(state, s.caregiverId)} (not accepted)` : "Uncovered") : m?.short}</span>
                   </button>
@@ -70,7 +70,7 @@ export default function Schedule() {
           <div className="list">
             {gaps.slice(0, 6).map((g, i) => (
               <button key={i} className="list-row has-icon" onClick={() => setEdit(structuredClone(g.shift))}>
-                <CalendarX2 size={22} color="#9a6700" />
+                <CalendarX2 size={22} color="var(--warn-ink)" />
                 <span className="grow"><b>{fmtShortDay(g.date)}</b> <span className="muted">· {fmtTime(g.shift.start)}–{fmtTime(g.shift.end)}</span></span>
                 <span className="link small">Assign</span>
               </button>
@@ -110,7 +110,7 @@ function ShiftSheet({ shift, onClose, onSave }: { shift: Shift; onClose: () => v
       <form className="stack" onSubmit={(e) => { e.preventDefault(); onSave({ ...s, accepted: s.caregiverId === shift.caregiverId ? shift.accepted : false }); }}>
         <div className="field"><span className="label">Repeats on</span>
           <div className="row wrap" style={{ "--gap": "6px" } as React.CSSProperties}>
-            {dayNames.map((d, i) => <button type="button" key={d} aria-pressed={s.days.includes(i)} onClick={() => setS({ ...s, days: s.days.includes(i) ? s.days.filter((x) => x !== i) : [...s.days, i].sort() })} className="btn sm" style={{ background: s.days.includes(i) ? "var(--blue)" : "var(--mist)", color: s.days.includes(i) ? "#fff" : "var(--ink)", minWidth: 52 }}>{d}</button>)}
+            {dayNames.map((d, i) => <button type="button" key={d} aria-pressed={s.days.includes(i)} onClick={() => setS({ ...s, days: s.days.includes(i) ? s.days.filter((x) => x !== i) : [...s.days, i].sort() })} className="btn sm" style={{ background: s.days.includes(i) ? "var(--blue)" : "var(--mist)", color: s.days.includes(i) ? "var(--paper)" : "var(--ink)", minWidth: 52 }}>{d}</button>)}
           </div>
         </div>
         <div className="grid-2">

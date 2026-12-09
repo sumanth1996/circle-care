@@ -40,6 +40,18 @@
   --accent-soft: var(--blue-soft);
 
   --text-base: 17px;
+
+  /* Sprint 46, CC-339: colours that used to be written inline in the screens. Dark mode (src/dark.css) gives each
+     one a dark value, so these screens follow the phone too. */
+  --warn-ink: #9a6700;
+  --warn-ink-2: #9a4f00;
+  --ok-ink: #1a7f37;
+  --ring-track: #ececf0;
+  --chart-surface: #ffffff;
+  --chart-grid: #e8e8ed;
+  --chart-axis: #6e6e73;
+  --chart-band: #f2f2f7;
+  --chart-ref: #c7c7cc;
 }
 
 * { box-sizing: border-box; }
@@ -93,7 +105,7 @@ p { margin: 0; }
   min-height: 44px; padding: 0 22px; border-radius: 980px; border: 0;
   background: var(--accent); color: #fff; font-weight: 600; font-size: 17px; cursor: pointer;
   transition: transform 0.15s var(--ease), background 0.2s var(--ease), opacity 0.2s;
-  text-decoration: none !important; white-space: nowrap;
+  text-decoration: none !important; white-space: normal; text-align: center; max-width: 100%; /* CC-343: a long label wraps */
 }
 .btn:hover { filter: brightness(1.06); }
 .btn:active { transform: scale(0.97); }
@@ -261,3 +273,12 @@ hr.sep { border: 0; height: 1px; background: var(--line); margin: 4px 0; }
 .history-day { text-transform: uppercase; letter-spacing: 0.04em; margin-top: 4px; }
 .history-list { list-style: none; padding: 0; margin: 0; }
 .history-missed { color: #8a1c1c; }
+
+/* Sprint 46, CC-343: longer translated text and 200% text never cut off, spill out of a box or draw over other text.
+   A word longer than its box breaks onto the next line instead of running out of it; at normal sizes nothing moves,
+   because every word already fits. Buttons wrap (above, .btn) instead of pushing the page sideways. */
+body { overflow-wrap: anywhere; }
+.row > *, .list-row > *, .event-list li > * { min-width: 0; }
+.dweek .day, .cal-head span, .moment-time { min-width: 0; overflow-wrap: anywhere; }
+.event-list .tag { white-space: normal; }
+.badge { white-space: normal; height: auto; min-height: 24px; }

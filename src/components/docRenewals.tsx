@@ -74,7 +74,7 @@ export function DocRenewals() {
   };
   return (
     <section ref={box} id="renewals" className="panel rn-panel" aria-labelledby="rn-h">
-      <h3 id="rn-h" className="t-sm"><MotionIcon icon={CalendarClock} size={20} color="#9a6700" /> {SECTION_TITLE}</h3>
+      <h3 id="rn-h" className="t-sm"><MotionIcon icon={CalendarClock} size={20} color="var(--warn-ink)" /> {SECTION_TITLE}</h3>
       <p className="small muted" style={{ margin: 0 }}>Only you see this list. You get a calm reminder 60, 30 and 7 days before each date, and it shows on your Calendar.</p>
       {list.length === 0 ? (
         <p className="muted" style={{ margin: 0 }}>No renewal dates yet. Add one below.</p>
