@@ -267,6 +267,6 @@ hr.sep { border: 0; height: 1px; background: var(--line); margin: 4px 0; }
    because every word already fits. Buttons wrap (above, .btn) instead of pushing the page sideways. */
 body { overflow-wrap: anywhere; }
 .row > *, .list-row > *, .event-list li > * { min-width: 0; }
-.dweek .day, .cal-head span, .bar-row span, .moment-time { min-width: 0; overflow-wrap: anywhere; }
+.dweek .day, .cal-head span, .moment-time { min-width: 0; overflow-wrap: anywhere; }
 .event-list .tag { white-space: normal; }
 .badge { white-space: normal; height: auto; min-height: 24px; }
