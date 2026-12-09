@@ -12,9 +12,9 @@
 .vp-elder-days li b { min-width: 6.5em; }
 .vp-elder-days li.quiet { color: var(--ink-2); }
 .vp-elder-quiet { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.vp-undo { font-size: max(20px, calc(var(--text-base) * 0.9)); min-height: 48px; }
-.vp-quiet-btn { font-size: max(20px, var(--text-base)); display: inline-flex; justify-content: center; align-items: center; gap: 10px; }
-.vp-quiet-pick .btn { font-size: max(20px, var(--text-base)); }
+.btn.vp-undo { font-size: max(20px, calc(var(--text-base) * 0.9)); min-height: 48px; }
+.btn.lg.vp-quiet-btn { font-size: max(20px, var(--text-base)); display: inline-flex; justify-content: center; align-items: center; gap: 10px; }
+.vp-quiet-pick .btn.lg { font-size: max(20px, var(--text-base)); }
 
 /* ---------- CC-357, CC-358: the shared plan ---------- */
 .vp-days { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }

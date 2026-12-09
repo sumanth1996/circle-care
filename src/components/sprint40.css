@@ -4,6 +4,7 @@
 .cs-row.low { background: rgba(255, 159, 10, 0.08); }
 .cs-row.low .cs-icon { color: #9a6700; }
 .cs-name { margin-right: 8px; }
+.cs-row > .grow { flex: 1 1 12em; } /* CC-343: the name and who flagged it keep room; the buttons wrap below on a narrow screen */
 .cs-badge { vertical-align: middle; }
 .cs-pickup { color: var(--ink-2); }
 .cs-actions { margin-left: auto; align-items: center; }

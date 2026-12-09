@@ -11,8 +11,8 @@ import WhoItsFor from "./pages/site/WhoItsFor";
 import Privacy from "./pages/site/Privacy";
 import Pilot from "./pages/site/Pilot";
 // Sprint 41, CC-326: the page for a link that doesn't exist.
-// Sprint 46, CC-375: loads when needed; it reads the demo's data model, which the homepage doesn't download.
-const NotFound = lazy(() => import("./pages/site/NotFound"));
+// Sprint 46, CC-375: part of the website, so it reads only the small route and store-context modules, never the data layer.
+import NotFound from "./pages/site/NotFound";
 import { AccountProvider } from "./data/account";
 // Sprint 41, CC-327: the website above is in the first download. Every screen below is under /app and downloads
 // the first time it's needed: one appPage line per screen (src/components/lazyRoutes.tsx says how).

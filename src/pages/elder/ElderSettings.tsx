@@ -76,7 +76,7 @@ export default function ElderSettings() {
 
       <h2 style={{ fontSize: "1.4em", marginTop: 8 }}>Who we call when you press SOS</h2>
       <ol className="list" style={{ paddingLeft: 0, listStyle: "none" }}>
-        {s.escalation.map((id, i) => <li key={id} className="list-row" style={{ minHeight: 64 }}><b style={{ width: 28 }}>{i + 1}.</b><span className="grow">{nameOf(state, id)}</span></li>)}
+        {s.escalation.map((id, i) => <li key={id} className="list-row" style={{ minHeight: 64 }}><b style={{ flex: "none", minWidth: 28 }}>{i + 1}.</b><span className="grow">{nameOf(state, id)}</span></li>)}
       </ol>
       <form className="stack" style={{ "--gap": "10px" } as React.CSSProperties} onSubmit={(e) => { e.preventDefault(); if (!suggest.trim()) { problem({ what: "Nothing was sent", todo: "Type your idea in the box, then tap Send suggestion" }); return; } actions.elderSuggest(suggest.trim()); setSuggest(""); toast("Sent to Guardian"); }}>
         <label htmlFor="suggest" style={{ fontWeight: 600 }}>Want a change? Tell Guardian.</label>

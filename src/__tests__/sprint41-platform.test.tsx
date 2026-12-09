@@ -53,7 +53,8 @@ describe("CC-326 AC1: a link that doesn't exist says so", () => {
     expect(app).toContain('<Route path="*" element={<NotFound />} />');
     expect(app).not.toMatch(/path="\*" element=\{<Navigate/);
     expect(app.match(/path="\*"/g)).toHaveLength(1);
-    expect(app).toMatch(/^const NotFound = lazy\(\(\) => import\("\.\/pages\/site\/NotFound"\)\);$/m);
+    // Sprint 46, CC-375: part of the website's first download, reading only the small route and store-context modules.
+    expect(app).toMatch(/^import NotFound from "\.\/pages\/site\/NotFound";$/m);
     // Sprint 46, CC-375: a missing /app link is drawn inside the store, so it knows who is signed in.
     expect(app).toContain('<Route path="/app/*" element={<NotFound />} />');
   });
@@ -239,8 +240,10 @@ describe("CC-327 AC1: the website's first download has none of the /app screens"
 
   it("finds the first download (self-check)", () => {
     expect(first).toContain("src/App.tsx");
-    // Sprint 46, CC-375: the store, the data modules and the not-found page download later.
-    for (const p of ["src/data/store.tsx", "src/data/demo.ts", "src/data/selectors.ts", "src/pages/site/NotFound.tsx", "src/components/demoTour/DemoTour.tsx"]) expect(first, p).not.toContain(p);
+    // Sprint 46, CC-375: the store, the data modules and the guided demo download later. The not-found page is part
+    // of the website, so a mistyped link opens it without downloading the data layer.
+    for (const p of ["src/data/store.tsx", "src/data/demo.ts", "src/data/selectors.ts", "src/components/demoTour/model.ts", "src/components/demoTour/DemoTour.tsx"]) expect(first, p).not.toContain(p);
+    expect(first).toContain("src/pages/site/NotFound.tsx");
     for (const p of ["src/pages/Landing.tsx", "src/pages/site/HowItWorks.tsx", "src/pages/site/Features.tsx", "src/pages/site/WhoItsFor.tsx", "src/pages/site/Privacy.tsx", "src/pages/site/Pilot.tsx"]) {
       expect(first, p).toContain(p);
     }
@@ -265,7 +268,7 @@ describe("CC-327 AC1: the website's first download has none of the /app screens"
     // Every element a route draws is either imported (the website) or an appPage screen.
     const drawn = new Set([...app.matchAll(/element=\{<(\w+)/g)].map((m) => m[1]));
     const lazy = new Set([...app.matchAll(/^const (\w+) = (?:appPage|lazy)\(/gm)].map((m) => m[1]));
-    const eager = ["Landing", "HowItWorks", "Features", "WhoItsFor", "Privacy", "Pilot", "AppData", "Navigate", "SosRedirect", "div"];
+    const eager = ["Landing", "HowItWorks", "Features", "WhoItsFor", "Privacy", "Pilot", "NotFound", "AppData", "Navigate", "SosRedirect", "div"];
     expect([...drawn].filter((n) => !lazy.has(n) && !eager.includes(n))).toEqual([]);
   });
 

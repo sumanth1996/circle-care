@@ -20,7 +20,7 @@
 .elder-calls .call-step { font-size: 1.05em; }
 
 .about-sec { padding: 16px 18px; }
-.about-text-read { margin: 0; line-height: 1.5; white-space: pre-wrap; }
+.about-text-read { margin: 0; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; } /* CC-343: no hanging spaces at a line end */
 .elder-about .about-text-read, .elder-about .about-text { font-size: 1.1em; }
 .about-share { padding-top: 10px; border-top: 1px solid rgba(0, 0, 0, 0.06); }
 .about-share.compact { padding-top: 0; border-top: 0; }

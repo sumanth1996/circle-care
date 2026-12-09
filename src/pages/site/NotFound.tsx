@@ -4,7 +4,7 @@ import { Compass } from "lucide-react";
 import { SitePage } from "../../components/Site";
 import { RingArcs } from "../../components/ring";
 import { MotionIcon } from "../../components/ui";
-import { routePersona } from "../../components/demoTour/model";
+import { routePersona } from "../../components/demoTour/routePersona";
 import { useOptionalStore } from "../../data/storeContext";
 import { useAccount } from "../../data/account";
 import type { Persona } from "../../data/types";

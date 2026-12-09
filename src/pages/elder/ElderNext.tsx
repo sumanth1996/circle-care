@@ -69,7 +69,7 @@ export default function ElderNext() {
         return (
           <div className="panel stack" style={{ "--gap": "18px", borderRadius: 32, padding: 28 } as React.CSSProperties}>
             <div className="row between">
-              <span className={`badge ${due ? "orange" : "blue"}`} style={{ fontSize: "0.7em", height: 30 }}><Clock size={16} /> {lastNight ? "From last night" : due ? "Time to take it" : "Coming up"} · {fmtTime(d.time)}</span>
+              <span className={`badge ${due ? "orange" : "blue"}`} style={{ fontSize: "0.7em", minHeight: 30 }}><Clock size={16} /> {lastNight ? "From last night" : due ? "Time to take it" : "Coming up"} · {fmtTime(d.time)}</span>
               {supported && <button className="btn secondary" style={{ width: 52, height: 52, padding: 0 }} aria-label="Read this to me" onClick={() => speak(text)}><Volume2 size={26} /></button>}
             </div>
             <div className="row" style={{ "--gap": "20px" } as React.CSSProperties}>

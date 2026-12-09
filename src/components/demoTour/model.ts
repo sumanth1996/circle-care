@@ -7,6 +7,7 @@ import type { Persona, State } from "../../data/types";
 import { CAREGIVER } from "../../data/demo";
 import { dosesFor, todayOf } from "../../data/selectors";
 import { RING_COLORS } from "../ring";
+import { routePersona } from "./routePersona";
 
 /** Said on the start page and on the coach card. Not the homepage's sentence, which its own test counts. */
 export const TOUR_NOTICE = "Everyone here is a fictional demo profile. Nothing leaves the demo.";
@@ -226,10 +227,7 @@ export function normalizeName(s: string | null | undefined): string {
 }
 
 /** The person a path belongs to, if it is inside one of the four demo apps. */
-export function routePersona(path: string): Persona | null {
-  const m = /^\/app\/(elder|caregiver|guardian|family)(\/|$)/.exec(path);
-  return m ? (m[1] as Persona) : null;
-}
+export { routePersona };
 
 /** The fictional-demo notice shows on every screen of the demo apps and their sign-in pages. */
 export function showsNotice(path: string): boolean {
