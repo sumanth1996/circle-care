@@ -536,6 +536,8 @@ export interface HelpRequest {
   taskId?: string;
   /** Sprint 41, CC-149: a caregiver asked the circle to cover this rota shift (a RotaShift id). */
   shiftId?: string;
+  /** Sprint 46, CC-358: Guardian asked the circle to visit on this holiday day (a HolidayDay id). */
+  holidayId?: string;
 }
 
 /* ---------------- Sprint 17: Coming Home, visit questions (CC-213, CC-214, CC-217) ---------------- */
@@ -902,6 +904,14 @@ export interface State {
   textInvites?: TextInvite[];
   /** Sprint 45, CC-223 – CC-225: simulated texts to and from text-only members, oldest first. */
   texts?: TextMessage[];
+  /** Sprint 46, CC-357: the shared plan of who visits Elder, and when. */
+  familyVisits?: FamilyVisit[];
+  /** Sprint 46, CC-358: the days Guardian marked as holidays. */
+  holidayDays?: HolidayDay[];
+  /** Sprint 46, CC-359: days Elder asked to keep free of visits. */
+  visitQuietDays?: VisitQuietDay[];
+  /** Sprint 46, CC-361 – CC-363: recurring admin with one standing owner. */
+  standingJobs?: StandingJob[];
 }
 
 /* ---------------- Sprint 22: Confident at Home (CC-129, CC-132 – CC-134, CC-138, CC-139) ---------------- */
@@ -1605,5 +1615,80 @@ export interface WeeklyCall {
   /** Stopped by its owner: it leaves Elder's home and doesn't come back. */
   stoppedAt?: string;
   stoppedBy?: string;
+  demo?: boolean;
+}
+
+/* ---------------- Sprint 46: Holiday visits (CC-357 – CC-359) ---------------- */
+
+/** CC-357: one planned visit to Elder by family or Guardian (not a caregiver's shift visit). Times only; no field for why. */
+export interface FamilyVisit {
+  id: string;
+  /** Who visits, and who planned it. Only they (or Guardian) move or remove it. */
+  by: string;
+  date: string; // YYYY-MM-DD
+  start: string; // HH:MM, the circle's time zone
+  end: string; // HH:MM
+  at: string;
+  updatedAt?: string;
+  removedAt?: string;
+  removedBy?: string;
+  demo?: boolean;
+}
+
+/** CC-358: a day Guardian marked as a holiday, so a day with no one planned stands out. */
+export interface HolidayDay {
+  id: string;
+  date: string;
+  /** Optional name Guardian gives it, like "Christmas Day". */
+  label?: string;
+  by: string;
+  at: string;
+  /** The help request Guardian made from it with "Ask the circle". */
+  helpId?: string;
+  removedAt?: string;
+}
+
+/** CC-359: a day Elder asked to keep free of visits. Her choice wins over the plan. No reason is asked or kept. */
+export interface VisitQuietDay {
+  id: string;
+  date: string;
+  at: string;
+  undoneAt?: string;
+  /** The visits whose visitors got a kind note, so the notes can be withdrawn on undo. */
+  noted: string[];
+}
+
+/* ---------------- Sprint 46: Standing jobs (CC-361 – CC-363) ---------------- */
+
+export type JobRepeat = "weekly" | "monthly" | "quarterly";
+
+/** CC-361: one round of a standing job, due on a day. */
+export interface JobRound {
+  due: string; // YYYY-MM-DD
+  doneAt?: string;
+  doneBy?: string;
+  /** CC-362: the owner asked the circle to cover this round, and whom. */
+  coverAskedAt?: string;
+  coverAskedTo?: string[];
+  /** CC-362: who covers this round only. The owner keeps the job from the next round. */
+  coverBy?: string;
+  /** CC-363: the days Guardian nudged the owner about this round (one a day). */
+  nudged?: string[];
+}
+
+/** CC-361: recurring admin, like booking check-ups, with one standing owner. No money fields. */
+export interface StandingJob {
+  id: string;
+  /** Free text, up to 60 characters. Guardian sees the no-health-details hint. */
+  title: string;
+  repeat: JobRepeat;
+  ownerId?: string;
+  /** CC-361 AC3: who Guardian asked to adopt it while it has no owner. */
+  adoptAskedTo?: string;
+  by: string;
+  at: string;
+  /** Oldest first. The last one is the round in hand. */
+  rounds: JobRound[];
+  endedAt?: string;
   demo?: boolean;
 }

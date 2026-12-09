@@ -1,0 +1,53 @@
+/* Sprint 46: holiday visits (CC-357 – CC-359) and standing jobs (CC-361 – CC-363).
+   Elder's sizes are multiples of her text size (--text-base); nothing on her card is smaller than 20px.
+   Amber is for "needs someone", green for covered or on track, red only for overdue. */
+
+/* ---------- CC-359: Elder's week ---------- */
+.vp-elder { display: grid; gap: 14px; cursor: default; background: linear-gradient(160deg, var(--elder-soft), rgba(255, 255, 255, 0.92)); color: var(--ink); }
+.vp-elder:active { transform: none; }
+.vp-elder-title { display: flex; align-items: center; gap: 12px; margin: 0; font-size: max(22px, calc(var(--text-base) * 1.2)); font-weight: 800; color: var(--elder); }
+.vp-elder-empty { margin: 0; font-size: max(20px, var(--text-base)); color: var(--ink-2); }
+.vp-elder-days { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.vp-elder-days li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: max(20px, var(--text-base)); line-height: 1.3; overflow-wrap: anywhere; }
+.vp-elder-days li b { min-width: 6.5em; }
+.vp-elder-days li.quiet { color: var(--ink-2); }
+.vp-elder-quiet { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.vp-undo { font-size: max(20px, calc(var(--text-base) * 0.9)); min-height: 48px; }
+.vp-quiet-btn { font-size: max(20px, var(--text-base)); display: inline-flex; justify-content: center; align-items: center; gap: 10px; }
+.vp-quiet-pick .btn { font-size: max(20px, var(--text-base)); }
+
+/* ---------- CC-357, CC-358: the shared plan ---------- */
+.vp-days { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.vp-day { display: grid; gap: 10px; padding: 14px 16px; }
+.vp-day.holiday { border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+.vp-day-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.vp-visit { align-items: center; gap: 10px; }
+.vp-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+.vp-chip.holiday { background: var(--accent-soft); color: var(--accent); }
+.vp-chip.quiet { background: var(--blue-soft); color: #0b4a8f; }
+.vp-holiday-state { align-items: center; gap: 8px; }
+.vp-state { font-weight: 700; padding: 2px 10px; border-radius: 999px; font-size: 14px; }
+.vp-state.ok { background: var(--green-soft); color: #136b33; }
+.vp-state.asked { background: var(--blue-soft); color: #0b4a8f; }
+.vp-state.none { background: var(--yellow-soft); color: #7a4f00; }
+.vp-lonely { display: flex; align-items: center; gap: 10px; margin: 0; background: var(--yellow-soft); color: #7a4f00; }
+.vp-overlap { margin: 0; padding: 10px 12px; border-radius: var(--r-sm); background: var(--blue-soft); color: #0b4a8f; }
+
+/* ---------- CC-361 – CC-363: standing jobs ---------- */
+.sj-mine-row { align-items: center; gap: 10px; }
+.sj-mine .section-title { display: flex; align-items: center; gap: 8px; }
+.sj-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.sj-job { display: grid; gap: 8px; padding: 14px 16px; border-left: 4px solid var(--line); }
+.sj-job.bad { border-left-color: var(--red); }
+.sj-job.warn { border-left-color: #c98a00; }
+.sj-job.ok { border-left-color: var(--green); }
+.sj-job-head { align-items: flex-start; gap: 10px; }
+.sj-job-head b { overflow-wrap: anywhere; }
+.sj-job-meta { gap: 6px 14px; align-items: center; }
+.sj-owner { gap: 6px; align-items: center; }
+.sj-state { flex: none; font-weight: 700; font-size: 13px; padding: 2px 10px; border-radius: 999px; }
+.sj-state.bad { background: var(--red-soft); color: #a3161b; }
+.sj-state.warn { background: var(--yellow-soft); color: #7a4f00; }
+.sj-state.ok { background: var(--green-soft); color: #136b33; }
+.sj-actions .btn { display: inline-flex; align-items: center; gap: 6px; }
+.sj-page .wc-warn, .vp-page .wc-warn, .sheet .wc-warn { color: #9a6700; margin: 0; }

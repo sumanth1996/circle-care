@@ -250,6 +250,8 @@ export function seed(now = new Date()): State {
     filesToDelete: [],
     // Sprint 41, CC-141: Family member calls Elder every Sunday at 5 PM.
     weeklyCalls: [{ id: "wc-family", by: FAMILY, day: 0, time: "17:00", at: iso(ymd(addDays(now, -21)), "18:10"), skipped: [], demo: true }],
+    // Sprint 46, CC-357 – CC-363: two planned visits, a holiday with no one yet, and three standing jobs (dummy data).
+    ...visitsSeed(now),
     health: { heightCm: 163, birthYear: 1946, device: "Elder's watch", overrides: [] },
     audit,
     alerts: [
@@ -423,6 +425,30 @@ function suppliesSeed(now: Date): { careSupplies: CareSupply[]; supplyCosts: Sup
       { id: "sc-demo-1", supplyId: "cs-demo-1", cents: 2499, month: lastMonth, by: GUARDIAN, at: stamp(`${lastMonth}-20`, "11:00") },
       { id: "sc-demo-2", supplyId: "cs-demo-2", cents: 1150, month: lastMonth, by: GUARDIAN, at: stamp(`${lastMonth}-20`, "11:02") },
       { id: "sc-demo-3", supplyId: "cs-demo-2", cents: 875, month: thisMonth, by: GUARDIAN, at: stamp(`${thisMonth}-01`, "09:00") },
+    ],
+  };
+}
+
+/**
+ * Sprint 46 demo data (dummy profiles only). Family member visits in 2 days and Guardian in 5; Guardian marked a
+ * holiday in about 9 days that no one has planned yet (never a Sunday, when Family member's weekly call would cover
+ * it). Three standing jobs: one on track, one 2 days overdue, one with no owner.
+ */
+export function visitsSeed(now: Date): Pick<State, "familyVisits" | "holidayDays" | "visitQuietDays" | "standingJobs"> {
+  const day = (n: number) => ymd(addDays(now, n));
+  const at = atTime(day(-3), "19:00").toISOString();
+  const holiday = addDays(now, 9).getDay() === 0 ? 10 : 9;
+  return {
+    familyVisits: [
+      { id: "visit-family", by: FAMILY, date: day(2), start: "14:00", end: "16:00", at, demo: true },
+      { id: "visit-guardian", by: GUARDIAN, date: day(5), start: "11:00", end: "13:00", at, demo: true },
+    ],
+    holidayDays: [{ id: "hol-demo", date: day(holiday), label: "Family holiday", by: GUARDIAN, at }],
+    visitQuietDays: [],
+    standingJobs: [
+      { id: "job-eyes", title: "Book Elder's eye check-up", repeat: "quarterly", ownerId: FAMILY, by: GUARDIAN, at, rounds: [{ due: day(6) }], demo: true },
+      { id: "job-pharmacy", title: "Call the pharmacy about refills", repeat: "monthly", ownerId: FAMILY, by: GUARDIAN, at, rounds: [{ due: day(-2) }], demo: true },
+      { id: "job-post", title: "Sort Elder's post", repeat: "weekly", by: GUARDIAN, at, rounds: [{ due: day(3) }], demo: true },
     ],
   };
 }

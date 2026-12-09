@@ -46,6 +46,9 @@ const LINKS = {
   "ComingHome.discharge": "DischargeList", "DischargeList.meds": "DischargeMed", "DischargeList.applied": "DischargeChange",
   "ComingHome.signs": "WarningSigns", "WarningSigns.items": "WarningSign", "WarningSigns.answers": "SignAnswer",
   "State.advanceCare": "AdvanceCare", "State.textInvites": "TextInvite", "State.texts": "TextMessage",
+  // Sprint 46, CC-357 – CC-363.
+  "State.familyVisits": "FamilyVisit", "State.holidayDays": "HolidayDay", "State.visitQuietDays": "VisitQuietDay",
+  "State.standingJobs": "StandingJob", "StandingJob.rounds": "JobRound",
   "State.settings": "Settings",
 };
 

@@ -96,7 +96,7 @@ describe("CC-374 traceability and roadmap", () => {
   };
 
   it("lists every Done story of Sprints 39 to 45 with a feature page and test files", () => {
-    const section = trace.slice(trace.indexOf("## Sprints 39 to 45"), trace.indexOf("## By story"));
+    const section = trace.slice(trace.indexOf("## Sprints 39 to 46"), trace.indexOf("## By story"));
     for (const id of ["CC-316", "CC-322", "CC-111", "CC-135", "CC-149", "CC-152", "CC-157", "CC-328", "CC-330", "CC-331", "CC-332", "CC-333", "CC-336", "CC-325", "CC-354", "CC-215", "CC-223"]) {
       expect(section, id).toContain(id);
     }

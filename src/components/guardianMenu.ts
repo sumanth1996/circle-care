@@ -62,6 +62,8 @@ export const GUARDIAN_TOOLS: Readonly<Record<string, ToolInfo>> = {
   "/app/guardian/rota": { group: "circle", hint: "Repeating rotas and four weeks of coverage", words: "shifts cover" },
   // Sprint 45, CC-223 – CC-225
   "/app/guardian/text-members": { group: "circle", hint: "Family who get Circle Care by text, no app", words: "sms phone text message invite" },
+  // Sprint 46, CC-357, CC-358
+  "/app/guardian/visits": { group: "circle", hint: "Who's visiting Elder, and holidays with no one yet", words: "visit holiday christmas thanksgiving plan family" },
   "/app/guardian/help": { group: "circle", hint: "Help requests and who took them", words: "errands hand" },
 
   "/app/guardian/notes": { group: "records", hint: "Notes and files shared with the circle", words: "documents files" },
@@ -78,6 +80,8 @@ export const GUARDIAN_TOOLS: Readonly<Record<string, ToolInfo>> = {
   "/app/guardian/family-decisions": { group: "plan", hint: "Bigger choices, with Elder's view first", words: "decide" },
   "/app/guardian/care-check": { group: "plan", hint: "A short look back every 3 months", words: "review three months" },
   // Sprint 41, CC-141
+  // Sprint 46, CC-361 – CC-363
+  "/app/guardian/jobs": { group: "plan", hint: "Jobs that come round every week, month or quarter, and who owns them", words: "recurring chores repeat owner overdue cover" },
   "/app/guardian/weekly-call": { group: "plan", hint: "Your regular call with Elder each week", words: "phone sunday calendar" },
 
   "/app/guardian/questions": { group: "more", hint: "Questions for the doctor", words: "visit appointment ask" },

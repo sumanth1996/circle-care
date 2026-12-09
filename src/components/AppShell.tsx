@@ -31,6 +31,9 @@ import { checkToAnswer } from "../data/careCheck";
 import { checksToAnswer, hasSafeWord } from "../data/safeWord";
 import { powerShows } from "../data/powerOut";
 import { canSetWeekly } from "../data/weeklyCalls"; // Sprint 41, CC-141
+import { Repeat } from "lucide-react"; // Sprint 46
+import { gapCount } from "../data/standingJobs"; // Sprint 46, CC-363
+import { canPlanVisits } from "../data/visits"; // Sprint 46, CC-357
 import { DemoBanner, DoseConflictToasts } from "./saferDoses";
 import { ElderSayProvider } from "./elderSay";
 import { guardianMenu, badgeName, moreTab, isAt, TOOLS_ROUTE, type NavItem, type ShellContext } from "./guardianMenu";
@@ -130,6 +133,9 @@ export default function AppShell({ persona }: { persona: Persona }) {
           { to: "/app/guardian/check-in-call", label: "Check-in call", icon: PhoneIncoming },
           // Sprint 41, CC-141: Guardian's regular weekly call to Elder.
           { to: "/app/guardian/weekly-call", label: "Weekly call", icon: PhoneCall },
+          // Sprint 46: the shared visit plan with holidays (CC-357, CC-358), and standing jobs with their gaps (CC-361 – CC-363).
+          { to: "/app/guardian/visits", label: "Visits", icon: CalendarHeart },
+          { to: "/app/guardian/jobs", label: "Standing jobs", icon: Repeat, badge: gapCount(state, meId("guardian")) },
           { to: "/app/guardian/coming-home", label: "Coming home", icon: HousePlus },
           // Sprint 45, CC-220: where Elder's advance-care papers are. CC-223: family who use Circle Care only by text.
           { to: "/app/guardian/advance-care", label: "Advance-care papers", icon: FileText },
@@ -198,6 +204,9 @@ export default function AppShell({ persona }: { persona: Persona }) {
               ...(callView(state, meId("family")) ? [{ to: "/app/family/check-in-call", label: "Check-in call", icon: PhoneIncoming }] : []),
               // Sprint 41, CC-141: Family member's regular weekly call to Elder, while Elder's sharing allows it.
               ...(canSetWeekly(state, meId("family")) ? [{ to: "/app/family/weekly-call", label: "Weekly call", icon: PhoneCall }] : []),
+              // Sprint 46: the shared visit plan (CC-357), while Elder's sharing allows it, and standing jobs (CC-361, CC-362).
+              ...(canPlanVisits(state, meId("family")) ? [{ to: "/app/family/visits", label: "Visits", icon: CalendarHeart }] : []),
+              { to: "/app/family/jobs", label: "Standing jobs", icon: Repeat },
               { to: "/app/family/shifts", label: "My shifts", icon: CalendarDays },
               { to: "/app/family/questions", label: "Questions", icon: ListChecks, tab: true },
               { to: "/app/family/card", label: "Emergency card", icon: IdCard, tab: true },

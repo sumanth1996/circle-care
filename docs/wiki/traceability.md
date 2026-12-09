@@ -23,7 +23,7 @@ Test abbreviations: **U** = unit test file in `src/__tests__/`, **E** = e2e scen
 | [F-13 Pilot & feedback](features/pilot-and-feedback.md) | CC-74, CC-75, CC-76, CC-77, CC-80 | `pages/site/Pilot.tsx`, `lib/pilot.ts`, `components/Extras.tsx` (NpsCard), `pages/internal/PilotDashboard.tsx`, `components/PersonaSheet.tsx` | E1, E23 (and presenter controls in E7, E17, E18, E25) · A: pilot, `/app/pilot` |
 | [Security & privacy](architecture/security-and-privacy.md) | CC-18, CC-19, CC-26 – CC-33, CC-35, CC-78 | `data/policy.ts`, `data/audit.ts`, `lib/secureStorage.ts`, `vite.config.ts` (CSP) | U policy, audit, sha256 · E19, E20 |
 
-## Sprints 39 to 45 (Dec 6 to 7, 2026)
+## Sprints 39 to 46 (Dec 6 to 9, 2026)
 
 Every story below is Done in Notion and merged after a full round of end-to-end QA. Unit tests are in `src/__tests__/`, browser tests in `tests/e2e/`. Release details are in the [release notes](product/release-notes.md).
 
@@ -45,6 +45,8 @@ Every story below is Done in Notion and merged after a full round of end-to-end 
 | CC-325 | 43 Text Sizes | [Platform & performance (text sizes)](features/platform-and-performance.md) | None: a browser check only | `textsizes.py` |
 | CC-354 – CC-356 | 44 Living Logo | [Website & onboarding (living logo)](features/website-and-onboarding.md) | `sprint44-logo.test.tsx` | `sprint44_logo.py` |
 | CC-215, CC-216, CC-220, CC-223 – CC-225 | 45 Nothing Left Behind | [Nothing left behind](features/nothing-left-behind.md) | `sprint45.test.ts` | `sprint45.py` |
+| CC-357 – CC-359 | 46 Holiday Visits, Standing Jobs & Safeguards | [Holiday visits](features/holiday-visits.md) | `sprint46-visits.test.ts` | `sprint46.py` |
+| CC-361 – CC-363 | 46 | [Standing jobs](features/standing-jobs.md) | `sprint46-jobs.test.ts` | `sprint46.py` |
 
 ## By story
 

@@ -21,6 +21,7 @@ import { FamilyVisitChanges, MyChangeNotes } from "./changes";
 import { FamilyCareCheckCard } from "./careCheck";
 import { CallChecksToAnswer } from "./safeWord";
 import { AskCircleTo, MyAskNote } from "./askCircle"; // Sprint 41, CC-149
+import { MyJobRounds } from "./standingJobs"; // Sprint 46, CC-361
 
 const KIND_ICON: Record<HelpKind, typeof Car> = { ride: Car, groceries: ShoppingBasket, company: Coffee, visit: Home, phone: Smartphone, other: Sparkles };
 const STATUS_LABEL: Record<HelpRequest["status"], string> = { open: "Open", claimed: "Taken", done: "Done", cancelled: "Cancelled" };
@@ -80,6 +81,8 @@ export function HelpBoard() {
       {state.persona === "family" && <BreakCoverCard />}
       {state.persona === "family" && <PlanBCard />}
       {state.persona === "family" && <MyNextSteps />}
+      {/* Sprint 46, CC-361: standing-job rounds due for Family member, with a tick. */}
+      {state.persona === "family" && <MyJobRounds />}
       {/* CC-257: after his own visit, Family member notes a change or Nothing new, if Elder lets him see change notes. */}
       {state.persona === "family" && <FamilyVisitChanges />}
       {/* CC-304: Guardian's 3-month check asks Family member three questions. */}

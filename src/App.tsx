@@ -90,6 +90,9 @@ const CaregiverHours = appPage(() => import("./pages/caregiver/CaregiverHours"))
 const CredentialsPage = appPage(() => import("./components/credentials").then((m) => ({ default: m.CredentialsPage })));
 const ElderScamPracticePage = appPage(() => import("./components/scamPractice").then((m) => ({ default: m.ElderScamPracticePage })));
 const WeeklyCallPage = appPage(() => import("./components/weeklyCalls").then((m) => ({ default: m.WeeklyCallPage })));
+// Sprint 46: holiday visits (CC-357 – CC-359) and standing jobs (CC-361 – CC-363).
+const VisitsPage = appPage(() => import("./components/visits").then((m) => ({ default: m.VisitsPage })));
+const StandingJobsPage = appPage(() => import("./components/standingJobs").then((m) => ({ default: m.StandingJobsPage })));
 const ElderAsk = appPage(() => import("./pages/elder/ElderAsk"));
 const ComingHome = appPage(() => import("./pages/guardian/ComingHome"));
 // Sprint 45: advance-care papers (CC-220) and family by text (CC-223 – CC-225).
@@ -224,6 +227,9 @@ export default function App() {
               <Route path="check-in-call" element={<CheckinCallPage />} />
               {/* Sprint 41, CC-141: Family member's regular weekly call to Elder. */}
               <Route path="weekly-call" element={<WeeklyCallPage />} />
+              {/* Sprint 46: the shared visit plan (CC-357, CC-358) and standing jobs (CC-361 – CC-363). */}
+              <Route path="visits" element={<VisitsPage />} />
+              <Route path="jobs" element={<StandingJobsPage />} />
               <Route path="card" element={<EmergencyCard />} />
               <Route path="alerts" element={<Alerts />} />
               <Route path="sos" element={<SosResponder />} />
@@ -276,6 +282,9 @@ export default function App() {
               <Route path="check-in-call" element={<CheckinCallPage />} />
               {/* Sprint 41, CC-141: Guardian's regular weekly call to Elder. */}
               <Route path="weekly-call" element={<WeeklyCallPage />} />
+              {/* Sprint 46: the shared visit plan (CC-357, CC-358) and standing jobs (CC-361 – CC-363). */}
+              <Route path="visits" element={<VisitsPage />} />
+              <Route path="jobs" element={<StandingJobsPage />} />
               <Route path="coming-home" element={<ComingHome />} />
               {/* Sprint 45: advance-care papers (CC-220) and family by text (CC-223 – CC-225). */}
               <Route path="advance-care" element={<AdvanceCarePage />} />

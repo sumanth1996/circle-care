@@ -113,6 +113,8 @@ nav:
       - Scam practice, voice calls & weekly calls: wiki/features/elder-practice-and-calls.md
       - Unknown links, fast pages & longer text: wiki/features/platform-and-performance.md
       - Nothing left behind: wiki/features/nothing-left-behind.md
+      - Holiday visits: wiki/features/holiday-visits.md
+      - Standing jobs: wiki/features/standing-jobs.md
   - Architecture & Security:
       - System overview: wiki/architecture/system-overview.md
       - Data model: wiki/architecture/data-model.md

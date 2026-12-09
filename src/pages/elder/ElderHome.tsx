@@ -33,6 +33,7 @@ import { ElderCardLinePrompt, ElderWeatherCard } from "../../components/powerOut
 // Sprint 41: call by voice (CC-137) and weekly calls (CC-141).
 import { ElderSpeak } from "../../components/elderVoice";
 import { ElderWeeklyCalls } from "../../components/weeklyCalls";
+import { ElderVisitsCard } from "../../components/visits"; // Sprint 46, CC-359
 // Sprint 45: Nothing Left Behind (CC-216, CC-220, CC-223).
 import { ElderAdvanceLinePrompt, ElderSignsCard, ElderSignsHelp, ElderTextInvitePrompt } from "../../components/nothingLeftBehind";
 import type { HomeTileId } from "../../data/types";
@@ -194,6 +195,9 @@ export default function ElderHome() {
 
       {/* Sprint 41, CC-141: a weekly call today, with the caller's picture. Tapping it opens her call screen. */}
       <ElderWeeklyCalls />
+
+      {/* Sprint 46, CC-359: who's visiting this week, and "I'd like a quiet day". */}
+      <ElderVisitsCard />
 
       <div className="elder-tiles">
         {stack.current !== "pill" && nextTile}
