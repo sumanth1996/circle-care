@@ -5,7 +5,7 @@ import { SitePage } from "../../components/Site";
 import { RingArcs } from "../../components/ring";
 import { MotionIcon } from "../../components/ui";
 import { routePersona } from "../../components/demoTour/model";
-import { useStore } from "../../data/store";
+import { useOptionalStore } from "../../data/storeContext";
 import { useAccount } from "../../data/account";
 import type { Persona } from "../../data/types";
 
@@ -65,9 +65,9 @@ export function NotFoundView({ circle, signIn }: NotFoundLinks) {
 
 export default function NotFound() {
   const { pathname } = useLocation();
-  const { state } = useStore();
+  const store = useOptionalStore();
   const { available } = useAccount();
-  const links = notFoundLinks(pathname, state.persona, state.signedIn, available);
+  const links = notFoundLinks(pathname, store?.state.persona ?? null, store?.state.signedIn ?? {}, available);
 
   // The browser tab says so too, and goes back to the site's name when the person moves on.
   useEffect(() => {

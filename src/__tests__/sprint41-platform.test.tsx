@@ -21,9 +21,10 @@ import { check, homepageFiles, htmlScripts, staticImports } from "../../scripts/
 
 // The page reads who is signed in from the store. Here it reads a state this file sets.
 const store = vi.hoisted(() => ({ state: { persona: null, signedIn: {} } as unknown as State }));
-vi.mock("../data/store", async (importOriginal) => {
-  const real = await importOriginal<typeof import("../data/store")>();
-  return { ...real, useStore: () => ({ state: store.state, actions: new Proxy({}, { get: () => () => undefined }), me: null }) };
+vi.mock("../data/storeContext", async (importOriginal) => {
+  const real = await importOriginal<typeof import("../data/storeContext")>();
+  const fake = () => ({ state: store.state, actions: new Proxy({}, { get: () => () => undefined }), me: null });
+  return { ...real, useStore: fake, useOptionalStore: fake };
 });
 
 const ROOT = resolve(__dirname, "../..");
@@ -52,7 +53,9 @@ describe("CC-326 AC1: a link that doesn't exist says so", () => {
     expect(app).toContain('<Route path="*" element={<NotFound />} />');
     expect(app).not.toMatch(/path="\*" element=\{<Navigate/);
     expect(app.match(/path="\*"/g)).toHaveLength(1);
-    expect(app).toMatch(/^import NotFound from "\.\/pages\/site\/NotFound";$/m);
+    expect(app).toMatch(/^const NotFound = lazy\(\(\) => import\("\.\/pages\/site\/NotFound"\)\);$/m);
+    // Sprint 46, CC-375: a missing /app link is drawn inside the store, so it knows who is signed in.
+    expect(app).toContain('<Route path="/app/*" element={<NotFound />} />');
   });
 
   it("says it can't find the page, with Home and Sign in", () => {
@@ -153,9 +156,9 @@ describe("CC-326 AC5: the page records nothing", () => {
     for (const word of ["actions.", "logView", "audit", "pushAlert", "toast", "fetch(", "XMLHttpRequest", "sendBeacon", "localStorage", "sessionStorage", "indexedDB", "navigate("]) {
       expect(src, word).not.toContain(word);
     }
-    // It reads who is signed in, and nothing else, from the store.
-    expect(src.match(/useStore\(\)/g)).toHaveLength(1);
-    expect(src).toContain("const { state } = useStore();");
+    // It reads who is signed in, and nothing else, from the store (when there is one: the website has none).
+    expect(src.match(/useOptionalStore\(\)/g)).toHaveLength(1);
+    expect(src).toContain("const store = useOptionalStore();");
   });
 
   it("keeps every link the app has: each one in the source matches a route", () => {
@@ -236,8 +239,9 @@ describe("CC-327 AC1: the website's first download has none of the /app screens"
 
   it("finds the first download (self-check)", () => {
     expect(first).toContain("src/App.tsx");
-    expect(first).toContain("src/data/store.tsx");
-    for (const p of ["src/pages/Landing.tsx", "src/pages/site/HowItWorks.tsx", "src/pages/site/Features.tsx", "src/pages/site/WhoItsFor.tsx", "src/pages/site/Privacy.tsx", "src/pages/site/Pilot.tsx", "src/pages/site/NotFound.tsx"]) {
+    // Sprint 46, CC-375: the store, the data modules and the not-found page download later.
+    for (const p of ["src/data/store.tsx", "src/data/demo.ts", "src/data/selectors.ts", "src/pages/site/NotFound.tsx", "src/components/demoTour/DemoTour.tsx"]) expect(first, p).not.toContain(p);
+    for (const p of ["src/pages/Landing.tsx", "src/pages/site/HowItWorks.tsx", "src/pages/site/Features.tsx", "src/pages/site/WhoItsFor.tsx", "src/pages/site/Privacy.tsx", "src/pages/site/Pilot.tsx"]) {
       expect(first, p).toContain(p);
     }
   });
@@ -252,7 +256,7 @@ describe("CC-327 AC1: the website's first download has none of the /app screens"
 
   it("loads each app screen with one appPage line, and the website pages directly", () => {
     const app = read("src/App.tsx");
-    for (const name of ["Landing", "HowItWorks", "Features", "WhoItsFor", "Privacy", "Pilot", "NotFound"]) {
+    for (const name of ["Landing", "HowItWorks", "Features", "WhoItsFor", "Privacy", "Pilot"]) {
       expect(app, name).toMatch(new RegExp(`^import ${name} from "\\./pages/`, "m"));
     }
     // An app screen imported directly would pull it back into the first download.
@@ -260,15 +264,16 @@ describe("CC-327 AC1: the website's first download has none of the /app screens"
     expect(direct.filter((f) => APP_SCREEN.test(f))).toEqual([]);
     // Every element a route draws is either imported (the website) or an appPage screen.
     const drawn = new Set([...app.matchAll(/element=\{<(\w+)/g)].map((m) => m[1]));
-    const lazy = new Set([...app.matchAll(/^const (\w+) = appPage\(/gm)].map((m) => m[1]));
-    const eager = ["Landing", "HowItWorks", "Features", "WhoItsFor", "Privacy", "Pilot", "NotFound", "Navigate", "SosRedirect", "div"];
+    const lazy = new Set([...app.matchAll(/^const (\w+) = (?:appPage|lazy)\(/gm)].map((m) => m[1]));
+    const eager = ["Landing", "HowItWorks", "Features", "WhoItsFor", "Privacy", "Pilot", "AppData", "Navigate", "SosRedirect", "div"];
     expect([...drawn].filter((n) => !lazy.has(n) && !eager.includes(n))).toEqual([]);
   });
 
   it("waits for a screen inside Suspense, with the demo notice and coach where they were", () => {
     const app = read("src/App.tsx");
     expect(app).toMatch(/<AppScreensWarmer \/>\s*<ScreenLoadBoundary>\s*<Suspense fallback=\{<RouteWait \/>\}>/);
-    expect(app).toMatch(/<DemoTourCoach \/>\s*<\/Suspense>\s*<\/ScreenLoadBoundary>\s*<\/AccountProvider>/);
+    expect(app).toMatch(/<\/Routes>\s*<\/Suspense>\s*<\/ScreenLoadBoundary>\s*<\/AccountProvider>/);
+    expect(app).toMatch(/<DemoNotice \/>\s*<Outlet \/>\s*<DemoTourCoach \/>/);
   });
 });
 

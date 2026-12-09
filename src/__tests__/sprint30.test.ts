@@ -205,7 +205,7 @@ function appRoutes(src: string) {
     const m = line.match(/<Route (?:index |path="([^"]*)" )?element=\{<(\w+)/);
     if (m) {
       const [, path, el] = m;
-      if (el === "Navigate" || el === "SosRedirect") continue;
+      if (el === "Navigate" || el === "SosRedirect" || (path ?? "").includes("*")) continue; // redirects and catch-alls
       if (path === undefined) { if (parent) out.push(parent); continue; }
       if (path.startsWith("/")) {
         if (/>\s*$/.test(line) && !/\/>\s*$/.test(line)) parent = path;

@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { StoreCtx, useOptionalStore, useStore } from "./storeContext";
 import type { State, Persona, Alert, DoseStatus, Medication, Approval, Member, CareTask, Shift, Handoff, AuditEvent, Settings, CareDoc, Appointment, AboutKey, HomeTileId } from "./types";
 import { seed, STATE_VERSION, ELDER, GUARDIAN, CAREGIVER, FAMILY } from "./demo";
 import { clock, dosesFor, doseThresholds, meId, nameOf, lateCheckins, todayOf, yesterdayOf, activeSos, member, todayVisit, tasksFor, followUpDoses, checkinFollowUps, currentQuiet } from "./selectors";
@@ -1169,8 +1170,8 @@ async function loadState(): Promise<State> {
   return seed();
 }
 
-type Store = ReturnType<typeof useStoreState>;
-const Ctx = createContext<Store | null>(null);
+export type Store = ReturnType<typeof useStoreState>;
+const Ctx = StoreCtx;
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [initial, setInitial] = useState<State | null>(null);
@@ -1184,11 +1185,7 @@ function Loaded({ initial, children }: { initial: State; children: ReactNode }) 
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>;
 }
 
-export function useStore() {
-  const s = useContext(Ctx);
-  if (!s) throw new Error("useStore must be used inside StoreProvider");
-  return s;
-}
+export { useStore, useOptionalStore };
 
 /** UI-side permission check, mirroring the data-layer guard. */
 export function useCan(action: Action, resource: Resource) {

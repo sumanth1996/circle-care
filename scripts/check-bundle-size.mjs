@@ -92,6 +92,7 @@ export function check(dist, budget) {
   for (const f of home) lines.push(`  ${pad(kb(f.gzipBytes), 10)} ${pad(kb(f.bytes), 10)}  ${f.file}`);
   lines.push(`  ${pad(kb(total.gzipBytes), 10)} ${pad(kb(total.bytes), 10)}  TOTAL (${total.gzipBytes} bytes gzipped, ${total.bytes} raw)`);
   lines.push(`  ${pad(kb(budget.homepage.gzipBytes), 10)} ${pad(kb(budget.homepage.bytes), 10)}  BUDGET (scripts/bundle-budget.json)`);
+  lines.push(`  ${pad(Math.round((total.gzipBytes / budget.homepage.gzipBytes) * 100) + "%", 10)}             of the gzip budget used${budget.maxShare ? ` (at most ${Math.round(budget.maxShare * 100)}%, CC-375)` : ""}`);
   lines.push(`  Suggested budget, measured + 10%: "gzipBytes": ${Math.ceil(total.gzipBytes * 1.1)}, "bytes": ${Math.ceil(total.bytes * 1.1)}`);
   lines.push("");
   lines.push(`Scripts that download later (${later.length}; the /app screens and what they share), biggest first:`);
@@ -104,6 +105,9 @@ export function check(dist, budget) {
 
   if (total.gzipBytes > budget.homepage.gzipBytes) problems.push(`the homepage downloads ${kb(total.gzipBytes)} of JavaScript gzipped, over its budget of ${kb(budget.homepage.gzipBytes)}`);
   if (total.bytes > budget.homepage.bytes) problems.push(`the homepage's JavaScript is ${kb(total.bytes)} before compression, over its budget of ${kb(budget.homepage.bytes)}`);
+  // Sprint 46, CC-375: the homepage stays at or under this share of its budget, so it has room to grow.
+  const share = budget.maxShare ?? 1;
+  if (share < 1 && total.gzipBytes > budget.homepage.gzipBytes * share) problems.push(`the homepage downloads ${kb(total.gzipBytes)} gzipped, ${Math.round((total.gzipBytes / budget.homepage.gzipBytes) * 100)}% of its budget; it should stay at or under ${Math.round(share * 100)}% (${kb(budget.homepage.gzipBytes * share)}). Keep the store and app code out of the first download`);
   if (js.length < (budget.minChunks ?? 0)) problems.push(`the build has ${js.length} script(s); the app screens should download separately (at least ${budget.minChunks}). Check App.tsx loads them with appPage()`);
   return { ok: problems.length === 0, lines, problems, total };
 }

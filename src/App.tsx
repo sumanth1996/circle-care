@@ -1,9 +1,8 @@
 // Sprint 41, CC-327: every stylesheet first, in the order the single bundle had (see appStyles.ts).
 import "./appStyles";
-import { HashRouter, Routes, Route, Navigate } from "react-router-dom";
-import { Suspense, useEffect } from "react";
+import { HashRouter, Routes, Route, Navigate, Outlet } from "react-router-dom";
+import { Suspense, lazy, useEffect } from "react";
 import { useLocation, useParams } from "react-router-dom";
-import { StoreProvider } from "./data/store";
 import { ToastProvider } from "./components/ui";
 import Landing from "./pages/Landing";
 import HowItWorks from "./pages/site/HowItWorks";
@@ -12,12 +11,17 @@ import WhoItsFor from "./pages/site/WhoItsFor";
 import Privacy from "./pages/site/Privacy";
 import Pilot from "./pages/site/Pilot";
 // Sprint 41, CC-326: the page for a link that doesn't exist.
-import NotFound from "./pages/site/NotFound";
-import { DemoNotice, DemoTourCoach } from "./components/demoTour/DemoTour";
+// Sprint 46, CC-375: loads when needed; it reads the demo's data model, which the homepage doesn't download.
+const NotFound = lazy(() => import("./pages/site/NotFound"));
 import { AccountProvider } from "./data/account";
 // Sprint 41, CC-327: the website above is in the first download. Every screen below is under /app and downloads
 // the first time it's needed: one appPage line per screen (src/components/lazyRoutes.tsx says how).
 import { AppScreensWarmer, RouteWait, ScreenLoadBoundary, appPage } from "./components/lazyRoutes";
+// Sprint 46, CC-375: the data layer (the store and every data module) and the guided demo download with the /app
+// screens, not with the homepage. The website never needed them; /app waits for them behind the same loading screen.
+const StoreProvider = lazy(() => import("./data/store").then((m) => ({ default: m.StoreProvider })));
+const DemoNotice = lazy(() => import("./components/demoTour/DemoTour").then((m) => ({ default: m.DemoNotice })));
+const DemoTourCoach = lazy(() => import("./components/demoTour/DemoTour").then((m) => ({ default: m.DemoTourCoach })));
 const Welcome = appPage(() => import("./pages/Welcome"));
 const SignIn = appPage(() => import("./pages/SignIn"));
 const TwoStep = appPage(() => import("./pages/account/TwoStep"));
@@ -104,9 +108,20 @@ function ScrollTop() {
   return null;
 }
 
-export default function App() {
+/** Every /app screen, inside the store, with the demo line above and the guided demo's coach over it. */
+function AppData() {
   return (
     <StoreProvider>
+      {/* CC-333: the fictional-demo line on every demo screen, and the guided demo's coach over the demo apps. */}
+      <DemoNotice />
+      <Outlet />
+      <DemoTourCoach />
+    </StoreProvider>
+  );
+}
+
+export default function App() {
+  return (
       <ToastProvider>
         <HashRouter>
           <ScrollTop />
@@ -115,8 +130,6 @@ export default function App() {
           <AppScreensWarmer />
           <ScreenLoadBoundary>
           <Suspense fallback={<RouteWait />}>
-          {/* CC-333: the fictional-demo line on every demo screen, and the guided demo's coach over the demo apps. */}
-          <DemoNotice />
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route path="/how-it-works" element={<HowItWorks />} />
@@ -124,6 +137,7 @@ export default function App() {
             <Route path="/who-its-for" element={<WhoItsFor />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/pilot" element={<Pilot />} />
+            <Route element={<AppData />}>
             <Route path="/app" element={<Welcome />} />
             <Route path="/app/join" element={<Join />} />
             <Route path="/app/join/:role" element={<Join />} />
@@ -295,19 +309,19 @@ export default function App() {
             <Route path="/app/safe-word" element={<SosRedirect to="safe-word" />} />
             <Route path="/app/call-check/:id" element={<SosRedirect to="call-check" />} />
             {/* Sprint 41, CC-326: a link that doesn't exist says so, instead of jumping to Home without a word. */}
+            <Route path="/app/*" element={<NotFound />} />
+            </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>
-          <DemoTourCoach />
           </Suspense>
           </ScreenLoadBoundary>
           </AccountProvider>
         </HashRouter>
       </ToastProvider>
-    </StoreProvider>
   );
 }
 
-import { useStore } from "./data/store";
+import { useStore } from "./data/storeContext";
 /** Alert links like /app/sos, /app/chat and /app/help open the same page for whoever is signed in. */
 function SosRedirect({ to = "sos" }: { to?: "sos" | "chat" | "help" | "family-decisions" | "care-check" | "safe-word" | "call-check" }) {
   const { state } = useStore();
