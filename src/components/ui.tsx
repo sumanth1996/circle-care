@@ -17,6 +17,18 @@ export function Photo({ k, w = 1200, className, style, eager }: { k: PhotoKey; w
   return <img className={className} style={style} src={p.src(w)} alt={p.alt} loading={eager ? "eager" : "lazy"} decoding="async" onError={() => setFailed(true)} />;
 }
 
+/** The design's type scale in px (tests/e2e/type-scale.json). */
+const TYPE_SCALE = [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 48, 64, 80, 96];
+
+/**
+ * CC-341 (Sprint 46): the text size for initials inside a circle `size` px wide: `ratio` of the circle, never under the
+ * 12px floor, snapped to the nearest size on the type scale.
+ */
+export function initialsSize(size: number, ratio = 0.4): number {
+  const want = Math.max(12, size * ratio);
+  return TYPE_SCALE.reduce((best, px) => (Math.abs(px - want) < Math.abs(best - want) ? px : best), TYPE_SCALE[0]);
+}
+
 /**
  * CC-338 (Sprint 42): one avatar style. Initials only, never a photo, on a light tint of the person's role colour with
  * the initials in that colour (Elder orange, Caregiver teal, Guardian purple, Family member blue). The tint is light
@@ -26,7 +38,7 @@ export function Avatar({ m, size = 40 }: { m?: Member; size?: number }) {
   if (!m) return <div className="avatar" style={{ width: size, height: size }} aria-hidden="true" />;
   const tone = ROLE_TONE[m.role] ?? "var(--muted)";
   return (
-    <div className="avatar" data-role={m.role} style={{ width: size, height: size, fontSize: Math.round(size * 0.4), color: tone, background: `color-mix(in srgb, ${tone} ${AVATAR_TINT}%, #fff)` }} aria-hidden="true">
+    <div className="avatar" data-role={m.role} style={{ width: size, height: size, fontSize: initialsSize(size, 0.4), color: tone, background: `color-mix(in srgb, ${tone} ${AVATAR_TINT}%, #fff)` }} aria-hidden="true">
       {initialsOf(m.name)}
     </div>
   );

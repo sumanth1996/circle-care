@@ -189,7 +189,15 @@ FIND = r"""({exc}) => {""" + HELPERS + r"""
     }
     if (!cut && checkX && !pageScrolls && rects.some((q) => q.right > vw + 2 || q.left < -2)) cut = 'the edge of the screen';
     if (cut) add('clipped', el, { by: cut });
-    items.push({ el, fs, pinned: pinned(el), rects: rects.map((q) => [q.left, q.top, q.right, q.bottom]) });
+    // CC-343: lines a line clamp ("...") hides aren't drawn, so they can't be drawn over other text: only the part of
+    // the text inside the clamped box counts for overlap.
+    let clip = null;
+    for (let a = el; a && a !== document.body; a = a.parentElement) {
+      if (cuts(a)) { const cs = getComputedStyle(a); if (/hidden|clip/.test(cs.overflowY) || /hidden|clip/.test(cs.overflowX)) clip = a.getBoundingClientRect(); break; }
+    }
+    const shown = rects.map((q) => clip ? [Math.max(q.left, clip.left), Math.max(q.top, clip.top), Math.min(q.right, clip.right), Math.min(q.bottom, clip.bottom)]
+                                        : [q.left, q.top, q.right, q.bottom]).filter((r) => r[2] - r[0] > 0.5 && r[3] - r[1] > 0.5);
+    if (shown.length) items.push({ el, fs, pinned: pinned(el), rects: shown });
   }
   for (let i = 0; i < items.length; i++) {
     for (let j = i + 1; j < items.length; j++) {

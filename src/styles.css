@@ -93,7 +93,7 @@ p { margin: 0; }
   min-height: 44px; padding: 0 22px; border-radius: 980px; border: 0;
   background: var(--accent); color: #fff; font-weight: 600; font-size: 17px; cursor: pointer;
   transition: transform 0.15s var(--ease), background 0.2s var(--ease), opacity 0.2s;
-  text-decoration: none !important; white-space: nowrap;
+  text-decoration: none !important; white-space: normal; text-align: center; max-width: 100%; /* CC-343: a long label wraps */
 }
 .btn:hover { filter: brightness(1.06); }
 .btn:active { transform: scale(0.97); }
@@ -261,3 +261,12 @@ hr.sep { border: 0; height: 1px; background: var(--line); margin: 4px 0; }
 .history-day { text-transform: uppercase; letter-spacing: 0.04em; margin-top: 4px; }
 .history-list { list-style: none; padding: 0; margin: 0; }
 .history-missed { color: #8a1c1c; }
+
+/* Sprint 46, CC-343: longer translated text and 200% text never cut off, spill out of a box or draw over other text.
+   A word longer than its box breaks onto the next line instead of running out of it; at normal sizes nothing moves,
+   because every word already fits. Buttons wrap (above, .btn) instead of pushing the page sideways. */
+body { overflow-wrap: anywhere; }
+.row > *, .list-row > *, .event-list li > * { min-width: 0; }
+.dweek .day, .cal-head span, .bar-row span, .moment-time { min-width: 0; overflow-wrap: anywhere; }
+.event-list .tag { white-space: normal; }
+.badge { white-space: normal; height: auto; min-height: 24px; }
