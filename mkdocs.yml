@@ -140,11 +140,17 @@ nav:
           - CC-9 Data inventory: compliance/09-data-inventory.md
           - CC-30 Vendor & BAA register: compliance/30-vendor-baa-register.md
           - CC-79 HIPAA security risk analysis: compliance/79-hipaa-security-risk-analysis.md
+          - CC-344 Security officer: compliance/security-officer.md
+          - CC-353 Policy index: compliance/policy-index.md
       - Security:
           - CC-10 Threat model: security/10-threat-model.md
           - CC-18 Permission matrix: security/permission-matrix.md
           - CC-34 Incident response runbook: security/34-incident-response-runbook.md
           - CC-78 Security test plan: security/78-security-test-plan.md
+          - CC-345 Staff access rules: security/staff-access-rules.md
+          - CC-345 HIPAA awareness training: security/hipaa-awareness-training.md
+          - CC-346 Physical safeguards standard: security/physical-safeguards-standard.md
+          - CC-349 Weekly security activity review: security/weekly-activity-review.md
       - Pilot:
           - CC-74 Pilot plan: pilot/74-pilot-plan.md
   - Contributing:
