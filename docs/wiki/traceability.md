@@ -23,6 +23,29 @@ Test abbreviations: **U** = unit test file in `src/__tests__/`, **E** = e2e scen
 | [F-13 Pilot & feedback](features/pilot-and-feedback.md) | CC-74, CC-75, CC-76, CC-77, CC-80 | `pages/site/Pilot.tsx`, `lib/pilot.ts`, `components/Extras.tsx` (NpsCard), `pages/internal/PilotDashboard.tsx`, `components/PersonaSheet.tsx` | E1, E23 (and presenter controls in E7, E17, E18, E25) · A: pilot, `/app/pilot` |
 | [Security & privacy](architecture/security-and-privacy.md) | CC-18, CC-19, CC-26 – CC-33, CC-35, CC-78 | `data/policy.ts`, `data/audit.ts`, `lib/secureStorage.ts`, `vite.config.ts` (CSP) | U policy, audit, sha256 · E19, E20 |
 
+## Sprints 39 to 45 (Dec 6 to 7, 2026)
+
+Every story below is Done in Notion and merged after a full round of end-to-end QA. Unit tests are in `src/__tests__/`, browser tests in `tests/e2e/`. Release details are in the [release notes](product/release-notes.md).
+
+| Stories | Sprint | Feature page | Unit tests | Browser tests |
+|---|---|---|---|---|
+| CC-316 – CC-321 | 39 Safe Word & Power-Out | [Safe word & power-out](features/safe-word-and-power-out.md) | `sprint39.test.ts` | `sprint39.py` |
+| CC-322 – CC-324 | 40 Shared Care Supplies | [Care supplies](features/care-supplies.md) | `sprint40.test.ts` | `sprint40.py` |
+| CC-111, CC-326, CC-327 | 41 Website Polish & Everyday Help | [Platform & performance](features/platform-and-performance.md) | `sprint41-platform.test.tsx` | `sprint41_platform.py`, `sprint41_longtext.py` |
+| CC-135, CC-137, CC-141 | 41 | [Elder practice & calls](features/elder-practice-and-calls.md) | `sprint41-elder.test.tsx` | `sprint41_elder.py` |
+| CC-149 | 41 | [Ask the circle](features/ask-the-circle.md) | `sprint41-caregiver.test.ts` | `sprint41_caregiver.py` |
+| CC-152 | 41 | [Caregiver hours](features/caregiver-hours.md) | `sprint41-caregiver.test.ts` | `sprint41_caregiver.py` |
+| CC-157, CC-171 | 41 | [Caregiver credentials & renewals](features/caregiver-credentials-and-renewals.md) | `sprint41-guardian.test.ts` | `sprint41_guardian.py` |
+| CC-328, CC-329, CC-335 | 42 Market-Ready Polish | [Guardian dashboard & approvals](features/guardian-dashboard-and-approvals.md) | `sprint42-ring.test.ts`, `sprint42-guardian.test.ts` | `sprint42_guardian.py` |
+| CC-330 | 42 | [Guardian dashboard & approvals (menu)](features/guardian-dashboard-and-approvals.md) | `sprint42-menu.test.ts` | `sprint42_menu.py` |
+| CC-331 | 42 | [Elder experience](features/elder-experience.md) | `sprint42-elder.test.tsx` | `sprint42_elder.py` |
+| CC-332 | 42 | [Caregiver shifts & hand-offs](features/caregiver-shifts-and-handoffs.md) | `sprint42-caregiver.test.ts` | `sprint42_caregiver.py` |
+| CC-333, CC-334, CC-337 | 42 | [Website & onboarding (demo start, homepage facts, phone sign-in)](features/website-and-onboarding.md) | `sprint42-demo.test.tsx`, `sprint42-website.test.ts` | `sprint42_demo.py`, `sprint42_website.py` |
+| CC-336, CC-338, CC-340 | 42 | [Platform & performance (empty states, colours, moving icons)](features/platform-and-performance.md) | `sprint42-lists.test.tsx`, `sprint42-icons.test.ts` | `sprint42_lists.py` |
+| CC-325 | 43 Text Sizes | [Platform & performance (text sizes)](features/platform-and-performance.md) | None: a browser check only | `textsizes.py` |
+| CC-354 – CC-356 | 44 Living Logo | [Website & onboarding (living logo)](features/website-and-onboarding.md) | `sprint44-logo.test.tsx` | `sprint44_logo.py` |
+| CC-215, CC-216, CC-220, CC-223 – CC-225 | 45 Nothing Left Behind | [Nothing left behind](features/nothing-left-behind.md) | `sprint45.test.ts` | `sprint45.py` |
+
 ## By story
 
 | Story | Feature page(s) | Code references |

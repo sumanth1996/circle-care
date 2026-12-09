@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import * as path from "node:path";
 
 const DOCS = join(__dirname, "..", "..", "docs");
 const read = (p: string) => readFileSync(join(DOCS, p), "utf8");
@@ -76,5 +77,57 @@ describe("CC-344 to CC-346 safeguard pages", () => {
     const s = read("security/physical-safeguards-standard.md");
     for (const want of [/HIPAA-eligible/, /Data-centre access/, /Encryption at rest/, /Business associate agreement/, /5 minutes/, /dummy data only/]) expect(s).toMatch(want);
     expect(s).not.toMatch(/\$\d/);
+  });
+});
+
+/** CC-374: the wiki's traceability and roadmap carry Sprints 39 to 45 and the Christmas plan, with no broken links. */
+describe("CC-374 traceability and roadmap", () => {
+  const trace = readFileSync("docs/wiki/traceability.md", "utf8");
+  const road = readFileSync("docs/wiki/roadmap.md", "utf8");
+
+  const brokenLinks = (file: string, text: string) => {
+    const dir = path.dirname(file);
+    const bad: string[] = [];
+    for (const m of text.matchAll(/\]\(([^)\s#]+\.md)(#[^)]*)?\)/g)) {
+      if (/^https?:/.test(m[1])) continue;
+      if (!existsSync(path.join(dir, m[1]))) bad.push(m[1]);
+    }
+    return bad;
+  };
+
+  it("lists every Done story of Sprints 39 to 45 with a feature page and test files", () => {
+    const section = trace.slice(trace.indexOf("## Sprints 39 to 45"), trace.indexOf("## By story"));
+    for (const id of ["CC-316", "CC-322", "CC-111", "CC-135", "CC-149", "CC-152", "CC-157", "CC-328", "CC-330", "CC-331", "CC-332", "CC-333", "CC-336", "CC-325", "CC-354", "CC-215", "CC-223"]) {
+      expect(section, id).toContain(id);
+    }
+    const rows = section.split("\n").filter((l) => /^\| CC-/.test(l));
+    expect(rows.length).toBeGreaterThanOrEqual(16);
+    for (const r of rows) expect(r, r).toMatch(/\]\(features\/[\w-]+\.md\)/);
+    for (const m of section.matchAll(/`([\w.-]+\.(?:test\.tsx?|py))`/g)) {
+      const where = m[1].endsWith(".py") ? `tests/e2e/${m[1]}` : `src/__tests__/${m[1]}`;
+      expect(existsSync(where), where).toBe(true);
+    }
+  });
+
+  it("shows the Christmas dates in PT and what moves to the mobile app", () => {
+    expect(road).toContain("Mon Dec 21, 2026");
+    expect(road).toContain("Wed Dec 23, 2026");
+    expect(road).toContain("Fri Dec 25, 2026");
+    expect(road).toMatch(/All times are Pacific \(PT\)/);
+    expect(road).toContain("What moves to the mobile app");
+  });
+
+  it("keeps money and legal items as placeholders only", () => {
+    const section = road.slice(road.indexOf("## Christmas launch"), road.indexOf("## Timeline"));
+    expect(section).toMatch(/\*\*Pricing:\*\* placeholder/);
+    expect(section).toMatch(/\*\*Payments and payroll:\*\* placeholder/);
+    expect(section).toMatch(/\*\*Legal and compliance wording:\*\* placeholder/);
+    expect(section).not.toMatch(/\$\s?\d/);
+  });
+
+  it("has no broken wiki links", () => {
+    expect(brokenLinks("docs/wiki/traceability.md", trace)).toEqual([]);
+    expect(brokenLinks("docs/wiki/roadmap.md", road)).toEqual([]);
+    expect(brokenLinks("docs/wiki/product/releasing.md", readFileSync("docs/wiki/product/releasing.md", "utf8"))).toEqual([]);
   });
 });
