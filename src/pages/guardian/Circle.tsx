@@ -45,7 +45,7 @@ export default function Circle() {
                 {m.verification === "verified" && <span className="badge purple"><ShieldCheck size={13} /> Verified</span>}
               </div>
               <p className="list-sub">{m.relation === "You" ? "Elder" : m.relation}</p>
-              {m.expiresOn && <p className="small" style={{ color: "#9a6700" }}><Clock3 size={14} style={{ verticalAlign: "-2px" }} /> Access ends automatically {fmtShortDay(m.expiresOn)}</p>}
+              {m.expiresOn && <p className="small" style={{ color: "var(--warn-ink)" }}><Clock3 size={14} style={{ verticalAlign: "-2px" }} /> Access ends automatically {fmtShortDay(m.expiresOn)}</p>}
               {/* Sprint 41, CC-171: a paid caregiver's credentials, with an expired one shown first, in red. */}
               <CredentialLine m={m} />
             </div>

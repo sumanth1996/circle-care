@@ -313,7 +313,7 @@ export default function CaregiverToday() {
                 {/* CC-257: the change noticed at that hand-off, at the top. */}
                 <HandoffChange handoffId={prevHandoff.id} visitId={prevHandoff.visitId} />
                 <p><b>Mood:</b> {prevHandoff.mood} · <b>Meals:</b> {prevHandoff.meals}</p>
-                {prevHandoff.concerns && prevHandoff.concerns !== "None" && <p style={{ color: "#9a6700" }}><AlertTriangle size={16} style={{ verticalAlign: "-3px" }} /> {prevHandoff.concerns}</p>}
+                {prevHandoff.concerns && prevHandoff.concerns !== "None" && <p style={{ color: "var(--warn-ink)" }}><AlertTriangle size={16} style={{ verticalAlign: "-3px" }} /> {prevHandoff.concerns}</p>}
                 <p className="muted">{prevHandoff.notes}</p>
                 <button className="btn" style={{ alignSelf: "flex-start" }} onClick={() => { actions.acknowledgeHandoff(prevHandoff.id); toast("Hand-off acknowledged"); }}><Check size={18} /> I've read this</button>
               </section>

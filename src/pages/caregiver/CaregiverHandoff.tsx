@@ -68,7 +68,7 @@ export default function CaregiverHandoff() {
       <section className="draft stack" style={{ "--gap": "10px" } as React.CSSProperties}>
         <div className="row"><Sparkles size={20} color="var(--guard)" /><b className="grow">Drafted from your shift</b><button className="link small" onClick={() => setSummary(draft)}>Redo draft</button></div>
         <label htmlFor="ho-sum" className="sr-only">Summary</label>
-        <textarea id="ho-sum" className="input" style={{ minHeight: 150, background: "rgba(255,255,255,0.8)" }} value={summary} onChange={(e) => setSummary(e.target.value)} />
+        <textarea id="ho-sum" className="input" style={{ minHeight: 150, background: "color-mix(in srgb, var(--paper) 80%, transparent)" }} value={summary} onChange={(e) => setSummary(e.target.value)} />
         <p className="tiny">Written on this device from what you checked off. Review and edit before sending.</p>
       </section>
 

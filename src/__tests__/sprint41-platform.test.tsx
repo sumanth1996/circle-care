@@ -293,7 +293,8 @@ describe("CC-327 AC2: nothing looks different (every stylesheet in the first dow
   const listed = [...read("src/appStyles.ts").matchAll(/^import "\.\/([^"]+\.css)";$/gm)].map((m) => `src/${m[1]}`);
 
   it("lists every stylesheet under src once, except styles.css, which main.tsx loads last as before", () => {
-    const all = sources("src", /\.css$/).filter((f) => f !== "src/styles.css");
+    // Sprint 46, CC-339: src/dark.css, generated from these sheets, loads after styles.css (sprint46-dark.test.ts).
+    const all = sources("src", /\.css$/).filter((f) => f !== "src/styles.css" && f !== "src/dark.css");
     expect(new Set(listed).size).toBe(listed.length);
     expect([...listed].sort()).toEqual([...all].sort());
     expect(read("src/App.tsx")).toMatch(/^(\/\/[^\n]*\n)*import "\.\/appStyles";\n/);
@@ -304,9 +305,10 @@ describe("CC-327 AC2: nothing looks different (every stylesheet in the first dow
     // The order the stylesheets loaded in when the app was one bundle (main at 1a51e90, before Sprint 41): each one
     // where the browser first reached it from src/main.tsx. A sheet added later can go anywhere after them.
     expect(listed.filter((f) => SINGLE_BUNDLE_ORDER.includes(f))).toEqual(SINGLE_BUNDLE_ORDER);
-    // The first download reaches every stylesheet through appStyles.ts first, in that order, and styles.css last.
+    // The first download reaches every stylesheet through appStyles.ts first, in that order, then styles.css, then
+    // (Sprint 46, CC-339) the generated dark mode sheet, which only applies when the phone is set to dark.
     const now = closure("src/main.tsx").filter((f) => f.endsWith(".css"));
-    expect(now).toEqual([...listed, "src/styles.css"]);
+    expect(now).toEqual([...listed, "src/styles.css", "src/dark.css"]);
   });
 });
 

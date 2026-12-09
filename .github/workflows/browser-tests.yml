@@ -76,6 +76,11 @@ jobs:
       - name: End-to-end scenarios (e2e.py)
         run: python tests/e2e/retry.py tests/e2e/e2e.py
 
+      # Sprint 46, CC-339: every screen in dark mode: the dark tokens, 4.5:1 text contrast, and SOS still red.
+      - name: Dark mode (darkmode.py)
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: python tests/e2e/retry.py tests/e2e/darkmode.py
+
       - name: Family chat and evening recap (everyday.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
         run: python tests/e2e/retry.py tests/e2e/everyday.py

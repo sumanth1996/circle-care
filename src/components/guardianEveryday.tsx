@@ -42,7 +42,7 @@ export function SupplyRow({ med, state }: { med: Medication; state: State }) {
         <span className="muted">{Number((left ?? 0).toFixed(1))} {unit} on hand{plan && st !== "paused" ? ` · runs out ${fmtShortDay(plan.runsOut)}` : ""}</span>
       </div>
       <div className="supply-bar" aria-hidden="true"><i style={{ width: `${Math.min(100, ((days ?? 0) / 30) * 100)}%` }} /></div>
-      {st === "low" && <p className="small" style={{ color: "#9a4f00" }}>{entry ? `Refill on the Calendar for ${fmtShortDay(entry.date)}.` : "Not on the Calendar yet."}</p>}
+      {st === "low" && <p className="small" style={{ color: "var(--warn-ink-2)" }}>{entry ? `Refill on the Calendar for ${fmtShortDay(entry.date)}.` : "Not on the Calendar yet."}</p>}
       {st === "requested" && <p className="small" style={{ color: "var(--blue)" }}><Truck size={14} style={{ verticalAlign: "-2px" }} /> {nameOf(state, med.supply?.requestedBy)} asked {pharmacyOf(med)} for a refill. {REFILL_NOT_CONTACTED}</p>}
       {st === "low" && canWrite && <p className="tiny muted">{REFILL_HINT}</p>}
       <div className="row wrap" style={{ "--gap": "8px" } as CSSProperties}>

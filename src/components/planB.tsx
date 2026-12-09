@@ -214,7 +214,7 @@ function PlanBFailNote() {
   if (!r) return null;
   return (
     <section className="panel away-banner warn row" aria-label="Plan B couldn't take over" role="status">
-      <LifeBuoy size={22} color="#9a6700" aria-hidden="true" />
+      <LifeBuoy size={22} color="var(--warn-ink)" aria-hidden="true" />
       <span className="grow"><b>{nameOf(state, r.backupId)} couldn't take over</b><span className="muted small" style={{ display: "block" }}>Your alerts are still with you.</span></span>
       <button className="btn secondary sm" onClick={() => actions.seenPlanBFail(r.id)}>Got it</button>
     </section>
@@ -258,7 +258,7 @@ export function PlanBHome() {
     const who = nameOf(state, run.backupId);
     return (
       <section className={`panel away-banner row ${run.status === "on" ? "on" : "warn"}`} aria-label="Plan B">
-        <LifeBuoy size={22} color={run.status === "on" ? "var(--blue)" : "#9a6700"} aria-hidden="true" />
+        <LifeBuoy size={22} color={run.status === "on" ? "var(--blue)" : "var(--warn-ink)"} aria-hidden="true" />
         <span className="grow"><b>{run.status === "on" ? `${who} has taken over your alerts` : `Asked ${who} to take over`}</b><span className="muted small" style={{ display: "block" }}>{run.status === "on" ? "Tap I'm back when you're free." : "Waiting for an answer."}</span></span>
         <button className="btn sm" onClick={() => { actions.imBackPlanB(); toast("Welcome back. Your alerts come to you again"); }}>I'm back</button>
       </section>

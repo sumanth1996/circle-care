@@ -80,6 +80,7 @@ function stylesheets(): Map<string, Set<string>> {
       const p = join(dir, name);
       if (statSync(p).isDirectory()) { if (name !== "__tests__") walk(p); continue; }
       if (!name.endsWith(".css")) continue;
+      if (name === "dark.css" && dir.endsWith("src")) continue; // CC-339: generated from these sheets, so it repeats their selectors
       const css = readFileSync(p, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
       const classes = new Set<string>();
       for (const [, selector] of css.matchAll(/([^{}]+)\{/g)) {

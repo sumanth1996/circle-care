@@ -124,7 +124,7 @@ export default function Landing() {
             {who === "elder" && (
               <>
                 <div className="home-panel-copy">
-                  <span className="home-eyebrow" style={{ color: "#B84F00" }}>For Elder, 80</span>
+                  <span className="home-eyebrow" style={{ color: "var(--elder)" }}>For Elder, 80</span>
                   <h3 className="home-h3">Three big buttons.<br />Nothing to learn.</h3>
                   <p>What's next, SOS and Call my person. Large type by default, reminders read aloud, and her privacy screen one tap away.</p>
                   <ul className="home-points">
@@ -138,7 +138,7 @@ export default function Landing() {
                     <p className="hp-hello">Good afternoon,<br /><b>Elder</b></p>
                     <div className="hp-card hp-next"><span className="hp-k">Up next · 12:30 PM</span><b>Vitamin D3</b><span>1 softgel with lunch</span><span className="hp-pill">Read aloud</span></div>
                     <div className="hp-sos"><b>SOS</b><span>Press and hold</span></div>
-                    <div className="hp-card hp-call"><span className="av" style={{ background: "#5E5CE6" }} aria-hidden="true">G</span><span><b>Call Guardian</b><small>Your daughter</small></span></div>
+                    <div className="hp-card hp-call"><span className="av" style={{ background: "var(--guard)" }} aria-hidden="true">G</span><span><b>Call Guardian</b><small>Your daughter</small></span></div>
                   </div>
                 </div>
               </>
@@ -146,7 +146,7 @@ export default function Landing() {
             {who === "caregiver" && (
               <>
                 <div className="home-panel-copy">
-                  <span className="home-eyebrow" style={{ color: "#127A8C" }}>For Caregiver, home care aide</span>
+                  <span className="home-eyebrow" style={{ color: "var(--care)" }}>For Caregiver, home care aide</span>
                   <h3 className="home-h3">Know what this<br />shift needs.</h3>
                   <p>Check in, see today's doses and tasks in order, and hand off with a note that writes itself from what she did.</p>
                   <ul className="home-points care">
@@ -161,7 +161,7 @@ export default function Landing() {
                     <div className="hp-row done"><span className="hp-tick" aria-hidden="true" />Breakfast dose<small>8:30 AM</small></div>
                     <div className="hp-row done"><span className="hp-tick" aria-hidden="true" />Walk to the mailbox<small>10:00 AM</small></div>
                     <div className="hp-row"><span className="hp-tick" aria-hidden="true" />Lunch dose<small>12:30 PM</small></div>
-                    <div className="hp-card hp-handoff"><span className="hp-k" style={{ color: "#127A8C" }}>Hand-off · drafted for you</span><span>Lunch dose given at 12:31 PM. We walked to the mailbox.</span></div>
+                    <div className="hp-card hp-handoff"><span className="hp-k" style={{ color: "var(--care)" }}>Hand-off · drafted for you</span><span>Lunch dose given at 12:31 PM. We walked to the mailbox.</span></div>
                   </div>
                 </div>
               </>
@@ -169,7 +169,7 @@ export default function Landing() {
             {who === "guardian" && (
               <>
                 <div className="home-panel-copy">
-                  <span className="home-eyebrow" style={{ color: "#5E5CE6" }}>For Guardian, her daughter</span>
+                  <span className="home-eyebrow" style={{ color: "var(--guard)" }}>For Guardian, her daughter</span>
                   <h3 className="home-h3">Peace of mind,<br />at a glance.</h3>
                   <p>Today's status in seconds, approvals for the decisions that matter, and one calm recap each evening.</p>
                   <ul className="home-points guard">
@@ -209,7 +209,7 @@ export default function Landing() {
             ].map((m, i) => (
               <li key={m.t} className="glass">
                 <DayRing size={84} stroke={11} closed={i + 1} glow={i === 3} />
-                <span className="home-time" style={{ color: ["#B84F00", "#127A8C", "#2F64C8", "#5E5CE6"][i] }}>{m.t}</span>
+                <span className="home-time" style={{ color: ["var(--elder)", "var(--care)", "var(--home-blue, #2F64C8)", "var(--guard)"][i] }}>{m.t}</span>
                 <h3>{m.h}</h3>
                 <p>{m.p}</p>
               </li>
@@ -225,7 +225,7 @@ export default function Landing() {
         {/* ---------- Privacy ---------- */}
         <section className="home-sec home-split" id="privacy" aria-labelledby="privacy-title">
           <div className="home-split-copy">
-            <span className="home-eyebrow" style={{ color: "#5E5CE6" }}>Privacy</span>
+            <span className="home-eyebrow" style={{ color: "var(--guard)" }}>Privacy</span>
             <h2 id="privacy-title" className="home-h2">Elder holds<br />the key.</h2>
             <p className="home-sub left">Circle Care is built around the elder, not the app. She decides who is in her circle and what each person can see.</p>
             <ul className="home-promises">
@@ -253,7 +253,7 @@ export default function Landing() {
             <div><small>200%</small><span style={{ fontSize: 34 }}>Vitamin D3 at lunch</span></div>
           </div>
           <div className="home-split-copy">
-            <span className="home-eyebrow" style={{ color: "#B84F00" }}>Accessibility</span>
+            <span className="home-eyebrow" style={{ color: "var(--elder)" }}>Accessibility</span>
             <h2 id="a11y-title" className="home-h2">Built for 80,<br />not 20.</h2>
             <p className="home-sub left">Large text is the default, not a setting. Reminders are read aloud on her phone, and buttons are sized for unsteady hands.</p>
             <div className="home-tags"><span className="glass">Text up to 200%</span><span className="glass">Read aloud</span><span className="glass">High contrast</span></div>

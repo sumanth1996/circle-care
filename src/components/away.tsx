@@ -179,7 +179,7 @@ export function AwayHome() {
     if (a.status === "asked" && !a.elderAsked) return null;
     return (
       <section className="panel away-banner warn row" aria-label="Away mode">
-        <Plane size={22} color="#9a6700" aria-hidden="true" />
+        <Plane size={22} color="var(--warn-ink)" aria-hidden="true" />
         <span className="grow"><b>{a.elderAsked ? "Elder would like someone else to cover" : `${nameOf(state, a.backupId)} can't cover`}</b><span className="muted small" style={{ display: "block" }}>Pick someone else for {fmtShortDay(a.start)} to {fmtShortDay(a.end)}.</span></span>
         <Link className="btn sm" to="/app/guardian/away">Pick</Link>
       </section>

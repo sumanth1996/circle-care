@@ -47,6 +47,7 @@ Every story below is Done in Notion and merged after a full round of end-to-end 
 | CC-215, CC-216, CC-220, CC-223 – CC-225 | 45 Nothing Left Behind | [Nothing left behind](features/nothing-left-behind.md) | `sprint45.test.ts` | `sprint45.py` |
 | CC-357 – CC-359 | 46 Holiday Visits, Standing Jobs & Safeguards | [Holiday visits](features/holiday-visits.md) | `sprint46-visits.test.ts` | `sprint46.py` |
 | CC-361 – CC-363 | 46 | [Standing jobs](features/standing-jobs.md) | `sprint46-jobs.test.ts` | `sprint46.py` |
+| CC-339 | 46 | [Dark mode](features/dark-mode.md) | `sprint46-dark.test.ts` | `darkmode.py` |
 
 ## By story
 

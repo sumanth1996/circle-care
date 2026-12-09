@@ -77,7 +77,7 @@ function SignIn({ p }: { p: Persona }) {
           }}>
             {locked ? (
               <div className="panel tint" style={{ background: "var(--red-soft)" }}>
-                <Lock size={28} color="#d70015" />
+                <Lock size={28} color="var(--red)" />
                 <p style={{ marginTop: 8, fontWeight: 600 }}>Account locked for 15 minutes</p>
                 <p className="small muted">After 5 incorrect codes we lock sign-in and let {me?.short} know by email.</p>
                 <button type="button" className="link" style={{ marginTop: 10 }} onClick={() => { setFails(0); setError(""); }}>Reset (demo)</button>
@@ -85,7 +85,7 @@ function SignIn({ p }: { p: Persona }) {
             ) : (
               <>
                 <input className="input otp" inputMode="numeric" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} aria-label="6-digit code" autoComplete="one-time-code" autoFocus aria-invalid={!!error} aria-describedby="mfa-err" />
-                {error && <p id="mfa-err" className="small" style={{ color: "#d70015" }}>{error}</p>}
+                {error && <p id="mfa-err" className="small" style={{ color: "var(--red)" }}>{error}</p>}
                 <p className="hint">Sent to •••• {me?.phone.slice(-4)}. Demo code: <button type="button" className="link" onClick={() => setCode("482913")}>482913</button></p>
                 <button className="btn lg block" disabled={code.length !== 6}>Sign in</button>
               </>

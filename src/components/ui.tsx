@@ -38,7 +38,7 @@ export function Avatar({ m, size = 40 }: { m?: Member; size?: number }) {
   if (!m) return <div className="avatar" style={{ width: size, height: size }} aria-hidden="true" />;
   const tone = ROLE_TONE[m.role] ?? "var(--muted)";
   return (
-    <div className="avatar" data-role={m.role} style={{ width: size, height: size, fontSize: initialsSize(size, 0.4), color: tone, background: `color-mix(in srgb, ${tone} ${AVATAR_TINT}%, #fff)` }} aria-hidden="true">
+    <div className="avatar" data-role={m.role} style={{ width: size, height: size, fontSize: initialsSize(size, 0.4), color: tone, background: `color-mix(in srgb, ${tone} ${AVATAR_TINT}%, var(--paper))` }} aria-hidden="true">
       {initialsOf(m.name)}
     </div>
   );
@@ -96,7 +96,7 @@ export function Sheet({ title, onClose, children, actions }: { title: string; on
  */
 export function IconTile({ icon: Icon, color, size = 36 }: { icon: LucideIcon; color: string; size?: number }) {
   return (
-    <span className="icon-tile" data-motion={motionFor(Icon)} style={{ width: size, height: size, borderRadius: Math.round(size * 0.28), color: tileInk(color), background: `color-mix(in srgb, ${color} ${TILE_TINT}%, #fff)`, ["--ic" as string]: color } as CSSProperties} aria-hidden="true">
+    <span className="icon-tile" data-motion={motionFor(Icon)} style={{ width: size, height: size, borderRadius: Math.round(size * 0.28), color: tileInk(color), background: `color-mix(in srgb, ${color} ${TILE_TINT}%, var(--paper))`, ["--ic" as string]: color } as CSSProperties} aria-hidden="true">
       <Icon size={Math.round(size * 0.5)} />
     </span>
   );
@@ -109,7 +109,7 @@ export function MotionIcon({ icon: Icon, size = 16, color }: { icon: LucideIcon;
 
 /** A single progress ring. CC-328: drawn by the shared closing ring, so it has the same round caps and look.
     Give `label` (a sentence such as "5 of 6 doses given") when the ring is the only place the number shows. */
-export function Ring({ value, size = 64, stroke = 8, color = "var(--green)", track = "#ececf0", label, glow = false, children }: { value: number; size?: number; stroke?: number; color?: string; track?: string; label?: string; glow?: boolean; children?: ReactNode }) {
+export function Ring({ value, size = 64, stroke = 8, color = "var(--green)", track = "var(--ring-track)", label, glow = false, children }: { value: number; size?: number; stroke?: number; color?: string; track?: string; label?: string; glow?: boolean; children?: ReactNode }) {
   const v = Math.max(0, Math.min(1, value));
   return (
     <div className="cr" style={{ width: size, height: size }} {...(label ? { role: "img", "aria-label": label } : {})}>
@@ -159,7 +159,7 @@ export function EmptyState({ icon: Icon, text, action, onAction, to, whoCanAdd, 
   const canAct = !!action && (!!onAction || !!to);
   return (
     <div className={`empty-state${className ? ` ${className}` : ""}`} role="status">
-      <span className="empty-state-icon" data-motion={motionFor(Icon)} style={{ color: tileInk(tone), background: `color-mix(in srgb, ${tone} ${TILE_TINT}%, #fff)`, ["--ic" as string]: tone } as CSSProperties} aria-hidden="true"><Icon size={26} /></span>
+      <span className="empty-state-icon" data-motion={motionFor(Icon)} style={{ color: tileInk(tone), background: `color-mix(in srgb, ${tone} ${TILE_TINT}%, var(--paper))`, ["--ic" as string]: tone } as CSSProperties} aria-hidden="true"><Icon size={26} /></span>
       <p className="empty-state-text">{text}</p>
       {canAct ? (
         to ? <Link className="btn" to={to}>{action}</Link> : <button type="button" className="btn" onClick={onAction}>{action}</button>

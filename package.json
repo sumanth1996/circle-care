@@ -9,6 +9,7 @@
     "preview": "vite preview --host 0.0.0.0 --port 4173",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.server.json",
     "test": "vitest run",
+    "dark:css": "node scripts/build-dark-css.mjs",
     "test:coverage": "vitest run --coverage",
     "lint": "oxlint --deny-warnings src server scripts",
     "audit:deps": "npm audit --audit-level=high",

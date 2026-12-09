@@ -175,7 +175,7 @@ function Highlight({ icon: Icon, color, name, time, value, unit, caption, spark,
         <span><b className="hl-value">{value}</b> {unit && <span className="hl-unit">{unit}</span>}</span>
         {spark && <Sparkline values={spark} color={color} />}
       </span>
-      {meter && <Meter value={meter.value} goal={meter.goal} color={color} track="#ececf0" label={`${name}: ${meter.value} of ${meter.goal}`} />}
+      {meter && <Meter value={meter.value} goal={meter.goal} color={color} track="var(--ring-track)" label={`${name}: ${meter.value} of ${meter.goal}`} />}
       <span className="tiny">{caption}</span>
     </>
   );
@@ -308,7 +308,7 @@ function ActivityView({ activity, day, isToday, state, now }: { activity: Return
         <div className="day-strip" role="img" aria-label={`Hours: ${counts.sleep} sleeping, ${counts.rest} sitting or resting, ${counts.stand} mostly standing, ${counts.walk} walking`}>
           {Array.from({ length: 24 }, (_, h) => {
             const k = activity.hours[h];
-            return <span key={h} title={k ? `${h}:00 · ${KIND_LABEL[k]}` : `${h}:00 · not yet`} style={{ background: k ? KIND_COLOR[k] : "#f2f2f7" }} />;
+            return <span key={h} title={k ? `${h}:00 · ${KIND_LABEL[k]}` : `${h}:00 · not yet`} style={{ background: k ? KIND_COLOR[k] : "var(--chart-band)" }} />;
           })}
         </div>
         <div className="row between tiny"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>12 AM</span></div>
@@ -342,7 +342,7 @@ function ActivityView({ activity, day, isToday, state, now }: { activity: Return
           <div className="row between tiny" style={{ marginLeft: 92 }}><span>{fmtTime(sleep.inBed)}</span><span>{fmtTime(sleep.wake)}</span></div>
         </div>
         <div className="stack" style={{ "--gap": "4px" } as CSSProperties}>
-          <Meter value={sleep.asleepMin} goal={GOALS.sleepMin} color={C.sleep} track="#ececf0" label={`Sleep ${minutesToHm(sleep.asleepMin)} of ${minutesToHm(GOALS.sleepMin)} goal`} />
+          <Meter value={sleep.asleepMin} goal={GOALS.sleepMin} color={C.sleep} track="var(--ring-track)" label={`Sleep ${minutesToHm(sleep.asleepMin)} of ${minutesToHm(GOALS.sleepMin)} goal`} />
           <span className="tiny">{sleep.asleepMin >= GOALS.sleepMin ? "Met" : "Below"} the {GOALS.sleepMin / 60}-hour sleep goal</span>
         </div>
       </section>
@@ -376,7 +376,7 @@ function Goal({ icon: Icon, color, label, value, goal, unit }: { icon: typeof He
   return (
     <div className="goal" role="meter" aria-label={`${label}: ${value} of ${goal} ${unit}`} aria-valuenow={value} aria-valuemin={0} aria-valuemax={goal}>
       <svg width="88" height="88" viewBox="0 0 88 88" aria-hidden="true">
-        <circle cx="44" cy="44" r={r} fill="none" stroke="#ececf0" strokeWidth="10" />
+        <circle cx="44" cy="44" r={r} fill="none" stroke="var(--ring-track)" strokeWidth="10" />
         <circle cx="44" cy="44" r={r} fill="none" stroke={color} strokeWidth="10" strokeLinecap="round" strokeDasharray={`${c * pct} ${c}`} transform="rotate(-90 44 44)" />
       </svg>
       <Icon size={20} color={color} className="goal-icon" aria-hidden="true" />

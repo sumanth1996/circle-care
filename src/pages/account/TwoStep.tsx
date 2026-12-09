@@ -34,7 +34,7 @@ export default function TwoStep() {
       <section className="acct-card panel">
         {me?.mfaEnrolled ? (
           <div className="stack">
-            <p className="row" style={{ "--gap": "8px" } as React.CSSProperties}><CheckCircle2 size={20} color="#1a7f37" /> <b>Two-step sign-in is on for your account.</b></p>
+            <p className="row" style={{ "--gap": "8px" } as React.CSSProperties}><CheckCircle2 size={20} color="var(--ok-ink)" /> <b>Two-step sign-in is on for your account.</b></p>
             <Link to="/app/account" className="btn lg block">Back to my account</Link>
           </div>
         ) : (

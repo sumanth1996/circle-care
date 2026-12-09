@@ -40,6 +40,18 @@
   --accent-soft: var(--blue-soft);
 
   --text-base: 17px;
+
+  /* Sprint 46, CC-339: colours that used to be written inline in the screens. Dark mode (src/dark.css) gives each
+     one a dark value, so these screens follow the phone too. */
+  --warn-ink: #9a6700;
+  --warn-ink-2: #9a4f00;
+  --ok-ink: #1a7f37;
+  --ring-track: #ececf0;
+  --chart-surface: #ffffff;
+  --chart-grid: #e8e8ed;
+  --chart-axis: #6e6e73;
+  --chart-band: #f2f2f7;
+  --chart-ref: #c7c7cc;
 }
 
 * { box-sizing: border-box; }

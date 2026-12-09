@@ -42,7 +42,7 @@ function Equipment() {
           <div className="list">
             {view.items.map((i) => (
               <div key={i.id} className="list-row">
-                {i.kind === "cold" ? <Snowflake size={22} color="var(--blue)" aria-hidden="true" /> : <Zap size={22} color="#9a4f00" aria-hidden="true" />}
+                {i.kind === "cold" ? <Snowflake size={22} color="var(--blue)" aria-hidden="true" /> : <Zap size={22} color="var(--warn-ink-2)" aria-hidden="true" />}
                 <span className="grow"><b>{i.name}</b><span className="list-sub" style={{ display: "block" }}>{KIND_LABEL[i.kind]} · added by {nameOf(state, i.by)}</span></span>
                 {canWrite && <button className="btn plain" onClick={() => { actions.removePowerItem(i.id); toast("Removed"); }} aria-label={`Remove ${i.name}`}><Trash2 size={18} /></button>}
               </div>
