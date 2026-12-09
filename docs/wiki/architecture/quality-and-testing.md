@@ -129,6 +129,19 @@ The coverage floor sits about 2 points under what `main` measured on Dec 7, 2026
 
 Still to add: `mkdocs build --strict` for this wiki, and branch protection on `main` so a red Quality gates or Browser tests check blocks merging. Branch protection is a repository setting, so it waits on the owner's yes.
 
+### Flaky suites
+
+Since Sprint 46 (CC-377) every browser suite in Browser tests runs through `tests/e2e/retry.py`. A suite that passes the first time costs nothing extra. A suite that fails runs once more:
+
+- **Fails, then passes:** the step stays green, but the suite is named **FLAKY** in a warning and in the run's summary, with both results, and the first run's whole output is kept in `tests/e2e/out/flaky/<suite>-first-run.log`, uploaded with the screenshots. Give it a story to fix its cause; don't leave it.
+- **Fails twice:** a real failure. The step goes red.
+
+Only a failed suite runs again, so a green run takes no longer. `python tests/e2e/retry.py --self-test` checks the wrapper's own logic in CI, and `src/__tests__/sprint46-release.test.ts` fails if a suite is added to the workflow without it.
+
+### Smoke check
+
+`tests/e2e/smoke.py` (CC-378) is a read-only check of six steps in under 3 minutes: homepage, guided demo, dummy sign-in and the Elder, Caregiver and Guardian homes. It runs on the local build in every Browser tests run, and by hand against a live address with the **Smoke check** workflow or `npm run smoke -- <address>`. See [Releasing a copy](../product/releasing.md).
+
 ## Related pages
 
 - [Security & privacy](security-and-privacy.md)

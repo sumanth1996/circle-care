@@ -67,7 +67,7 @@ describe("CC-313 sign-in address and message", () => {
   it("the account browser suite, which signs out everywhere, runs in the Browser tests workflow", () => {
     const wf = read(".github/workflows/browser-tests.yml").split("\n").filter((l) => !/^\s*#/.test(l)).join("\n");
     expect(wf).toContain("APP_ENV=test PORT=4180 npx tsx server/index.ts");
-    expect(wf).toContain("E2E_BASE=http://127.0.0.1:4180 python tests/e2e/accounts.py");
+    expect(wf).toContain("E2E_BASE=http://127.0.0.1:4180 python tests/e2e/retry.py tests/e2e/accounts.py");
     expect(wf).toMatch(/pip install playwright==[\d.]+ pillow==[\d.]+/); // accounts.py draws its test photo with Pillow
   });
 });

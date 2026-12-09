@@ -1,0 +1,48 @@
+# Sprint 46, CC-378: a read-only smoke check of a deployed copy of Circle Care, run by hand after a release.
+# Actions > Smoke check > Run workflow, give the address (such as the Replit or Railway address), and in under
+# 3 minutes it checks the homepage, the guided demo, dummy sign-in and the Elder, Caregiver and Guardian homes.
+# It changes nothing on the site. On a failure the run names the step and the address, and keeps a screenshot.
+name: Smoke check
+
+on:
+  workflow_dispatch:
+    inputs:
+      address:
+        description: "Address of the copy to check, such as https://circle-care.example.com"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install Playwright and Chromium
+        run: |
+          python -m pip install playwright==1.49.1
+          python -m playwright install --with-deps chromium
+
+      - name: Smoke check
+        env:
+          SMOKE_BASE: ${{ inputs.address }}
+        run: python tests/e2e/smoke.py "$SMOKE_BASE"
+
+      - name: Keep screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: smoke-check-screenshots
+          path: tests/e2e/out/
+          retention-days: 7
+          if-no-files-found: ignore

@@ -14,6 +14,7 @@
     "audit:deps": "npm audit --audit-level=high",
     "audit:export": "tsx server/cli/audit-export.ts",
     "security:review": "tsx server/cli/security-review.ts",
+    "smoke": "python3 tests/e2e/smoke.py",
     "db:migrate": "tsx server/cli/migrate.ts",
     "reading-level": "tsx server/cli/reading-level.ts",
     "unassisted-test": "tsx server/cli/unassisted-test.ts"

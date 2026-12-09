@@ -413,8 +413,8 @@ describe("CC-327 AC3: CI checks the homepage's size", () => {
 describe("CC-327 AC4: the browser checks run in CI", () => {
   it("has a step for the unknown links and slow-phone checks after Sprint 42's Guardian step", () => {
     const wf = read(".github/workflows/browser-tests.yml");
-    const guardian = wf.indexOf("run: python tests/e2e/sprint42_guardian.py");
-    const platform = wf.indexOf("run: python tests/e2e/sprint41_platform.py");
+    const guardian = wf.indexOf("run: python tests/e2e/retry.py tests/e2e/sprint42_guardian.py");
+    const platform = wf.indexOf("run: python tests/e2e/retry.py tests/e2e/sprint41_platform.py");
     expect(guardian).toBeGreaterThan(0);
     expect(platform).toBeGreaterThan(guardian);
     expect(wf.slice(guardian, platform)).toContain("if: ${{ !cancelled() && steps.serve.outcome == 'success' }}");
@@ -438,7 +438,7 @@ describe("CC-111: the longer test language", () => {
     expect(py).toMatch(/EXPANSION = 1\.4\b/);
     expect(py).toContain("page.evaluate(LENGTHEN");
     const wf = read(".github/workflows/browser-tests.yml");
-    expect(wf.indexOf("run: python tests/e2e/sprint41_longtext.py")).toBeGreaterThan(wf.indexOf("run: python tests/e2e/sprint41_platform.py"));
+    expect(wf.indexOf("run: python tests/e2e/retry.py tests/e2e/sprint41_longtext.py")).toBeGreaterThan(wf.indexOf("run: python tests/e2e/retry.py tests/e2e/sprint41_platform.py"));
   });
 
   it("keeps its allowed exceptions in a file, each with a reason", () => {

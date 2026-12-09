@@ -56,6 +56,11 @@ jobs:
       - name: Reading level of Elder's words (warning only)
         run: npm run reading-level
 
+      # Sprint 46, CC-377: every browser suite runs through retry.py, which runs a failed suite once more and names a
+      # suite that then passes as flaky (with its first log kept), so flakiness is fixed and not hidden.
+      - name: Flaky-suite naming self-test (retry.py)
+        run: python tests/e2e/retry.py --self-test
+
       - name: Install Playwright and Chromium
         run: |
           python -m pip install playwright==1.49.1 pillow==11.0.0
@@ -69,163 +74,168 @@ jobs:
           cat preview.log; exit 1
 
       - name: End-to-end scenarios (e2e.py)
-        run: python tests/e2e/e2e.py
+        run: python tests/e2e/retry.py tests/e2e/e2e.py
 
       - name: Family chat and evening recap (everyday.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
-        run: python tests/e2e/everyday.py
+        run: python tests/e2e/retry.py tests/e2e/everyday.py
 
       - name: Calm alerts (calm.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
-        run: python tests/e2e/calm.py
+        run: python tests/e2e/retry.py tests/e2e/calm.py
 
       - name: Help board (help.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
-        run: python tests/e2e/help.py
+        run: python tests/e2e/retry.py tests/e2e/help.py
 
       - name: Ask for a hand, Coming Home, visit questions (sprint17.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
-        run: python tests/e2e/sprint17.py
+        run: python tests/e2e/retry.py tests/e2e/sprint17.py
 
       - name: After-visit notes and next steps (sprint18.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
-        run: python tests/e2e/sprint18.py
+        run: python tests/e2e/retry.py tests/e2e/sprint18.py
 
       - name: Call log and What matters to me (sprint19.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
-        run: python tests/e2e/sprint19.py
+        run: python tests/e2e/retry.py tests/e2e/sprint19.py
 
       - name: Away mode (sprint20.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
-        run: python tests/e2e/sprint20.py
+        run: python tests/e2e/retry.py tests/e2e/sprint20.py
 
       - name: Sign-in recovery for a lost phone (sprint21.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
-        run: python tests/e2e/sprint21.py
+        run: python tests/e2e/retry.py tests/e2e/sprint21.py
 
       - name: Confident at home (sprint22.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
-        run: python tests/e2e/sprint22.py
+        run: python tests/e2e/retry.py tests/e2e/sprint22.py
 
       - name: POC quick wins (sprint25.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
-        run: python tests/e2e/sprint25.py
+        run: python tests/e2e/retry.py tests/e2e/sprint25.py
 
       - name: Safer Doses (sprint26.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
-        run: python tests/e2e/sprint26.py
+        run: python tests/e2e/retry.py tests/e2e/sprint26.py
 
       - name: As-needed doses and history (sprint26b.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
-        run: python tests/e2e/sprint26b.py
+        run: python tests/e2e/retry.py tests/e2e/sprint26b.py
 
       - name: Circle Messages (sprint27.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
-        run: python tests/e2e/sprint27.py
+        run: python tests/e2e/retry.py tests/e2e/sprint27.py
 
       - name: Shift Patterns (sprint28.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
-        run: python tests/e2e/sprint28.py
+        run: python tests/e2e/retry.py tests/e2e/sprint28.py
 
       - name: Breaks & Training (sprint32.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
-        run: python tests/e2e/sprint32.py
+        run: python tests/e2e/retry.py tests/e2e/sprint32.py
 
       - name: Plan B & Family decisions (sprint34.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
-        run: python tests/e2e/sprint34.py
+        run: python tests/e2e/retry.py tests/e2e/sprint34.py
 
       - name: Noticed a Change (sprint29.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
-        run: python tests/e2e/sprint29.py
+        run: python tests/e2e/retry.py tests/e2e/sprint29.py
 
       - name: 3-Month Care Check (sprint35.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
-        run: python tests/e2e/sprint35.py
+        run: python tests/e2e/retry.py tests/e2e/sprint35.py
 
       - name: Shared Care Supplies (sprint40.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
-        run: python tests/e2e/sprint40.py
+        run: python tests/e2e/retry.py tests/e2e/sprint40.py
 
       - name: Phone Check-in (sprint33.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
-        run: python tests/e2e/sprint33.py
+        run: python tests/e2e/retry.py tests/e2e/sprint33.py
 
       - name: Easier for Elder (sprint30.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
-        run: python tests/e2e/sprint30.py
+        run: python tests/e2e/retry.py tests/e2e/sprint30.py
 
       - name: Fine Print (sprint38.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
-        run: python tests/e2e/sprint38.py
+        run: python tests/e2e/retry.py tests/e2e/sprint38.py
 
       - name: Safe Word & Power-Out (sprint39.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
-        run: python tests/e2e/sprint39.py
+        run: python tests/e2e/retry.py tests/e2e/sprint39.py
 
       - name: Market-Ready Polish, Guardian menu (sprint42_menu.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
-        run: python tests/e2e/sprint42_menu.py
+        run: python tests/e2e/retry.py tests/e2e/sprint42_menu.py
 
       - name: Market-Ready Polish, Elder home (sprint42_elder.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
-        run: python tests/e2e/sprint42_elder.py
+        run: python tests/e2e/retry.py tests/e2e/sprint42_elder.py
 
       - name: Market-Ready Polish, Caregiver today (sprint42_caregiver.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
-        run: python tests/e2e/sprint42_caregiver.py
+        run: python tests/e2e/retry.py tests/e2e/sprint42_caregiver.py
 
       - name: Market-Ready Polish, Guided demo (sprint42_demo.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
-        run: python tests/e2e/sprint42_demo.py
+        run: python tests/e2e/retry.py tests/e2e/sprint42_demo.py
 
       - name: Market-Ready Polish, Website and pricing (sprint42_website.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
-        run: python tests/e2e/sprint42_website.py
+        run: python tests/e2e/retry.py tests/e2e/sprint42_website.py
 
       - name: Market-Ready Polish, Empty states and icons (sprint42_lists.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
-        run: python tests/e2e/sprint42_lists.py
+        run: python tests/e2e/retry.py tests/e2e/sprint42_lists.py
 
       - name: Market-Ready Polish, Guardian home and setup (sprint42_guardian.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
-        run: python tests/e2e/sprint42_guardian.py
+        run: python tests/e2e/retry.py tests/e2e/sprint42_guardian.py
 
       - name: Caregiver credentials and document renewal dates (sprint41_guardian.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
-        run: python tests/e2e/sprint41_guardian.py
+        run: python tests/e2e/retry.py tests/e2e/sprint41_guardian.py
       # Sprint 41, CC-149 and CC-152: Caregiver asks the circle to cover a task, and her hours from check-in and check-out.
       - name: Ask the circle and My hours (sprint41_caregiver.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
-        run: python tests/e2e/sprint41_caregiver.py
+        run: python tests/e2e/retry.py tests/e2e/sprint41_caregiver.py
       # Sprint 41, Elder slice: practice spotting a scam (CC-135), call by voice (CC-137), weekly calls (CC-141).
       - name: Sprint 41, Elder practice, voice calls and weekly calls (sprint41_elder.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
-        run: python tests/e2e/sprint41_elder.py
+        run: python tests/e2e/retry.py tests/e2e/sprint41_elder.py
       # Sprint 41, CC-326 and CC-327: the page for a link that doesn't exist, and public pages that open fast on a slow phone.
       - name: Sprint 41 Platform, unknown links and fast pages (sprint41_platform.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
-        run: python tests/e2e/sprint41_platform.py
+        run: python tests/e2e/retry.py tests/e2e/sprint41_platform.py
 
       # Sprint 44, CC-354 to CC-356: the logo draws in, turns on hover and scroll, waits, covers, and stays still with reduced motion.
       - name: Living Logo, every place the logo shows (sprint44_logo.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
-        run: python tests/e2e/sprint44_logo.py
+        run: python tests/e2e/retry.py tests/e2e/sprint44_logo.py
 
       # Sprint 45, CC-215, CC-216, CC-220, CC-223 to CC-225: the hospital list, warning signs, advance-care papers and family by text.
       - name: Nothing Left Behind (sprint45.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
-        run: python tests/e2e/sprint45.py
+        run: python tests/e2e/retry.py tests/e2e/sprint45.py
 
       # Sprint 41, CC-111: every page in the accessibility sweep with text 40% longer, then at 200% text size.
       - name: Sprint 41 Platform, longer translated text (sprint41_longtext.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
-        run: python tests/e2e/sprint41_longtext.py
+        run: python tests/e2e/retry.py tests/e2e/sprint41_longtext.py
 
       # CC-325: every page the accessibility sweep opens, at 390px and 1280px, against the design sizes in type-scale.json.
       - name: Text sizes on every page (textsizes.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
-        run: python tests/e2e/textsizes.py
+        run: python tests/e2e/retry.py tests/e2e/textsizes.py
+
+      # Sprint 46, CC-378: the same read-only smoke check a release runs on its live address, here on the local build.
+      - name: Smoke check of the local build (smoke.py)
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: python tests/e2e/smoke.py http://127.0.0.1:4173
 
       # CC-313: accounts.py needs the real server (API and an in-memory database), not the static preview.
       # It wasn't run here before, which is how the sign out everywhere message went missing unnoticed.
@@ -234,11 +244,11 @@ jobs:
         run: |
           APP_ENV=test PORT=4180 npx tsx server/index.ts > server.log 2>&1 &
           for i in $(seq 1 60); do curl -sf http://127.0.0.1:4180/ > /dev/null && break; sleep 1; done
-          E2E_BASE=http://127.0.0.1:4180 python tests/e2e/accounts.py
+          E2E_BASE=http://127.0.0.1:4180 python tests/e2e/retry.py tests/e2e/accounts.py
 
       - name: Accessibility audit (a11y.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
-        run: python tests/e2e/a11y.py
+        run: python tests/e2e/retry.py tests/e2e/a11y.py
 
       # CC-276: the account, two-step and lost-phone recovery screens need the real server, so they get a pass of their own.
       - name: Accessibility audit of account screens (a11y.py with the server)
@@ -248,7 +258,7 @@ jobs:
             APP_ENV=test PORT=4180 npx tsx server/index.ts >> server.log 2>&1 &
             for i in $(seq 1 60); do curl -sf http://127.0.0.1:4180/ > /dev/null && break; sleep 1; done
           fi
-          E2E_BASE=http://127.0.0.1:4180 A11Y_ACCOUNTS_ONLY=1 python tests/e2e/a11y.py
+          E2E_BASE=http://127.0.0.1:4180 A11Y_ACCOUNTS_ONLY=1 python tests/e2e/retry.py tests/e2e/a11y.py
 
       # CC-325: the account screens' text sizes, with the server the step above started.
       - name: Text sizes on the account screens (textsizes.py with the server)
@@ -258,7 +268,7 @@ jobs:
             APP_ENV=test PORT=4180 npx tsx server/index.ts >> server.log 2>&1 &
             for i in $(seq 1 60); do curl -sf http://127.0.0.1:4180/ > /dev/null && break; sleep 1; done
           fi
-          E2E_BASE=http://127.0.0.1:4180 TEXTSIZE_ACCOUNTS_ONLY=1 python tests/e2e/textsizes.py
+          E2E_BASE=http://127.0.0.1:4180 TEXTSIZE_ACCOUNTS_ONLY=1 python tests/e2e/retry.py tests/e2e/textsizes.py
 
       - name: Server logs
         if: failure()

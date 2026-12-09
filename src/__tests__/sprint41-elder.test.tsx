@@ -867,8 +867,8 @@ describe("Sprint 41 data, roles and docs", () => {
 
   it("runs the browser checks in the Browser tests workflow, after the Sprint 42 Guardian checks", () => {
     const wf = read(".github/workflows/browser-tests.yml");
-    const step = wf.indexOf("python tests/e2e/sprint41_elder.py");
-    expect(step).toBeGreaterThan(wf.indexOf("python tests/e2e/sprint42_guardian.py"));
+    const step = wf.indexOf("python tests/e2e/retry.py tests/e2e/sprint41_elder.py");
+    expect(step).toBeGreaterThan(wf.indexOf("python tests/e2e/retry.py tests/e2e/sprint42_guardian.py"));
     expect(wf.slice(wf.lastIndexOf("- name:", step), step)).toContain("if: ${{ !cancelled() && steps.serve.outcome == 'success' }}");
     const readme = read("README.md");
     expect(readme).toContain("sprint41-elder.test.tsx");

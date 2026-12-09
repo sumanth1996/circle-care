@@ -71,6 +71,7 @@ nav:
       - Demo guide: wiki/product/demo-guide.md
       - Glossary: wiki/product/glossary.md
       - Release notes: wiki/product/release-notes.md
+      - Releasing a copy: wiki/product/releasing.md
       - FAQ: wiki/product/faq.md
   - Features:
       - wiki/features/index.md
