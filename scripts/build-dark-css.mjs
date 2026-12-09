@@ -77,6 +77,11 @@ const EXACT = {
   "#6e6e73": "#98989d",
   "#0066cc": "#4da3ff",
   "#000000": "#ffffff",
+  // Status text literals land on the same dark tokens, so badges and warnings stay readable on their soft tints.
+  "#d70015": "#ff6961",
+  "#9a6700": "#f5c451",
+  "#9a4f00": "#ffb067",
+  "#1a7f37": "#30d158",
 };
 
 // ---------- Colour maths ----------

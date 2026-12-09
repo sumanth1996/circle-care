@@ -53,7 +53,7 @@ export default function Schedule() {
                 const m = member(state, s.caregiverId);
                 const isGap = !s.caregiverId || !s.accepted;
                 return (
-                  <button key={s.id} className={`shift-chip ${isGap ? "gap" : ""}`} onClick={() => setEdit(structuredClone(s))} style={isGap ? { border: 0, cursor: "pointer", textAlign: "left" } : { border: 0, cursor: "pointer", textAlign: "left", background: `color-mix(in srgb, ${m?.color} 16%, white)`, color: "var(--ink)" }}>
+                  <button key={s.id} className={`shift-chip ${isGap ? "gap" : ""}`} onClick={() => setEdit(structuredClone(s))} style={isGap ? { border: 0, cursor: "pointer", textAlign: "left" } : { border: 0, cursor: "pointer", textAlign: "left", background: `color-mix(in srgb, ${m?.color} 16%, var(--paper))`, color: "var(--ink)" }}>
                     {fmtTime(s.start)}–{fmtTime(s.end)}<br />
                     <span style={{ fontWeight: 500 }}>{isGap ? (s.caregiverId ? `${nameOf(state, s.caregiverId)} (not accepted)` : "Uncovered") : m?.short}</span>
                   </button>
