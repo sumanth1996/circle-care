@@ -16,12 +16,15 @@ import { paymentsRouter } from "./payments";
 import { TEST_CARDS, TEST_ROUTING } from "../src/lib/validation";
 import { vaultRouter } from "./vault";
 
+/** CC-400: two years, every subdomain. */
+export const HSTS = "max-age=63072000; includeSubDomains";
+
 export const CSP = [
   "default-src 'self'",
   "script-src 'self'",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' https://fonts.gstatic.com",
-  "img-src 'self' data: blob: https://images.unsplash.com",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self'",
+  "img-src 'self' data: blob:",
   "frame-src blob:",
   "worker-src 'self'",
   "connect-src 'self'",
@@ -57,7 +60,9 @@ export function createApp(opts: { cfg: Config; db: Db; now?: () => Date; dev?: b
     res.setHeader("Referrer-Policy", "no-referrer");
     res.setHeader("X-Frame-Options", "DENY");
     res.setHeader("Permissions-Policy", "geolocation=(), camera=(), payment=(self)");
-    if (d.cfg.isProd) res.setHeader("Strict-Transport-Security", "max-age=63072000; includeSubDomains");
+    // CC-400 (Sprint 47): HSTS in staging too, since the Railway demo runs as staging over https. Never in development or
+    // test, where the site runs on plain http at localhost and a sticky HSTS entry would break other local projects.
+    if (d.cfg.env === "production" || d.cfg.env === "staging") res.setHeader("Strict-Transport-Security", HSTS);
     if (req.path.startsWith("/api") || req.path.startsWith("/vault")) res.setHeader("Cache-Control", "no-store");
     next();
   });

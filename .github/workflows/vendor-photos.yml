@@ -1,0 +1,33 @@
+# CC-401 (Sprint 47): downloads the site's nine stock photos from Unsplash once, so the site can serve them itself.
+# On demand only. It changes nothing in the repository: the photos come back as the `site-photos` artifact for
+# someone to check and commit to public/photos/. Every outside action is pinned to a full commit SHA (CC-198).
+name: Site photos
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  site-photos:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Download the photos
+        run: node scripts/vendor-photos.mjs
+
+      - name: Keep the photos
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-photos
+          path: public/photos/
+          retention-days: 3
