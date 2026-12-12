@@ -48,6 +48,8 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       version: O, persona: O, signedIn: O, clockOffsetMin: O, lastRunAt: O, elderId: O, filesToDelete: O, demoScenario: O, careCheckStart: O, callCheckNoteAt: O,
       // Sprint 41, CC-149: who a caregiver's "Ask the circle" goes to (member ids Guardian picks).
       askCircleTo: O,
+      // Sprint 47, CC-380: when this demo copy was made, for the nightly reset.
+      seededAt: O,
       "health.heightCm": P, "health.birthYear": I, "health.device": O,
       "health.overrides.at": P, "health.overrides.hr": P, "health.overrides.spo2": P, "health.overrides.addedAt": P,
     },
@@ -485,6 +487,39 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
     resource: "standingJobs",
     fields: { due: O, doneAt: O, doneBy: I, coverAskedAt: O, coverAskedTo: I, coverBy: I, nudged: O },
   },
+  // Sprint 47, CC-386, CC-387: a thank-you note is free text from Elder or Guardian, so it is PHI to be safe (it goes
+  // through the health-detail check first), with who and when. Only its helper reads it.
+  ThanksNote: {
+    resource: "thanks",
+    fields: { id: O, kind: O, ref: P, from: P, to: P, note: P, at: P, seenAt: P, demo: O },
+  },
+  // Sprint 47, CC-364, CC-365: what a visitor noticed about meals, medicines, mail, upkeep and mood is about Elder's
+  // health and wellbeing, with who wrote it and when, and who Elder shared it with.
+  VisitCheckin: {
+    resource: "visitCheckins",
+    fields: {
+      id: O, visitId: O, by: P, at: P, elderSeenAt: P, decision: P, decidedAt: P, sharedWith: P, defaultedAt: P, demo: O,
+      items: P,
+      // Each view is its own record: only who opened it and when.
+      "views.by": I, "views.at": O,
+    },
+  },
+  CheckinItem: { resource: "visitCheckins", fields: { status: P, note: P } },
+  // Sprint 47, CC-391: what someone can help with and when they're free. Fixed lists only, nothing about Elder.
+  HelpProfile: { resource: "helpProfile", fields: { member: I, skills: O, free: O, at: O } },
+  // Sprint 47, CC-367: minutes a member spent on coordination. Points at a care task or call (whose ids can be
+  // readable), so the source is PHI and so are who and when. Never pay or money.
+  CoordEntry: {
+    resource: "coordTime",
+    fields: { id: O, by: P, minutes: O, kind: O, "source.kind": O, "source.id": P, at: P },
+  },
+  // Sprint 47, CC-352: a copy of Elder's information that left Circle Care. What kind, who for, who and when. Never the
+  // content, so not PHI.
+  Disclosure: { resource: "disclosures", fields: { id: O, at: O, kind: O, recipient: O, by: I, reason: O, demo: O } },
+  // Sprint 47, CC-379: when Elder put off or turned on two-step sign-in in the demo.
+  TwoStepOffer: { resource: "settings", fields: { dismissedAt: O, onAt: O } },
+  // Sprint 47, CC-107: the pharmacy a medicine comes from says where Elder gets that medicine, so it is PHI with who and when.
+  PharmacyLink: { resource: "meds", fields: { id: P, name: P, address: P, phone: P, by: P, at: P } },
   // Sprint 45, CC-215: the hospital's medicine list and what was confirmed from it are about Elder's health.
   DischargeList: { resource: "discharge", fields: { by: P, at: P, confirmedBy: P, confirmedAt: P } },
   DischargeMed: { resource: "discharge", fields: { id: O, name: P, strength: P, dose: P, times: P, status: P } },
@@ -555,6 +590,8 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       recapNotify: O, elderChatOnHome: O, elderShowsRead: O, elderChatReading: O, helpFrom: O, adminTo: O, decisionsTo: O, changeNotesTo: O, careCheckAnswersTo: O,
       // CC-319: who sees the names of Elder's home equipment.
       equipmentNamesTo: O,
+      // Sprint 47, CC-365: whether a Guardian with legal authority reads visit check-ins after Elder opens them.
+      checkinsToLegalGuardian: O,
       // CC-272: which tiles Elder shows on her home, and a layout Guardian suggested.
       elderHiddenTiles: O, "elderTileSuggestion.hidden": O, "elderTileSuggestion.by": O, "elderTileSuggestion.at": O,
       "emergencyCard.allergies": P, "emergencyCard.conditions": P, "emergencyCard.directives": P,

@@ -17,6 +17,7 @@ import { AccountProvider } from "./data/account";
 // Sprint 41, CC-327: the website above is in the first download. Every screen below is under /app and downloads
 // the first time it's needed: one appPage line per screen (src/components/lazyRoutes.tsx says how).
 import { AppScreensWarmer, RouteWait, ScreenLoadBoundary, appPage } from "./components/lazyRoutes";
+import { AppErrorBoundary } from "./components/screenError"; // Sprint 47, CC-381
 // Sprint 46, CC-375: the data layer (the store and every data module) and the guided demo download with the /app
 // screens, not with the homepage. The website never needed them; /app waits for them behind the same loading screen.
 const StoreProvider = lazy(() => import("./data/store").then((m) => ({ default: m.StoreProvider })));
@@ -104,6 +105,13 @@ const AccessGuard = appPage(() => import("./components/Extras").then((m) => ({ d
 const Join = appPage(() => import("./pages/account/Join"));
 const Login = appPage(() => import("./pages/account/Login"));
 const MyAccount = appPage(() => import("./pages/account/MyAccount"));
+// Sprint 47: Thanks, Previews and a Steadier Site.
+const s47 = () => import("./components/sprint47");
+const VisitCheckinsPage = appPage(() => s47().then((m) => ({ default: m.VisitCheckinsPage })));
+const MyThanksPage = appPage(() => s47().then((m) => ({ default: m.MyThanksPage })));
+const HelpProfilePage = appPage(() => s47().then((m) => ({ default: m.HelpProfilePage })));
+const MyWeekPage = appPage(() => s47().then((m) => ({ default: m.MyWeekPage })));
+const PreviewPage = appPage(() => s47().then((m) => ({ default: m.PreviewPage })));
 
 function ScrollTop() {
   const { pathname } = useLocation();
@@ -128,6 +136,8 @@ export default function App() {
       <ToastProvider>
         <HashRouter>
           <ScrollTop />
+          {/* Sprint 47, CC-381: the last line of defense, the same calm card as a single screen's. */}
+          <AppErrorBoundary>
           <AccountProvider>
           {/* Sprint 41, CC-327: app screens download when first shown; the rest follow once someone opens /app. */}
           <AppScreensWarmer />
@@ -191,6 +201,10 @@ export default function App() {
               <Route path="care-check" element={<CareCheckPage />} />
               <Route path="change-notes" element={<ElderChangeNotesPage />} />
               <Route path="questions/print/:id" element={<QuestionsPrint />} />
+              {/* Sprint 47: visit notes to decide (CC-365), who helps with what (CC-391) and See what they see (CC-383). */}
+              <Route path="visit-checkins" element={<VisitCheckinsPage />} />
+              <Route path="helpers" element={<HelpProfilePage />} />
+              <Route path="preview/:memberId" element={<PreviewPage />} />
             </Route>
             <Route path="/app/caregiver" element={<AppShell persona="caregiver" />}>
               <Route index element={<CaregiverToday />} />
@@ -216,6 +230,10 @@ export default function App() {
               {/* Sprint 39: the safe word line only, and the power plan during shifts. */}
               <Route path="safe-word" element={<SafeWordPage />} />
               <Route path="power" element={<PowerPage />} />
+              {/* Sprint 47: visit notes shared with the caregiver, profile and thanks (CC-365, CC-391, CC-387). */}
+              <Route path="visit-checkins" element={<VisitCheckinsPage />} />
+              <Route path="profile" element={<HelpProfilePage />} />
+              <Route path="thanks" element={<MyThanksPage />} />
             </Route>
             {/* CC-209, CC-210: Family member. The Help board is his home. */}
             <Route path="/app/family" element={<AppShell persona="family" />}>
@@ -251,6 +269,11 @@ export default function App() {
               <Route path="call-check/:id" element={<CallCheckAnswerPage />} />
               <Route path="power" element={<PowerPage />} />
               {/* CC-266, CC-267: Family member's rota shifts, if Guardian puts him on one. */}
+              {/* Sprint 47: visit check-ins, profile, thanks and my week (CC-364, CC-391, CC-387, CC-367). */}
+              <Route path="visit-checkins" element={<VisitCheckinsPage />} />
+              <Route path="profile" element={<HelpProfilePage />} />
+              <Route path="thanks" element={<MyThanksPage />} />
+              <Route path="my-week" element={<MyWeekPage />} />
               <Route path="shifts" element={<div className="page narrow stack"><div className="page-head"><div><p className="page-kicker">Next two weeks</p><h1>My shifts</h1></div></div><MyShifts empty /></div>} />
             </Route>
             <Route path="/app/guardian" element={<AppShell persona="guardian" />}>
@@ -309,6 +332,11 @@ export default function App() {
               <Route path="call-check/:id" element={<CallCheckAnswerPage />} />
               <Route path="power" element={<PowerPage />} />
               <Route path="questions/print/:id" element={<QuestionsPrint />} />
+              {/* Sprint 47: visit check-ins, profile, thanks and my week (CC-364, CC-391, CC-387, CC-367). */}
+              <Route path="visit-checkins" element={<VisitCheckinsPage />} />
+              <Route path="profile" element={<HelpProfilePage />} />
+              <Route path="thanks" element={<MyThanksPage />} />
+              <Route path="my-week" element={<MyWeekPage />} />
             </Route>
             <Route path="/app/sos" element={<SosRedirect />} />
             <Route path="/app/chat" element={<SosRedirect to="chat" />} />
@@ -325,6 +353,7 @@ export default function App() {
           </Suspense>
           </ScreenLoadBoundary>
           </AccountProvider>
+          </AppErrorBoundary>
         </HashRouter>
       </ToastProvider>
   );

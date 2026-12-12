@@ -99,7 +99,7 @@ describe("pills on hand (CC-120)", () => {
     recordRefill(s, GUARDIAN, med.id, 90);
     expect(pillsLeft(s, med)).toBe(90);
     expect(med.history.at(-1)!.change).toBe("New bottle: 90 on hand");
-    expect(s.audit.at(-1)!.resource).toBe("pill count for Lisinopril");
+    expect(s.audit.at(-1)!.resource).toBe("pill count for [med:med-lisinopril]"); // CC-350: by reference
     expect(verifyChain(s.audit).ok).toBe(true);
   });
 

@@ -3,17 +3,17 @@ import react from "@vitejs/plugin-react";
 
 /**
  * Content Security Policy (CC-78). Added to production builds only: the dev
- * server needs inline scripts for hot reload. Only our own code runs; images
- * come from us or Unsplash; fonts from Google Fonts. Note: a <meta> CSP can't
+ * server needs inline scripts for hot reload. Only our own code runs; fonts and
+ * photos are served from our own site (CC-401), so nothing loads from a third party. Note: a <meta> CSP can't
  * set frame-ancestors, so the server sends the same policy as an HTTP header
  * with frame-ancestors (server/app.ts). Change the two lists together.
  */
 const CSP = [
   "default-src 'self'",
   "script-src 'self'",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' https://fonts.gstatic.com",
-  "img-src 'self' data: blob: https://images.unsplash.com",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self'",
+  "img-src 'self' data: blob:",
   "frame-src blob:",
   "worker-src 'self'",
   "connect-src 'self'",

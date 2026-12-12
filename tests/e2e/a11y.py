@@ -30,6 +30,11 @@ pages = ["/", "/how-it-works", "/features", "/who-its-for", "/privacy", "/pilot"
          "/app/caregiver/hours",  # Sprint 41, CC-152: My hours
          "/app/elder/scam-practice", "/app/guardian/weekly-call", "/app/family/weekly-call",  # Sprint 41: practice and weekly calls
          "/app/guardian/visits", "/app/family/visits", "/app/guardian/jobs", "/app/family/jobs",  # Sprint 46: visits and standing jobs
+         "/app/elder/visit-checkins", "/app/guardian/visit-checkins", "/app/family/visit-checkins", "/app/caregiver/visit-checkins",  # Sprint 47, CC-364
+         "/app/elder/helpers", "/app/guardian/profile", "/app/family/profile", "/app/caregiver/profile",  # Sprint 47, CC-367: help profiles
+         "/app/guardian/thanks", "/app/family/thanks", "/app/caregiver/thanks",  # Sprint 47, CC-365: thanks
+         "/app/guardian/my-week", "/app/family/my-week",  # Sprint 47, CC-379: coordination time
+         "/app/elder/preview/m-family",  # Sprint 47, CC-352: preview what a member sees
          "/no-such-page", "/app/guardian/no-such-screen",  # Sprint 41, CC-326: the page for a link that doesn't exist
          # Sprint 30, CC-276: every other screen in the app, so the sweep covers all of them.
          "/app/elder/sos", "/app/elder/call", "/app/elder/decisions", "/app/elder/card", "/app/elder/my-home",

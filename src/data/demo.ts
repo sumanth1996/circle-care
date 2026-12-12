@@ -175,6 +175,8 @@ export function seed(now = new Date()): State {
   const appointments = appointmentsSeed(now);
   return {
     version: STATE_VERSION,
+    // Sprint 47, CC-380: the nightly reset replaces a copy made before the last 3:00 AM Pacific.
+    seededAt: now.toISOString(),
     persona: null,
     signedIn: { elder: false, caregiver: false, guardian: false, family: false },
     clockOffsetMin: 0,
@@ -252,6 +254,7 @@ export function seed(now = new Date()): State {
     weeklyCalls: [{ id: "wc-family", by: FAMILY, day: 0, time: "17:00", at: iso(ymd(addDays(now, -21)), "18:10"), skipped: [], demo: true }],
     // Sprint 46, CC-357 – CC-363: two planned visits, a holiday with no one yet, and three standing jobs (dummy data).
     ...visitsSeed(now),
+    ...sprint47Seed(now),
     health: { heightCm: 163, birthYear: 1946, device: "Elder's watch", overrides: [] },
     audit,
     alerts: [
@@ -442,6 +445,9 @@ export function visitsSeed(now: Date): Pick<State, "familyVisits" | "holidayDays
     familyVisits: [
       { id: "visit-family", by: FAMILY, date: day(2), start: "14:00", end: "16:00", at, demo: true },
       { id: "visit-guardian", by: GUARDIAN, date: day(5), start: "11:00", end: "13:00", at, demo: true },
+      // Sprint 47, CC-364, CC-365: two visits that already happened, for the visit check-in demo.
+      { id: "visit-family-past", by: FAMILY, date: day(-1), start: "15:00", end: "17:00", at: atTime(day(-4), "19:00").toISOString(), demo: true },
+      { id: "visit-guardian-past", by: GUARDIAN, date: day(-2), start: "10:00", end: "12:00", at: atTime(day(-5), "19:00").toISOString(), demo: true },
     ],
     holidayDays: [{ id: "hol-demo", date: day(holiday), label: "Family holiday", by: GUARDIAN, at }],
     visitQuietDays: [],
@@ -450,5 +456,23 @@ export function visitsSeed(now: Date): Pick<State, "familyVisits" | "holidayDays
       { id: "job-pharmacy", title: "Call the pharmacy about refills", repeat: "monthly", ownerId: FAMILY, by: GUARDIAN, at, rounds: [{ due: day(-2) }], demo: true },
       { id: "job-post", title: "Sort Elder's post", repeat: "weekly", by: GUARDIAN, at, rounds: [{ due: day(3) }], demo: true },
     ],
+  };
+}
+
+/**
+ * Sprint 47 demo data, all dummy. Family visited yesterday and can add a visit check-in (CC-364). Guardian visited two
+ * days ago and left one that waits for Elder's choice (CC-365). Elder already thanked Family for the groceries
+ * (CC-386, CC-387), so Family's My thanks has a note. Family has a help profile; the caregiver hasn't set one (CC-391).
+ */
+export function sprint47Seed(now: Date): Pick<State, "visitCheckins" | "thanks" | "helpProfiles"> {
+  const day = (n: number) => ymd(addDays(now, n));
+  const at = (n: number, t: string) => atTime(day(n), t).toISOString();
+  return {
+    visitCheckins: [{
+      id: "vc-demo", visitId: "visit-guardian-past", by: GUARDIAN, at: at(-2, "12:30"), sharedWith: [], views: [], demo: true,
+      items: { meals: { status: "fine" }, mail: { status: "noticed", note: "A few letters from the bank are unopened on the hall table." }, upkeep: { status: "noticed", note: "The porch light is out." }, mood: { status: "fine", note: "We did the crossword together." } },
+    }],
+    thanks: [{ id: "ty-demo", kind: "help", ref: "help-groceries", from: ELDER, to: FAMILY, note: "Thank you, this made my day easier.", at: at(-1, "09:15"), demo: true }],
+    helpProfiles: [{ member: FAMILY, skills: ["driving", "errands", "tech"], free: ["sat-afternoon", "sun-morning", "sun-afternoon", "wed-evening"], at: at(-6, "20:00") }],
   };
 }

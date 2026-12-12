@@ -10,6 +10,8 @@ import { DemoStartView } from "../components/demoTour/DemoStartView";
 import { useTourDriver } from "../components/demoTour/DemoTour";
 import { setTourProgress, useTourProgress } from "../components/demoTour/progress";
 import { IDLE } from "../components/demoTour/model";
+import { RoleTour } from "../components/demoTour/RoleTour"; // Sprint 47, CC-404
+import { api, ApiError } from "../lib/api"; // Sprint 47, CC-380
 import "./welcome.css";
 
 /**
@@ -24,6 +26,17 @@ export default function Welcome() {
   const { me, available } = useAccount();
   const progress = useTourProgress();
   const drive = useTourDriver();
+  const toast = useToast();
+  const [roleTour, setRoleTour] = useState(false);
+  /**
+   * CC-380: Start over asks the server first. Outside the demo it says no and nothing resets. A static copy with no
+   * server (or no connection) is always the demo, so it goes ahead; either way only this browser's copy resets.
+   */
+  const startOver = async () => {
+    try { await api("/api/demo/reset", { method: "POST" }); }
+    catch (e) { if (e instanceof ApiError && e.status === 403) { toast(e.message); return; } }
+    drive.start();
+  };
   const go = (p: Persona) => nav(state.signedIn[p] ? `/app/${p}` : `/app/sign-in/${p}`);
   /** AC4: exploring as one person ends a guided demo that's under way, so its coach doesn't follow them. */
   const pick = (p: Persona) => {
@@ -35,7 +48,8 @@ export default function Welcome() {
     <main className="welcome">
       <Link to="/" className="welcome-back"><ArrowLeft size={18} /> Circle Care website</Link>
       <Logo size={56} />
-      <DemoStartView progress={progress} onStart={drive.start} onContinue={() => drive.goTo(progress.step)} onPick={pick} />
+      <DemoStartView progress={progress} onStart={startOver} onContinue={() => drive.goTo(progress.step)} onPick={pick} onRoleTour={() => setRoleTour(true)} />
+      {roleTour && <RoleTour onClose={() => setRoleTour(false)} />}
       <div className="welcome-foot">
         {available && (
           <div className="welcome-account">

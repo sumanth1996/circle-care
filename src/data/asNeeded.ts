@@ -6,6 +6,7 @@
 
 import type { Appointment, Medication, PrnDose, State, VisitQuestion } from "./types";
 import { allowed, audit, pushAlert } from "./store";
+import { ref } from "./phiRefs"; // CC-350: audit names health records by reference
 import { can, roleOf } from "./policy";
 import { clock, doseThresholds, nameOf, todayOf, yesterdayOf } from "./selectors";
 import * as questions from "./visitQuestions";
@@ -129,7 +130,7 @@ export function recordPrn(s: State, by: string, medId: string): PrnDose | null {
   if (c.overMax) warnings.push("over-max");
   const d: PrnDose = { id: uid("prn"), medId, by, at: clock(s).toISOString(), ...(warnings.length ? { warnings } : {}) };
   s.prnDoses = [...(s.prnDoses ?? []), d];
-  audit(s, by, "created", `an as-needed dose (${m.name})${warnings.length ? `, ${warningWords(d).toLowerCase()}` : ""}`);
+  audit(s, by, "created", `an as-needed dose of ${ref("med", m.id)}${warnings.length ? `, ${warningWords(d).toLowerCase()}` : ""}`);
   if (warnings.length && by !== GUARDIAN) {
     const why = [c.tooSoon ? tooSoonDetail(s, m, c) : "", c.overMax ? overMaxDetail(m, c) : ""].filter(Boolean).join(" ");
     pushAlert(s, {

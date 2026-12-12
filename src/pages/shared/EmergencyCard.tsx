@@ -8,6 +8,7 @@ import { fmtShortDay } from "../../lib/time";
 import { escalationOrder } from "../../data/away";
 import { CardPowerLine, ElderCardLinePrompt } from "../../components/powerOut";
 import { CardAdvanceLine, ElderAdvanceLinePrompt } from "../../components/nothingLeftBehind";
+import { CardCopyButtons } from "../../components/sprint47"; // Sprint 47, CC-352
 
 /** CC-53: elder-approved emergency info card for first responders. Every view is logged. */
 export default function EmergencyCard() {
@@ -32,6 +33,8 @@ export default function EmergencyCard() {
         <div><p className="page-kicker">For first responders</p><h1>Emergency card</h1></div>
         <div className="row">
           <button className="btn secondary sm" onClick={() => setQr(true)}><QrCode size={16} /> Lock-screen code</button>
+          {/* CC-352: printing or sharing the card asks who it's for, and Elder sees it in her list. */}
+          <CardCopyButtons />
           {canEdit && <button className="btn plain sm" onClick={() => { setForm(card); setEdit(true); }}><Pencil size={16} /> Edit</button>}
         </div>
       </div>

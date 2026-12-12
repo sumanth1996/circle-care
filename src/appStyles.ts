@@ -52,5 +52,7 @@ import "./components/sprint41.css";
 // Sprint 45: Nothing Left Behind (CC-215, CC-216, CC-220, CC-223 – CC-225).
 import "./components/sprint45.css";
 import "./components/sprint46.css";
+// Sprint 47: Thanks, Previews and a Steadier Site (CC-107, CC-352, CC-364 – CC-367, CC-379 – CC-391, CC-404, CC-405).
+import "./components/sprint47.css";
 // Sprint 44, CC-354 and CC-355: the logo moves and glows wherever it shows.
 import "./components/logo-motion.css";

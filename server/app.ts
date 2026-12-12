@@ -8,20 +8,25 @@ import { accountRouter } from "./account";
 import { authRouter, sessionMiddleware, type Deps } from "./auth";
 import type { Config } from "./config";
 import type { Db } from "./db";
-import { errorHandler, HttpError } from "./http";
+import { errorHandler, errorLine, HttpError } from "./http";
 import { createMailer, type Mailer } from "./mailer";
 import { MFA_REQUIRED, mfaRouter, requireMfaReady } from "./mfa";
 import { mfaRecoveryRouter } from "./mfaRecovery";
 import { paymentsRouter } from "./payments";
 import { TEST_CARDS, TEST_ROUTING } from "../src/lib/validation";
 import { vaultRouter } from "./vault";
+import { isDemo, previewGuard, sprint47Router } from "./sprint47";
+import { lastResetAt } from "../src/lib/demoReset";
+
+/** CC-400: two years, every subdomain. */
+export const HSTS = "max-age=63072000; includeSubDomains";
 
 export const CSP = [
   "default-src 'self'",
   "script-src 'self'",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' https://fonts.gstatic.com",
-  "img-src 'self' data: blob: https://images.unsplash.com",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self'",
+  "img-src 'self' data: blob:",
   "frame-src blob:",
   "worker-src 'self'",
   "connect-src 'self'",
@@ -37,7 +42,7 @@ export function createApp(opts: { cfg: Config; db: Db; now?: () => Date; dev?: b
   const defer = (task: () => Promise<unknown>) => {
     const p: Promise<unknown> = Promise.resolve()
       .then(task)
-      .catch((e) => console.error("[api] background task failed:", e instanceof Error ? e.message : "unknown"))
+      .catch((e) => console.error("[api] background task failed:", errorLine(e)))
       .finally(() => pending.delete(p));
     pending.add(p);
   };
@@ -57,7 +62,9 @@ export function createApp(opts: { cfg: Config; db: Db; now?: () => Date; dev?: b
     res.setHeader("Referrer-Policy", "no-referrer");
     res.setHeader("X-Frame-Options", "DENY");
     res.setHeader("Permissions-Policy", "geolocation=(), camera=(), payment=(self)");
-    if (d.cfg.isProd) res.setHeader("Strict-Transport-Security", "max-age=63072000; includeSubDomains");
+    // CC-400 (Sprint 47): HSTS in staging too, since the Railway demo runs as staging over https. Never in development or
+    // test, where the site runs on plain http at localhost and a sticky HSTS entry would break other local projects.
+    if (d.cfg.env === "production" || d.cfg.env === "staging") res.setHeader("Strict-Transport-Security", HSTS);
     if (req.path.startsWith("/api") || req.path.startsWith("/vault")) res.setHeader("Cache-Control", "no-store");
     next();
   });
@@ -72,6 +79,8 @@ export function createApp(opts: { cfg: Config; db: Db; now?: () => Date; dev?: b
   });
 
   app.use(["/api", "/vault"], express.json({ limit: "32kb" }), sessionMiddleware(d));
+  // Sprint 47, CC-385: nothing changes while Elder previews what someone else sees.
+  app.use(["/api", "/vault"], previewGuard(d));
 
   app.get("/api/health", (_req, res) => { res.json({ ok: true, env: d.cfg.env, db: d.db.kind === "postgres" ? "postgres" : "embedded" }); });
   app.get("/api/config", (_req, res) => {
@@ -80,6 +89,9 @@ export function createApp(opts: { cfg: Config; db: Db; now?: () => Date; dev?: b
       testData: d.cfg.testData,
       paymentProvider: d.cfg.paymentProvider,
       achFeeCents: d.cfg.achFeeCents,
+      // Sprint 47, CC-380, CC-405: the public demo, and when it last started fresh (3:00 AM Pacific).
+      demo: isDemo(d.cfg),
+      demoResetAt: isDemo(d.cfg) ? lastResetAt(d.now()).toISOString() : undefined,
       testValues: d.cfg.testData ? {
         ssn: "900-12-3456",
         routingNumber: TEST_ROUTING,
@@ -89,6 +101,7 @@ export function createApp(opts: { cfg: Config; db: Db; now?: () => Date; dev?: b
     });
   });
 
+  app.use("/api", sprint47Router(d)); // Sprint 47: /api/demo/reset (CC-380), /api/client-errors (CC-381)
   app.use("/api/auth/mfa/recovery", mfaRecoveryRouter(d)); // CC-235
   app.use("/api/auth/mfa", mfaRouter(d));
   app.use("/api/auth", authRouter(d));

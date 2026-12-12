@@ -1,0 +1,150 @@
+/* Sprint 47: Thanks, Previews and a Steadier Site.
+   One idea runs through it: a quiet sheet of glass that someone else's kindness or a careful choice sits on.
+   Pink is for thanks, green for "all fine", amber for "noticed something", the Elder purple for her choices.
+   Elder's sizes are multiples of her text size (--text-base); nothing she taps is smaller than 20px or 48px tall. */
+
+/* ---------- CC-386, CC-387: Say thanks and My thanks ---------- */
+.btn.ty-btn { --ty: var(--pink, #ff6482); background: linear-gradient(180deg, color-mix(in srgb, var(--ty) 92%, white), var(--ty)); color: #fff; box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--ty) 70%, transparent); display: inline-flex; align-items: center; gap: 6px; }
+.btn.ty-btn:hover { box-shadow: 0 8px 24px -6px color-mix(in srgb, var(--ty) 80%, transparent); }
+.btn.ty-done { display: inline-flex; align-items: center; gap: 6px; opacity: 1; color: #a3164a; background: rgba(255, 100, 130, 0.12); }
+.ty-mark { display: inline-flex; align-items: center; gap: 4px; }
+.ty-notes { display: grid; gap: 8px; border: 0; padding: 0; margin: 0; }
+.ty-notes legend { margin-bottom: 6px; }
+.ty-note { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--r-sm); background: rgba(255, 255, 255, 0.72); border: 1px solid rgba(0, 0, 0, 0.06); cursor: pointer; min-height: 48px; transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease); }
+.ty-note.on { border-color: color-mix(in srgb, var(--pink, #ff6482) 55%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pink, #ff6482) 14%, transparent); }
+.ty-note input { accent-color: var(--pink, #ff6482); width: 20px; height: 20px; flex: none; }
+.ty-hint { margin: 0; padding: 10px 12px; border-radius: var(--r-sm); background: var(--yellow-soft); color: #7a4f00; }
+.ty-shelf { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.ty-card { display: flex; gap: 14px; align-items: flex-start; background: linear-gradient(165deg, rgba(255, 100, 130, 0.08), rgba(255, 255, 255, 0.86) 55%); }
+.ty-quote { margin: 0 0 6px; font-size: 18px; line-height: 1.4; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.ty-quote::before { content: "\201C"; color: var(--pink, #ff6482); margin-right: 1px; }
+.ty-quote::after { content: "\201D"; color: var(--pink, #ff6482); margin-left: 1px; }
+
+/* ---------- CC-364, CC-365: visit check-ins ---------- */
+.vc-lede { margin: 0; }
+.vc-due { display: flex; align-items: center; gap: 12px; }
+.vc-form { border: 1px solid color-mix(in srgb, var(--green) 25%, transparent); }
+.vc-item { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
+.vc-item legend { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; margin-bottom: 4px; }
+.vc-choice { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.vc-choice > button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(0, 0, 0, 0.1); background: rgba(255, 255, 255, 0.78); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; transition: background 0.2s var(--ease), border-color 0.2s var(--ease); }
+.vc-choice > button[aria-pressed="true"] { background: var(--green-soft); border-color: color-mix(in srgb, var(--green) 50%, transparent); color: #136b33; }
+.vc-item .vc-choice > button[aria-pressed="true"]:nth-child(2) { background: var(--yellow-soft); border-color: color-mix(in srgb, #c98a00 50%, transparent); color: #7a4f00; }
+.vc-choice > button.vc-clear { min-width: 44px; justify-content: center; padding: 8px; border-color: transparent; background: transparent; color: var(--muted); }
+.vc-note { margin: 0; }
+.vc-card.is-new { border: 1px solid color-mix(in srgb, var(--elder) 35%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--elder) 8%, transparent), var(--shadow-soft); }
+.vc-who { overflow-wrap: anywhere; }
+.vc-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.vc-items li { display: flex; gap: 10px; align-items: flex-start; line-height: 1.4; overflow-wrap: anywhere; }
+.vc-dot { flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--green-soft); color: #136b33; margin-top: 1px; }
+.vc-items li.noticed .vc-dot { background: var(--yellow-soft); color: #7a4f00; }
+.vc-it-note { color: var(--ink-2); }
+.vc-decide { display: grid; gap: 10px; }
+.vc-decide .btn.lg { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+.vc-state { margin: 0; font-weight: 700; color: var(--elder); }
+.vc-none { margin: 0; color: var(--ink-2); }
+.vc-person { cursor: pointer; }
+.vc-person input { width: 24px; height: 24px; accent-color: var(--elder); }
+.vc-home { display: flex; align-items: center; gap: 14px; text-decoration: none; color: var(--ink); background: linear-gradient(160deg, var(--elder-soft), rgba(255, 255, 255, 0.92)); }
+.vc-home b { font-size: max(20px, calc(var(--text-base) * 1.05)); }
+.vc-home span span { font-size: max(18px, calc(var(--text-base) * 0.9)); color: var(--ink-2); }
+
+/* Elder reads the decision page in her own text size. */
+.vc-elder .vc-items li, .vc-elder .vc-none, .vc-elder .vc-state { font-size: max(20px, var(--text-base)); }
+.vc-elder .vc-who { font-size: max(22px, calc(var(--text-base) * 1.1)); }
+.vc-elder .vc-decide .btn.lg { font-size: max(20px, var(--text-base)); min-height: 56px; }
+
+/* ---------- CC-391: what I can help with ---------- */
+.hp-line { margin: 4px 0 0; color: var(--ink-2); overflow-wrap: anywhere; }
+.hp-line b { color: var(--ink); font-weight: 600; }
+.hp-skills { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.hp-skills legend { width: 100%; margin-bottom: 6px; }
+.hp-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(0, 0, 0, 0.1); background: rgba(255, 255, 255, 0.78); cursor: pointer; font-weight: 600; transition: background 0.2s var(--ease), border-color 0.2s var(--ease); }
+.hp-chip.on { background: var(--blue-soft); border-color: color-mix(in srgb, var(--blue) 45%, transparent); color: #0b4a8f; }
+.hp-chip input { width: 18px; height: 18px; accent-color: var(--blue); }
+.hp-free { border: 0; padding: 0; margin: 0; overflow-x: auto; }
+.hp-free legend { margin-bottom: 6px; }
+.hp-grid { border-collapse: separate; border-spacing: 4px; }
+.hp-grid th { font-weight: 600; font-size: 14px; color: var(--ink-2); padding: 2px 6px; text-align: center; }
+.hp-grid th[scope="row"] { text-align: left; }
+.hp-grid td { text-align: center; }
+.hp-grid input { width: 24px; height: 24px; accent-color: var(--blue); cursor: pointer; }
+
+/* ---------- CC-367: I spent time on this, My week ---------- */
+.btn.ct-btn { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; }
+.ct-pick { padding: 12px; }
+.ct-undo { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 999px; background: var(--green-soft); color: #136b33; font-weight: 600; align-self: flex-start; }
+.ct-undo .btn { display: inline-flex; align-items: center; gap: 6px; }
+.ct-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ct-bars li { display: grid; grid-template-columns: minmax(7em, auto) 1fr auto; align-items: center; gap: 12px; }
+.ct-k { font-weight: 600; }
+.ct-bar { height: 10px; border-radius: 999px; background: rgba(0, 0, 0, 0.06); overflow: hidden; }
+.ct-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, color-mix(in srgb, var(--guard) 70%, white), var(--guard)); box-shadow: 0 0 12px color-mix(in srgb, var(--guard) 45%, transparent); transition: width 0.6s var(--ease); }
+.ct-n { font-variant-numeric: tabular-nums; color: var(--ink-2); }
+@media (max-width: 420px) { .ct-bars li { grid-template-columns: 1fr auto; } .ct-bar { grid-column: 1 / -1; order: 3; } }
+
+/* ---------- CC-352: copies that left ---------- */
+.dc-log .list-row { line-height: 1.4; overflow-wrap: anywhere; }
+
+/* ---------- CC-383, CC-385: previewing as a member ---------- */
+.pv-page { position: relative; }
+.pv-banner { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 12px; padding: 12px 18px; margin-bottom: 16px; background: linear-gradient(90deg, color-mix(in srgb, var(--elder) 88%, black), var(--elder)); color: #fff; box-shadow: 0 10px 30px -14px color-mix(in srgb, var(--elder) 80%, transparent); border-radius: 0 0 22px 22px; }
+.pv-banner b { font-size: max(18px, var(--text-base)); overflow-wrap: anywhere; }
+.btn.pv-exit { background: rgba(255, 255, 255, 0.95); color: var(--elder); display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.pv-lede { margin: 0; font-size: max(18px, var(--text-base)); }
+.pv-sec { border: 1px dashed color-mix(in srgb, var(--elder) 30%, transparent); }
+.pv-items { margin: 0; padding-left: 20px; display: grid; gap: 4px; color: var(--ink-2); overflow-wrap: anywhere; }
+.pv-not { display: flex; gap: 10px; align-items: flex-start; margin: 0; overflow-wrap: anywhere; }
+.pv-pick .list-row { flex-wrap: wrap; }
+
+/* ---------- CC-107: a medicine's pharmacy ---------- */
+.ph-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border-radius: var(--r-sm); background: rgba(10, 132, 255, 0.06); }
+.ph-line .small { overflow-wrap: anywhere; }
+.ph-search { display: flex; align-items: center; gap: 8px; }
+.ph-search .input { flex: 1; }
+.ph-results { list-style: none; margin: 0; padding: 0; }
+.ph-result { width: 100%; text-align: left; border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer; }
+
+/* ---------- CC-379: two-step offer ---------- */
+.ts-card { display: flex; gap: 16px; align-items: flex-start; background: linear-gradient(160deg, var(--elder-soft), rgba(255, 255, 255, 0.92)); }
+.ts-title { margin: 0; font-size: max(22px, calc(var(--text-base) * 1.15)); color: var(--elder); }
+.ts-text { margin: 0; font-size: max(20px, var(--text-base)); line-height: 1.4; color: var(--ink); }
+.ts-card .btn.lg { font-size: max(20px, var(--text-base)); min-height: 52px; }
+.ts-key { margin: 0; padding: 14px; border-radius: var(--r-sm); background: rgba(0, 0, 0, 0.04); font: 600 20px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.08em; text-align: center; overflow-wrap: anywhere; }
+.ts-codes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ts-codes code { display: block; padding: 10px; border-radius: var(--r-sm); background: rgba(0, 0, 0, 0.04); text-align: center; font-size: 17px; letter-spacing: 0.06em; }
+
+/* ---------- CC-381: the calm "This page didn't load" screen ---------- */
+.ce-screen { display: grid; place-items: center; min-height: 52vh; padding: 32px 20px; }
+.ce-card { max-width: 440px; width: 100%; display: grid; justify-items: center; gap: 14px; text-align: center; padding: 32px 24px; border-radius: var(--r-md); background: rgba(255, 255, 255, 0.78); border: 1px solid rgba(255, 255, 255, 0.9); box-shadow: var(--shadow-soft); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); }
+.ce-card h1 { margin: 0; font-size: max(26px, calc(var(--text-base) * 1.3)); }
+.ce-card p { margin: 0; color: var(--ink-2); font-size: max(17px, var(--text-base)); line-height: 1.45; }
+.ce-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.ce-actions .btn { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; font-size: max(17px, var(--text-base)); }
+
+/* ---------- CC-404, CC-405: role tour and role switcher on the demo ---------- */
+.rs-group { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, 0.6); border: 1px solid rgba(0, 0, 0, 0.06); }
+.rs-group button { min-height: 44px; padding: 8px 14px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.2s var(--ease), box-shadow 0.2s var(--ease); }
+.rs-group button[aria-pressed="true"] { background: #fff; color: var(--accent); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 4px 14px -6px color-mix(in srgb, var(--accent) 60%, transparent); }
+.rs-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.rs-label { font-weight: 700; }
+.rs-dummy { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px; background: var(--yellow-soft); color: #7a4f00; font-size: 13px; font-weight: 700; }
+
+.rt-backdrop { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 20px; background: rgba(0, 0, 0, 0.32); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: fade 0.2s var(--ease); }
+.rt-card { position: relative; width: min(460px, 100%); display: grid; gap: 16px; padding: 26px 24px 22px; border-radius: 28px; background: rgba(255, 255, 255, 0.94); border: 1px solid rgba(255, 255, 255, 0.95); box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.45); -webkit-backdrop-filter: blur(30px) saturate(1.8); backdrop-filter: blur(30px) saturate(1.8); }
+.rt-role { display: flex; align-items: center; gap: 14px; }
+.rt-role h2 { margin: 0; font-size: 24px; }
+.rt-card p { margin: 0; line-height: 1.45; color: var(--ink-2); }
+.rt-steps { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.rt-steps li { flex: 1; height: 5px; border-radius: 999px; background: rgba(0, 0, 0, 0.08); }
+.rt-steps li.on { background: var(--accent); box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 55%, transparent); }
+.rt-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+.rt-card :focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 60%, transparent); outline-offset: 3px; box-shadow: 0 0 0 6px color-mix(in srgb, var(--blue) 18%, transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ct-bar span, .ty-note, .vc-choice > button, .hp-chip, .rs-group button { transition: none; }
+  .rt-backdrop { animation: none; }
+}
+@media print {
+  .pv-banner, .ct-btn, .ty-btn { display: none !important; }
+}

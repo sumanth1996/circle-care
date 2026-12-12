@@ -55,3 +55,4 @@
 @media (prefers-reduced-motion: reduce) {
   .ds-role { transition: none; }
 }
+.btn.ds-role-tour { display: inline-flex; align-items: center; gap: 8px; } /* Sprint 47, CC-404 */

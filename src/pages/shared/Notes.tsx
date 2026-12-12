@@ -82,7 +82,7 @@ export default function Notes() {
               {d.status === "verified" && <span className="badge green"><ShieldCheck size={13} /> Verified</span>}
               {d.status === "pending" && <span className="badge yellow"><Clock3 size={13} /> In review</span>}
               {d.status === "rejected" && <span className="badge red" title={d.rejectReason}><XCircle size={13} /> Resubmit</span>}
-              <button className="btn sm plain" onClick={() => { setViewing(d); actions.docViewed(d.name); }} aria-label={`View ${d.name}`}><Eye size={16} /> View</button>
+              <button className="btn sm plain" onClick={() => { setViewing(d); actions.docViewed(d.id); }} aria-label={`View ${d.name}`}><Eye size={16} /> View</button>
             </div>
           ))}
         </div>}

@@ -20,6 +20,7 @@ import {
 } from "./model";
 import { getTourProgress, setTourProgress, useTourProgress } from "./progress";
 import { bringIntoView, findTarget, markTarget, routeSpec } from "./targets";
+import { RoleSwitcher } from "./RoleTour"; // Sprint 47, CC-405
 import "./demo-tour.css";
 
 const PEOPLE: Persona[] = ["elder", "caregiver", "guardian", "family"];
@@ -117,9 +118,11 @@ export function DemoNotice() {
   // While the coach shows, it carries the same line.
   if (!showsNotice(pathname) || (p.active && routePersona(pathname))) return null;
   return (
-    <p className="fine-print dt-strip">
-      <ShieldCheck size={13} aria-hidden="true" /> <span>{TOUR_NOTICE}</span>
-    </p>
+    <div className="fine-print dt-strip">
+      <span><ShieldCheck size={13} aria-hidden="true" /> <span>{TOUR_NOTICE}</span></span>
+      {/* Sprint 47, CC-405: on the demo apps, which person this is, and the other three a tap away. */}
+      <RoleSwitcher />
+    </div>
   );
 }
 

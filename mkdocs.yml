@@ -116,6 +116,8 @@ nav:
       - Holiday visits: wiki/features/holiday-visits.md
       - Standing jobs: wiki/features/standing-jobs.md
       - Dark mode: wiki/features/dark-mode.md
+      - Thanks & visit check-ins: wiki/features/thanks-and-visit-checkins.md
+      - Previews & a steadier site: wiki/features/previews-and-a-steadier-site.md
   - Architecture & Security:
       - System overview: wiki/architecture/system-overview.md
       - Data model: wiki/architecture/data-model.md

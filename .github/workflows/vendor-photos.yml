@@ -1,0 +1,32 @@
+# CC-401 (Sprint 47): downloads the site's nine stock photos from Unsplash once and commits them to public/photos/,
+# so the site serves them itself. On demand only. It writes only
+# public/photos/ and only to the branch it runs on. Every outside action is pinned to a full commit SHA (CC-198).
+name: Site photos
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  site-photos:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Download the photos
+        run: node scripts/vendor-photos.mjs
+
+      - name: Commit the photos
+        run: |
+          git add public/photos
+          if git diff --cached --quiet; then echo "Photos unchanged"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "CC-401: add the site's photos from Unsplash (Site photos workflow)"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

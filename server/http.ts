@@ -14,6 +14,18 @@ export class HttpError extends Error {
 export const route = (fn: (req: Request, res: Response) => Promise<unknown>): RequestHandler =>
   (req, res, next) => { fn(req, res).catch(next); };
 
+/**
+ * Sprint 47, CC-350: what the server logs about an error it didn't expect: its kind, a database code if there is one,
+ * and the file and line it was thrown from. Never its message or anything from the request.
+ */
+export function errorLine(err: unknown): string {
+  if (!(err instanceof Error)) return "unknown";
+  const name = /^[A-Za-z]{1,40}$/.test(err.name) ? err.name : "Error";
+  const code = (err as { code?: unknown }).code;
+  const where = err.stack?.split("\n").slice(1).map((l) => l.match(/([\w.-]+\.[cm]?[jt]s):(\d+)/)).find(Boolean);
+  return [name, typeof code === "string" && /^[A-Z0-9_]{1,12}$/.test(code) ? `code ${code}` : "", where ? `at ${where[1]}:${where[2]}` : ""].filter(Boolean).join(" ");
+}
+
 export function errorHandler(err: unknown, _req: Request, res: Response, _next: NextFunction) {
   if (err instanceof HttpError) {
     res.status(err.status).json({ error: err.message, field: err.field, fields: err.fields, code: err.code });
@@ -24,8 +36,9 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
   if (e?.code === "23505") { res.status(409).json({ error: "That was already saved. Please refresh and try again." }); return; }
   if (e?.type === "entity.too.large") { res.status(413).json({ error: "That file is too large. Photos must be 2 MB or smaller." }); return; }
   if (e?.type === "entity.parse.failed") { res.status(400).json({ error: "We couldn't read that request." }); return; }
-  // Never log request bodies: they may contain SSNs or account numbers.
-  console.error("[api] unexpected error:", err instanceof Error ? err.message : "unknown");
+  // Never log request bodies: they may contain SSNs or account numbers. CC-350: nor an error's message, which can
+  // quote what the request carried (a health detail, a parse error's snippet). The kind and where it was thrown do.
+  console.error("[api] unexpected error:", errorLine(err));
   res.status(500).json({ error: "Something went wrong. Please try again." });
 }
 

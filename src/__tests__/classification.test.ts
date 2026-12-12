@@ -49,6 +49,9 @@ const LINKS = {
   // Sprint 46, CC-357 – CC-363.
   "State.familyVisits": "FamilyVisit", "State.holidayDays": "HolidayDay", "State.visitQuietDays": "VisitQuietDay",
   "State.standingJobs": "StandingJob", "StandingJob.rounds": "JobRound",
+  // Sprint 47.
+  "State.thanks": "ThanksNote", "State.visitCheckins": "VisitCheckin", "State.helpProfiles": "HelpProfile", "State.coordTime": "CoordEntry",
+  "State.disclosures": "Disclosure", "State.twoStepOffer": "TwoStepOffer", "Medication.pharmacyLink": "PharmacyLink",
   "State.settings": "Settings",
 };
 

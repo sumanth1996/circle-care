@@ -21,7 +21,7 @@ This page explains the security and privacy controls that are **real code in the
 | Export | Passphrase-encrypted file (PBKDF2 → AES-GCM) | Same, plus re-authentication | CC-32 |
 | Deletion | Wipe state, files and key on this device | Deletion across services and backups (purged within 35 days) | CC-33 |
 | Screen privacy | App-switcher privacy shield | Native secure-screen flags | CC-26 |
-| Browser hardening | CSP `<meta>` tag on production builds; CSP, `frame-ancestors 'none'`, `X-Frame-Options: DENY` and `no-referrer` as HTTP headers from the server; HSTS in production only | HSTS on every deployed copy; one shared CSP list | CC-78 |
+| Browser hardening | CSP `<meta>` tag on production builds; CSP, `frame-ancestors 'none'`, `X-Frame-Options: DENY` and `no-referrer` as HTTP headers from the server; HSTS in staging and production (CC-400); fonts and photos served from our own site, no third-party requests (CC-401) | One shared CSP list | CC-78, CC-400, CC-401 |
 | Voice | On-device recognition only; nothing stored | Same | CC-73 |
 | Research data | Kept apart from care data; health words scrubbed | Separate store, retention policy | CC-76, CC-77 |
 
@@ -107,14 +107,24 @@ R read · W write · P propose · A approve · I invite · X revoke · E export 
 
 ```text
 default-src 'self'; script-src 'self';
-style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
-font-src 'self' https://fonts.gstatic.com;
-img-src 'self' data: blob: https://images.unsplash.com;
+style-src 'self' 'unsafe-inline';
+font-src 'self';
+img-src 'self' data: blob:;
 frame-src blob:; worker-src 'self'; connect-src 'self';
 object-src 'none'; base-uri 'self'; form-action 'self'
 ```
 
 plus `<meta name="referrer" content="no-referrer">`. A `<meta>` CSP cannot set `frame-ancestors`, so the server also sends the policy as an HTTP header with `frame-ancestors 'none'`, plus `X-Frame-Options: DENY` (`server/app.ts`). The two CSP lists are kept separately and must be changed together.
+
+Since CC-401 (Sprint 47) every font and photo comes from our own site: Inter is two variable WOFF2 files in `public/fonts` (Latin and Latin Extended, weights 400 to 800, `font-display: swap`), and the nine stock photos are in `public/photos`, downloaded once from Unsplash by `scripts/vendor-photos.mjs` (credits stay in the footer). So no page asks Google or Unsplash for anything, and the browser suite `sprint47.py` fails if any page makes a request to another site.
+
+## HSTS
+
+CC-400 (Sprint 47): staging and production send `Strict-Transport-Security: max-age=63072000; includeSubDomains` on every response, so a browser that has visited once only uses https for two years. Development and test don't, because they run on plain http at localhost. `server/__tests__/sprint47-hsts.test.ts` checks all four environments.
+
+## Dependency updates
+
+Dependabot (`.github/dependabot.yml`) opens pull requests every Monday at 6 AM PT for GitHub Actions pins (CC-221) and npm packages (CC-399): minor and patch updates come grouped, a major update comes alone. Each must pass Quality gates and Browser tests before it merges.
 
 ## Privacy shield and session lock
 
@@ -183,7 +193,7 @@ Added in Sprint 11 (CC-172 – CC-190). Details are on [Accounts, identity & pay
 7. **Breach response** — [incident response runbook](../../security/34-incident-response-runbook.md) with assigned roles and a tabletop exercise.
 8. A third-party **penetration test** (OWASP ASVS L2 / MASVS) — [security test plan](../../security/78-security-test-plan.md).
 9. A designated **security officer** owning the [risk analysis](../../compliance/79-hipaa-security-risk-analysis.md).
-10. HSTS on every deployed copy. The server already sends the CSP, `frame-ancestors` and the other headers; the staging deploy sends no HSTS.
+10. HSTS preload: staging and production now send HSTS (CC-400), but the domain isn't on the browsers' preload list, which needs a stable production domain first.
 
 ## Related pages
 

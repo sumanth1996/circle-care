@@ -163,10 +163,26 @@ with sync_playwright() as p:
         assert abs(got - want) <= 0.5, f"{label} is {got:.1f}px; at her text size it should be {want:.1f}px"
 
     def log_count():
-        """How many entries the access log has, as Elder's Privacy Center counts them."""
+        """How many entries the access log has, as Elder's Privacy Center counts them.
+
+        CC-398: since Sprint 46 the data layer downloads with the /app screens (CC-375), so the Privacy Center's own
+        "viewed" entry and its encrypted save can land after a fixed 500 ms. Reading the count then, and reloading,
+        lost that entry some of the time and made practice look like it logged something. Wait until the count has
+        held still for a second (the visit's entry is in, and saved) before reading it.
+        """
         go("/app/elder/privacy")
-        t = pg.get_by_text(re.compile(r"\d+ access-log entries")).inner_text()
-        return int(re.search(r"(\d+) access-log entries", t).group(1))
+        label = pg.get_by_text(re.compile(r"\d+ access-log entries"))
+        expect(label).to_be_visible()
+        read = lambda: int(re.search(r"(\d+) access-log entries", label.inner_text()).group(1))
+        last, still = read(), 0
+        for _ in range(40):
+            pg.wait_for_timeout(250)
+            now = read()
+            still = still + 1 if now == last else 0
+            last = now
+            if still >= 4:
+                break
+        return last
 
     # ================================ CC-135: practice spotting a scam ================================
 

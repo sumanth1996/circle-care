@@ -3,6 +3,7 @@
 
 import type { DoseEvent, DoseLog, DoseStatus, Medication, State } from "./types";
 import { allowed, audit, pushAlert } from "./store";
+import { ref } from "./phiRefs"; // CC-350: audit names health records by reference
 import { settleDose } from "./calmAlerts";
 import { clock, dosesFor, nameOf, personaOf, todayOf, yesterdayOf } from "./selectors";
 import { ELDER, GUARDIAN, CAREGIVER, FAMILY } from "./demo";
@@ -39,7 +40,7 @@ export function refuseDuplicate(s: State, by: string, existing: DoseLog, status:
     kind: "duplicate", medId: existing.medId, date: existing.date, time: existing.time,
     doseId: existing.id, status, firstBy: existing.by, by, at: clock(s).toISOString(),
   });
-  audit(s, by, "denied", `a second record of a dose (${medName(s, existing.medId)}), already recorded by ${nameOf(s, existing.by)}`);
+  audit(s, by, "denied", `a second record of a dose of ${ref("med", existing.medId)}, already recorded by ${nameOf(s, existing.by)}`);
 }
 
 /** CC-243: Guardian, or the person who marked the dose, may correct it. Nobody else is offered it. */
@@ -62,7 +63,7 @@ export const undoLeft = (s: State, d: DoseLog) => Math.max(0, Math.ceil(UNDO_MIN
 export function correctDose(s: State, by: string, doseId: string, status: DoseStatus, reason?: string) {
   const d = s.doses.find((x) => x.id === doseId);
   if (!d) return false;
-  if (!canCorrect(by, d)) { audit(s, by, "denied", `correct a dose record (${medName(s, d.medId)})`); return false; }
+  if (!canCorrect(by, d)) { audit(s, by, "denied", `correct a dose record for ${ref("med", d.medId)}`); return false; }
   if (!allowed(s, by, "write", "doses")) return false;
   const note = status === "taken" ? undefined : reason?.trim() || undefined;
   if (d.status === status && (d.reason ?? undefined) === note) return false;
@@ -75,7 +76,7 @@ export function correctDose(s: State, by: string, doseId: string, status: DoseSt
   d.reason = note;
   d.correctedAt = at;
   d.correctedBy = by;
-  audit(s, by, "updated", `a dose record (${medName(s, d.medId)}): ${statusWord[status].toLowerCase()}, first entry kept`);
+  audit(s, by, "updated", `a dose record for ${ref("med", d.medId)}: ${statusWord[status].toLowerCase()}, first entry kept`);
   if (status === "taken") settleDose(s, by, d.medId, d.time, status, undefined, d.date);
   const first = personaOf(d.by);
   if (by !== d.by && first) {
@@ -98,7 +99,7 @@ export function correctDose(s: State, by: string, doseId: string, status: DoseSt
 export function undoDose(s: State, by: string, doseId: string) {
   const d = s.doses.find((x) => x.id === doseId);
   if (!d) return false;
-  if (!canUndo(s, by, d)) { audit(s, by, "denied", `undo a dose record (${medName(s, d.medId)})`); return false; }
+  if (!canUndo(s, by, d)) { audit(s, by, "denied", `undo a dose record for ${ref("med", d.medId)}`); return false; }
   if (!allowed(s, by, "write", "doses")) return false;
   const key = `${d.medId}@${d.time}`;
   s.doses = s.doses.filter((x) => x.id !== d.id);
@@ -121,7 +122,7 @@ export function undoDose(s: State, by: string, doseId: string) {
       link: clear.link,
     });
   }
-  audit(s, by, "removed", `a dose record (${medName(s, d.medId)}), undone within ${UNDO_MIN} minutes`);
+  audit(s, by, "removed", `a dose record for ${ref("med", d.medId)}, undone within ${UNDO_MIN} minutes`);
   return true;
 }
 
@@ -154,7 +155,7 @@ export function stopMed(s: State, by: string, medId: string, reason?: string) {
   m.history = [...m.history, { at, by, change: `Stopped${reason?.trim() ? `: ${reason.trim()}` : ""}` }];
   s.reminders = (s.reminders ?? []).filter((r) => !r.key.startsWith(`${m.id}@`));
   s.approvals.push({ id: uid("ap"), kind: "med-change", title: `Stopped ${m.name}`, detail: "Changed directly by the guardian.", requestedBy: by, at, status: "approved", decidedAt: at, elderSeen: s.persona === "elder" });
-  audit(s, by, "updated", `medication ${m.name} (stopped)`);
+  audit(s, by, "updated", `medication ${ref("med", m.id)} (stopped)`);
   return true;
 }
 
@@ -168,7 +169,7 @@ export function restartMed(s: State, by: string, medId: string) {
   m.paused = false;
   m.history = [...m.history, { at, by, change: "Restarted" }];
   s.approvals.push({ id: uid("ap"), kind: "med-change", title: `Restarted ${m.name}`, detail: "Changed directly by the guardian.", requestedBy: by, at, status: "approved", decidedAt: at, elderSeen: s.persona === "elder" });
-  audit(s, by, "updated", `medication ${m.name} (restarted)`);
+  audit(s, by, "updated", `medication ${ref("med", m.id)} (restarted)`);
   return true;
 }
 

@@ -69,9 +69,17 @@ describe("Dependabot for the action pins (CC-221)", () => {
     expect(code).toMatch(/open-pull-requests-limit: [1-5]\n/);
   });
 
-  it("covers only GitHub Actions, so it never opens npm or pip pull requests", () => {
+  it("covers GitHub Actions and npm (CC-399), never pip", () => {
     const ecosystems = [...code.matchAll(/package-ecosystem: (\S+)/g)].map((m) => m[1]);
-    expect(ecosystems).toEqual(["github-actions"]);
+    expect(ecosystems).toEqual(["github-actions", "npm"]);
+  });
+
+  it("checks npm every Monday at 6 AM Pacific, with minor and patch updates grouped (CC-399)", () => {
+    const npm = code.slice(code.indexOf("package-ecosystem: npm"));
+    expect(npm).toMatch(/directory: \/\n/);
+    expect(npm).toMatch(/interval: weekly\n\s+day: monday\n\s+time: "06:00"\n\s+timezone: America\/Los_Angeles\n/);
+    expect(npm).toMatch(/groups:\n\s+npm-minor-and-patch:\n\s+update-types:\n\s+- minor\n\s+- patch\n/);
+    expect(npm).toMatch(/open-pull-requests-limit: [1-9]\n/);
   });
 
   it("is checked by the Browser tests workflow, which runs on every pull request to main", () => {

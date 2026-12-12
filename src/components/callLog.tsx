@@ -11,6 +11,7 @@ import { Sheet, useToast } from "./ui";
 import { HealthHint } from "./chat";
 import { fmtShortDay, fmtTime } from "../lib/time";
 import "./sprint19.css";
+import { SpentTime } from "./sprint47"; // Sprint 47, CC-367
 
 /**
  * CC-226 – CC-228: the call log. Guardian or Elder writes down each call with an insurer, a pharmacy or an agency.
@@ -104,6 +105,8 @@ export function CallLogPage() {
                 <p className="tiny"><Lock size={12} aria-hidden="true" /> What was said is private to Elder and Guardian.</p>
               )}
               {c.nextStep && <StepLine c={c} me={me} />}
+              {/* CC-367: Guardian and family note the minutes a call took, just for their own week. */}
+              <SpentTime source={{ kind: "call", id: c.id }} />
               {canEdit && (
                 <div className="row call-actions">
                   <button className="btn secondary sm" onClick={() => setEditing(c)} aria-label={`Change the call with ${c.org}`}><Pencil size={16} /> Change</button>

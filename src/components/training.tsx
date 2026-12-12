@@ -15,6 +15,7 @@ import { IconTile, Sheet, taskIcons, useToast } from "./ui";
 import { HealthHint } from "./chat";
 import { fmtShortDay, fmtTime } from "../lib/time";
 import "./sprint32.css";
+import { TaskToday } from "./sprint47"; // Sprint 47, CC-386, CC-367
 
 const WHO: Record<string, string> = { caregiver: "Caregiver", elder: "Elder" };
 const OFTEN: Record<CareTask["recurrence"], string> = { daily: "Every day", weekdays: "Weekdays", weekends: "Weekends", once: "Once" };
@@ -54,6 +55,7 @@ export function TaskPage() {
           <div><p className="page-kicker">Care task</p><h1>{t.title}</h1><p className="muted small" style={{ margin: 0 }}>{t.recurrence === "once" && t.date ? fmtShortDay(t.date) : OFTEN[t.recurrence]} at {fmtTime(t.time)} · {whoDoes(state, t)}</p></div>
         </div>
       </div>
+      <TaskToday taskId={t.id} />
       <HowToSection task={t} />
       <TrainingSection task={t} />
     </div>
