@@ -113,3 +113,5 @@ button.imp-ring:hover { background: rgba(0, 0, 0, 0.04); }
 @media (max-width: 420px) {
   .eg-dl { grid-template-columns: 1fr; }
 }
+/* A sheet opened from inside a chat bubble (Who confirmed) must not inherit the bubble's white text. */
+.bubble .sheet-backdrop { color: var(--ink); text-align: left; }
