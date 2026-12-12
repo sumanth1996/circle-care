@@ -3,7 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Download, PauseCircle, ShieldCheck, Eye, FileText, ScanFace, UserMinus, Clock, ShieldAlert, LogOut, Trash2, FolderOpen, KeyRound, HeartPulse, Smile, HandHeart, CheckCheck } from "lucide-react";
 import { useStore } from "../../data/store";
 import { dailyShared } from "../../data/everyday";
-import { clock, member, nameOf } from "../../data/selectors";
+import { clock, meId, member, nameOf } from "../../data/selectors";
+import { readRefs } from "../../data/phiRefs"; // CC-350
 import { Avatar, Sheet, Toggle, download, useToast } from "../../components/ui";
 import { fmtShortDay, fmtTime, relative, addDays } from "../../lib/time";
 import type { Member } from "../../data/types";
@@ -20,6 +21,9 @@ import { PrivacySafeWord } from "../../components/safeWord";
 import { PrivacyEquipmentNames } from "../../components/powerOut";
 import { PrivacySignAnswers } from "../../components/nothingLeftBehind";
 import { encryptWithPassphrase, decryptWithPassphrase } from "../../lib/secureStorage";
+import { PrivacySprint47, RecipientField } from "../../components/sprint47"; // Sprint 47: CC-352, CC-365, CC-383
+import { KIND_LABEL } from "../../data/disclosures";
+import type { DisclosureRecipient } from "../../data/types";
 
 const access: Record<Member["role"], string> = {
   elder: "Everything",
@@ -37,6 +41,7 @@ export default function PrivacyCenter() {
   const nav = useNavigate();
   const toast = useToast();
   const isElder = state.persona === "elder";
+  const me = meId(state.persona);
   const [revoke, setRevoke] = useState<Member | null>(null);
   const [exporting, setExporting] = useState<"idle" | "verify" | "passphrase">("idle");
   const [pass, setPass] = useState("");
@@ -45,6 +50,7 @@ export default function PrivacyCenter() {
   const [closing, setClosing] = useState(false);
   const [confirmText, setConfirmText] = useState("");
   const [consent, setConsent] = useState(false);
+  const [recipient, setRecipient] = useState<DisclosureRecipient>("self");
   const now = clock(state);
 
   useEffect(() => { actions.logView("the Privacy Center"); }, [actions]);
@@ -61,10 +67,12 @@ export default function PrivacyCenter() {
 
   // CC-32: the export is encrypted with a passphrase the person chooses (PBKDF2 → AES-256-GCM).
   const doExport = async () => {
-    const data = { exportedAt: new Date().toISOString(), note: "Circle Care demo export (fictional data).", circle: state.members.map(({ photo: _p, ...m }) => m), medications: state.meds, doses: state.doses, tasks: state.tasks, checkins: state.checkins, dailyCheckins: isElder || dailyShared(state) ? state.dailyLogs.filter((l) => isElder || !l.private) : [], notes: state.notes, documents: state.docs, accessLog: state.audit };
+    const data = { exportedAt: new Date().toISOString(), note: "Circle Care demo export (fictional data).", circle: state.members.map(({ photo: _p, ...m }) => m), medications: state.meds, doses: state.doses, tasks: state.tasks, checkins: state.checkins, dailyCheckins: isElder || dailyShared(state) ? state.dailyLogs.filter((l) => isElder || !l.private) : [], notes: state.notes, documents: state.docs, accessLog: state.audit,
+      // CC-352: Elder's copy carries her list of copies that left Circle Care, this download included.
+      ...(isElder ? { disclosures: [...(state.disclosures ?? []), { at: now.toISOString(), kind: "download", recipient, by: state.elderId, reason: KIND_LABEL.download }] } : {}) };
     const file = await encryptWithPassphrase(JSON.stringify(data, null, 2), pass);
     download(`circle-care-export-${new Date().toISOString().slice(0, 10)}.ccexport`, file);
-    actions.exported();
+    actions.recordDisclosure("download", recipient);
     setExporting("idle");
     setPass(""); setPass2("");
     toast("Encrypted copy downloaded");
@@ -179,13 +187,16 @@ export default function PrivacyCenter() {
         {revoked.length > 0 && <p className="tiny">No longer has access: {revoked.map((m) => m.name).join(", ")}.</p>}
       </section>
 
+      {/* Sprint 47: See what they see (CC-383), visit notes and her legal guardian (CC-365), copies that left (CC-352). */}
+      <PrivacySprint47 />
+
       <section className="stack" style={{ "--gap": "10px" } as React.CSSProperties}>
         <div className="section-head"><h2 className="section-title">Who looked at {isElder ? "your" : "her"} information</h2><span className="tiny">Last 30 days</span></div>
         <div className="list">
           {log.slice(0, 12).map((a) => (
             <div key={a.id} className="list-row">
               {member(state, a.actorId) ? <Avatar m={member(state, a.actorId)} size={36} /> : <span className="avatar" style={{ width: 36, height: 36 }}><ShieldCheck size={18} /></span>}
-              <span className="grow"><b>{a.actorId === "system" ? "Circle Care" : a.actorId === "trust-safety" ? "Circle Care review team" : nameOf(state, a.actorId)}</b> {a.action} {a.resource}</span>
+              <span className="grow"><b>{a.actorId === "system" ? "Circle Care" : a.actorId === "trust-safety" ? "Circle Care review team" : nameOf(state, a.actorId)}</b> {a.action} {readRefs(state, me, a.resource)}</span>
               <span className="tiny" title={new Date(a.at).toLocaleString()}>{relative(a.at, now)}</span>
             </div>
           ))}
@@ -261,6 +272,7 @@ export default function PrivacyCenter() {
         <Sheet title="Protect the download" onClose={() => setExporting("idle")}>
           <form className="stack" onSubmit={(e) => { e.preventDefault(); if (passOk) doExport(); }}>
             <p>Choose a passphrase. The file is locked with it, so it's safe even if it's emailed or copied. We can't recover it for you.</p>
+            <RecipientField value={recipient} onChange={setRecipient} />
             <label className="field"><span>Passphrase (at least 8 characters)</span><input className="input" type="password" autoComplete="new-password" value={pass} onChange={(e) => setPass(e.target.value)} /></label>
             <label className="field"><span>Type it again</span><input className="input" type="password" autoComplete="new-password" value={pass2} onChange={(e) => setPass2(e.target.value)} /></label>
             {pass2 && pass !== pass2 && <p className="small" style={{ color: "var(--red)" }} role="alert">The passphrases don't match.</p>}

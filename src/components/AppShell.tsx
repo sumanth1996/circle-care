@@ -34,8 +34,12 @@ import { canSetWeekly } from "../data/weeklyCalls"; // Sprint 41, CC-141
 import { Repeat } from "lucide-react"; // Sprint 46
 import { gapCount } from "../data/standingJobs"; // Sprint 46, CC-363
 import { canPlanVisits } from "../data/visits"; // Sprint 46, CC-357
+import { Gift, Timer, UserRound } from "lucide-react"; // Sprint 47
+import { myThanks } from "../data/thanks"; // Sprint 47, CC-387
+import { checkinsFor, visitsToCheckIn } from "../data/visitCheckins"; // Sprint 47, CC-364, CC-365
 import { DemoBanner, DoseConflictToasts } from "./saferDoses";
 import { ElderSayProvider } from "./elderSay";
+import { ScreenArea } from "./screenError"; // Sprint 47, CC-381
 import { guardianMenu, badgeName, moreTab, isAt, TOOLS_ROUTE, type NavItem, type ShellContext } from "./guardianMenu";
 import { SideLink, GuardianSideNav, GuardianMoreMenu } from "./guardianNav";
 import "./shell.css";
@@ -162,6 +166,11 @@ export default function AppShell({ persona }: { persona: Persona }) {
           // CC-316: the family safe word. CC-319 – CC-321: storms and outages.
           { to: "/app/guardian/safe-word", label: "Family safe word", icon: KeyRound },
           { to: "/app/guardian/power", label: "Power & weather", icon: CloudLightning },
+          // Sprint 47: visit check-ins (CC-364), my help profile (CC-391), my thanks (CC-387), my week (CC-367).
+          { to: "/app/guardian/visit-checkins", label: "Visit check-ins", icon: ClipboardCheck, badge: visitsToCheckIn(state, meId("guardian")).length },
+          { to: "/app/guardian/profile", label: "My profile", icon: UserRound },
+          { to: "/app/guardian/thanks", label: "My thanks", icon: Gift, badge: myThanks(state, meId("guardian")).filter((t) => !t.seenAt).length },
+          { to: "/app/guardian/my-week", label: "My week", icon: Timer },
           { to: "/app/guardian/notes", label: "Notes & documents", icon: StickyNote },
           { to: "/app/guardian/card", label: "Emergency card", icon: IdCard },
           { to: "/app/guardian/privacy", label: "Privacy Center", icon: Shield },
@@ -191,6 +200,10 @@ export default function AppShell({ persona }: { persona: Persona }) {
             ...(canSeeDecisions(state, meId("caregiver")) ? [{ to: "/app/caregiver/family-decisions", label: "Family decisions", icon: Scale }] : []),
             // CC-319, CC-321: Elder's power plan, during shifts, once there's one.
             ...(powerShows(state, meId("caregiver")) ? [{ to: "/app/caregiver/power", label: "Power plan", icon: CloudLightning }] : []),
+            // Sprint 47: visit check-ins (CC-364), my help profile (CC-391), my thanks (CC-387).
+            ...(checkinsFor(state, meId("caregiver")).length || visitsToCheckIn(state, meId("caregiver")).length ? [{ to: "/app/caregiver/visit-checkins", label: "Visit check-ins", icon: ClipboardCheck, badge: visitsToCheckIn(state, meId("caregiver")).length }] : []),
+            { to: "/app/caregiver/profile", label: "My profile", icon: UserRound },
+            { to: "/app/caregiver/thanks", label: "My thanks", icon: Gift, badge: myThanks(state, meId("caregiver")).filter((t) => !t.seenAt).length },
           ]
         : persona === "family"
           ? [
@@ -228,6 +241,11 @@ export default function AppShell({ persona }: { persona: Persona }) {
               // CC-316: once Elder has a family safe word. CC-319, CC-321: once there's a power plan.
               ...(hasSafeWord(state) ? [{ to: "/app/family/safe-word", label: "Family safe word", icon: KeyRound }] : []),
               ...(powerShows(state, meId("family")) ? [{ to: "/app/family/power", label: "Power plan", icon: CloudLightning }] : []),
+              // Sprint 47: visit check-ins (CC-364), my help profile (CC-391), my thanks (CC-387), my week (CC-367).
+              { to: "/app/family/visit-checkins", label: "Visit check-ins", icon: ClipboardCheck, badge: visitsToCheckIn(state, meId("family")).length },
+              { to: "/app/family/profile", label: "My profile", icon: UserRound },
+              { to: "/app/family/thanks", label: "My thanks", icon: Gift, badge: myThanks(state, meId("family")).filter((t) => !t.seenAt).length },
+              { to: "/app/family/my-week", label: "My week", icon: Timer },
             ]
           : [];
 
@@ -287,7 +305,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
         {!paused && (npsNow || loc.pathname === `/app/${persona}`) && <div className="page narrow" style={{ paddingBottom: 0 }}><NpsCard persona={persona} force={npsNow} onDone={() => setNpsNow(false)} /></div>}
         {state.demoScenario && <div className="page narrow" style={{ paddingBottom: 0 }}><DemoBanner /></div>}
         <DoseConflictToasts />
-        {paused ? <PausedScreen /> : persona === "elder" ? <ElderSayProvider readAloud={state.settings.readAloud}><Outlet /></ElderSayProvider> : <Outlet context={shell} />}
+        {/* CC-381: a screen that fails to draw shows a calm card; the header, menu and tabs stay. */}
+        <ScreenArea persona={persona}>{paused ? <PausedScreen /> : persona === "elder" ? <ElderSayProvider readAloud={state.settings.readAloud}><Outlet /></ElderSayProvider> : <Outlet context={shell} />}</ScreenArea>
       </main>
 
       {tabs.length > 0 && (

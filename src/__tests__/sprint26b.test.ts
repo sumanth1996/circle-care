@@ -50,7 +50,7 @@ describe("as-needed medicines with the label's limits (CC-241)", () => {
     expect(m.prn).toMatchObject({ minHours: 4, max24h: 3, by: GUARDIAN });
     expect(m.history[0]).toMatchObject({ by: GUARDIAN, change: "Added as needed" });
     expect(s.approvals.at(-1)).toMatchObject({ kind: "med-change", title: "Added Acetaminophen", status: "approved" });
-    expect(s.audit.at(-1)).toMatchObject({ actorId: GUARDIAN, action: "created", resource: "medication Acetaminophen" });
+    expect(s.audit.at(-1)).toMatchObject({ actorId: GUARDIAN, action: "created", resource: expect.stringMatching(/^medication \[med:[^\]]+\]$/) }); // CC-350: by reference
     expect(dosesFor(s).some((d) => d.med.id === m.id)).toBe(false);
     later(s, 600);
     expect((s.reminders ?? []).some((r) => r.key.startsWith(`${m.id}@`))).toBe(false);

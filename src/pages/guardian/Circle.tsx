@@ -7,6 +7,7 @@ import { Avatar, Sheet, Segmented, useToast } from "../../components/ui";
 import { fmtShortDay, ymd, addDays } from "../../lib/time";
 import type { Member } from "../../data/types";
 import { CredentialLine } from "../../components/credentials"; // Sprint 41, CC-171
+import { HelpProfileLine } from "../../components/sprint47"; // Sprint 47, CC-391
 
 const roleLabel: Record<Member["role"], string> = { elder: "Elder", guardian: "Legal guardian", family: "Family caregiver", pro: "Professional caregiver" };
 
@@ -48,6 +49,8 @@ export default function Circle() {
               {m.expiresOn && <p className="small" style={{ color: "var(--warn-ink)" }}><Clock3 size={14} style={{ verticalAlign: "-2px" }} /> Access ends automatically {fmtShortDay(m.expiresOn)}</p>}
               {/* Sprint 41, CC-171: a paid caregiver's credentials, with an expired one shown first, in red. */}
               <CredentialLine m={m} />
+              {/* Sprint 47, CC-391: what they can help with, or "Not set". */}
+              {m.role !== "elder" && m.status === "active" && <HelpProfileLine memberId={m.id} />}
             </div>
             {m.status === "pending" && (
               <div className="row" style={{ "--gap": "4px" } as React.CSSProperties}>

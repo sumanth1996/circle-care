@@ -22,6 +22,7 @@ import { FamilyCareCheckCard } from "./careCheck";
 import { CallChecksToAnswer } from "./safeWord";
 import { AskCircleTo, MyAskNote } from "./askCircle"; // Sprint 41, CC-149
 import { MyJobRounds } from "./standingJobs"; // Sprint 46, CC-361
+import { SayThanks } from "./sprint47"; // Sprint 47, CC-386
 
 const KIND_ICON: Record<HelpKind, typeof Car> = { ride: Car, groceries: ShoppingBasket, company: Coffee, visit: Home, phone: Smartphone, other: Sparkles };
 const STATUS_LABEL: Record<HelpRequest["status"], string> = { open: "Open", claimed: "Taken", done: "Done", cancelled: "Cancelled" };
@@ -173,6 +174,8 @@ export function HelpBoard() {
                       <span className="grow"><span className="list-title" style={{ display: "block" }}>{v.title}</span><span className="list-sub">Done by {nameOf(state, r.doneBy!)} · {fmtShortDay(r.closedAt!)} at {fmtTime(new Date(r.closedAt!))}</span></span>
                       {/* CC-323: what a care supplies pick-up cost, once, for Elder's and Guardian's eyes only. */}
                       {r.supplyId && <PickupCost r={r} />}
+                      {/* CC-386: Elder or Guardian thanks whoever did it; others see only a Thanked mark. */}
+                      <SayThanks kind="help" refId={r.id} />
                     </div>
                   );
                 })}

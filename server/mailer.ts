@@ -11,6 +11,7 @@
 //                contains the message, the link or the address).
 
 import { audit } from "./audit";
+import { errorLine } from "./http"; // CC-350
 import type { Config } from "./config";
 import type { Queryable } from "./db";
 
@@ -74,7 +75,7 @@ export async function deliver(q: Queryable, mailer: Mailer, m: MailMessage, now:
     await mailer.send(m);
   } catch (e) {
     await audit(q, { action: "email.undeliverable", actor: null, subject: m.userId ?? null, detail: { kind: m.kind, reason: "send_failed" }, at: now });
-    console.error(`[mail] a ${m.kind} message could not be sent:`, e instanceof Error ? e.message : "unknown");
+    console.error(`[mail] a ${m.kind} message could not be sent:`, errorLine(e));
   }
 }
 

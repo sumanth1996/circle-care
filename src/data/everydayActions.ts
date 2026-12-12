@@ -1,5 +1,6 @@
 import type { State, Persona, Feeling, Meal } from "./types";
 import { audit, pushAlert, allowed } from "./store";
+import { ref } from "./phiRefs"; // CC-350: audit names health records by reference
 import { clock, nameOf, todayOf } from "./selectors";
 import { unitsPerDose, dailyLogFor, dailyShared, chatAudience, inChat, CHAT_MAX } from "./everyday";
 import { uid } from "../lib/time";
@@ -20,7 +21,7 @@ export function recordRefill(s: State, by: string, medId: string, count: number)
   med.history.push({ at, by, change: `New bottle: ${n} on hand` });
   // The automatic refill entry for the old bottle is no longer needed.
   for (const a of s.appointments) if (a.id.startsWith(`appt-auto-${med.id}-`) && a.status === "scheduled") a.status = "done";
-  audit(s, by, "updated", `pill count for ${med.name}`);
+  audit(s, by, "updated", `pill count for ${ref("med", med.id)}`);
 }
 
 /** CC-121: someone asked the pharmacy; no more low-supply reminders for this bottle. */
@@ -33,7 +34,7 @@ export function requestRefill(s: State, by: string, medId: string) {
   med.supply.requestedBy = by;
   const pharmacy = med.supply.pharmacy ?? "the pharmacy";
   med.history.push({ at, by, change: `Asked ${pharmacy} for a refill (Circle Care does not contact pharmacies)` });
-  audit(s, by, "updated", `refill request for ${med.name}`);
+  audit(s, by, "updated", `refill request for ${ref("med", med.id)}`);
   const to = (["guardian", "caregiver"] as Persona[]).filter((p) => p !== s.persona);
   pushAlert(s, { to, severity: "info", title: "Update from Circle Care", detail: `${nameOf(s, by)} asked ${pharmacy} to refill ${med.name}.`, link: "/app/guardian/meds" });
 }

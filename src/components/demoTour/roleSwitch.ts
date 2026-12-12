@@ -1,0 +1,45 @@
+// Sprint 47, CC-405: switching person on the demo keeps the page when the other person has the same one.
+// ROLE_ROUTES lists each demo app's pages as App.tsx names them (a unit test checks the two agree), so this file
+// can answer without downloading any screen.
+
+import type { Persona } from "../../data/types";
+import { routePersona } from "./routePersona";
+
+export const DUMMY_PROFILE = "Dummy profile";
+export const SWITCH_LABEL = "Switch person";
+export const SWITCH_REFUSED_REAL = "Switching person is only on the demo.";
+
+/** Every page under /app/<persona>/, by its route pattern. "" is the person's home. */
+export const ROLE_ROUTES: Record<Persona, readonly string[]> = {
+  elder: ["", "next", "sos", "call", "privacy", "settings", "my-home", "decisions", "supplies", "check-in-call", "card", "chat", "help", "ask", "scam", "scam-practice", "safe-word", "call-check", "advance-care", "power", "questions", "visit-notes/:id", "calls", "about-me", "family-decisions", "care-check", "change-notes", "questions/print/:id", "visit-checkins", "helpers", "preview/:memberId"],
+  caregiver: ["", "handoff", "schedule", "hours", "notes", "card", "alerts", "sos", "chat", "help", "supplies", "questions", "visit-notes/:id", "calls", "about-me", "tasks/:id", "memory-aids", "family-decisions", "safe-word", "power", "visit-checkins", "profile", "thanks"],
+  family: ["", "chat", "supplies", "check-in-call", "weekly-call", "visits", "jobs", "card", "alerts", "sos", "questions", "visit-notes/:id", "calls", "about-me", "breaks", "tasks/:id", "away", "plan-b", "family-decisions", "care-check", "memory-aids", "doses", "safe-word", "call-check/:id", "power", "visit-checkins", "profile", "thanks", "my-week", "shifts"],
+  guardian: ["", "meds", "health", "calendar", "approvals", "circle", "schedule", "rota", "feed", "digest", "notes", "privacy", "card", "settings", "tools", "alerts", "sos", "chat", "help", "supplies", "credentials", "check-in-call", "weekly-call", "visits", "jobs", "coming-home", "advance-care", "text-members", "questions", "visit-notes/:id", "calls", "about-me", "breaks", "tasks", "tasks/:id", "away", "plan-b", "family-decisions", "care-check", "memory-aids", "scams/:id", "scam-help", "safe-word", "call-check/:id", "power", "questions/print/:id", "visit-checkins", "profile", "thanks", "my-week"],
+};
+
+/** Pages that belong to one person only, even when another has a page of the same shape (an id means theirs). */
+const STAY_HOME = new Set(["preview/:memberId", "call-check/:id"]);
+
+const matches = (pattern: string, rest: string) => {
+  const p = pattern.split("/").filter(Boolean);
+  const r = rest.split("/").filter(Boolean);
+  return p.length === r.length && p.every((seg, i) => seg.startsWith(":") || seg === r[i]);
+};
+
+/** Where picking `to` takes someone who is on `path`: the same page if `to` has it, else `to`'s home. */
+export function matchingPath(path: string, to: Persona): string {
+  const home = `/app/${to}`;
+  const from = routePersona(path);
+  if (!from) return home;
+  const rest = path.slice(`/app/${from}`.length).replace(/^\/+|\/+$/g, "");
+  if (!rest) return home;
+  const pattern = ROLE_ROUTES[to].find((p) => p && matches(p, rest));
+  if (!pattern || STAY_HOME.has(pattern)) return home;
+  return `${home}/${rest}`;
+}
+
+/** The switcher shows on the demo apps, and never for someone signed in to a real account outside the demo. */
+export function showsSwitcher(path: string, realAccount: boolean, demo: boolean | undefined): boolean {
+  if (!routePersona(path)) return false;
+  return !realAccount || demo === true;
+}

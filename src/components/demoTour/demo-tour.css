@@ -1,7 +1,7 @@
 /* CC-333 (Sprint 42): the guided demo's coach card, its highlight and the fictional-demo line. */
 
 /* The fictional-demo line above every demo screen. Size and colour come from .fine-print. */
-.dt-strip { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; padding: 6px 16px; text-align: center; background: var(--canvas); border-bottom: 1px solid var(--line); }
+.dt-strip { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 6px 16px; text-align: center; background: var(--canvas); border-bottom: 1px solid var(--line); }
 .dt-strip svg { flex: none; }
 
 /* The coach: a small glass card at the bottom of the screen, above the tab bar on a phone, at the side on a desktop.

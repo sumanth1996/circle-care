@@ -64,6 +64,9 @@ export const GUARDIAN_TOOLS: Readonly<Record<string, ToolInfo>> = {
   "/app/guardian/text-members": { group: "circle", hint: "Family who get Circle Care by text, no app", words: "sms phone text message invite" },
   // Sprint 46, CC-357, CC-358
   "/app/guardian/visits": { group: "circle", hint: "Who's visiting Elder, and holidays with no one yet", words: "visit holiday christmas thanksgiving plan family" },
+  // Sprint 47, CC-364, CC-391
+  "/app/guardian/visit-checkins": { group: "more", hint: "What visitors noticed at Elder's home, once Elder shares it", words: "visit check-in noticed meals mail mood" },
+  "/app/guardian/profile": { group: "more", hint: "What you can help with and when you're free", words: "skills availability free times driving" },
   "/app/guardian/help": { group: "circle", hint: "Help requests and who took them", words: "errands hand" },
 
   "/app/guardian/notes": { group: "records", hint: "Notes and files shared with the circle", words: "documents files" },
@@ -90,6 +93,10 @@ export const GUARDIAN_TOOLS: Readonly<Record<string, ToolInfo>> = {
   "/app/guardian/memory-aids": { group: "more", hint: "Short notes shown on Elder's home", words: "reminders notes" },
   // Sprint 41, CC-171.
   "/app/guardian/credentials": { group: "more", hint: "Paid caregivers' CPR, TB screening and other dates", words: "cpr hca registration tb screening training hours expiry expired renew pro caregiver" },
+
+  // Sprint 47, CC-387, CC-367
+  "/app/guardian/thanks": { group: "more", hint: "Thank-you notes sent to you", words: "thanks gratitude appreciation" },
+  "/app/guardian/my-week": { group: "more", hint: "Time you spent on coordination this week", words: "minutes hours calls scheduling refills" },
 
   "/app/guardian/privacy": { group: "bottom", hint: "Who sees what about Elder", words: "sharing consent" },
   "/app/guardian/settings": { group: "bottom", hint: "How we reach you, recaps and security", words: "notifications alerts lock" },

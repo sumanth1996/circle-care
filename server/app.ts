@@ -8,7 +8,7 @@ import { accountRouter } from "./account";
 import { authRouter, sessionMiddleware, type Deps } from "./auth";
 import type { Config } from "./config";
 import type { Db } from "./db";
-import { errorHandler, HttpError } from "./http";
+import { errorHandler, errorLine, HttpError } from "./http";
 import { createMailer, type Mailer } from "./mailer";
 import { MFA_REQUIRED, mfaRouter, requireMfaReady } from "./mfa";
 import { mfaRecoveryRouter } from "./mfaRecovery";
@@ -42,7 +42,7 @@ export function createApp(opts: { cfg: Config; db: Db; now?: () => Date; dev?: b
   const defer = (task: () => Promise<unknown>) => {
     const p: Promise<unknown> = Promise.resolve()
       .then(task)
-      .catch((e) => console.error("[api] background task failed:", e instanceof Error ? e.message : "unknown"))
+      .catch((e) => console.error("[api] background task failed:", errorLine(e)))
       .finally(() => pending.delete(p));
     pending.add(p);
   };

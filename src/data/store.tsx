@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { ref } from "./phiRefs"; // CC-350: audit names health records by reference
 import { StoreCtx, useOptionalStore, useStore } from "./storeContext";
 import type { State, Persona, Alert, DoseStatus, Medication, Approval, Member, CareTask, Shift, Handoff, AuditEvent, Settings, CareDoc, Appointment, AboutKey, HomeTileId } from "./types";
 import { seed, STATE_VERSION, ELDER, GUARDIAN, CAREGIVER, FAMILY } from "./demo";
@@ -104,7 +105,7 @@ export function logDose(s: State, by: string, medId: string, time: string, statu
   const existing = s.doses.find((d) => d.medId === medId && d.date === date && d.time === time);
   if (existing) { safer.refuseDuplicate(s, by, existing, status); return false; }
   s.doses.push({ id: uid("dose"), medId, date, time, status, by, at: clock(s).toISOString(), verified, reason });
-  audit(s, by, "created", `a dose record (${s.meds.find((m) => m.id === medId)?.name})`);
+  audit(s, by, "created", `a dose record for ${ref("med", medId)}`);
   settleDose(s, by, medId, time, status, reason, date);
   return true;
 }
@@ -123,7 +124,7 @@ export function saveMedication(s: State, by: string, med: Medication, isNew: boo
   if (isNew) {
     if (med.prn) med = { ...med, prn: { ...med.prn, ...stamp } };
     s.meds.push({ ...med, history: [{ ...stamp, change: med.prn ? "Added as needed" : "Added to schedule" }] });
-    audit(s, by, "created", `medication ${med.name}`);
+    audit(s, by, "created", `medication ${ref("med", med.id)}`);
   } else {
     const i = s.meds.findIndex((m) => m.id === med.id);
     if (i < 0) return false;
@@ -139,7 +140,7 @@ export function saveMedication(s: State, by: string, med: Medication, isNew: boo
       if (med.prn) med = { ...med, prn: { ...med.prn, ...stamp } };
     } else if (before.prn && med.prn) med = { ...med, prn: { ...med.prn, by: before.prn.by, at: before.prn.at } };
     s.meds[i] = { ...rebaseSupply(s, before, med), history: [...before.history, { ...stamp, change: changes.join("; ") || "Details updated" }] };
-    audit(s, by, "updated", `medication ${med.name}`);
+    audit(s, by, "updated", `medication ${ref("med", med.id)}`);
   }
   s.approvals.push({ id: uid("ap"), kind: "med-change", title: isNew ? `Added ${med.name}` : `Updated ${med.name}`, detail: "Changed directly by the guardian.", requestedBy: by, at: clock(s).toISOString(), status: "approved", decidedAt: clock(s).toISOString(), elderSeen: s.persona === "elder" });
   return true;
@@ -158,7 +159,7 @@ export function requestMedication(s: State, by: string, med: Medication, reason:
     detail: reason || "No reason given.", requestedBy: by, at: clock(s).toISOString(), status: "pending", payload: { med },
   });
   pushAlert(s, { to: ["guardian"], severity: "info", title: "You have a new request in Circle Care", detail: `${nameOf(s, by)} asked to change ${before.name}.`, link: "/app/guardian/approvals" });
-  audit(s, by, "created", `a change request for ${before.name}`);
+  audit(s, by, "created", `a change request for ${ref("med", before.id)}`);
   return true;
 }
 
@@ -727,7 +728,9 @@ function useStoreState(initial: State) {
           if (a.kind === "shift-swap" && p.rotaShiftId) rota.applySwap(s, p.rotaShiftId as string, p.to as string);
         }
         pushAlert(s, { to: ["caregiver"], severity: "info", title: "You have an update in Circle Care", detail: `Guardian ${a.status} your request: ${a.title}`, link: "/app/caregiver" });
-        audit(s, GUARDIAN, approve ? "approved" : "declined", a.title);
+        // CC-350: a medicine change's title names the medicine, so the log keeps a reference instead.
+        const medId = (a.payload?.med as Medication | undefined)?.id ?? (a.payload?.medId as string | undefined);
+        audit(s, GUARDIAN, approve ? "approved" : "declined", a.kind === "med-change" ? `a change request for ${ref("med", medId)}` : a.title);
       }),
       elderSeen: (id: string) => update((s) => { const a = s.approvals.find((x) => x.id === id); if (a) a.elderSeen = true; }),
       elderAsk: (id: string, q: string) => update((s) => {
@@ -753,8 +756,9 @@ function useStoreState(initial: State) {
       undoTask: (taskId: string) => update((s) => { if (guard(s, "write", "tasks")) s.taskLogs = s.taskLogs.filter((l) => !(l.taskId === taskId && l.date === todayOf(s))); }),
       addTask: (t: Omit<CareTask, "id">) => update((s) => {
         if (!guard(s, "write", "tasks")) return;
-        s.tasks.push({ ...t, id: uid("t") });
-        audit(s, actor(s), "created", `task “${t.title}”`);
+        const id = uid("t");
+        s.tasks.push({ ...t, id });
+        audit(s, actor(s), "created", `task ${ref("task", id)}`);
       }),
       elderCheckin: (mood?: string) => update((s) => {
         if (actor(s) !== ELDER) { audit(s, actor(s), "denied", "check in for Elder"); return; }
@@ -876,8 +880,9 @@ function useStoreState(initial: State) {
       }),
       addDoc: (doc: Pick<CareDoc, "name" | "kind" | "size" | "fileId" | "mime">) => update((s) => {
         if (!guard(s, "write", doc.kind === "Legal authority" ? "docs.legal" : "docs")) return;
-        s.docs.push({ ...doc, id: uid("d"), by: actor(s), at: clock(s).toISOString(), status: doc.kind === "Legal authority" ? "pending" : undefined });
-        audit(s, actor(s), "created", `document “${doc.name}”`);
+        const id = uid("d");
+        s.docs.push({ ...doc, id, by: actor(s), at: clock(s).toISOString(), status: doc.kind === "Legal authority" ? "pending" : undefined });
+        audit(s, actor(s), "created", `document ${ref("doc", id)}`);
         if (doc.kind === "Legal authority") pushAlert(s, { to: ["guardian"], severity: "info", title: "Update from Circle Care", detail: `We received “${doc.name}”. Our review team usually responds within one business day.` });
       }),
       /** CC-24: trust & safety review of legal-authority documents. */
@@ -889,7 +894,7 @@ function useStoreState(initial: State) {
         d.rejectReason = ok ? undefined : reason;
         const g = s.members.find((m) => m.id === d.by);
         if (g && ok) g.verification = "verified";
-        audit(s, "trust-safety", ok ? "approved" : "declined", `legal document “${d.name}”`);
+        audit(s, "trust-safety", ok ? "approved" : "declined", `legal document ${ref("doc", d.id)}`);
         pushAlert(s, { to: ["elder", "guardian"], severity: "info", title: "Update from Circle Care", detail: ok ? `${g?.short ?? "The guardian"}'s legal authority was verified.` : `“${d.name}” couldn't be verified: ${reason}. Please upload a new copy.`, link: "/app/guardian/notes" });
       }),
       /** CC-96: guardian adds or edits a medication-related appointment. */
@@ -898,10 +903,11 @@ function useStoreState(initial: State) {
         const i = a.id ? s.appointments.findIndex((x) => x.id === a.id) : -1;
         if (i >= 0) {
           s.appointments[i] = { ...s.appointments[i], ...a, id: s.appointments[i].id };
-          audit(s, actor(s), "updated", `appointment “${a.title}”`);
+          audit(s, actor(s), "updated", `appointment ${ref("appt", s.appointments[i].id)}`);
         } else {
-          s.appointments.push({ ...a, id: uid("appt"), createdBy: actor(s), status: "scheduled" });
-          audit(s, actor(s), "created", `appointment “${a.title}”`);
+          const id = uid("appt");
+          s.appointments.push({ ...a, id, createdBy: actor(s), status: "scheduled" });
+          audit(s, actor(s), "created", `appointment ${ref("appt", id)}`);
           if (a.escortId && a.escortId !== actor(s)) {
             const who = s.members.find((m) => m.id === a.escortId);
             const to: Persona[] = who?.role === "pro" ? ["caregiver"] : [];
@@ -913,7 +919,7 @@ function useStoreState(initial: State) {
       setAppointmentStatus: (id: string, status: Appointment["status"]) => update((s) => {
         if (!guard(s, "write", "appointments")) return;
         const a = s.appointments.find((x) => x.id === id);
-        if (a) { a.status = status; audit(s, actor(s), "updated", `appointment “${a.title}” (${status})`); }
+        if (a) { a.status = status; audit(s, actor(s), "updated", `appointment ${ref("appt", a.id)} (${status})`); }
       }),
       recordRefill: (medId: string, count: number) => update((s) => everyday.recordRefill(s, actor(s), medId, count)),
       requestRefill: (medId: string) => update((s) => everyday.requestRefill(s, actor(s), medId)),
@@ -1179,7 +1185,7 @@ function useStoreState(initial: State) {
         audit(s, ELDER, "updated", on ? "health sharing (on)" : "health sharing (off)");
         pushAlert(s, { to: ["guardian"], severity: "info", title: "Update from Circle Care", detail: on ? "Elder is sharing her health readings with you again." : "Elder stopped sharing her health readings. Her medicines, check-ins and SOS still work as before." });
       }),
-      docViewed: (name: string) => update((s) => { audit(s, actor(s), "viewed", `document “${name}”`); }),
+      docViewed: (id: string) => update((s) => { audit(s, actor(s), "viewed", `document ${ref("doc", id)}`); }),
       invite: (m: Pick<Member, "name" | "role" | "relation" | "phone" | "expiresOn">) => update((s) => {
         if (!guard(s, "invite", "circle")) return;
         const colors = ["#FF6482", "#64D2FF", "#BF5AF2", "#FFD60A", "#32D74B"];

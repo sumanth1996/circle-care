@@ -2,7 +2,8 @@
 // A five-step closing ring and the steps of the guided demo, the button that starts it, and the four people
 // a visitor can explore as on their own. Welcome.tsx wires it to the store and the router.
 
-import { ArrowRight, Check, Play, RotateCcw, ShieldCheck } from "lucide-react";
+import { ArrowRight, Check, Compass, Play, RotateCcw, ShieldCheck } from "lucide-react";
+import { ROLE_TOUR_BUTTON } from "./roleTour";
 import type { Persona } from "../../data/types";
 import { ClosingRing, RingArcs } from "../ring";
 import { ROLE_NAMES, TOUR_ARCS, TOUR_NOTICE, TOUR_STEPS, TOUR_TOTAL, doneCount, ringLabel, type TourProgress } from "./model";
@@ -21,9 +22,11 @@ export interface DemoStartViewProps {
   onStart: () => void;
   onContinue: () => void;
   onPick: (p: Persona) => void;
+  /** Sprint 47, CC-404: opens the four-step role tour. */
+  onRoleTour?: () => void;
 }
 
-export function DemoStartView({ progress, onStart, onContinue, onPick }: DemoStartViewProps) {
+export function DemoStartView({ progress, onStart, onContinue, onPick, onRoleTour }: DemoStartViewProps) {
   const done = doneCount(progress);
   const running = progress.active && !progress.finished;
   const now = running ? progress.step : -1;
@@ -75,6 +78,7 @@ export function DemoStartView({ progress, onStart, onContinue, onPick }: DemoSta
 
       <section className="ds-roles" aria-labelledby="ds-roles-title">
         <h2 id="ds-roles-title" className="ds-roles-title">Or explore as one person</h2>
+        {onRoleTour && <button type="button" className="btn secondary ds-role-tour" onClick={onRoleTour}><Compass size={18} aria-hidden="true" /> {ROLE_TOUR_BUTTON}</button>}
         <div className="ds-role-row">
           {DEMO_PEOPLE.map(({ p, tone }) => (
             <button key={p} type="button" className="ds-role" onClick={() => onPick(p)}>

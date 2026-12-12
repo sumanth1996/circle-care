@@ -82,7 +82,7 @@ export function addCheckin(s: State, by: string, visitId: string, items: Partial
   const c: VisitCheckin = { id: uid("vc"), visitId, by, at: iso(s), items: clean, sharedWith: [], views: [] };
   (s.visitCheckins ??= []).push(c);
   audit(s, by, "created", "a visit check-in");
-  pushAlert(s, { to: ["elder"], severity: "info", title: "You have a visit note in Circle Care", detail: `${nameOf(s, by)} left a note after their visit. Only you can see it until you decide.`, link: "/app/elder/visit-notes", key: `vc-${c.id}` });
+  pushAlert(s, { to: ["elder"], severity: "info", title: "You have a visit note in Circle Care", detail: `${nameOf(s, by)} left a note after their visit. Only you can see it until you decide.`, link: "/app/elder/visit-checkins", key: `vc-${c.id}` });
   return c;
 }
 
@@ -144,7 +144,7 @@ export function decideCheckin(s: State, by: string, id: string, decision: NonNul
   audit(s, by, "updated", decision === "private" ? "kept a visit check-in private" : "shared a visit check-in");
   for (const p of shared) {
     const persona = personaOf(p);
-    if (persona && p !== c.by) pushAlert(s, { to: [persona], severity: "info", title: "Elder shared a visit note with you", detail: `A note from ${nameOf(s, c.by)}'s visit is ready to read.`, link: `/app/${persona}/visit-notes`, key: `vc-share-${c.id}-${p}` });
+    if (persona && p !== c.by) pushAlert(s, { to: [persona], severity: "info", title: "Elder shared a visit note with you", detail: `A note from ${nameOf(s, c.by)}'s visit is ready to read.`, link: `/app/${persona}/visit-checkins`, key: `vc-share-${c.id}-${p}` });
   }
   return true;
 }
@@ -157,7 +157,7 @@ export function runCheckinDefaults(s: State) {
     c.decision = "private";
     c.defaultedAt = new Date(now).toISOString();
     c.sharedWith = [];
-    pushAlert(s, { to: ["elder"], severity: "info", title: "A visit note stayed private", detail: "You didn't choose who sees a visit note, so it stays private. You can still share it.", link: "/app/elder/visit-notes", key: `vc-default-${c.id}` });
+    pushAlert(s, { to: ["elder"], severity: "info", title: "A visit note stayed private", detail: "You didn't choose who sees a visit note, so it stays private. You can still share it.", link: "/app/elder/visit-checkins", key: `vc-default-${c.id}` });
   }
 }
 

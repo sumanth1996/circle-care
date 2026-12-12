@@ -12,6 +12,7 @@ import { stoppedLine, stoppedMatch } from "../../data/saferDoses";
 import { MedHistorySheet, PrnLabel, RecordPrnSheet } from "../../components/asNeeded";
 import { POC_NOTE } from "../../data/asNeeded";
 import { AfterHospitalTag } from "../../components/nothingLeftBehind";
+import { PharmacyLine } from "../../components/sprint47"; // Sprint 47, CC-107
 import "./guardian.css";
 import "../../components/sprint42-lists.css";
 
@@ -77,6 +78,7 @@ export default function Medications() {
             {m.prn ? <PrnLabel med={m} /> : <div className="timechips">{m.times.map((t) => <span key={t} className="timechip"><Clock size={14} /> {fmtTime(t)}</span>)}</div>}
             <p className="small">{m.instructions}</p>
             <SupplyRow med={m} state={state} />
+            <PharmacyLine med={m} canEdit />
             <div className="row wrap" style={{ "--gap": "8px" } as React.CSSProperties}>
               {m.prn && !m.paused && <button className="btn sm" onClick={() => setRecord(m)} aria-label={`Record dose: ${m.name}`}><Pill size={14} /> Record dose</button>}
               <button className="btn sm secondary" onClick={() => setEdit({ med: structuredClone(m), isNew: false })}>Edit</button>
