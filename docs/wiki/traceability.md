@@ -49,6 +49,17 @@ Every story below is Done in Notion and merged after a full round of end-to-end 
 | CC-361 – CC-363 | 46 | [Standing jobs](features/standing-jobs.md) | `sprint46-jobs.test.ts` | `sprint46.py` |
 | CC-339 | 46 | [Dark mode](features/dark-mode.md) | `sprint46-dark.test.ts` | `darkmode.py` |
 
+## Sprint 47 (Dec 11 to 12, 2026)
+
+Thanks, Previews and a Steadier Site. Every story below is Done in Notion and merged after a full round of end-to-end QA.
+
+| Stories | Sprint | Feature page | Unit tests | Browser tests |
+|---|---|---|---|---|
+| CC-364 – CC-367, CC-386, CC-387, CC-391 | 47 Thanks, Previews and a Steadier Site | [Thanks, visit check-ins & who helps](features/thanks-and-visit-checkins.md) | `sprint47-data.test.ts`, `sprint47-ui.test.tsx` | `sprint47.py` |
+| CC-107, CC-352, CC-379 – CC-385, CC-404, CC-405 | 47 | [Previews & a steadier site](features/previews-and-a-steadier-site.md) | `sprint47-data.test.ts`, `server/__tests__/sprint47-api.test.ts`, `sprint47-ui.test.tsx` | `sprint47.py` |
+| CC-350 | 47 | [Previews & a steadier site (no health details)](features/previews-and-a-steadier-site.md) | `sprint47-phi.test.ts` (client and server) | None |
+| CC-398 – CC-401 | 47 | [Platform & performance](features/platform-and-performance.md) | `server/__tests__/sprint47-hsts.test.ts`, `ci-workflow.test.ts` | `a11y.py` |
+
 ## By story
 
 | Story | Feature page(s) | Code references |
