@@ -232,6 +232,12 @@ jobs:
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
         run: python tests/e2e/retry.py tests/e2e/sprint46.py
 
+      # Sprint 47: visit check-ins, thanks, help profiles, minutes, pharmacies, two-step offer, disclosure log,
+      # previews, the calm error screen, the demo role switcher and the role tour.
+      - name: Thanks, Previews and a Steadier Site (sprint47.py)
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: python tests/e2e/retry.py tests/e2e/sprint47.py
+
       # Sprint 41, CC-111: every page in the accessibility sweep with text 40% longer, then at 200% text size.
       - name: Sprint 41 Platform, longer translated text (sprint41_longtext.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
