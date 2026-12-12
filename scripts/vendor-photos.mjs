@@ -1,5 +1,6 @@
 // CC-401 (Sprint 47): download the site's photos from Unsplash once, into public/photos, so the site serves them itself.
-// Run with `node scripts/vendor-photos.mjs`. Each photo is free under the Unsplash License; credits stay in the footer.
+// Run with `node scripts/vendor-photos.mjs`. The committed files were then resaved at JPEG quality 72, at most 1500px tall.
+// Each photo is free under the Unsplash License; credits stay in the footer.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { readFileSync } from "node:fs";
 
