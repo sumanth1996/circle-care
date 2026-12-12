@@ -5,6 +5,10 @@ name: Site photos
 
 on:
   workflow_dispatch:
+  # Sprint 47 only: a workflow can't be started by hand until it's on main, so this runs it once on the sprint branch.
+  push:
+    branches: [sprint-47]
+    paths: [scripts/vendor-photos.mjs, .github/workflows/vendor-photos.yml]
 
 permissions:
   contents: read
