@@ -299,6 +299,8 @@ export function CarePlanPage() {
   const me = meId(state.persona);
   const allowed = can(state, me, "write", "carePlan");
   useEffect(() => { if (allowed && !state.carePlan) actions.startCarePlan(); }, [allowed, state.carePlan, actions]);
+  // The app shell switches to Guardian just after the first render; wait for it rather than sending her away.
+  if (state.persona !== "guardian") return null;
   if (!allowed) return <Navigate to="/app" replace />;
   const p = state.carePlan;
   const step = p?.step ?? 0;
