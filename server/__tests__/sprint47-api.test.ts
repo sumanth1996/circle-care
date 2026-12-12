@@ -1,7 +1,7 @@
 // Sprint 47 server pieces: preview refusal (CC-385), the demo reset (CC-380, CC-405) and client error records (CC-381).
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { createApp } from "../app";
 import { loadConfig } from "../config";
 import { openDb, type Db } from "../db";
@@ -10,6 +10,9 @@ import { NOT_DEMO, PREVIEW_REFUSED } from "../sprint47";
 import { harness, makeAgent } from "./helpers";
 import { lastResetAt } from "../../src/lib/demoReset";
 import { errorRecord, routePattern, validRecord } from "../../src/lib/clientErrors";
+
+// Several cases start a server on a fresh, migrated database, which can pass 5 seconds under coverage on CI.
+vi.setConfig({ testTimeout: 30_000 });
 
 const SERVER = resolve(__dirname, "..");
 const open: Db[] = [];

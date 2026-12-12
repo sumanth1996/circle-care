@@ -8,6 +8,9 @@ import { errorHandler, errorLine } from "../http";
 import { messages } from "../mailer";
 import { harness, type Harness } from "./helpers";
 
+// Several cases start a server on a fresh, migrated database, which can pass 5 seconds under coverage on CI.
+vi.setConfig({ testTimeout: 30_000 });
+
 const MARK = "ZZ-PHI-0001";
 const open: Harness[] = [];
 afterAll(async () => { for (const h of open) await h.db.close(); });

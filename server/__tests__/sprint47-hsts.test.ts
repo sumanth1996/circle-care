@@ -7,6 +7,8 @@ import { migrate } from "../migrate";
 import { makeAgent } from "./helpers";
 
 const open: Db[] = [];
+/** Each case migrates two fresh databases, which takes longer than the 5-second default under coverage on CI. */
+const SLOW = 30_000;
 afterAll(async () => { for (const db of open) await db.close(); });
 
 /** The test config with only its environment changed: staging and production need real keys and a database to load. */
@@ -31,13 +33,13 @@ describe("CC-400 HSTS header", () => {
         expect(r.headers["strict-transport-security"], `${env} ${path}`).toBe(HSTS);
       }
     }
-  });
+  }, SLOW);
   it("is not sent in test or development, which run on plain http", async () => {
     for (const env of ["test", "development"] as const) {
       const r = await (await appIn(env)).get("/api/health");
       expect(r.headers["strict-transport-security"], env).toBeUndefined();
     }
-  });
+  }, SLOW);
 });
 
 describe("CC-401 no third-party fonts or photos in the CSP", () => {
