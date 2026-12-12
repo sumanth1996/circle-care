@@ -54,5 +54,7 @@ import "./components/sprint45.css";
 import "./components/sprint46.css";
 // Sprint 47: Thanks, Previews and a Steadier Site (CC-107, CC-352, CC-364 – CC-367, CC-379 – CC-391, CC-404, CC-405).
 import "./components/sprint47.css";
+// Sprint 48: Care Plan, Catch-up & Clear Chat (CC-158, CC-159, CC-348, CC-417, CC-418, CC-421 – CC-426).
+import "./components/sprint48.css";
 // Sprint 44, CC-354 and CC-355: the logo moves and glows wherever it shows.
 import "./components/logo-motion.css";

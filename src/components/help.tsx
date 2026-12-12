@@ -23,6 +23,7 @@ import { CallChecksToAnswer } from "./safeWord";
 import { AskCircleTo, MyAskNote } from "./askCircle"; // Sprint 41, CC-149
 import { MyJobRounds } from "./standingJobs"; // Sprint 46, CC-361
 import { SayThanks } from "./sprint47"; // Sprint 47, CC-386
+import { CatchUpCard } from "./sprint48"; // Sprint 48, CC-418
 
 const KIND_ICON: Record<HelpKind, typeof Car> = { ride: Car, groceries: ShoppingBasket, company: Coffee, visit: Home, phone: Smartphone, other: Sparkles };
 const STATUS_LABEL: Record<HelpRequest["status"], string> = { open: "Open", claimed: "Taken", done: "Done", cancelled: "Cancelled" };
@@ -77,6 +78,8 @@ export function HelpBoard() {
 
       {/* CC-317: "Did you just call Elder?" comes first, because Elder is waiting on the answer. */}
       {state.persona === "family" && <CallChecksToAnswer />}
+      {/* CC-418: what's new since Family member's last visit. */}
+      {state.persona === "family" && <CatchUpCard persona="family" />}
       {/* CC-218: Family member's next steps from visit notes sit at the top of his board. */}
       {state.persona === "family" && <CoverCard />}
       {state.persona === "family" && <BreakCoverCard />}

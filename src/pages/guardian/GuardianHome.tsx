@@ -21,6 +21,7 @@ import { GuardianScams, QuietNotice } from "../../components/confident";
 import { CallChecksToAnswer } from "../../components/safeWord";
 import { GuardianPowerCard } from "../../components/powerOut";
 import { SetupChecklist } from "../../components/setupChecklist";
+import { CarePlanCard, CatchUpCard } from "../../components/sprint48";
 
 /** CC-61 "today at a glance" dashboard. Sprint 12: low supply (CC-121). Sprint 42 (CC-329): the day ring and one list of asks come first. */
 export default function GuardianHome() {
@@ -87,8 +88,13 @@ export default function GuardianHome() {
         )}
       </section>
 
+      {/* CC-417: what's new since the last visit, each count opening its list. */}
+      <CatchUpCard persona="guardian" />
+
       {/* CC-335: a new account sets up Elder's circle here, with no tour in the way. */}
       <SetupChecklist />
+      {/* CC-158: the guided care-plan setup, and whether Elder has agreed to it. */}
+      <CarePlanCard />
 
       <AwayHome />
       <BreakHome />

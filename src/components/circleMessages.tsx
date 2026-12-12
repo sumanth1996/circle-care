@@ -7,7 +7,8 @@ import {
   PIN_MAX, canChange, canPin, changeLeft, chatMutedUntil, demoTag, messageText, pinnedNotes, pinsFull, readAloudLines,
   scheduledBy, searchChat, seenLine, type ReadLine,
 } from "../data/circleMessages";
-import { clock, nameOf } from "../data/selectors";
+import { clock, meId, nameOf } from "../data/selectors";
+import { splitMentions } from "../data/chatExtras";
 import { Sheet, useToast } from "./ui";
 import { HealthHint } from "./chat";
 import { SafeWordWarning } from "./safeWord";
@@ -340,6 +341,11 @@ export function ReadAloudPanel({ lines }: { lines: ReadLine[] }) {
 
 export function MessageBody({ state, m }: { state: State; m: ChatMessage }) {
   if (m.removedAt) return <p className="removed">{messageText(state, m)}</p>;
+  // CC-421: each @mention is highlighted, and a mention of the reader stands out a little more.
+  if (m.mentions?.length) {
+    const me = meId(state.persona);
+    return <p>{splitMentions(state, m).map((x, i) => (x.mention ? <mark key={i} className={`mx-name${x.mention === me ? " me" : ""}`}>{x.text}</mark> : <span key={i}>{x.text}</span>))}</p>;
+  }
   return <p>{m.text}</p>;
 }
 

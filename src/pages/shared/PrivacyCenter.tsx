@@ -22,6 +22,7 @@ import { PrivacyEquipmentNames } from "../../components/powerOut";
 import { PrivacySignAnswers } from "../../components/nothingLeftBehind";
 import { encryptWithPassphrase, decryptWithPassphrase } from "../../lib/secureStorage";
 import { PrivacySprint47, RecipientField } from "../../components/sprint47"; // Sprint 47: CC-352, CC-365, CC-383
+import { EmergencyAccessLog } from "../../components/sprint48"; // Sprint 48, CC-348
 import { KIND_LABEL } from "../../data/disclosures";
 import type { DisclosureRecipient } from "../../data/types";
 
@@ -189,6 +190,8 @@ export default function PrivacyCenter() {
 
       {/* Sprint 47: See what they see (CC-383), visit notes and her legal guardian (CC-365), copies that left (CC-352). */}
       <PrivacySprint47 />
+      {/* CC-348: every use of break-glass emergency access, for Elder and Guardian. */}
+      <EmergencyAccessLog />
 
       <section className="stack" style={{ "--gap": "10px" } as React.CSSProperties}>
         <div className="section-head"><h2 className="section-title">Who looked at {isElder ? "your" : "her"} information</h2><span className="tiny">Last 30 days</span></div>

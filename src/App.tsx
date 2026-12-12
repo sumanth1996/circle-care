@@ -112,6 +112,10 @@ const MyThanksPage = appPage(() => s47().then((m) => ({ default: m.MyThanksPage 
 const HelpProfilePage = appPage(() => s47().then((m) => ({ default: m.HelpProfilePage })));
 const MyWeekPage = appPage(() => s47().then((m) => ({ default: m.MyWeekPage })));
 const PreviewPage = appPage(() => s47().then((m) => ({ default: m.PreviewPage })));
+// Sprint 48: Care Plan, Catch-up & Clear Chat.
+const s48 = () => import("./components/sprint48");
+const CarePlanPage = appPage(() => s48().then((m) => ({ default: m.CarePlanPage })));
+const EmergencyAccessPage = appPage(() => s48().then((m) => ({ default: m.EmergencyAccessPage })));
 
 function ScrollTop() {
   const { pathname } = useLocation();
@@ -234,6 +238,8 @@ export default function App() {
               <Route path="visit-checkins" element={<VisitCheckinsPage />} />
               <Route path="profile" element={<HelpProfilePage />} />
               <Route path="thanks" element={<MyThanksPage />} />
+              {/* Sprint 48, CC-348: break-glass emergency access, read-only, for 60 minutes. */}
+              <Route path="emergency-access" element={<EmergencyAccessPage />} />
             </Route>
             {/* CC-209, CC-210: Family member. The Help board is his home. */}
             <Route path="/app/family" element={<AppShell persona="family" />}>
@@ -291,6 +297,8 @@ export default function App() {
               <Route path="privacy" element={<PrivacyCenter />} />
               <Route path="card" element={<EmergencyCard />} />
               <Route path="settings" element={<GuardianSettings />} />
+              {/* Sprint 48, CC-158: the guided care-plan setup. */}
+              <Route path="care-plan" element={<CarePlanPage />} />
               {/* Sprint 42, CC-330: every Guardian tool, behind "Plan ahead and more tools". */}
               <Route path="tools" element={<GuardianTools />} />
               <Route path="alerts" element={<Alerts />} />

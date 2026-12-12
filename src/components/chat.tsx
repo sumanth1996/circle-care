@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import { BellOff, ChevronLeft, Clock, Ellipsis, Lock, Mic, Search, Send, StickyNote, Users, RotateCcw, MessageCircleHeart } from "lucide-react";
+import { BellOff, BellRing, ChevronLeft, Clock, Ellipsis, Lock, Mic, Search, Send, StickyNote, Users, RotateCcw, MessageCircleHeart, ClipboardList } from "lucide-react";
 import type { ChatMessage, State } from "../data/types";
 import { useStore, useCan } from "../data/store";
 import { CHAT_MAX, chatMembers, chatMessages, inChat, lastChatMessage, phiHint, unreadChat } from "../data/everyday";
@@ -13,6 +13,8 @@ import { SafeWordWarning } from "./safeWord";
 import { matchesSafeWord } from "../data/safeWord";
 import { fmtTime, fmtShortDay, ymd } from "../lib/time";
 import { voiceSupport } from "../lib/voice";
+import { ImportantStrip, MentionPicker, MentionsChip, MentionsList, QuickReplies, mentionOptions, mentionQuery } from "./sprint48";
+import * as chatX from "../data/chatExtras";
 import "./chat.css";
 import "./sprint42-lists.css";
 
@@ -200,6 +202,11 @@ export function ChatView({ large = false }: { large?: boolean }) {
   const [mute, setMute] = useState(false);
   const [searching, setSearching] = useState(false);
   const [flash, setFlash] = useState<string | null>(null);
+  // Sprint 48 (CC-421, CC-422, CC-425): @mentions, the Mentioned you list and important updates.
+  const [mentions, setMentions] = useState<string[]>([]);
+  const [important, setImportant] = useState(false);
+  const [pickAt, setPickAt] = useState(0);
+  const [showMentions, setShowMentions] = useState(false);
   // CC-254: what's new is worked out before opening the chat marks it read.
   const aloud = useReadAloudLines(state, me, large && inChat(state, me));
   const speakOne = (text: string) => { if (typeof window !== "undefined" && "speechSynthesis" in window) { window.speechSynthesis.cancel(); window.speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(text), { rate: 0.92 })); } };
@@ -233,8 +240,27 @@ export function ChatView({ large = false }: { large?: boolean }) {
   }
 
   const send = (text: string, via?: "voice") => {
-    actions.sendChat(text, via);
-    setDraft(""); setHint(null); setVoice(null);
+    // Only people still named in the words count as mentioned.
+    const named = mentions.filter((id) => text.includes(chatX.mentionLabel(state, id)));
+    if (named.length || important) actions.sendChatWith(text, { mentions: named, important });
+    else actions.sendChat(text, via);
+    setDraft(""); setHint(null); setVoice(null); setMentions([]); setImportant(false);
+  };
+  const query = large ? null : mentionQuery(draft);
+  const options48 = query === null ? [] : mentionOptions(state, me, query);
+  const pick = (id: string) => {
+    const label = chatX.mentionLabel(state, id);
+    setDraft((d) => d.replace(/@([^\s@]*)$/, `${label} `));
+    setMentions((list) => (list.includes(id) ? list : [...list, id]));
+    setPickAt(0);
+    input.current?.focus();
+  };
+  const onKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (!options48.length) return;
+    if (e.key === "ArrowDown") { e.preventDefault(); setPickAt((i) => (i + 1) % options48.length); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setPickAt((i) => (i - 1 + options48.length) % options48.length); }
+    else if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); pick(options48[Math.min(pickAt, options48.length - 1)]); }
+    else if (e.key === "Escape") { e.preventDefault(); setDraft((d) => `${d} `); }
   };
   /** Every message passes the health-detail check first, typed or spoken. */
   const trySend = (text: string, via?: "voice", sheet = false) => {
@@ -266,8 +292,10 @@ export function ChatView({ large = false }: { large?: boolean }) {
           {large && <button type="button" className="btn plain people-btn" onClick={() => setPeople(true)}><Users size={22} /> People</button>}
           <button type="button" className={`btn plain ${large ? "people-btn" : "sm"}`} onClick={() => setSearching((v) => !v)} aria-expanded={searching}><Search size={large ? 22 : 16} /> Search</button>
           {!chatMutedUntil(state, me) && <button type="button" className={`btn plain ${large ? "people-btn" : "sm"}`} onClick={() => setMute(true)}><BellOff size={large ? 22 : 16} /> Mute</button>}
+          <MentionsChip on={showMentions} onToggle={() => setShowMentions((v) => !v)} />
         </div>
       </header>
+      {showMentions && <section className="panel" aria-label="Mentioned you"><MentionsList onOpen={(id) => { setShowMentions(false); jumpTo(id); }} /></section>}
 
       <MutedBanner me={me} />
       {searching && <ChatSearch me={me} onPick={jumpTo} onClose={() => setSearching(false)} />}
@@ -295,7 +323,7 @@ export function ChatView({ large = false }: { large?: boolean }) {
               {showDay && <p className="chat-day">{day === today ? "Today" : fmtShortDay(day)}</p>}
               <div className={`bubble-row ${mine ? "mine" : ""}`}>
                 {!mine && <Avatar m={who} size={large ? 48 : 32} />}
-                <div className={`bubble ${mine ? "mine" : "glass"} ${elderMsg ? "elder" : ""} ${m.removedAt ? "removed" : ""}`}>
+                <div className={`bubble ${mine ? "mine" : "glass"} ${elderMsg ? "elder" : ""} ${m.removedAt ? "removed" : ""} ${m.important && !m.removedAt ? "imp" : ""}`}>
                   {!mine && <b className="who">{nameOf(state, m.by)}</b>}
                   <MessageBody state={state} m={m} />
                   <span className="when">
@@ -304,6 +332,8 @@ export function ChatView({ large = false }: { large?: boolean }) {
                     {tags.map((t) => <span key={t}> · {t}</span>)}
                     {reads.length > 0 && <> · Read by {listNames(reads)}</>}
                   </span>
+                  {!m.removedAt && chatX.taskTitleOf(state, m) && <span className="from-task"><ClipboardList size={12} aria-hidden="true" /> From: {chatX.taskTitleOf(state, m)}</span>}
+                  <ImportantStrip m={m} large={large} />
                 </div>
                 {hasOptions && <button type="button" className="icon-btn msg-more" aria-label={`Options for ${mine ? "your" : `${nameOf(state, m.by)}'s`} message at ${fmtTime(m.at)}`} onClick={() => setOptions(m)}><Ellipsis size={large ? 24 : 18} /></button>}
               </div>
@@ -321,13 +351,21 @@ export function ChatView({ large = false }: { large?: boolean }) {
       ) : (
         <>
         <ScheduledList me={me} />
+        <div className="chat-tools">
+          <button type="button" className="imp-toggle" aria-pressed={important} onClick={() => setImportant((v) => !v)}><BellRing size={16} aria-hidden="true" /> Important</button>
+          <QuickReplies />
+        </div>
+        <div className="mx-wrap">
+        {query !== null && <MentionPicker query={query} me={me} active={Math.min(pickAt, Math.max(0, options48.length - 1))} onActive={setPickAt} onPick={pick} />}
         <form className="composer glass" onSubmit={(e) => { e.preventDefault(); trySend(draft); }}>
           <button type="button" className="icon-btn" aria-label="Talk instead of typing" onClick={() => setVoice({})}><Mic size={20} /></button>
           <label className="sr-only" htmlFor="chat-input">Message</label>
-          <input id="chat-input" ref={input} className="input grow" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Message the family" autoComplete="off" aria-invalid={over || undefined} />
+          <input id="chat-input" ref={input} className="input grow" value={draft} onChange={(e) => { setDraft(e.target.value); setPickAt(0); }} onKeyDown={onKey} placeholder="Message the family, or type @ to name someone" autoComplete="off" aria-invalid={over || undefined}
+            role="combobox" aria-expanded={query !== null && options48.length > 0} aria-controls="mx-listbox" aria-autocomplete="list" aria-activedescendant={query !== null && options48.length ? `mx-opt-${options48[Math.min(pickAt, options48.length - 1)]}` : undefined} />
           <button type="button" className="icon-btn" aria-label="Send later" onClick={() => setLater(draft)}><Clock size={20} /></button>
-          <button className="btn send" disabled={!draft.trim() || over} aria-label="Send"><Send size={18} /></button>
+          <button className="btn send" disabled={!draft.trim() || over} aria-label={important ? "Send as important" : "Send"}><Send size={18} /></button>
         </form>
+        </div>
         </>
       )}
       {over && <p className="small" role="alert" style={{ color: "var(--red)", marginTop: -8 }}>Messages can be up to {CHAT_MAX} characters. This one is {draft.trim().length}.</p>}

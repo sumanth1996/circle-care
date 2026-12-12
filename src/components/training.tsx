@@ -16,6 +16,7 @@ import { HealthHint } from "./chat";
 import { fmtShortDay, fmtTime } from "../lib/time";
 import "./sprint32.css";
 import { TaskToday } from "./sprint47"; // Sprint 47, CC-386, CC-367
+import { QuickReplies } from "./sprint48"; // Sprint 48, CC-423
 
 const WHO: Record<string, string> = { caregiver: "Caregiver", elder: "Elder" };
 const OFTEN: Record<CareTask["recurrence"], string> = { daily: "Every day", weekdays: "Weekdays", weekends: "Weekends", once: "Once" };
@@ -56,6 +57,8 @@ export function TaskPage() {
         </div>
       </div>
       <TaskToday taskId={t.id} />
+      {/* CC-423: one-tap replies to the family chat, marked as from this task. */}
+      <QuickReplies taskId={t.id} />
       <HowToSection task={t} />
       <TrainingSection task={t} />
     </div>
