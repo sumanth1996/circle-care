@@ -143,6 +143,8 @@ export interface CareTask {
   apptId?: string;
   /** CC-227: the call log entry whose next step this is. */
   callId?: string;
+  /** Sprint 48, CC-417: when the task was added, for "Since you were last here". Seeded tasks have none. */
+  createdAt?: string;
   /** CC-283: people who asked to be shown how to do this task, still open. */
   trainingFlags?: TrainingFlag[];
   /** CC-284: who was shown how, and when. Only Guardian records it. */
@@ -303,6 +305,20 @@ export interface ChatMessage {
   pinnedBy?: string;
   /** CC-256: part of the Circle Messages demo scenario (dummy profiles). */
   demo?: boolean;
+  /** Sprint 48, CC-423: a quick reply sent from this care task ("From: <task>"). */
+  taskId?: string;
+  /** Sprint 48, CC-423: the quick reply it was, so it shows as one. */
+  quick?: boolean;
+  /** Sprint 48, CC-421: circle members named with @. Each gets one notification. */
+  mentions?: string[];
+  /** Sprint 48, CC-422: mentioned members who have opened this mention. */
+  mentionReadBy?: string[];
+  /** Sprint 48, CC-425: an important update that asks each reader for Got it. */
+  important?: boolean;
+  /** Sprint 48, CC-425, CC-426: who tapped Got it, and when. */
+  confirms?: { by: string; at: string }[];
+  /** Sprint 48, CC-425: members who already had their one gentle reminder. */
+  remindedTo?: string[];
 }
 /** CC-252: a message written now and posted later. Only its sender sees it until then. */
 export interface ScheduledMessage {
@@ -930,6 +946,16 @@ export interface State {
   disclosures?: Disclosure[];
   /** Sprint 47, CC-379: Elder's two-step sign-in offer in the demo. */
   twoStepOffer?: TwoStepOffer;
+  /** Sprint 48, CC-423, CC-424: the quick replies Guardian set. Unset means the default three. */
+  quickReplies?: string[];
+  /** Sprint 48, CC-417, CC-418: when each member was last here, for "Since you were last here". */
+  catchUp?: Record<string, CatchUpMark>;
+  /** Sprint 48, CC-158, CC-159: the guided care-plan setup and Elder's reviews. */
+  carePlan?: CarePlan;
+  /** Sprint 48, CC-159: the consent ledger. Each entry is a choice Elder made, with its time. */
+  consents?: ConsentRecord[];
+  /** Sprint 48, CC-348: break-glass emergency access, newest last. */
+  emergencyGrants?: EmergencyGrant[];
 }
 
 /* ---------------- Sprint 22: Confident at Home (CC-129, CC-132 – CC-134, CC-138, CC-139) ---------------- */
@@ -1812,4 +1838,64 @@ export interface PharmacyLink {
   phone: string;
   by: string;
   at: string;
+}
+
+/* ---------------- Sprint 48: Care Plan, Catch-up & Clear Chat ---------------- */
+
+/** CC-417, CC-418: "Since you were last here". Counts are of what changed after `since`. */
+export interface CatchUpMark {
+  /** The start of what counts as new. */
+  since: string;
+  /** The last time this member opened their home. A gap of 30 minutes or more starts a new visit. */
+  lastSeenAt: string;
+  /** CC-418: when they last tapped Caught up. */
+  caughtUpAt?: string;
+}
+
+export type CarePlanStep = "meds" | "tasks" | "schedule" | "card" | "appointments" | "privacy";
+
+/** CC-158: the guided care-plan setup. Progress is kept so Guardian picks up at the same step. */
+export interface CarePlan {
+  /** The step Guardian is on, 0 to 5, or 6 for the summary. */
+  step: number;
+  /** Steps Guardian marked done or skipped. A skipped step shows as missing and blocks nothing. */
+  marks: Partial<Record<CarePlanStep, "done" | "skipped">>;
+  startedAt: string;
+  by: string;
+  /** CC-159: goes up by one each time the plan changes. */
+  version: number;
+  /** CC-159: what the plan said when `version` was set, to notice a change. */
+  fingerprint: string;
+  /** CC-159: Elder's answers, newest last. */
+  reviews: CarePlanReview[];
+}
+
+export interface CarePlanReview {
+  at: string;
+  by: string;
+  version: number;
+  outcome: "agree" | "change";
+}
+
+/** CC-159: a choice Elder made, kept in the consent ledger. */
+export interface ConsentRecord {
+  id: string;
+  type: "care_plan_review";
+  planVersion: number;
+  by: string;
+  at: string;
+}
+
+export type EmergencyReason = "help-now" | "paramedics" | "medicine-question" | "cant-reach-guardian";
+
+/** CC-348: an off-shift caregiver opened the emergency card and medicine list, read-only, for 60 minutes. */
+export interface EmergencyGrant {
+  id: string;
+  by: string;
+  reason: EmergencyReason;
+  at: string;
+  expiresAt: string;
+  /** Ended early by the caregiver, or noted when it expired. */
+  endedAt?: string;
+  endedHow?: "ended" | "expired";
 }

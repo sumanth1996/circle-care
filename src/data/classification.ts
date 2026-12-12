@@ -50,6 +50,10 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       askCircleTo: O,
       // Sprint 47, CC-380: when this demo copy was made, for the nightly reset.
       seededAt: O,
+      // Sprint 48, CC-424: the quick replies Guardian sets. Short fixed words, checked for health details before saving.
+      quickReplies: O,
+      // Sprint 48, CC-417, CC-418: each member's catch-up times (see CatchUpMark).
+      catchUp: O,
       "health.heightCm": P, "health.birthYear": I, "health.device": O,
       "health.overrides.at": P, "health.overrides.hr": P, "health.overrides.spo2": P, "health.overrides.addedAt": P,
     },
@@ -103,7 +107,7 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
   },
   CareTask: {
     resource: "tasks",
-    fields: { id: P, title: P, icon: P, time: P, recurrence: P, assignee: P, date: P, apptId: P, callId: P, decisionId: P, backupLineId: P, powerItemId: P },
+    fields: { id: P, title: P, icon: P, time: P, recurrence: P, assignee: P, date: P, apptId: P, callId: P, decisionId: P, backupLineId: P, powerItemId: P, createdAt: P },
   },
   // CC-283: who asked to be shown how to do one of Elder's care tasks says who cares for her, and how.
   TrainingFlag: {
@@ -201,7 +205,12 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
   },
   ChatMessage: {
     resource: "chat",
-    fields: { id: O, by: P, at: P, text: P, via: O, editedAt: P, removedAt: P, removedBy: P, pinnedAt: P, pinnedBy: P, demo: O },
+    fields: {
+      id: O, by: P, at: P, text: P, via: O, editedAt: P, removedAt: P, removedBy: P, pinnedAt: P, pinnedBy: P, demo: O,
+      // Sprint 48: the care task a quick reply came from (CC-423), who was @mentioned and has read it (CC-421, CC-422),
+      // and an important update's Got it confirmations and reminders (CC-425, CC-426). Who and when, so PHI like the rest.
+      taskId: P, quick: O, mentions: P, mentionReadBy: P, important: O, "confirms.by": P, "confirms.at": P, remindedTo: P,
+    },
   },
   ScheduledMessage: {
     resource: "chat",
@@ -520,6 +529,16 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
   TwoStepOffer: { resource: "settings", fields: { dismissedAt: O, onAt: O } },
   // Sprint 47, CC-107: the pharmacy a medicine comes from says where Elder gets that medicine, so it is PHI with who and when.
   PharmacyLink: { resource: "meds", fields: { id: P, name: P, address: P, phone: P, by: P, at: P } },
+  // Sprint 48, CC-417, CC-418: when each member last opened Home and last tapped Caught up. Times only.
+  CatchUpMark: { resource: null, fields: { since: O, lastSeenAt: O, caughtUpAt: O } },
+  // Sprint 48, CC-158: which care-plan steps Guardian has marked, and a short hash of the plan (never the plan itself).
+  CarePlan: { resource: "carePlan", fields: { step: O, marks: O, startedAt: O, by: I, version: O, fingerprint: O } },
+  // Sprint 48, CC-159: Elder's answer to her care plan says how she wants to be cared for, so PHI.
+  CarePlanReview: { resource: "carePlan", fields: { at: P, by: P, version: O, outcome: P } },
+  // Sprint 48, CC-159: the consent ledger entry for Elder agreeing to her care plan.
+  ConsentRecord: { resource: "carePlan", fields: { id: O, type: O, planVersion: O, by: P, at: P } },
+  // Sprint 48, CC-348: break-glass emergency access. Who opened Elder's card and medicines, when and why: PHI.
+  EmergencyGrant: { resource: "emergencyAccess", fields: { id: O, by: P, reason: P, at: P, expiresAt: P, endedAt: P, endedHow: O } },
   // Sprint 45, CC-215: the hospital's medicine list and what was confirmed from it are about Elder's health.
   DischargeList: { resource: "discharge", fields: { by: P, at: P, confirmedBy: P, confirmedAt: P } },
   DischargeMed: { resource: "discharge", fields: { id: O, name: P, strength: P, dose: P, times: P, status: P } },

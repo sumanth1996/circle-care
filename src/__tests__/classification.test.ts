@@ -52,6 +52,9 @@ const LINKS = {
   // Sprint 47.
   "State.thanks": "ThanksNote", "State.visitCheckins": "VisitCheckin", "State.helpProfiles": "HelpProfile", "State.coordTime": "CoordEntry",
   "State.disclosures": "Disclosure", "State.twoStepOffer": "TwoStepOffer", "Medication.pharmacyLink": "PharmacyLink",
+  // Sprint 48.
+  "State.catchUp": "CatchUpMark", "State.carePlan": "CarePlan", "CarePlan.reviews": "CarePlanReview", "State.consents": "ConsentRecord",
+  "State.emergencyGrants": "EmergencyGrant",
   "State.settings": "Settings",
 };
 
