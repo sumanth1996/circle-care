@@ -15,7 +15,8 @@ export type AuditAction =
   | "auth.signout_all" | "password.changed" | "password.reset_requested" | "password.reset" | "email.undeliverable"
   | "auth.challenge" | "auth.mfa_failed" | "mfa.locked" | "mfa.enrolled" | "mfa.recovery_used" | "mfa.enrol_password_wrong"
   | "mfa.reset_requested" | "mfa.reset_wait_started" | "mfa.reset_cancelled" | "mfa.reset_completed"
-  | "security.reviewed";
+  | "security.reviewed"
+  | "preview.refused"; // Sprint 47, CC-385
 
 /** A standalone run of 9+ digits (SSN, account or card number) or a dashed SSN. Hex hashes don't match. */
 export const LOOKS_SENSITIVE = /(^|[^0-9a-z])\d{9,}([^0-9a-z]|$)|\b\d{3}-\d{2}-\d{4}\b/i;

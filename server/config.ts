@@ -43,6 +43,8 @@ export interface Config {
   rateLimits: boolean;
   /** Public address of the app, used in emailed links. Never taken from the request's Host header. */
   publicUrl: string;
+  /** Sprint 47, CC-380, CC-405: this copy is the public demo (Start over, the role switcher). Off in production unless DEMO_MODE=on. */
+  demo?: boolean;
   /**
    * How account emails go out (CC-201). "outbox" keeps them in memory (development,
    * test, staging); "none" means no email provider is configured yet (production
@@ -117,6 +119,8 @@ export function loadConfig(e: NodeJS.ProcessEnv = process.env): Config {
     if (env !== "test") problems.push("MFA_RECOVERY_WAIT_HOURS can only be changed in the test environment; everywhere else the wait is 72 hours.");
     else if (!/^\d+(\.\d+)?$/.test(waitRaw.trim())) problems.push("MFA_RECOVERY_WAIT_HOURS must be a number of hours.");
   }
+  const demoRaw = (e.DEMO_MODE ?? "").toLowerCase();
+  if (demoRaw && demoRaw !== "on" && demoRaw !== "off") problems.push('DEMO_MODE must be "on" or "off".');
   if (!isProd && /^sk_live_/.test(e.STRIPE_SECRET_KEY ?? "")) {
     problems.push("A live Stripe key can't be used outside production. Use a test key (sk_test_…).");
   }
@@ -159,6 +163,7 @@ export function loadConfig(e: NodeJS.ProcessEnv = process.env): Config {
     trustProxyHops,
     rateLimits: env === "test" ? rl === "on" : true,
     publicUrl,
+    demo: demoRaw ? demoRaw === "on" : !isProd,
     mailer: isProd ? "none" : "outbox",
     mfaRecoveryWaitHours: env === "test" && waitRaw ? Number(waitRaw) : 72,
     warnings,

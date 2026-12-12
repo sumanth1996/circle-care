@@ -23,7 +23,9 @@ export type Resource =
   // Sprint 45: CC-215, CC-216, CC-220, CC-223 – CC-225
   | "discharge" | "warningSigns" | "advanceCare" | "textMembers"
   // Sprint 46: CC-357 – CC-359 and CC-361 – CC-363
-  | "visits" | "standingJobs";
+  | "visits" | "standingJobs"
+  // Sprint 47: CC-386, CC-387, CC-364, CC-365, CC-391, CC-367, CC-352
+  | "thanks" | "visitCheckins" | "helpProfile" | "coordTime" | "disclosures";
 // Sprint 41, CC-149: "ask" is its own action, so asking the circle to cover never widens who may write help requests.
 export type Action = "read" | "write" | "propose" | "approve" | "invite" | "revoke" | "export" | "delete" | "review" | "respond" | "ask";
 
@@ -147,6 +149,19 @@ export const MATRIX: Record<Resource, Partial<Record<Action, Rule[]>>> = {
   // Sprint 46, CC-361 – CC-363: standing jobs. Guardian creates them and nudges; Guardian and family adopt, tick, hand
   // back and cover rounds (respond). Elder and caregivers don't see family admin.
   standingJobs:    { read: ["guardian", "family"], write: ["guardian"], respond: ["guardian", "family"] },
+  // Sprint 47, CC-386, CC-387: Elder and Guardian thank whoever finished help. Only the helper reads the note itself
+  // (thanks.ts); everyone else who sees the job sees a "Thanked" mark.
+  thanks:          { read: ["elder", "guardian", "family", "pro"], write: ["elder", "guardian"] },
+  // Sprint 47, CC-364, CC-365: whoever visited writes a check-in; only Elder decides who reads it (respond). Each
+  // reader is narrowed further to Elder's choice and her legal-guardian setting (visitCheckins.ts).
+  visitCheckins:   { read: ["elder", "guardian", "family"], write: ["guardian", "family"], respond: ["elder"] },
+  // Sprint 47, CC-391: each member's help profile. The circle reads; each person writes only their own.
+  helpProfile:     { read: ["elder", "guardian", "family", "pro"], write: ["guardian", "family", "pro"] },
+  // Sprint 47, CC-367: coordination time. Guardian and family note their own; each reads only their own (coordinationTime.ts).
+  coordTime:       { read: ["guardian", "family"], write: ["guardian", "family"] },
+  // Sprint 47, CC-352: copies of Elder's information that left Circle Care. Only Elder reads the list; recording comes
+  // with a download or an emergency card print or share that the person may already do (disclosures.ts).
+  disclosures:     { read: ["elder"], write: ["elder", "guardian"] },
 };
 
 /**

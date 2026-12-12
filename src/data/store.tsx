@@ -55,6 +55,17 @@ import * as signs from "./warningSigns";
 import * as advance from "./advanceCare";
 import * as texting from "./textMembers";
 import * as nlb from "./nothingLeftBehind";
+// Sprint 47: Thanks, Previews and a Steadier Site.
+import * as thanks from "./thanks"; // CC-386, CC-387
+import * as checkins from "./visitCheckins"; // CC-364, CC-365
+import * as pharmacies from "./pharmacies"; // CC-107
+import * as helpProfile from "./helpProfile"; // CC-391
+import * as coord from "./coordinationTime"; // CC-367
+import * as disclosures from "./disclosures"; // CC-352
+import * as twoStep from "./twoStepOffer"; // CC-379
+import { getPreview, setPreviewFlag } from "../lib/previewFlag"; // CC-383, CC-385
+import { needsReset } from "../lib/demoReset"; // CC-380
+import type { CheckinItem, CheckinItemKey, CoordKind, DisclosureKind, DisclosureRecipient, HelpSkill } from "./types";
 import type { ChangeInput } from "./changeNotes";
 import type { PatternInput, ShiftChange } from "./rota";
 import type { ShiftType } from "./types";
@@ -255,6 +266,9 @@ export function evaluate(s: State) {
   signs.runSigns(s);
   // Sprint 45, CC-220: an advance-care record over a year old asks Guardian once whether it's still right.
   advance.runAdvanceCare(s);
+
+  // Sprint 47, CC-365: a visit check-in with no choice after 3 days stays private, with one reminder to Elder.
+  checkins.runCheckinDefaults(s);
 
   // CC-252: scheduled family chat messages go out when they're due.
   circle.runScheduled(s);
@@ -514,10 +528,20 @@ function useStoreState(initial: State) {
   const update = useCallback((fn: Updater) => {
     setState((prev) => {
       const draft = structuredClone(prev);
+      // Sprint 47, CC-385: while Elder previews what someone else sees, nothing changes. The refusal is logged.
+      const preview = getPreview();
+      if (preview) {
+        audit(draft, prev.elderId ?? ELDER, "denied", `a change while previewing what ${nameOf(prev, preview.memberId)} sees`);
+        return draft;
+      }
       fn(draft);
       evaluate(draft);
       return draft;
     });
+  }, []);
+  /** Changes that are allowed during a preview: only opening it, which is logged. */
+  const updateAlways = useCallback((fn: Updater) => {
+    setState((prev) => { const draft = structuredClone(prev); fn(draft); evaluate(draft); return draft; });
   }, []);
 
   // Tick the rules engine so time-based escalations fire while the app is open.
@@ -1097,6 +1121,43 @@ function useStoreState(initial: State) {
       acceptJobCover: (id: string) => update((s) => { jobs.acceptCover(s, actor(s), id); }),
       nudgeJobOwner: (id: string) => update((s) => { jobs.nudgeOwner(s, actor(s), id); }),
       endJob: (id: string) => update((s) => { jobs.endJob(s, actor(s), id); }),
+      // Sprint 47, CC-386, CC-387: say thanks, and My thanks.
+      sendThanks: (kind: thanks.ThanksKind, ref: string, note: string) => update((s) => { thanks.sendThanks(s, actor(s), kind, ref, note); }),
+      seeThanks: () => update((s) => { thanks.markThanksSeen(s, actor(s)); }),
+      // Sprint 47, CC-364, CC-365: visit check-ins.
+      addCheckin: (visitId: string, items: Partial<Record<CheckinItemKey, CheckinItem>>) => update((s) => { checkins.addCheckin(s, actor(s), visitId, items); }),
+      viewCheckin: (id: string) => update((s) => { checkins.viewCheckin(s, actor(s), id); }),
+      decideCheckin: (id: string, decision: "guardian" | "people" | "private", people?: string[]) => update((s) => { checkins.decideCheckin(s, actor(s), id, decision, people); }),
+      setCheckinsToLegalGuardian: (on: boolean) => update((s) => { checkins.setCheckinsToLegalGuardian(s, actor(s), on); }),
+      // Sprint 47, CC-107: a medicine's pharmacy.
+      setPharmacy: (medId: string, input: { id: string } | { name: string; phone: string }) => update((s) => { pharmacies.setPharmacy(s, actor(s), medId, input); }),
+      clearPharmacy: (medId: string) => update((s) => { pharmacies.clearPharmacy(s, actor(s), medId); }),
+      // Sprint 47, CC-391: my help profile.
+      saveHelpProfile: (skills: HelpSkill[], free: string[]) => update((s) => { helpProfile.saveHelpProfile(s, actor(s), skills, free); }),
+      clearHelpProfile: () => update((s) => { helpProfile.clearHelpProfile(s, actor(s)); }),
+      // Sprint 47, CC-367: coordination time, with Undo for 10 seconds.
+      logTime: (minutes: number, kind: CoordKind, source: { kind: "task" | "call"; id: string }) => update((s) => { coord.logTime(s, actor(s), minutes, kind, source); }),
+      undoTime: (id: string) => update((s) => { coord.undoTime(s, actor(s), id); }),
+      // Sprint 47, CC-352: a copy of Elder's information left Circle Care.
+      recordDisclosure: (kind: DisclosureKind, recipient: DisclosureRecipient) => update((s) => { disclosures.recordDisclosure(s, actor(s), kind, recipient); }),
+      // Sprint 47, CC-379: the two-step sign-in offer on Elder's home.
+      snoozeTwoStep: () => update((s) => { twoStep.snoozeOffer(s, actor(s)); }),
+      turnOnTwoStep: () => update((s) => { twoStep.turnOnTwoStep(s, actor(s)); }),
+      // Sprint 47, CC-383, CC-385: Elder previews what one member sees. Opening and closing are logged; in between,
+      // every change is refused.
+      openPreview: (memberId: string) => {
+        updateAlways((s) => {
+          if (roleOf(s, actor(s)) !== "elder" || !s.members.some((m) => m.id === memberId && m.role !== "elder")) { audit(s, actor(s), "denied", "preview what someone sees"); return; }
+          audit(s, actor(s), "viewed", `a preview of what ${nameOf(s, memberId)} sees`);
+        });
+        const cur = latest.current;
+        if (roleOf(cur, meId(cur.persona)) === "elder") setPreviewFlag(memberId);
+      },
+      closePreview: () => {
+        const p = getPreview();
+        setPreviewFlag(null);
+        if (p) update((s) => { audit(s, actor(s), "viewed", `the end of a preview of what ${nameOf(s, p.memberId)} sees`); });
+      },
       readChat: () => update((s) => everyday.readChat(s, actor(s))),
       setChatPro: (memberId: string, on: boolean) => update((s) => everyday.setChatPro(s, actor(s), memberId, on)),
       // Sprint 27: Circle Messages (CC-249 to CC-256)
@@ -1165,7 +1226,7 @@ function useStoreState(initial: State) {
         viewed.current = {};
       },
     };
-  }, [update]);
+  }, [update, updateAlways]);
 
   return { state, actions, me };
 }
@@ -1184,7 +1245,8 @@ async function loadState(): Promise<State> {
     // Not awaited: a slow or blocked IndexedDB must not keep the app from opening.
     if (cryptoAvailable()) deviceKey().catch(() => {});
     const s = await readStored();
-    if (s && s.version === STATE_VERSION) return s;
+    // Sprint 47, CC-380: a demo copy made before the last 3:00 AM Pacific reset starts fresh.
+    if (s && s.version === STATE_VERSION && !needsReset(s.seededAt, new Date())) return s;
   } catch {
     /* storage unavailable or unreadable — start a fresh demo */
   }

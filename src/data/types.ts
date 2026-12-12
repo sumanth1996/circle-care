@@ -49,6 +49,8 @@ export interface Medication {
    * Elder or Guardian; either may be blank, and then Circle Care doesn't warn about timing. `by`/`at`: who copied them.
    */
   prn?: { minHours?: number; max24h?: number; by: string; at: string; demo?: boolean };
+  /** Sprint 47, CC-107: the pharmacy this medicine comes from, picked from the demo directory or typed in. */
+  pharmacyLink?: PharmacyLink;
   /** CC-215: changed when someone confirmed the hospital medicine list. Today's doses show a tag for 14 days. */
   afterHospital?: { at: string; by: string; change: "new" | "dose" };
 }
@@ -766,6 +768,8 @@ export interface Settings {
   elderTileSuggestion?: { hidden: HomeTileId[]; by: string; at: string };
   /** CC-319: who sees the names of Elder's home equipment. Unset means Guardian only. Elder always does. Only Elder changes it. */
   equipmentNamesTo?: string[];
+  /** Sprint 47, CC-365: Guardian with legal authority sees visit check-ins after Elder has opened them. Only Elder sets it. */
+  checkinsToLegalGuardian?: boolean;
   emergencyCard: {
     allergies: string;
     conditions: string;
@@ -912,6 +916,20 @@ export interface State {
   visitQuietDays?: VisitQuietDay[];
   /** Sprint 46, CC-361 – CC-363: recurring admin with one standing owner. */
   standingJobs?: StandingJob[];
+  /** Sprint 47, CC-380: when this copy of the demo was made from the seed. The nightly reset replaces older copies. */
+  seededAt?: string;
+  /** Sprint 47, CC-386, CC-387: thank-you notes for finished help. */
+  thanks?: ThanksNote[];
+  /** Sprint 47, CC-364, CC-365: what a visitor noticed, shared only as Elder decides. */
+  visitCheckins?: VisitCheckin[];
+  /** Sprint 47, CC-391: what each member can help with, and when. */
+  helpProfiles?: HelpProfile[];
+  /** Sprint 47, CC-367: time each member spent on coordination. Minutes only, no money. */
+  coordTime?: CoordEntry[];
+  /** Sprint 47, CC-352: copies of Elder's information that left the circle. */
+  disclosures?: Disclosure[];
+  /** Sprint 47, CC-379: Elder's two-step sign-in offer in the demo. */
+  twoStepOffer?: TwoStepOffer;
 }
 
 /* ---------------- Sprint 22: Confident at Home (CC-129, CC-132 – CC-134, CC-138, CC-139) ---------------- */
@@ -1691,4 +1709,107 @@ export interface StandingJob {
   rounds: JobRound[];
   endedAt?: string;
   demo?: boolean;
+}
+
+/* ---------------- Sprint 47: Thanks, Previews & a Steadier Site ---------------- */
+
+/** CC-386: a thank-you note for finished help. Only `to` reads the note; everyone else sees "Thanked". */
+export interface ThanksNote {
+  id: string;
+  /** A help request, or one day's care task. */
+  kind: "help" | "task";
+  /** A help request id, or "<task id>@<YYYY-MM-DD>". */
+  ref: string;
+  from: string;
+  to: string;
+  /** One of the three ready notes, or the sender's own words, up to 140 characters. */
+  note: string;
+  at: string;
+  /** When the helper first saw it. */
+  seenAt?: string;
+  demo?: boolean;
+}
+
+export type CheckinItemKey = "meals" | "medicines" | "mail" | "upkeep" | "mood";
+export interface CheckinItem { status: "fine" | "noticed"; note?: string }
+
+/** CC-364: what a visitor noticed. Shared with no one until Elder decides (CC-365). */
+export interface VisitCheckin {
+  id: string;
+  /** The FamilyVisit it follows. */
+  visitId: string;
+  by: string;
+  at: string;
+  /** Every item is optional. */
+  items: Partial<Record<CheckinItemKey, CheckinItem>>;
+  /** CC-365: when Elder first opened it. Nobody else sees it before this. */
+  elderSeenAt?: string;
+  /** CC-365: Elder's choice. "private" also after 3 days with no choice. */
+  decision?: "guardian" | "people" | "private";
+  decidedAt?: string;
+  /** Member ids who may read it, from Elder's choice. */
+  sharedWith: string[];
+  /** CC-365: kept private by default after 3 days, with one reminder to Elder. */
+  defaultedAt?: string;
+  /** Who opened it and when (no text). */
+  views: { by: string; at: string }[];
+  demo?: boolean;
+}
+
+export type HelpSkill = "driving" | "errands" | "meals" | "tech" | "company";
+export type DayPart = "morning" | "afternoon" | "evening";
+
+/** CC-391: what a member can help with and their usual free times, from fixed lists (no free text). */
+export interface HelpProfile {
+  member: string;
+  skills: HelpSkill[];
+  /** "mon-morning", "sat-evening" and so on. */
+  free: string[];
+  at: string;
+}
+
+export type CoordKind = "calls" | "scheduling" | "refills" | "other";
+
+/** CC-367: time spent on coordination. Minutes from a fixed list; never pay or rates. */
+export interface CoordEntry {
+  id: string;
+  by: string;
+  minutes: 15 | 30 | 60 | 90;
+  kind: CoordKind;
+  /** A care task or a call log entry. */
+  source: { kind: "task" | "call"; id: string };
+  at: string;
+}
+
+export type DisclosureKind = "download" | "card-print" | "card-share";
+export type DisclosureRecipient = "self" | "doctor" | "responders" | "family" | "other";
+
+/** CC-352: a copy of Elder's information that left the circle. No health content. */
+export interface Disclosure {
+  id: string;
+  at: string;
+  kind: DisclosureKind;
+  recipient: DisclosureRecipient;
+  by: string;
+  reason: string;
+  demo?: boolean;
+}
+
+/** CC-379: Elder's two-step sign-in offer, in the demo. */
+export interface TwoStepOffer {
+  /** Not now: the card stays away for 7 days. */
+  dismissedAt?: string;
+  /** Turned on: the card never shows again. */
+  onAt?: string;
+}
+
+/** CC-107: a pharmacy from the demo directory, or one typed in by hand. */
+export interface PharmacyLink {
+  /** The directory entry, when picked from it. */
+  id?: string;
+  name: string;
+  address?: string;
+  phone: string;
+  by: string;
+  at: string;
 }

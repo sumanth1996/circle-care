@@ -15,6 +15,8 @@ import { mfaRecoveryRouter } from "./mfaRecovery";
 import { paymentsRouter } from "./payments";
 import { TEST_CARDS, TEST_ROUTING } from "../src/lib/validation";
 import { vaultRouter } from "./vault";
+import { isDemo, previewGuard, sprint47Router } from "./sprint47";
+import { lastResetAt } from "../src/lib/demoReset";
 
 /** CC-400: two years, every subdomain. */
 export const HSTS = "max-age=63072000; includeSubDomains";
@@ -77,6 +79,8 @@ export function createApp(opts: { cfg: Config; db: Db; now?: () => Date; dev?: b
   });
 
   app.use(["/api", "/vault"], express.json({ limit: "32kb" }), sessionMiddleware(d));
+  // Sprint 47, CC-385: nothing changes while Elder previews what someone else sees.
+  app.use(["/api", "/vault"], previewGuard(d));
 
   app.get("/api/health", (_req, res) => { res.json({ ok: true, env: d.cfg.env, db: d.db.kind === "postgres" ? "postgres" : "embedded" }); });
   app.get("/api/config", (_req, res) => {
@@ -85,6 +89,9 @@ export function createApp(opts: { cfg: Config; db: Db; now?: () => Date; dev?: b
       testData: d.cfg.testData,
       paymentProvider: d.cfg.paymentProvider,
       achFeeCents: d.cfg.achFeeCents,
+      // Sprint 47, CC-380, CC-405: the public demo, and when it last started fresh (3:00 AM Pacific).
+      demo: isDemo(d.cfg),
+      demoResetAt: isDemo(d.cfg) ? lastResetAt(d.now()).toISOString() : undefined,
       testValues: d.cfg.testData ? {
         ssn: "900-12-3456",
         routingNumber: TEST_ROUTING,
@@ -94,6 +101,7 @@ export function createApp(opts: { cfg: Config; db: Db; now?: () => Date; dev?: b
     });
   });
 
+  app.use("/api", sprint47Router(d)); // Sprint 47: /api/demo/reset (CC-380), /api/client-errors (CC-381)
   app.use("/api/auth/mfa/recovery", mfaRecoveryRouter(d)); // CC-235
   app.use("/api/auth/mfa", mfaRouter(d));
   app.use("/api/auth", authRouter(d));

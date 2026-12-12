@@ -1,6 +1,8 @@
 // Browser client for the Circle Care API. Same-origin cookies only; every
 // data-changing request carries the CSRF header the server requires (CC-174).
 
+import { previewing } from "./previewFlag";
+
 export class ApiError extends Error {
   constructor(public status: number, message: string, public field?: string, public fields?: Record<string, string>, public code?: string) {
     super(message);
@@ -15,6 +17,8 @@ export async function api<T>(path: string, opts: Opts = {}): Promise<T> {
   const method = opts.method ?? (opts.body !== undefined || opts.raw ? "POST" : "GET");
   const headers: Record<string, string> = { Accept: "application/json" };
   if (method !== "GET") headers["X-Requested-With"] = "circle-care";
+  // Sprint 47, CC-385: the server refuses every change made while Elder previews what someone else sees.
+  if (previewing()) headers["X-Circle-Preview"] = "1";
   let body: BodyInit | undefined;
   if (opts.raw) { body = opts.raw; headers["Content-Type"] = opts.rawType ?? opts.raw.type; }
   else if (opts.body !== undefined) { body = JSON.stringify(opts.body); headers["Content-Type"] = "application/json"; }
@@ -47,6 +51,8 @@ export interface Me {
 }
 export interface AppConfig {
   env: string; testData: boolean; paymentProvider: string; achFeeCents: number;
+  /** Sprint 47, CC-380, CC-405: this copy is the public demo, and when it last started fresh. */
+  demo?: boolean; demoResetAt?: string;
   testValues?: { ssn: string; routingNumber: string; accountNumber: string; cards: { number: string; label: string }[] };
 }
 export interface BankAccount { id: string; bankName: string; holderName: string; accountType: "checking" | "savings"; accountLast4: string; routingLast4: string; achFeeCents: number; createdAt: string }
