@@ -260,3 +260,16 @@ describe("CC-379: two-step sign-in offer", () => {
     expect(DEMO_CODES.every((c) => c.startsWith("demo-"))).toBe(true);
   });
 });
+
+describe("CC-380 nightly reset follows the server's reset time", () => {
+  it("starts fresh only when the copy is older than the reset the server reported", async () => {
+    const { resetSince } = await import("../lib/demoReset");
+    expect(resetSince("2026-12-11T10:00:00.000Z", "2026-12-12T11:00:00.000Z")).toBe(true);
+    expect(resetSince("2026-12-12T12:00:00.000Z", "2026-12-12T11:00:00.000Z")).toBe(false);
+  });
+  it("never resets when no public demo reset was reported (the page clock alone can't wipe the demo)", async () => {
+    const { resetSince } = await import("../lib/demoReset");
+    expect(resetSince("2026-12-01T10:00:00.000Z", undefined)).toBe(false);
+    expect(resetSince(undefined, "2026-12-12T11:00:00.000Z")).toBe(false);
+  });
+});

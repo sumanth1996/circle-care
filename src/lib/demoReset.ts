@@ -36,3 +36,10 @@ export function needsReset(seededAt: string | undefined, now: Date): boolean {
   const t = Date.parse(seededAt);
   return !Number.isNaN(t) && t < lastResetAt(now).getTime();
 }
+
+/** Whether a demo copy made at `seededAt` is older than the reset the server reported (`resetAt`). */
+export function resetSince(seededAt: string | undefined, resetAt: string | undefined): boolean {
+  if (!seededAt || !resetAt) return false;
+  const t = Date.parse(seededAt), r = Date.parse(resetAt);
+  return !Number.isNaN(t) && !Number.isNaN(r) && t < r;
+}

@@ -65,7 +65,7 @@ import * as coord from "./coordinationTime"; // CC-367
 import * as disclosures from "./disclosures"; // CC-352
 import * as twoStep from "./twoStepOffer"; // CC-379
 import { getPreview, setPreviewFlag } from "../lib/previewFlag"; // CC-383, CC-385
-import { needsReset } from "../lib/demoReset"; // CC-380
+import { resetSince } from "../lib/demoReset"; // CC-380
 import type { CheckinItem, CheckinItemKey, CoordKind, DisclosureKind, DisclosureRecipient, HelpSkill } from "./types";
 import type { ChangeInput } from "./changeNotes";
 import type { PatternInput, ShiftChange } from "./rota";
@@ -1245,14 +1245,30 @@ async function readStored() {
   return cryptoAvailable() ? loadEncrypted<State>(STATE_KEY) : (JSON.parse(localStorage.getItem(STATE_KEY) ?? "null") as State | null);
 }
 
+/** CC-380: when the public demo last started fresh, as the server reports it. Undefined anywhere else. */
+async function demoResetAt(): Promise<string | undefined> {
+  try {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 1500);
+    const r = await fetch("/api/config", { signal: ctl.signal, headers: { accept: "application/json" } });
+    clearTimeout(timer);
+    if (!r.ok || !(r.headers.get("content-type") ?? "").includes("json")) return undefined;
+    const c = (await r.json()) as { demo?: boolean; demoResetAt?: string };
+    return c.demo ? c.demoResetAt : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 async function loadState(): Promise<State> {
   try {
     // Start loading the device key now, so the first save after a change isn't held up by it (CC-195).
     // Not awaited: a slow or blocked IndexedDB must not keep the app from opening.
     if (cryptoAvailable()) deviceKey().catch(() => {});
-    const s = await readStored();
-    // Sprint 47, CC-380: a demo copy made before the last 3:00 AM Pacific reset starts fresh.
-    if (s && s.version === STATE_VERSION && !needsReset(s.seededAt, new Date())) return s;
+    const [s, resetAt] = await Promise.all([readStored(), demoResetAt()]);
+    // Sprint 47, CC-380: on the public demo, a copy made before the server's last 3:00 AM Pacific reset starts fresh.
+    // The server's clock decides, so a page clock moved forward (as the browser tests do) never wipes the demo.
+    if (s && s.version === STATE_VERSION && !resetSince(s.seededAt, resetAt)) return s;
   } catch {
     /* storage unavailable or unreadable — start a fresh demo */
   }
