@@ -35,6 +35,7 @@ import { ElderSpeak } from "../../components/elderVoice";
 import { ElderWeeklyCalls } from "../../components/weeklyCalls";
 import { ElderVisitsCard } from "../../components/visits"; // Sprint 46, CC-359
 import { ElderCheckinsCard, ElderHelpersLink, ElderTwoStepCard } from "../../components/sprint47"; // Sprint 47
+import { ElderPlanReview } from "../../components/sprint48"; // Sprint 48, CC-159
 // Sprint 45: Nothing Left Behind (CC-216, CC-220, CC-223).
 import { ElderAdvanceLinePrompt, ElderSignsCard, ElderSignsHelp, ElderTextInvitePrompt } from "../../components/nothingLeftBehind";
 import type { HomeTileId } from "../../data/types";
@@ -201,6 +202,8 @@ export default function ElderHome() {
       <ElderVisitsCard />
 
       {/* Sprint 47: visit notes waiting for her choice (CC-365), the weekly two-step offer (CC-379), who helps (CC-391). */}
+      {/* Sprint 48, CC-159: her care plan in plain words, to say it's right or ask for a change. */}
+      <ElderPlanReview />
       <ElderCheckinsCard />
       <ElderTwoStepCard />
       <ElderHelpersLink />

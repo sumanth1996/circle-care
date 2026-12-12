@@ -14,6 +14,7 @@ import { undoable, undoLeft } from "../../data/saferDoses";
 import "./caregiver.css";
 import "./sprint42-caregiver.css";
 import { MyNextSteps } from "../../components/visitNotes";
+import { CatchUpCard, EmergencyAccessButton } from "../../components/sprint48";
 import { ShiftAboutMe } from "../../components/aboutMe";
 import { DoseMarked, DuplicateNote } from "../../components/saferDoses";
 import { MedHistoryLinks, PrnList } from "../../components/asNeeded";
@@ -282,9 +283,14 @@ export default function CaregiverToday() {
         )}
       </section>
 
+      {/* CC-418: what's new since the last visit. */}
+      <CatchUpCard persona="caregiver" />
+
       {!onShift ? (
         <>
           <MyNextSteps />
+          {/* CC-348: off shift, emergency access to the card and medicines, for 60 minutes, with Elder and Guardian told. */}
+          <EmergencyAccessButton />
           <div className="panel center stack" style={{ "--gap": "8px", padding: 36 } as CSSProperties}>
             <Lock size={36} color="var(--muted)" style={{ margin: "0 auto" }} />
             <h2 className="t-sm">{done ? "Thanks, Caregiver — your shift is complete" : "Check in to see today's care plan"}</h2>

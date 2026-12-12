@@ -1,5 +1,5 @@
 import type { State, Member } from "./types";
-import { todayOf } from "./selectors";
+import { clock, todayOf } from "./selectors";
 
 // Role permission matrix (CC-18) and the single enforcement point every
 // action goes through (CC-19). In this prototype the check runs in the
@@ -25,7 +25,9 @@ export type Resource =
   // Sprint 46: CC-357 – CC-359 and CC-361 – CC-363
   | "visits" | "standingJobs"
   // Sprint 47: CC-386, CC-387, CC-364, CC-365, CC-391, CC-367, CC-352
-  | "thanks" | "visitCheckins" | "helpProfile" | "coordTime" | "disclosures";
+  | "thanks" | "visitCheckins" | "helpProfile" | "coordTime" | "disclosures"
+  // Sprint 48: CC-158, CC-159, CC-348, CC-423, CC-424
+  | "carePlan" | "emergencyAccess" | "quickReplies";
 // Sprint 41, CC-149: "ask" is its own action, so asking the circle to cover never widens who may write help requests.
 export type Action = "read" | "write" | "propose" | "approve" | "invite" | "revoke" | "export" | "delete" | "review" | "respond" | "ask";
 
@@ -162,13 +164,21 @@ export const MATRIX: Record<Resource, Partial<Record<Action, Rule[]>>> = {
   // Sprint 47, CC-352: copies of Elder's information that left Circle Care. Only Elder reads the list; recording comes
   // with a download or an emergency card print or share that the person may already do (disclosures.ts).
   disclosures:     { read: ["elder"], write: ["elder", "guardian"] },
+  // Sprint 48, CC-158, CC-159: Guardian walks through the care-plan setup; Elder reads the plan and says it's right or
+  // asks for a change (respond).
+  carePlan:        { read: ["elder", "guardian"], write: ["guardian"], respond: ["elder"] },
+  // Sprint 48, CC-348: a paid caregiver in the circle opens break-glass access, only while off shift
+  // (emergencyAccess.ts). Elder and Guardian read who opened it, when and why.
+  emergencyAccess: { read: ["elder", "guardian"], write: ["pro"] },
+  // Sprint 48, CC-423, CC-424: everyone in the chat uses the quick replies; only Guardian edits the list.
+  quickReplies:    { read: ["elder", "guardian", "family", "pro"], write: ["guardian"] },
 };
 
 /**
  * Even when sharing is paused, these stay available to family and caregivers. CC-317: a family member Elder asks
  * "Is this really them?" can still answer, because Elder asked them herself.
  */
-const ALWAYS_SHARED: Resource[] = ["sos", "emergencyCard", "circle", "callChecks"];
+const ALWAYS_SHARED: Resource[] = ["sos", "emergencyCard", "circle", "callChecks", "emergencyAccess"];
 
 export function roleOf(s: State, actorId: string): Rule | null {
   if (actorId === "trust-safety") return "reviewer";
@@ -209,9 +219,21 @@ export function onShift(s: State, actorId: string) {
   return s.visits.some((v) => v.caregiverId === actorId && v.date === todayOf(s) && !!v.checkIn && !v.checkOut);
 }
 
+/**
+ * Sprint 48, CC-348: whether a caregiver holds break-glass access right now. It ends by time alone, 60 minutes after it
+ * opened, so a screen left open can't keep reading after that. Ending it early stops it at once.
+ */
+export function emergencyGrantFor(s: State, actorId: string) {
+  const now = clock(s).toISOString();
+  return (s.emergencyGrants ?? []).find((g) => g.by === actorId && !g.endedAt && g.expiresAt > now);
+}
+
 export function can(s: State, actorId: string, action: Action, resource: Resource): boolean {
   const role = roleOf(s, actorId);
   if (!role) return false;
+  // CC-348: break-glass access reads the medicine list (the emergency card is already open to caregivers), read-only,
+  // even while sharing is paused, because it's for an emergency.
+  if (role === "pro" && action === "read" && (resource === "meds" || resource === "emergencyCard") && emergencyGrantFor(s, actorId)) return true;
   const rules = MATRIX[resource][action] ?? [];
   const allowed = rules.includes(role) || (role === "pro" && rules.includes("pro@shift") && onShift(s, actorId));
   if (!allowed) return false;

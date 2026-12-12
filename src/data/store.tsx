@@ -66,7 +66,12 @@ import * as disclosures from "./disclosures"; // CC-352
 import * as twoStep from "./twoStepOffer"; // CC-379
 import { getPreview, setPreviewFlag } from "../lib/previewFlag"; // CC-383, CC-385
 import { resetSince } from "../lib/demoReset"; // CC-380
-import type { CheckinItem, CheckinItemKey, CoordKind, DisclosureKind, DisclosureRecipient, HelpSkill } from "./types";
+// Sprint 48: Care Plan, Catch-up & Clear Chat.
+import * as chatX from "./chatExtras"; // CC-421 – CC-426
+import * as catchUp from "./catchUp"; // CC-417, CC-418
+import * as carePlan from "./carePlan"; // CC-158, CC-159
+import * as breakGlass from "./emergencyAccess"; // CC-348
+import type { CheckinItem, CheckinItemKey, CoordKind, DisclosureKind, DisclosureRecipient, HelpSkill, CarePlanStep, EmergencyReason } from "./types";
 import type { ChangeInput } from "./changeNotes";
 import type { PatternInput, ShiftChange } from "./rota";
 import type { ShiftType } from "./types";
@@ -273,6 +278,13 @@ export function evaluate(s: State) {
 
   // CC-252: scheduled family chat messages go out when they're due.
   circle.runScheduled(s);
+
+  // Sprint 48, CC-425: one gentle reminder a day after an important update, to each member who hasn't tapped Got it.
+  chatX.runImportantReminders(s);
+  // Sprint 48, CC-159: when the care plan changes, its version goes up and Elder is asked to look again.
+  carePlan.runCarePlan(s);
+  // Sprint 48, CC-348: break-glass access that ran out is noted in the log (it already stopped by time).
+  breakGlass.runEmergencyExpiry(s);
 
   // CC-264: repeating rotas keep 8 weeks of shifts ahead.
   rota.topUp(s);
@@ -757,7 +769,8 @@ function useStoreState(initial: State) {
       addTask: (t: Omit<CareTask, "id">) => update((s) => {
         if (!guard(s, "write", "tasks")) return;
         const id = uid("t");
-        s.tasks.push({ ...t, id });
+        // Sprint 48, CC-417: the time it was added, for "Since you were last here".
+        s.tasks.push({ ...t, id, createdAt: clock(s).toISOString() });
         audit(s, actor(s), "created", `task ${ref("task", id)}`);
       }),
       elderCheckin: (mood?: string) => update((s) => {
@@ -1164,6 +1177,25 @@ function useStoreState(initial: State) {
         setPreviewFlag(null);
         if (p) update((s) => { audit(s, actor(s), "viewed", `the end of a preview of what ${nameOf(s, p.memberId)} sees`); });
       },
+      // Sprint 48, CC-421 – CC-426: mentions, important updates and quick replies in the chat.
+      sendChatWith: (text: string, opts: chatX.SendOptions) => update((s) => { chatX.sendChatWith(s, actor(s), text, opts); }),
+      sendQuickReply: (reply: string, taskId?: string) => update((s) => { chatX.sendQuickReply(s, actor(s), reply, taskId); }),
+      setQuickReplies: (list: string[]) => update((s) => { chatX.setQuickReplies(s, actor(s), list); }),
+      readMention: (id: string) => update((s) => { chatX.readMention(s, actor(s), id); }),
+      readAllMentions: () => update((s) => { chatX.readAllMentions(s, actor(s)); }),
+      confirmImportant: (id: string) => update((s) => { chatX.confirmImportant(s, actor(s), id); }),
+      // Sprint 48, CC-417, CC-418: Since you were last here. Opening Home during a preview changes nothing.
+      markVisit: () => { if (!getPreview()) update((s) => { catchUp.markVisit(s, actor(s)); }); },
+      caughtUp: () => update((s) => { catchUp.caughtUp(s, actor(s)); }),
+      // Sprint 48, CC-158, CC-159: the care-plan setup and Elder's review.
+      startCarePlan: () => update((s) => { carePlan.startCarePlan(s, actor(s)); }),
+      goToPlanStep: (step: number) => update((s) => { carePlan.goToStep(s, actor(s), step); }),
+      markPlanStep: (step: CarePlanStep, mark: "done" | "skipped") => update((s) => { carePlan.markStep(s, actor(s), step, mark); }),
+      agreeToPlan: () => update((s) => { carePlan.agreeToPlan(s, actor(s)); }),
+      askPlanChange: () => update((s) => { carePlan.askForChange(s, actor(s)); }),
+      // Sprint 48, CC-348: break-glass emergency access.
+      openEmergencyAccess: (reason: EmergencyReason) => update((s) => { breakGlass.openEmergencyAccess(s, actor(s), reason); }),
+      endEmergencyAccess: () => update((s) => { breakGlass.endEmergencyAccess(s, actor(s)); }),
       readChat: () => update((s) => everyday.readChat(s, actor(s))),
       setChatPro: (memberId: string, on: boolean) => update((s) => everyday.setChatPro(s, actor(s), memberId, on)),
       // Sprint 27: Circle Messages (CC-249 to CC-256)

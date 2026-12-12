@@ -1066,6 +1066,59 @@
   .rt-steps li.on { background: var(--accent); box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 55%, transparent); }
   .rt-card :focus-visible { box-shadow: 0 0 0 6px color-mix(in srgb, var(--blue) 18%, transparent); }
 
+  /* src/components/sprint48.css */
+  .mx-picker { box-shadow: var(--shadow-lift); }
+  .mx-picker li { color: var(--ink); }
+  .mx-picker li.on { background: var(--blue-soft); color: #86b9fb; }
+  .mx-name { background: color-mix(in srgb, var(--blue) 14%, transparent); color: inherit; }
+  .mx-name.me { background: color-mix(in srgb, var(--blue) 26%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--blue) 40%, transparent); }
+  .mx-chip { border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(28, 28, 30, 0.78); color: var(--ink); }
+  .mx-chip.on { background: var(--blue-soft); border-color: color-mix(in srgb, var(--blue) 45%, transparent); color: #86b9fb; }
+  .mx-count { background: var(--blue); color: #1c1c1e; }
+  .mx-row { border: 1px solid rgba(255, 255, 255, 0.06); color: var(--ink); }
+  .mx-row.new { border-color: color-mix(in srgb, var(--blue) 40%, transparent); }
+  .mx-state { color: var(--muted); }
+  .mx-state.new { color: #86b9fb; }
+  .bubble.imp { border: 1.5px solid color-mix(in srgb, #683f08 60%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, #683f08 12%, transparent); }
+  .imp-label { color: var(--warn-ink, #cc9d5d); }
+  .btn.imp-got { background: linear-gradient(180deg, #583804, #683f08); color: #f7d9b1; }
+  .imp-done { color: var(--ok-ink, #6bbb7e); }
+  .imp-ring { border: 0; background: transparent; color: var(--ink); }
+  button.imp-ring:hover { background: rgba(255, 255, 255, 0.04); }
+  .imp-pill { background: var(--mist); color: var(--muted); }
+  .imp-pill.yes { background: var(--green-soft); color: #6bbb7e; }
+  .imp-toggle { border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(28, 28, 30, 0.78); color: var(--ink); }
+  .imp-toggle[aria-pressed="true"] { background: color-mix(in srgb, #683f08 16%, #1c1c1e); border-color: color-mix(in srgb, #683f08 55%, transparent); color: #cc9d5d; }
+  .from-task { color: var(--muted); }
+  .qr-btn { border: 1px solid color-mix(in srgb, var(--blue) 30%, transparent); background: color-mix(in srgb, var(--blue) 8%, #1c1c1e); color: #86b9fb; }
+  .qr-btn:hover { background: var(--blue-soft); }
+  .qr-btn.qr-edit { background: transparent; border-color: rgba(255, 255, 255, 0.1); color: var(--muted); }
+  .qr-problem { background: var(--yellow-soft); color: #cc9d5d; }
+  .cu-card { background: linear-gradient(160deg, var(--blue-soft), rgba(28, 28, 30, 0.9) 60%); }
+  .cu-row { text-decoration: none; color: var(--ink); }
+  .cu-row:hover { background: rgba(28, 28, 30, 0.7); }
+  .cu-n { color: #86b9fb; }
+  .cu-done { background: var(--green-soft); color: #6bbb7e; }
+  .cp-card { text-decoration: none; color: var(--ink); background: linear-gradient(160deg, var(--guard-soft), rgba(28, 28, 30, 0.92)); }
+  .cp-dot { border: 1.5px solid rgba(255, 255, 255, 0.12); background: rgba(28, 28, 30, 0.82); color: var(--ink); }
+  .cp-dot.set { background: var(--guard-soft); border-color: color-mix(in srgb, var(--guard) 50%, transparent); color: var(--guard); }
+  .cp-dot.on { box-shadow: 0 0 0 4px color-mix(in srgb, var(--guard) 25%, transparent); border-color: var(--guard); }
+  .cp-state { color: var(--muted); }
+  .cp-state.set { color: var(--guard); }
+  .cp-flag { background: var(--yellow-soft); color: #cc9d5d; }
+  .cp-sum-dot { background: var(--guard-soft); color: var(--guard); }
+  .cp-sum li.missing .cp-sum-dot { background: var(--yellow-soft); color: #cc9d5d; }
+  .cp-elder { background: linear-gradient(160deg, var(--elder-soft), rgba(28, 28, 30, 0.92)); }
+  .btn.eg-btn { background: var(--red-soft); color: #fd7f79; }
+  .eg-live { background: var(--red-soft); color: #fd7f79; text-decoration: none; }
+  .eg-reasons { border: 0; }
+  .eg-reason { background: rgba(28, 28, 30, 0.72); border: 1px solid rgba(255, 255, 255, 0.06); }
+  .eg-reason.on { border-color: color-mix(in srgb, var(--red) 50%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 12%, transparent); }
+  .eg-reason input { accent-color: var(--red); }
+  .eg-banner { background: var(--red-soft); color: #fd7f79; }
+  .eg-dl dt { color: var(--muted); }
+  .bubble .sheet-backdrop { color: var(--ink); }
+
   /* src/styles.css */
   :root { --canvas: #000000; --paper: #1c1c1e; --mist: #2c2c2e; --line: #38383a; --ink: #f5f5f7; --ink-2: #d1d1d6; --muted: #a1a1a6; --faint: #98989d; --blue: #4da3ff; --blue-soft: #0f2a47; --elder: #ff9f45; --elder-soft: #3a2410; --care: #4cc6d9; --care-soft: #0e2f35; --guard: #a3a1ff; --guard-soft: #26254a; --green: #30d158; --green-soft: #0f2e19; --yellow-soft: #3a3010; --red: #ff6961; --red-soft: #3d1414; --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px rgba(0, 0, 0, 0.4); --shadow-lift: 0 2px 6px rgba(0, 0, 0, 0.5), 0 24px 48px rgba(0, 0, 0, 0.55); --warn-ink: #f5c451; --warn-ink-2: #ffb067; --ok-ink: #30d158; --ring-track: #3a3a3c; --chart-surface: #1c1c1e; --chart-grid: #38383a; --chart-axis: #98989d; --chart-band: #2c2c2e; --chart-ref: #636366; }
   body { background: var(--canvas); color: var(--ink); }

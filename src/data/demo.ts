@@ -99,6 +99,8 @@ export function seed(now = new Date()): State {
 
   // CC-164: the family chat. Caregiver (paid caregiver) isn't in it until Elder or Guardian adds her.
   const chatMessages: ChatMessage[] = [
+    // Sprint 48, CC-425, CC-426: an important update. Elder tapped Got it; Family member already had the one reminder.
+    { id: "msg-important", by: GUARDIAN, at: iso(ymd(addDays(now, -2)), "17:05"), text: "The water will be off at Elder's house on Monday from 9 to 11 AM. Please plan visits around it.", important: true, confirms: [{ by: ELDER, at: iso(ymd(addDays(now, -2)), "17:40") }], remindedTo: [FAMILY] },
     { id: "msg-1", by: FAMILY, at: iso(ymd(addDays(now, -2)), "18:10"), text: "Found the photos from Ocean Beach on Sunday. Adding them to the family album tonight." },
     { id: "msg-2", by: ELDER, at: iso(ymd(addDays(now, -2)), "18:32"), text: "Thank you Family member. The one with the kite is my favorite.", via: "voice" },
     { id: "msg-3", by: GUARDIAN, at: iso(ymd(addDays(now, -1)), "12:05"), text: "I'm bringing dinner on Saturday. Mom, would you like the noodle soup from Clement Street?" },
