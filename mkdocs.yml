@@ -118,6 +118,8 @@ nav:
       - Dark mode: wiki/features/dark-mode.md
       - Thanks & visit check-ins: wiki/features/thanks-and-visit-checkins.md
       - Previews & a steadier site: wiki/features/previews-and-a-steadier-site.md
+      - Care plan, catch-up & emergency access: wiki/features/care-plan-and-catch-up.md
+      - Clear chat: wiki/features/clear-chat.md
   - Architecture & Security:
       - System overview: wiki/architecture/system-overview.md
       - Data model: wiki/architecture/data-model.md

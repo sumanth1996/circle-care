@@ -49,6 +49,8 @@ Every feature area in the Circle Care prototype has its own page. All pages use 
 | F-41 | [Dark mode](dark-mode.md) | Everyone | <span class="cc-badge cc-badge--built">Built in prototype</span> | CC-339 |
 | F-42 | [Thanks, visit check-ins & who helps](thanks-and-visit-checkins.md) | Elder, guardian, family, caregiver | <span class="cc-badge cc-badge--built">Built in prototype</span> | CC-364 – CC-367, CC-386, CC-387, CC-391 |
 | F-43 | [Previews & a steadier site](previews-and-a-steadier-site.md) | Everyone | <span class="cc-badge cc-badge--built">Built in prototype</span> | CC-107, CC-350, CC-352, CC-379 – CC-385, CC-398 – CC-401, CC-404, CC-405 |
+| F-44 | [Care plan, catch-up & emergency access](care-plan-and-catch-up.md) | Elder, guardian, caregiver, family | <span class="cc-badge cc-badge--built">Built in prototype</span> | CC-158, CC-159, CC-348, CC-417, CC-418 |
+| F-45 | [Clear chat](clear-chat.md) | Everyone in the family chat | <span class="cc-badge cc-badge--built">Built in prototype</span> | CC-421 – CC-426 |
 
 ### Status definitions
 

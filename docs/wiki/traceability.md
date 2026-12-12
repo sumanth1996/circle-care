@@ -60,6 +60,16 @@ Thanks, Previews and a Steadier Site. Every story below is Done in Notion and me
 | CC-350 | 47 | [Previews & a steadier site (no health details)](features/previews-and-a-steadier-site.md) | `sprint47-phi.test.ts` (client and server) | None |
 | CC-398 – CC-401 | 47 | [Platform & performance](features/platform-and-performance.md) | `server/__tests__/sprint47-hsts.test.ts`, `ci-workflow.test.ts` | `a11y.py` |
 
+## Sprint 48 (Dec 12, 2026)
+
+Care Plan, Catch-up & Clear Chat. Every story below is Done in Notion and merged after a full round of end-to-end QA. CC-389 waits for the calendar feed (CC-388).
+
+| Stories | Sprint | Feature page | Unit tests | Browser tests |
+|---|---|---|---|---|
+| CC-158, CC-159, CC-417, CC-418 | 48 Care Plan, Catch-up & Clear Chat | [Care plan, catch-up & emergency access](features/care-plan-and-catch-up.md) | `sprint48-data.test.ts` | `sprint48.py` |
+| CC-348 | 48 | [Care plan, catch-up & emergency access](features/care-plan-and-catch-up.md) | `sprint48-data.test.ts` | `sprint48.py` |
+| CC-421 – CC-426 | 48 | [Clear chat](features/clear-chat.md) | `sprint48-data.test.ts` | `sprint48.py` |
+
 ## By story
 
 | Story | Feature page(s) | Code references |
