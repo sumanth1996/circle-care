@@ -24,8 +24,10 @@
 .ct-list > li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 44px; }
 .ct-row { display: grid !important; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
 .ct-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.ct-row .grow { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
 .ct-vis { border: 0; margin: 0; padding: 0; display: grid; gap: 6px; }
 .ct-vis legend { margin-bottom: 4px; }
+.ct-vis-opt > span, .cad-opt > span { min-width: 0; overflow-wrap: anywhere; }
 .ct-vis-opt, .cad-opt { display: flex; align-items: flex-start; gap: 10px; min-height: 48px; padding: 8px 10px; border-radius: var(--r-sm); border: 1px solid rgba(0, 0, 0, 0.08); cursor: pointer; }
 .ct-vis-opt input, .cad-opt input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--blue); }
 .cad-opt.on { border-color: color-mix(in srgb, var(--care) 55%, transparent); background: color-mix(in srgb, var(--care) 8%, transparent); }
@@ -49,7 +51,8 @@
 .sr-hit:hover, .sr-hit:focus-visible { background: var(--blue-soft); }
 
 /* ---------- CC-109: Elder's visits ---------- */
-.ev-row { min-height: 56px; }
+.ev-row { display: flex; align-items: center; gap: 12px; min-height: 56px; }
+.ev-row .grow { min-width: 0; }
 .ev-private { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--care) 14%, transparent); font-size: 14px; font-weight: 700; }
 .ev-clinic { padding: 8px 0; border-bottom: 1px solid var(--line); }
 .ev-clinic:last-child { border-bottom: 0; }

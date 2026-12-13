@@ -547,7 +547,8 @@ export function WellbeingCheckinPage() {
   const done = asked ? wb.myCheckins(state, me).find((c) => c.week === wb.weekOf(state).friday) : undefined;
   const [a, setA] = useState<Partial<wb.Answers>>(done ? { ...done } : {});
   if (!state.persona) return null;
-  if (!asked) return <Navigate to={baseOf(state.persona)} replace />;
+  // No redirect: on a page load the role can catch up a moment after the first draw, and a redirect would lose the page.
+  if (!asked) return <div className="page narrow stack" style={gap("12px")}><Back /><Head kicker="Just for you" title="Your weekly check-in" /><p className="panel flat muted">The weekly check-in is for the people who look after Elder.</p></div>;
   const complete = wb.QUESTIONS.every((q) => typeof a[q.key] === "number");
   const points = wb.trend(state, me);
   return (
@@ -658,14 +659,21 @@ export function FeedViewPage() {
   const { state } = useStore();
   const { token = "" } = useParams();
   const owner = feeds.ownerOf(state, token);
-  if (!owner) return <main className="page narrow"><h1>Calendar feed</h1><p>This link doesn't work. It may have been turned off.</p></main>;
+  if (!owner) return (
+    <main className="page narrow stack" style={gap("12px")}>
+      <h1>Calendar feed</h1>
+      <p>This link doesn't work. It may have been turned off.</p>
+      <p className="muted small">Each person in the circle makes their own link under Calendar feed. A new link replaces the old one.</p>
+      <Link to="/app" className="btn secondary">Open Circle Care</Link>
+    </main>
+  );
   const ics = feeds.toIcs(feeds.feedEvents(state, owner), clock(state));
   return (
     <main className="page narrow stack" style={gap("12px")}>
       <h1>Calendar feed</h1>
       <p className="muted small">Your calendar app reads this link. In this demo it's built from this browser's data.</p>
       <button type="button" className="btn" onClick={() => download("circle-care.ics", ics, "text/calendar")}><Download size={18} aria-hidden="true" /> Download .ics</button>
-      <pre className="feed-pre" aria-label="Feed contents">{ics}</pre>
+      <pre className="feed-pre" aria-label="Feed contents" tabIndex={0}>{ics}</pre>
     </main>
   );
 }

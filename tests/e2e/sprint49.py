@@ -184,6 +184,10 @@ with sync_playwright() as p:
         expect(pg.get_by_role("heading", name="Medicine history")).to_be_visible()
         axe("Medicine history")
         go("/app/guardian/calendar")
+        # The calendar lists one day at a time: pick the next day with a doctor visit.
+        day = pg.locator("button.cal-cell:not(.past)[aria-label*='Doctor visit']").first
+        day.evaluate("e => e.scrollIntoView({ block: 'center' })")
+        day.click()
         link = pg.get_by_role("link", name="Prepare report").first
         link.evaluate("e => e.scrollIntoView({ block: 'center' })")
         link.click()
@@ -196,20 +200,28 @@ with sync_playwright() as p:
     # ---------------- CC-109: Elder keeps one clinic's visits private ----------------
 
     def elder_keeps_clinic_private():
+        def guardian_finds_eye_exam(found):
+            signin("guardian")
+            go("/app/guardian/search")
+            pg.get_by_role("searchbox").fill("Eye exam")
+            hit = pg.get_by_role("link", name=re.compile("Eye exam"))
+            if found:
+                expect(hit.first).to_be_visible()
+            else:
+                expect(pg.get_by_text("Nothing you can see matches", exact=False)).to_be_visible()
+                expect(hit).to_have_count(0)
+
+        guardian_finds_eye_exam(True)
         signin("elder")
         go("/app/elder/my-visits")
         axe("My doctor visits")
         switch("Keep visits at Eye doctor to myself", True)
         expect(pg.get_by_text("Only you").first).to_be_visible()
-        signin("guardian")
-        go("/app/guardian/calendar")
-        expect(pg.get_by_text("Eye exam (diabetes screening)")).to_have_count(0)
+        guardian_finds_eye_exam(False)
         signin("elder")
         go("/app/elder/my-visits")
         switch("Keep visits at Eye doctor to myself", False)
-        signin("guardian")
-        go("/app/guardian/calendar")
-        expect(pg.get_by_text("Eye exam (diabetes screening)").first).to_be_visible()
+        guardian_finds_eye_exam(True)
 
     step("CC-109 Elder keeps the eye doctor's visits to themselves, then shares them again", elder_keeps_clinic_private)
 

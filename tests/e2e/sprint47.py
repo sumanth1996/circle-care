@@ -285,7 +285,8 @@ with sync_playwright() as p:
         expect(banner).to_contain_text("Previewing as Family member (Family member)")
         expect(pg.get_by_text(re.compile(r"Not shared with Family member:"))).to_be_visible()
         axe("Previewing as Family member")
-        pg.locator(".pv-sec").first.get_by_role("button").click()
+        # The section's own action, not Elder's Stop sharing this (Sprint 49, CC-384), which is real.
+        pg.locator(".pv-sec").first.get_by_role("button").filter(has_not_text="Stop sharing").click()
         toast("Preview only. Nothing was saved and Family member wasn't notified.")
         pg.keyboard.press("Escape")
         pg.wait_for_url("**/app/elder/privacy", timeout=5000)
