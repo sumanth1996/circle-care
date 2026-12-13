@@ -25,7 +25,14 @@ export interface Member {
   demo?: boolean;
   /** CC-223: a family member who gets Circle Care only by text: no app and no sign-in. */
   textOnly?: boolean;
+  /** Sprint 49, CC-441: the IANA time zone this person picked, e.g. "America/New_York". Unset: not picked yet. */
+  timeZone?: string;
+  /** Sprint 49, CC-445: how often non-urgent updates reach this person. Unset means right away. */
+  updatesCadence?: UpdatesCadence;
 }
+
+/** Sprint 49, CC-445. */
+export type UpdatesCadence = "now" | "few" | "daily";
 
 export interface Medication {
   id: string;
@@ -423,6 +430,10 @@ export interface Alert {
   breakId?: string;
   /** CC-301: sent to Guardian's Plan B while they took over (the Plan B run's id). */
   planBId?: string;
+  /** Sprint 49, CC-109: the appointment this alert is about. Hidden from everyone but Elder while it's private. */
+  apptId?: string;
+  /** Sprint 49, CC-445: waiting for these people's next summary, as they chose. Not listed until the summary goes. */
+  digest?: Persona[];
 }
 
 /** CC-229 – CC-231: Guardian's away dates and who covers. */
@@ -491,6 +502,8 @@ export interface Appointment {
   notes?: VisitNotes;
   /** CC-218: the one reminder to add notes has been sent. */
   notesReminded?: boolean;
+  /** Sprint 49, CC-109: Elder keeps this clinic visit to herself. Hidden from everyone else everywhere. Only Elder sets it. */
+  elderPrivate?: boolean;
   status: "scheduled" | "done" | "cancelled";
   /** CC-121: cancelled by Circle Care because the medicine was paused (not by a person). */
   autoCancelled?: boolean;
@@ -786,6 +799,12 @@ export interface Settings {
   equipmentNamesTo?: string[];
   /** Sprint 47, CC-365: Guardian with legal authority sees visit check-ins after Elder has opened them. Only Elder sets it. */
   checkinsToLegalGuardian?: boolean;
+  /** Sprint 49, CC-384: what Elder stopped sharing with one member from a preview, by member id. Only Elder sets it. */
+  stopShared?: Record<string, string[]>;
+  /** Sprint 49, CC-109: the clinics and specialists whose visits Elder keeps to herself, by provider name. Only Elder sets it. */
+  privateClinics?: string[];
+  /** Sprint 49, CC-390: the kinds of event Elder lets into members' calendar feeds. Unset: all of them. */
+  feedKinds?: FeedKind[];
   emergencyCard: {
     allergies: string;
     conditions: string;
@@ -956,7 +975,85 @@ export interface State {
   consents?: ConsentRecord[];
   /** Sprint 48, CC-348: break-glass emergency access, newest last. */
   emergencyGrants?: EmergencyGrant[];
+  /** Sprint 49, CC-406, CC-407: the care team contacts book. */
+  contacts?: CareContact[];
+  /** Sprint 49, CC-411, CC-412: recorded medicine changes, newest last. A record only: it doesn't change the schedule. */
+  medRecords?: MedChangeRecord[];
+  /** Sprint 49, CC-429, CC-430: deleted tasks and notes, kept 30 days so they can be restored. */
+  trash?: TrashItem[];
+  /** Sprint 49, CC-148: each person's own weekly check-in answers. Only that person ever sees them. */
+  wellbeingCheckins?: WellbeingCheckin[];
+  /** Sprint 49, CC-388: each member's private calendar feed, by member id. Only a hash of the link is kept. */
+  calendarFeeds?: Record<string, CalendarFeed>;
+  /** Sprint 49, CC-445: the last summary slot each member was sent, by member id ("2026-12-13 13:00"). */
+  digestSent?: Record<string, string>;
+  /** Sprint 49, CC-118: doctor-visit reports that were printed or shared (who, when, for whom; no health details). */
+  visitReports?: VisitReportRecord[];
 }
+
+/* Sprint 49: Contacts, Medicine History & Safe Undo ------------------------------------------------------------- */
+
+export type ContactRole = "doctor" | "pharmacy" | "clinic" | "agency" | "insurance" | "neighbour" | "other";
+/** CC-407: who sees a contact. New contacts start Guardian only. */
+export type ContactVisibility = "guardian" | "family" | "everyone";
+export interface CareContact {
+  id: string;
+  name: string;
+  role: ContactRole;
+  phone: string;
+  email?: string;
+  note?: string;
+  visibility: ContactVisibility;
+  by: string;
+  at: string;
+  updatedAt?: string;
+  demo?: boolean;
+}
+
+export type MedChangeKind = "started" | "dose" | "stopped";
+export interface MedChangeRecord {
+  id: string;
+  medId: string;
+  kind: MedChangeKind;
+  /** The day the change took effect, YYYY-MM-DD. */
+  date: string;
+  /** The dose before and after, for "Dose changed". */
+  from?: string;
+  to?: string;
+  reason: string;
+  by: string;
+  at: string;
+  demo?: boolean;
+}
+
+export interface TrashItem {
+  id: string;
+  kind: "task" | "note";
+  task?: CareTask;
+  note?: CareNote;
+  deletedBy: string;
+  deletedAt: string;
+  /** YYYY-MM-DD: removed for good from this day. */
+  purgeOn: string;
+}
+
+export interface WellbeingCheckin {
+  id: string;
+  by: string;
+  /** The Friday this week's check-in belongs to, YYYY-MM-DD. */
+  week: string;
+  sleep: number;
+  stress: number;
+  time: number;
+  support: number;
+  at: string;
+}
+
+export type FeedKind = "appointments" | "visits" | "shifts" | "calls";
+export interface CalendarFeed { tokenHash: string; createdAt: string }
+
+export type ReportRecipient = "print" | "doctor" | "self";
+export interface VisitReportRecord { id: string; apptId: string; by: string; at: string; recipient: ReportRecipient }
 
 /* ---------------- Sprint 22: Confident at Home (CC-129, CC-132 – CC-134, CC-138, CC-139) ---------------- */
 

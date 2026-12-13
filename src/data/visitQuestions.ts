@@ -22,7 +22,8 @@ const full = (viewerId: string) => viewerId === ELDER || viewerId === GUARDIAN;
 export function upcomingVisits(s: State, viewerId: string): Appointment[] {
   if (!canSeeQuestions(s, viewerId)) return [];
   const today = todayOf(s);
-  return s.appointments.filter((a) => a.status === "scheduled" && a.date >= today).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  // Sprint 49, CC-109: a visit Elder keeps to herself takes questions from her alone.
+  return s.appointments.filter((a) => a.status === "scheduled" && a.date >= today && (!a.elderPrivate || viewerId === s.elderId)).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 }
 
 /** The list as stored, or, until someone first changes it, the appointment's prep note as its first item. */

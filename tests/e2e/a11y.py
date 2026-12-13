@@ -36,6 +36,14 @@ pages = ["/", "/how-it-works", "/features", "/who-its-for", "/privacy", "/pilot"
          "/app/guardian/my-week", "/app/family/my-week",  # Sprint 47, CC-379: coordination time
          "/app/elder/preview/m-family",  # Sprint 47, CC-352: preview what a member sees
          "/app/guardian/care-plan", "/app/caregiver/emergency-access",  # Sprint 48, CC-158 and CC-348
+         # Sprint 49: contacts, medicine history, safe undo, search, check-ins, calendar feeds and settings.
+         "/app/elder/contacts", "/app/guardian/contacts", "/app/family/contacts", "/app/caregiver/contacts",
+         "/app/elder/med-history", "/app/guardian/med-history", "/app/family/med-history", "/app/caregiver/med-history",
+         "/app/guardian/recently-deleted", "/app/family/recently-deleted", "/app/caregiver/recently-deleted",
+         "/app/guardian/search", "/app/family/search", "/app/caregiver/search", "/app/elder/my-visits",
+         "/app/guardian/my-checkin", "/app/family/my-checkin", "/app/caregiver/my-checkin",
+         "/app/elder/calendar-feed", "/app/guardian/calendar-feed", "/app/family/calendar-feed", "/app/caregiver/calendar-feed",
+         "/app/family/my-settings", "/app/caregiver/my-settings", "/app/guardian/report/appt-none", "/app/calendar-feed/no-such-link",
          "/no-such-page", "/app/guardian/no-such-screen",  # Sprint 41, CC-326: the page for a link that doesn't exist
          # Sprint 30, CC-276: every other screen in the app, so the sweep covers all of them.
          "/app/elder/sos", "/app/elder/call", "/app/elder/decisions", "/app/elder/card", "/app/elder/my-home",

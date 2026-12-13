@@ -191,7 +191,7 @@ export function mfaRecoveryRouter(d: Deps): Router {
       await audit(q, { action: "mfa.reset_completed", actor: c.user_id, detail: { sessionsEnded: n }, at: now });
       // A fresh session that can only set up two-step sign-in again (guardians and caregivers
       // get mfa_enrolment_required everywhere else). It counts as a fresh password sign-in.
-      await startSession(d, q, res, c.user_id);
+      await startSession(d, q, res, c.user_id, req.get("user-agent"));
       return n;
     });
     await clearHits(d.db, bucket("mfa-fail", c.user_id));

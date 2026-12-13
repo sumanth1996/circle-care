@@ -181,7 +181,7 @@ export function mfaRouter(d: Deps): Router {
         }
         await q.query("UPDATE users SET failed_attempts = 0, first_failed_at = NULL, locked_until = NULL WHERE id = $1", [c.user_id]);
         await audit(q, { action: "auth.signin", actor: c.user_id, detail: { secondStep: recovery ? "recovery_code" : "authenticator_app" }, at: now });
-        await startSession(d, q, res, c.user_id);
+        await startSession(d, q, res, c.user_id, req.get("user-agent"));
       });
     } catch (e) {
       if (e instanceof WrongCode) await wrongCode(res, c.user_id, c.email, attempt, now, e.reason, recovery ? "recoveryCode" : "code");

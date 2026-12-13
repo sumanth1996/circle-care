@@ -40,6 +40,8 @@ import { ElderPlanReview } from "../../components/sprint48"; // Sprint 48, CC-15
 import { ElderAdvanceLinePrompt, ElderSignsCard, ElderSignsHelp, ElderTextInvitePrompt } from "../../components/nothingLeftBehind";
 import type { HomeTileId } from "../../data/types";
 import { elderDay, pickCurrent, promptCount, promptTitle, promptsWaiting, type PromptId } from "./homeStack";
+import { ElderReadAloudCard } from "../../components/sprint49"; // Sprint 49, CC-447
+import { BookUser, CalendarPlus, EyeOff, History } from "lucide-react"; // Sprint 49
 import "./elder.css";
 import "./sprint42-elder.css";
 
@@ -192,6 +194,9 @@ export default function ElderHome() {
       {/* CC-242: "I took one" for a medicine taken as needed. */}
       <ElderPrn />
 
+      {/* Sprint 49, CC-447: her reminders and latest messages, each with its own Read aloud button. */}
+      <ElderReadAloudCard />
+
       {/* CC-270: who is coming today. */}
       {show("coming") && <ComingTodayTile />}
 
@@ -251,6 +256,11 @@ export default function ElderHome() {
         {/* CC-285: her daily check-in call. */}
         <Link to="/app/elder/check-in-call"><PhoneIncoming size={20} /> My check-in call</Link>
         <Link to="/app/elder/privacy"><Shield size={20} /> My privacy</Link>
+        {/* Sprint 49: her care team contacts (CC-406), medicine history (CC-419), private visits (CC-109) and feeds (CC-390). */}
+        <Link to="/app/elder/contacts"><BookUser size={20} /> My care team contacts</Link>
+        <Link to="/app/elder/med-history"><History size={20} /> My medicine history</Link>
+        <Link to="/app/elder/my-visits"><EyeOff size={20} /> My doctor visits</Link>
+        <Link to="/app/elder/calendar-feed"><CalendarPlus size={20} /> Calendar feeds</Link>
         <Link to="/app/elder/card"><IdCard size={20} /> Emergency card</Link>
         {/* CC-220: where her advance-care papers are. */}
         <Link to="/app/elder/advance-care"><FileText size={20} /> My advance-care papers</Link>

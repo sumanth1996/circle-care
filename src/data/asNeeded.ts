@@ -265,7 +265,7 @@ export function attachWaiting(s: State) {
   if (!s.waitingQuestions?.length) return;
   const today = todayOf(s);
   const appt = s.appointments
-    .filter((a) => a.status === "scheduled" && a.date >= today && (a.kind === "doctor" || a.kind === "review"))
+    .filter((a) => !a.elderPrivate && a.status === "scheduled" && a.date >= today && (a.kind === "doctor" || a.kind === "review"))
     .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))[0];
   if (!appt) return;
   questions.appendQuestions(appt, s.waitingQuestions);

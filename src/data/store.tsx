@@ -71,6 +71,17 @@ import * as chatX from "./chatExtras"; // CC-421 – CC-426
 import * as catchUp from "./catchUp"; // CC-417, CC-418
 import * as carePlan from "./carePlan"; // CC-158, CC-159
 import * as breakGlass from "./emergencyAccess"; // CC-348
+// Sprint 49: Contacts, Medicine History & Safe Undo.
+import * as digest from "./digest"; // CC-445
+import * as apptPrivacy from "./apptPrivacy"; // CC-109, CC-384
+import * as contactsBook from "./contacts"; // CC-406, CC-407
+import * as medHistory from "./medHistory"; // CC-411, CC-412
+import * as trash from "./trash"; // CC-429, CC-430
+import * as wellbeing from "./wellbeingCheckin"; // CC-148
+import * as feeds from "./calendarFeed"; // CC-388, CC-390
+import * as doctorReport from "./doctorReport"; // CC-118
+import { isValidZone } from "../lib/timeZones"; // CC-441
+import type { ContactVisibility, FeedKind, ReportRecipient, UpdatesCadence } from "./types";
 import type { CheckinItem, CheckinItemKey, CoordKind, DisclosureKind, DisclosureRecipient, HelpSkill, CarePlanStep, EmergencyReason } from "./types";
 import type { ChangeInput } from "./changeNotes";
 import type { PatternInput, ShiftChange } from "./rota";
@@ -91,8 +102,11 @@ export function pushAlert(s: State, input: Omit<Alert, "id" | "at" | "read">, at
   // CC-301: and while her Plan B has taken over, when neither of those covers her.
   const a = planB.routeForPlanB(s, breaks.routeForBreak(s, away.routeForCover(s, input)));
   // CC-208: in Guardian's quiet hours a non-urgent alert waits for the morning summary instead of a push.
-  const held = heldFor(s, a);
-  s.alerts.push({ ...a, ...(held.length ? { held } : {}), id: uid("al"), at: at ?? clock(s).toISOString(), read: [] });
+  // Sprint 49, CC-445: a non-urgent update waits for the summary each person chose. A summary already waits for
+  // Guardian's quiet hours to end, so it isn't held twice.
+  const waits = digest.digestFor(s, a);
+  const held = heldFor(s, a).filter((p) => !waits.includes(p));
+  s.alerts.push({ ...a, ...(held.length ? { held } : {}), ...(waits.length ? { digest: waits } : {}), id: uid("al"), at: at ?? clock(s).toISOString(), read: [] });
 }
 
 /**
@@ -285,6 +299,9 @@ export function evaluate(s: State) {
   carePlan.runCarePlan(s);
   // Sprint 48, CC-348: break-glass access that ran out is noted in the log (it already stopped by time).
   breakGlass.runEmergencyExpiry(s);
+  // Sprint 49, CC-445: summaries go out at the times each member chose. CC-430: deleted items go for good after 30 days.
+  digest.runDigests(s);
+  trash.runPurge(s);
 
   // CC-264: repeating rotas keep 8 weeks of shifts ahead.
   rota.topUp(s);
@@ -416,6 +433,7 @@ export function evaluate(s: State) {
         provider: med.supply!.pharmacy ?? "Pharmacy", location: "Call or use the pharmacy app", medIds: [med.id],
         prep: `About ${days} days of ${med.name} left. Added automatically 3 days before it runs out.`, status: "scheduled", createdBy: "system",
       });
+      apptPrivacy.applyClinicPrivacy(s, s.appointments.at(-1)!); // Sprint 49, CC-109
     }
   }
 
@@ -920,6 +938,7 @@ function useStoreState(initial: State) {
         } else {
           const id = uid("appt");
           s.appointments.push({ ...a, id, createdBy: actor(s), status: "scheduled" });
+          apptPrivacy.applyClinicPrivacy(s, s.appointments.at(-1)!); // Sprint 49, CC-109
           audit(s, actor(s), "created", `appointment ${ref("appt", id)}`);
           if (a.escortId && a.escortId !== actor(s)) {
             const who = s.members.find((m) => m.id === a.escortId);
@@ -1196,6 +1215,32 @@ function useStoreState(initial: State) {
       // Sprint 48, CC-348: break-glass emergency access.
       openEmergencyAccess: (reason: EmergencyReason) => update((s) => { breakGlass.openEmergencyAccess(s, actor(s), reason); }),
       endEmergencyAccess: () => update((s) => { breakGlass.endEmergencyAccess(s, actor(s)); }),
+      // Sprint 49: Contacts, Medicine History & Safe Undo.
+      setAppointmentPrivate: (id: string, on: boolean) => update((s) => { apptPrivacy.setAppointmentPrivate(s, actor(s), id, on); }),
+      setClinicPrivate: (provider: string, on: boolean) => update((s) => { apptPrivacy.setClinicPrivate(s, actor(s), provider, on); }),
+      // CC-384: Elder stops sharing from inside the preview, so this one change is allowed while previewing.
+      stopSharing: (memberId: string, resource: Resource) => updateAlways((s) => { apptPrivacy.stopSharing(s, actor(s), memberId, resource); }),
+      // CC-384: both are offered inside Elder's preview, where other changes are refused; the rules still check it's Elder.
+      resumeSharing: (memberId: string, resource: Resource) => updateAlways((s) => { apptPrivacy.resumeSharing(s, actor(s), memberId, resource); }),
+      addContact: (c: contactsBook.ContactInput) => update((s) => { contactsBook.addContact(s, actor(s), c); }),
+      editContact: (id: string, c: contactsBook.ContactInput) => update((s) => { contactsBook.editContact(s, actor(s), id, c); }),
+      setContactVisibility: (id: string, v: ContactVisibility) => update((s) => { contactsBook.setContactVisibility(s, actor(s), id, v); }),
+      recordMedChange: (c: medHistory.ChangeInput) => update((s) => { medHistory.recordChange(s, actor(s), c); }),
+      deleteTask: (id: string) => update((s) => { trash.deleteTask(s, actor(s), id); }),
+      deleteNote: (id: string) => update((s) => { trash.deleteNote(s, actor(s), id); }),
+      restoreDeleted: (id: string) => update((s) => { trash.restore(s, actor(s), id); }),
+      saveWellbeingCheckin: (a: wellbeing.Answers) => update((s) => { wellbeing.saveCheckin(s, actor(s), a); }),
+      turnOnFeed: (token: string) => update((s) => { feeds.turnOnFeed(s, actor(s), token); }),
+      turnOffFeed: () => update((s) => { feeds.turnOffFeed(s, actor(s)); }),
+      setFeedKind: (kind: FeedKind, on: boolean) => update((s) => { feeds.setFeedKind(s, actor(s), kind, on); }),
+      setUpdatesCadence: (c: UpdatesCadence) => update((s) => { digest.setCadence(s, actor(s), c); }),
+      setMyTimeZone: (zone: string) => update((s) => {
+        const me = s.members.find((m) => m.id === actor(s));
+        if (!me || !isValidZone(zone)) { audit(s, actor(s), "denied", "change my time zone (not recognised)"); return; }
+        me.timeZone = zone;
+        audit(s, actor(s), "updated", "my time zone");
+      }),
+      recordVisitReport: (apptId: string, recipient: ReportRecipient) => update((s) => { doctorReport.recordReport(s, actor(s), apptId, recipient); }),
       readChat: () => update((s) => everyday.readChat(s, actor(s))),
       setChatPro: (memberId: string, on: boolean) => update((s) => everyday.setChatPro(s, actor(s), memberId, on)),
       // Sprint 27: Circle Messages (CC-249 to CC-256)

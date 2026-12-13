@@ -12,6 +12,7 @@ import { signInPath } from "../../lib/signOutNotice";
 import { formatPhone, normEmail, normName, normPhone } from "../../lib/validation";
 import { accountTypeLabel, apiErrors, BankForm, CardForm, describedBy, Field, focusFirstError, FormError, MaskedSsn, MeAvatar, PhotoField, SsnForm, TestDataBanner, type Errors } from "./parts";
 import { SignInSecurity } from "./security";
+import { AccountTimeZone, SignedInDevices } from "../../components/sprint49"; // Sprint 49, CC-431, CC-432, CC-441
 import "./account.css";
 
 export default function MyAccount() {
@@ -77,6 +78,9 @@ function AccountPage({ me }: { me: Me }) {
             <button className="btn secondary" onClick={() => { actions.signIn(me.role); nav(`/app/${me.role}`); }}>Explore the {info.label.toLowerCase()} app <ArrowRight size={16} /></button>
           </section>
           <SignInSecurity me={me} />
+          {/* Sprint 49: signed-in devices (CC-431, CC-432) and the account's time zone (CC-441). */}
+          <SignedInDevices onSignedOutHere={() => { void signOut(); nav("/"); toast("Signed out"); }} />
+          <AccountTimeZone />
           <SecuritySection />
         </div>
       </div>

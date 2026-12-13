@@ -55,6 +55,9 @@ const LINKS = {
   // Sprint 48.
   "State.catchUp": "CatchUpMark", "State.carePlan": "CarePlan", "CarePlan.reviews": "CarePlanReview", "State.consents": "ConsentRecord",
   "State.emergencyGrants": "EmergencyGrant",
+  // Sprint 49.
+  "State.contacts": "CareContact", "State.medRecords": "MedChangeRecord", "State.trash": "TrashItem", "TrashItem.task": "CareTask",
+  "TrashItem.note": "CareNote", "State.wellbeingCheckins": "WellbeingCheckin", "State.visitReports": "VisitReportRecord",
   "State.settings": "Settings",
 };
 

@@ -116,6 +116,18 @@ const PreviewPage = appPage(() => s47().then((m) => ({ default: m.PreviewPage })
 const s48 = () => import("./components/sprint48");
 const CarePlanPage = appPage(() => s48().then((m) => ({ default: m.CarePlanPage })));
 const EmergencyAccessPage = appPage(() => s48().then((m) => ({ default: m.EmergencyAccessPage })));
+// Sprint 49: Contacts, Medicine History & Safe Undo.
+const s49 = () => import("./components/sprint49");
+const ContactsPage = appPage(() => s49().then((m) => ({ default: m.ContactsPage })));
+const MedHistoryPage = appPage(() => s49().then((m) => ({ default: m.MedHistoryPage })));
+const RecentlyDeletedPage = appPage(() => s49().then((m) => ({ default: m.RecentlyDeletedPage })));
+const SearchPage = appPage(() => s49().then((m) => ({ default: m.SearchPage })));
+const ElderVisitsPage = appPage(() => s49().then((m) => ({ default: m.ElderVisitsPage })));
+const WellbeingCheckinPage = appPage(() => s49().then((m) => ({ default: m.WellbeingCheckinPage })));
+const CalendarFeedPage = appPage(() => s49().then((m) => ({ default: m.CalendarFeedPage })));
+const FeedViewPage = appPage(() => s49().then((m) => ({ default: m.FeedViewPage })));
+const MySettingsPage = appPage(() => s49().then((m) => ({ default: m.MySettingsPage })));
+const DoctorReportPage = appPage(() => s49().then((m) => ({ default: m.DoctorReportPage })));
 
 function ScrollTop() {
   const { pathname } = useLocation();
@@ -169,6 +181,8 @@ export default function App() {
             <Route path="/app/invite/:memberId" element={<Invite />} />
             <Route path="/app/review" element={<Review />} />
             <Route path="/app/pilot" element={<PilotDashboard />} />
+            {/* Sprint 49, CC-388: a calendar feed link, outside every shell. */}
+            <Route path="/app/calendar-feed/:token" element={<FeedViewPage />} />
             <Route path="/app/elder" element={<AppShell persona="elder" />}>
               <Route index element={<ElderHome />} />
               <Route path="next" element={<ElderNext />} />
@@ -209,6 +223,11 @@ export default function App() {
               <Route path="visit-checkins" element={<VisitCheckinsPage />} />
               <Route path="helpers" element={<HelpProfilePage />} />
               <Route path="preview/:memberId" element={<PreviewPage />} />
+              {/* Sprint 49: contacts (CC-406, CC-407), medicine history (CC-419), private visits (CC-109), calendar feeds (CC-390). */}
+              <Route path="contacts" element={<ContactsPage />} />
+              <Route path="med-history" element={<MedHistoryPage />} />
+              <Route path="my-visits" element={<ElderVisitsPage />} />
+              <Route path="calendar-feed" element={<CalendarFeedPage />} />
             </Route>
             <Route path="/app/caregiver" element={<AppShell persona="caregiver" />}>
               <Route index element={<CaregiverToday />} />
@@ -240,6 +259,14 @@ export default function App() {
               <Route path="thanks" element={<MyThanksPage />} />
               {/* Sprint 48, CC-348: break-glass emergency access, read-only, for 60 minutes. */}
               <Route path="emergency-access" element={<EmergencyAccessPage />} />
+              {/* Sprint 49: contacts, medicine history, Recently deleted, search, weekly check-in, calendar feed, settings. */}
+              <Route path="contacts" element={<ContactsPage />} />
+              <Route path="med-history" element={<MedHistoryPage />} />
+              <Route path="recently-deleted" element={<RecentlyDeletedPage />} />
+              <Route path="search" element={<SearchPage />} />
+              <Route path="my-checkin" element={<WellbeingCheckinPage />} />
+              <Route path="calendar-feed" element={<CalendarFeedPage />} />
+              <Route path="my-settings" element={<MySettingsPage />} />
             </Route>
             {/* CC-209, CC-210: Family member. The Help board is his home. */}
             <Route path="/app/family" element={<AppShell persona="family" />}>
@@ -281,6 +308,14 @@ export default function App() {
               <Route path="thanks" element={<MyThanksPage />} />
               <Route path="my-week" element={<MyWeekPage />} />
               <Route path="shifts" element={<div className="page narrow stack"><div className="page-head"><div><p className="page-kicker">Next two weeks</p><h1>My shifts</h1></div></div><MyShifts empty /></div>} />
+              {/* Sprint 49: contacts, medicine history, Recently deleted, search, weekly check-in, calendar feed, settings. */}
+              <Route path="contacts" element={<ContactsPage />} />
+              <Route path="med-history" element={<MedHistoryPage />} />
+              <Route path="recently-deleted" element={<RecentlyDeletedPage />} />
+              <Route path="search" element={<SearchPage />} />
+              <Route path="my-checkin" element={<WellbeingCheckinPage />} />
+              <Route path="calendar-feed" element={<CalendarFeedPage />} />
+              <Route path="my-settings" element={<MySettingsPage />} />
             </Route>
             <Route path="/app/guardian" element={<AppShell persona="guardian" />}>
               <Route index element={<GuardianHome />} />
@@ -299,6 +334,14 @@ export default function App() {
               <Route path="settings" element={<GuardianSettings />} />
               {/* Sprint 48, CC-158: the guided care-plan setup. */}
               <Route path="care-plan" element={<CarePlanPage />} />
+              {/* Sprint 49: contacts, medicine history, Recently deleted, search, weekly check-in, calendar feed, visit report. */}
+              <Route path="contacts" element={<ContactsPage />} />
+              <Route path="med-history" element={<MedHistoryPage />} />
+              <Route path="recently-deleted" element={<RecentlyDeletedPage />} />
+              <Route path="search" element={<SearchPage />} />
+              <Route path="my-checkin" element={<WellbeingCheckinPage />} />
+              <Route path="calendar-feed" element={<CalendarFeedPage />} />
+              <Route path="report/:apptId" element={<DoctorReportPage />} />
               {/* Sprint 42, CC-330: every Guardian tool, behind "Plan ahead and more tools". */}
               <Route path="tools" element={<GuardianTools />} />
               <Route path="alerts" element={<Alerts />} />

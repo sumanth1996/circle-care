@@ -4,6 +4,7 @@ import { Toggle, Sheet, useToast } from "../../components/ui";
 import { member, nameOf } from "../../data/selectors";
 import { fmtShortDay } from "../../lib/time";
 import { GuardianHomeLayout } from "../../components/homeTiles";
+import { MyTimeAndUpdates } from "../../components/sprint49"; // Sprint 49, CC-411, CC-442
 
 /** CC-191 evening recap · CC-63 alert channels & quiet hours (CC-208 morning summary) · CC-207 reminder repeats · CC-52 check-in window · CC-42 dose escalation timers · CC-14 session lock · CC-50 critical alerts. */
 export default function GuardianSettings() {
@@ -17,6 +18,8 @@ export default function GuardianSettings() {
   return (
     <div className="page narrow stack" style={{ "--gap": "22px" } as React.CSSProperties}>
       <div className="page-head"><div><p className="page-kicker">Guardian</p><h1>Settings</h1></div></div>
+      {/* Sprint 49: her time zone, for both clocks (CC-442), and when non-urgent updates arrive (CC-411). */}
+      <MyTimeAndUpdates />
 
       <section className="stack" style={{ "--gap": "8px" } as React.CSSProperties}>
         <h2 className="section-title">How we reach you</h2>

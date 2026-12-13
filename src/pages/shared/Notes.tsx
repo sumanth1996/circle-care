@@ -9,6 +9,7 @@ import { uid } from "../../lib/time";
 import { relative, fmtShortDay } from "../../lib/time";
 import type { CareDoc } from "../../data/types";
 import { DocRenewals } from "../../components/docRenewals"; // Sprint 41, CC-157
+import { DeleteButton } from "../../components/sprint49"; // Sprint 49, CC-429
 
 /** CC-66 care notes with visibility · CC-67 secure documents · CC-23 legal document upload. */
 export default function Notes() {
@@ -65,7 +66,11 @@ export default function Notes() {
             <div className="grow">
               <div className="row between"><b>{nameOf(state, n.by)}</b><span className="tiny">{relative(n.at, clock(state))}</span></div>
               <p style={{ marginTop: 2 }}>{n.text}</p>
-              <span className="tiny">{n.visibility === "everyone" ? <><Users size={12} style={{ verticalAlign: "-2px" }} /> Everyone</> : <><Lock size={12} style={{ verticalAlign: "-2px" }} /> Guardian only</>}</span>
+              <div className="row between wrap">
+                <span className="tiny">{n.visibility === "everyone" ? <><Users size={12} style={{ verticalAlign: "-2px" }} /> Everyone</> : <><Lock size={12} style={{ verticalAlign: "-2px" }} /> Guardian only</>}</span>
+                {/* CC-429: delete moves it to Recently deleted, for whoever may edit it. */}
+                <DeleteButton kind="note" id={n.id} title={n.text} />
+              </div>
             </div>
           </div>
         ))}

@@ -17,6 +17,7 @@ import { fmtShortDay, fmtTime } from "../lib/time";
 import "./sprint32.css";
 import { TaskToday } from "./sprint47"; // Sprint 47, CC-386, CC-367
 import { QuickReplies } from "./sprint48"; // Sprint 48, CC-423
+import { DeleteButton } from "./sprint49"; // Sprint 49, CC-429
 
 const WHO: Record<string, string> = { caregiver: "Caregiver", elder: "Elder" };
 const OFTEN: Record<CareTask["recurrence"], string> = { daily: "Every day", weekdays: "Weekdays", weekends: "Weekends", once: "Once" };
@@ -245,11 +246,14 @@ export function CareTasksPage() {
                 </span>
                 <ChevronRight size={18} aria-hidden="true" />
               </Link>
+              {/* CC-429: delete moves the task to Recently deleted for 30 days. */}
+              <div className="task-del"><DeleteButton kind="task" id={t.id} title={t.title} /></div>
             </li>
           );
         })}
       </ul>
       {tasks.length === 0 && <p className="muted">No care tasks yet.</p>}
+      <Link className="link" to={`/app/${state.persona}/recently-deleted`}>Recently deleted</Link>
     </div>
   );
 }

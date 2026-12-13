@@ -14,6 +14,7 @@ import { HealthHint } from "./chat";
 import { SafeWordWarning } from "./safeWord";
 import { matchesSafeWord } from "../data/safeWord";
 import { addDays, fmtShortDay, fmtTime, hm, ymd } from "../lib/time";
+import { speak as speakText, stopSpeaking } from "../lib/readAloud";
 
 // Sprint 27 "Circle Messages" (CC-249 – CC-256): pinned notes with "Seen by", edit or take back within
 // 5 minutes, send later, mute for a day, read new messages aloud to Elder and search.
@@ -308,13 +309,9 @@ export function ReadAloudPanel({ lines }: { lines: ReadLine[] }) {
 
   const say = (n: number) => {
     if (!supported) return;
-    window.speechSynthesis.cancel();
-    if (n >= lines.length) { setPlaying(false); setDone(true); return; }
+    if (n >= lines.length) { stopSpeaking(); setPlaying(false); setDone(true); return; }
     setI(n); setPlaying(true); setDone(false);
-    const u = new SpeechSynthesisUtterance(lines[n].text);
-    u.rate = 0.92;
-    u.onend = () => { if (iRef.current === n) say(n + 1); };
-    window.speechSynthesis.speak(u);
+    speakText(lines[n].text, () => { if (iRef.current === n) say(n + 1); });
   };
   const pause = () => { if (supported) window.speechSynthesis.cancel(); setPlaying(false); };
   useEffect(() => () => { if (supported) window.speechSynthesis.cancel(); }, [supported]);

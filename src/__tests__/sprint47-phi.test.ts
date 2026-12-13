@@ -13,7 +13,7 @@ import { recordPrn } from "../data/asNeeded";
 import { addCheckin, decideCheckin, visitsToCheckIn } from "../data/visitCheckins";
 import { addTextMember, approveTextInvite, inviteFor, receiveText } from "../data/textMembers";
 import { readRefs, ref, REF_FALLBACK } from "../data/phiRefs";
-import { clock } from "../data/selectors";
+import { clock, todayOf } from "../data/selectors";
 import { minutesOfDay, toMin } from "../lib/time";
 import { verifyChain } from "../data/audit";
 import type { State } from "../data/types";
@@ -64,7 +64,12 @@ function run(s: State) {
   evaluate(s);
   const [first, second] = s.meds.filter((m) => !m.prn);
   // A dose marked, a skipped dose with a reason, a change asked for and decided, a refill, a stop and restart.
-  if (first?.times[0]) logDose(s, CAREGIVER, first.id, first.times[0], "taken");
+  // Marked by Guardian, on a dose with no record yet. The seed already marks the doses that were due before the real
+  // time the test runs, and the demo caregiver has no shift at 6 AM on weekends, so this used to depend on when it ran.
+  if (first?.times[0]) {
+    s.doses = s.doses.filter((d) => !(d.medId === first.id && d.date === todayOf(s) && d.time === first.times[0]));
+    logDose(s, GUARDIAN, first.id, first.times[0], "taken");
+  }
   if (second?.times[0]) logDose(s, ELDER, second.id, second.times[0], "skipped", "ZZ-PHI-9001");
   if (first) requestMedication(s, CAREGIVER, { ...first, times: ["09:00"] }, "ZZ-PHI-9002");
   if (first) { requestRefill(s, CAREGIVER, first.id); recordRefill(s, GUARDIAN, first.id, 30); }

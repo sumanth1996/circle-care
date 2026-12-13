@@ -376,7 +376,7 @@ export function recap(s: State) {
   // Elder's own feeling, water and meals: only while she shares them, and never on a day she kept private.
   const log = sharedLogFor(s);
   const tomorrow = ymd(addDays(now, 1));
-  const appt = s.appointments.filter((a) => a.date === tomorrow && a.status === "scheduled").sort((a, b) => a.time.localeCompare(b.time))[0];
+  const appt = s.appointments.filter((a) => !a.elderPrivate && a.date === tomorrow && a.status === "scheduled").sort((a, b) => a.time.localeCompare(b.time))[0];
   const shift = appt ? undefined : shiftForDay(s, tomorrow)
     .filter((sh) => sh.caregiverId && sh.accepted && member(s, sh.caregiverId)?.status === "active")
     .sort((a, b) => a.start.localeCompare(b.start))[0];

@@ -13,7 +13,7 @@ import {
 import { Clock as HoursIcon } from "lucide-react"; // Sprint 41, CC-152
 import { useStore } from "../data/store";
 import { activeSos, alertsFor, alertLink, member, meId, nameOf, pendingApprovals, unreadCount, clock } from "../data/selectors";
-import type { Persona, Alert } from "../data/types";
+import type { Persona, Alert, State } from "../data/types";
 import { Avatar, Sheet } from "./ui";
 import { Logo } from "./Logo";
 import PersonaSheet from "./PersonaSheet";
@@ -37,6 +37,10 @@ import { canPlanVisits } from "../data/visits"; // Sprint 46, CC-357
 import { Gift, Timer, UserRound } from "lucide-react"; // Sprint 47
 import { myThanks } from "../data/thanks"; // Sprint 47, CC-387
 import { checkinsFor, visitsToCheckIn } from "../data/visitCheckins"; // Sprint 47, CC-364, CC-365
+import { BookUser, CalendarPlus, HeartHandshake, History, Search, Trash2 } from "lucide-react"; // Sprint 49
+import { can } from "../data/policy"; // Sprint 49
+import { recentlyDeleted } from "../data/trash"; // Sprint 49, CC-429
+import { isAsked } from "../data/wellbeingCheckin"; // Sprint 49, CC-148
 import { DemoBanner, DoseConflictToasts } from "./saferDoses";
 import { ElderSayProvider } from "./elderSay";
 import { ScreenArea } from "./screenError"; // Sprint 47, CC-381
@@ -171,6 +175,14 @@ export default function AppShell({ persona }: { persona: Persona }) {
           { to: "/app/guardian/profile", label: "My profile", icon: UserRound },
           { to: "/app/guardian/thanks", label: "My thanks", icon: Gift, badge: myThanks(state, meId("guardian")).filter((t) => !t.seenAt).length },
           { to: "/app/guardian/my-week", label: "My week", icon: Timer },
+          // Sprint 49: contacts (CC-406), medicine history (CC-419), Recently deleted (CC-429), search (CC-412),
+          // her own weekly check-in (CC-148) and the calendar feed (CC-388).
+          { to: "/app/guardian/search", label: "Search", icon: Search },
+          { to: "/app/guardian/contacts", label: "Contacts", icon: BookUser },
+          { to: "/app/guardian/med-history", label: "Medicine history", icon: History },
+          { to: "/app/guardian/recently-deleted", label: "Recently deleted", icon: Trash2 },
+          { to: "/app/guardian/my-checkin", label: "My weekly check-in", icon: HeartHandshake },
+          { to: "/app/guardian/calendar-feed", label: "Calendar feed", icon: CalendarPlus },
           { to: "/app/guardian/notes", label: "Notes & documents", icon: StickyNote },
           { to: "/app/guardian/card", label: "Emergency card", icon: IdCard },
           { to: "/app/guardian/privacy", label: "Privacy Center", icon: Shield },
@@ -204,6 +216,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
             ...(checkinsFor(state, meId("caregiver")).length || visitsToCheckIn(state, meId("caregiver")).length ? [{ to: "/app/caregiver/visit-checkins", label: "Visit check-ins", icon: ClipboardCheck, badge: visitsToCheckIn(state, meId("caregiver")).length }] : []),
             { to: "/app/caregiver/profile", label: "My profile", icon: UserRound },
             { to: "/app/caregiver/thanks", label: "My thanks", icon: Gift, badge: myThanks(state, meId("caregiver")).filter((t) => !t.seenAt).length },
+            // Sprint 49: search, contacts, medicine history (on shift), Recently deleted, her check-in, calendar feed, settings.
+            ...sprint49Items(state, "caregiver"),
           ]
         : persona === "family"
           ? [
@@ -246,6 +260,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
               { to: "/app/family/profile", label: "My profile", icon: UserRound },
               { to: "/app/family/thanks", label: "My thanks", icon: Gift, badge: myThanks(state, meId("family")).filter((t) => !t.seenAt).length },
               { to: "/app/family/my-week", label: "My week", icon: Timer },
+              // Sprint 49: search, contacts, medicine history, Recently deleted, his check-in, calendar feed, settings.
+              ...sprint49Items(state, "family"),
             ]
           : [];
 
@@ -388,4 +404,19 @@ function PausedScreen() {
       <p className="lede balance" style={{ maxWidth: 480, margin: "12px auto 0" }}>You'll still get her SOS alerts right away. Everything else will come back when she turns sharing on again.</p>
     </div>
   );
+}
+
+/** Sprint 49: the same seven screens for Caregiver and Family member, each only while its rules let them in. */
+function sprint49Items(state: State, persona: "caregiver" | "family"): NavItem[] {
+  const me = meId(persona);
+  const base = `/app/${persona}`;
+  return [
+    { to: `${base}/search`, label: "Search", icon: Search },
+    ...(can(state, me, "read", "contacts") ? [{ to: `${base}/contacts`, label: "Contacts", icon: BookUser }] : []),
+    ...(can(state, me, "read", "medHistory") ? [{ to: `${base}/med-history`, label: "Medicine history", icon: History }] : []),
+    ...(recentlyDeleted(state, me).length ? [{ to: `${base}/recently-deleted`, label: "Recently deleted", icon: Trash2 }] : []),
+    ...(isAsked(state, me) ? [{ to: `${base}/my-checkin`, label: "My weekly check-in", icon: HeartHandshake }] : []),
+    { to: `${base}/calendar-feed`, label: "Calendar feed", icon: CalendarPlus },
+    { to: `${base}/my-settings`, label: "My settings", icon: Settings },
+  ];
 }

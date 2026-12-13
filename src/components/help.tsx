@@ -273,7 +273,7 @@ function NewHelp({ onClose, onPosted }: { onClose: () => void; onPosted: () => v
   const { state, actions } = useStore();
   const now = clock(state);
   const people = helpCandidates(state);
-  const upcoming = useMemo(() => state.appointments.filter((a) => a.status === "scheduled" && a.date >= todayOf(state)).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)), [state]);
+  const upcoming = useMemo(() => state.appointments.filter((a) => (!a.elderPrivate || state.persona === "elder") && a.status === "scheduled" && a.date >= todayOf(state)).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)), [state]);
   const [kind, setKind] = useState<HelpKind>("ride");
   const [apptId, setApptId] = useState("");
   const [date, setDate] = useState(ymd(addDays(now, 1)));

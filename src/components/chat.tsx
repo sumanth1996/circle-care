@@ -17,6 +17,8 @@ import { ImportantStrip, MentionPicker, MentionsChip, MentionsList, QuickReplies
 import * as chatX from "../data/chatExtras";
 import "./chat.css";
 import "./sprint42-lists.css";
+import { speak as speakText } from "../lib/readAloud";
+import { ReadAloudButton } from "./sprint49";
 
 // CC-164 – CC-165: the circle's private family chat, as designed in Figma
 // ("Circle Care · Sprint 12 · Family chat"). Guardian's and Caregiver's view is a regular chat;
@@ -209,7 +211,7 @@ export function ChatView({ large = false }: { large?: boolean }) {
   const [showMentions, setShowMentions] = useState(false);
   // CC-254: what's new is worked out before opening the chat marks it read.
   const aloud = useReadAloudLines(state, me, large && inChat(state, me));
-  const speakOne = (text: string) => { if (typeof window !== "undefined" && "speechSynthesis" in window) { window.speechSynthesis.cancel(); window.speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(text), { rate: 0.92 })); } };
+  const speakOne = (text: string) => speakText(text);
   const jumpTo = (id: string) => {
     setSearching(false);
     setFlash(id);
@@ -335,6 +337,8 @@ export function ChatView({ large = false }: { large?: boolean }) {
                   {!m.removedAt && chatX.taskTitleOf(state, m) && <span className="from-task"><ClipboardList size={12} aria-hidden="true" /> From: {chatX.taskTitleOf(state, m)}</span>}
                   <ImportantStrip m={m} large={large} />
                 </div>
+                {/* CC-447: in Elder's large chat, each message has its own Read aloud button. */}
+                {large && !mine && !m.removedAt && <ReadAloudButton id={`chat-${m.id}`} text={`${nameOf(state, m.by)} says: ${m.text}`} label={`${nameOf(state, m.by)}'s message at ${fmtTime(m.at)}`} />}
                 {hasOptions && <button type="button" className="icon-btn msg-more" aria-label={`Options for ${mine ? "your" : `${nameOf(state, m.by)}'s`} message at ${fmtTime(m.at)}`} onClick={() => setOptions(m)}><Ellipsis size={large ? 24 : 18} /></button>}
               </div>
             </div>
