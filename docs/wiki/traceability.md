@@ -70,6 +70,17 @@ Care Plan, Catch-up & Clear Chat. Every story below is Done in Notion and merged
 | CC-348 | 48 | [Care plan, catch-up & emergency access](features/care-plan-and-catch-up.md) | `sprint48-data.test.ts` | `sprint48.py` |
 | CC-421 – CC-426 | 48 | [Clear chat](features/clear-chat.md) | `sprint48-data.test.ts` | `sprint48.py` |
 
+## Sprint 49 (Dec 13, 2026)
+
+Contacts, Medicine History & Safe Undo. Every story below is Done in Notion and merged after a full round of end-to-end QA. CC-446 was added after the sprint was approved and waits for the next one.
+
+| Stories | Sprint | Feature page | Unit tests | Browser tests |
+|---|---|---|---|---|
+| CC-406, CC-407, CC-412, CC-419 | 49 Contacts, Medicine History & Safe Undo | [Contacts, medicine history & safe undo](features/contacts-history-undo.md) | `sprint49-data.test.ts`, `sprint49-ui.test.tsx` | `sprint49.py` |
+| CC-411, CC-118, CC-429, CC-430 | 49 | [Contacts, medicine history & safe undo](features/contacts-history-undo.md) | `sprint49-data.test.ts`, `sprint49-ui.test.tsx` | `sprint49.py` |
+| CC-109, CC-384, CC-148, CC-388, CC-390, CC-447 | 49 | [Contacts, medicine history & safe undo](features/contacts-history-undo.md) | `sprint49-data.test.ts`, `sprint49-ui.test.tsx` | `sprint49.py` |
+| CC-441, CC-442, CC-445, CC-431, CC-432 | 49 | [Contacts, medicine history & safe undo](features/contacts-history-undo.md) | `sprint49-data.test.ts`, `server/__tests__/sprint49-devices.test.ts` | `sprint49.py` |
+
 ## By story
 
 | Story | Feature page(s) | Code references |

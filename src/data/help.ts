@@ -89,7 +89,8 @@ export function helpHistory(s: State, viewerId: string) {
 export function helpView(s: State, viewerId: string, r: HelpRequest) {
   const appt = r.appointmentId ? s.appointments.find((a) => a.id === r.appointmentId) : undefined;
   if (!r.appointmentId) return { title: supplyTitle(s, viewerId, r) ?? r.title ?? KIND_NOUN[r.kind], when: when(r), note: r.note, place: "", masked: false };
-  if (!can(s, viewerId, "read", "appointments")) return { title: "Appointment", when: when(r), note: "", place: "", masked: true };
+  // Sprint 49, CC-109: a visit Elder keeps to herself reads like one the viewer may not see.
+  if (!can(s, viewerId, "read", "appointments") || (appt?.elderPrivate && viewerId !== s.elderId)) return { title: "Appointment", when: when(r), note: "", place: "", masked: true };
   const full = viewerId === ELDER || viewerId === GUARDIAN;
   const title = full && appt ? `${KIND_NOUN[r.kind]} for ${appt.title}` : helpLabel(r);
   const place = appt && (full || (r.status === "claimed" && r.claimedBy === viewerId)) ? appt.location : "";

@@ -51,6 +51,7 @@ Every feature area in the Circle Care prototype has its own page. All pages use 
 | F-43 | [Previews & a steadier site](previews-and-a-steadier-site.md) | Everyone | <span class="cc-badge cc-badge--built">Built in prototype</span> | CC-107, CC-350, CC-352, CC-379 – CC-385, CC-398 – CC-401, CC-404, CC-405 |
 | F-44 | [Care plan, catch-up & emergency access](care-plan-and-catch-up.md) | Elder, guardian, caregiver, family | <span class="cc-badge cc-badge--built">Built in prototype</span> | CC-158, CC-159, CC-348, CC-417, CC-418 |
 | F-45 | [Clear chat](clear-chat.md) | Everyone in the family chat | <span class="cc-badge cc-badge--built">Built in prototype</span> | CC-421 – CC-426 |
+| F-46 | [Contacts, medicine history & safe undo](contacts-history-undo.md) | Elder, guardian, caregiver, family | <span class="cc-badge cc-badge--built">Built in prototype</span> | CC-109, CC-118, CC-148, CC-384, CC-388, CC-390, CC-406, CC-407, CC-411, CC-412, CC-419, CC-429 – CC-432, CC-441, CC-442, CC-445, CC-447 |
 
 ### Status definitions
 

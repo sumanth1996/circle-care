@@ -16,7 +16,8 @@ export type AuditAction =
   | "auth.challenge" | "auth.mfa_failed" | "mfa.locked" | "mfa.enrolled" | "mfa.recovery_used" | "mfa.enrol_password_wrong"
   | "mfa.reset_requested" | "mfa.reset_wait_started" | "mfa.reset_cancelled" | "mfa.reset_completed"
   | "security.reviewed"
-  | "preview.refused"; // Sprint 47, CC-385
+  | "preview.refused" // Sprint 47, CC-385
+  | "auth.signout_device" | "timezone.updated"; // Sprint 49, CC-432, CC-441
 
 /** A standalone run of 9+ digits (SSN, account or card number) or a dashed SSN. Hex hashes don't match. */
 export const LOOKS_SENSITIVE = /(^|[^0-9a-z])\d{9,}([^0-9a-z]|$)|\b\d{3}-\d{2}-\d{4}\b/i;
@@ -51,6 +52,8 @@ export function describe(action: string, d: Record<string, unknown>): string {
     case "auth.failed": return "Sign-in attempt with a wrong password";
     case "auth.locked": return "Sign-in locked for 15 minutes after too many attempts";
     case "auth.signout": return "Signed out";
+    case "auth.signout_device": return d.current ? `Signed out on this ${d.device}` : `Signed out another device (${d.device})`;
+    case "timezone.updated": return `Time zone set to ${d.timeZone}`;
     case "profile.updated": return `Profile updated (${(d.fields as string[] | undefined)?.join(", ") ?? "details"})`;
     case "ssn.set": return `Social Security number ending ${d.last4} added`;
     case "ssn.changed": return `Social Security number changed to one ending ${d.last4}`;

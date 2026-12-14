@@ -27,7 +27,9 @@ function nameFor(s: State, kind: RefKind, id: string) {
  */
 export function readRefs(s: State, viewerId: string, text: string) {
   return text.replace(REF_RE, (_all, kind: RefKind, id: string) => {
-    const name = can(s, viewerId, "read", RESOURCE[kind]) ? nameFor(s, kind, id) : undefined;
+    // Sprint 49, CC-109: a visit Elder keeps to herself is "an appointment" to everyone else.
+    const hidden = kind === "appt" && viewerId !== s.elderId && s.appointments.some((a) => a.id === id && a.elderPrivate);
+    const name = !hidden && can(s, viewerId, "read", RESOURCE[kind]) ? nameFor(s, kind, id) : undefined;
     return name ? `“${name}”` : REF_FALLBACK[kind];
   });
 }

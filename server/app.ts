@@ -16,6 +16,7 @@ import { paymentsRouter } from "./payments";
 import { TEST_CARDS, TEST_ROUTING } from "../src/lib/validation";
 import { vaultRouter } from "./vault";
 import { isDemo, previewGuard, sprint47Router } from "./sprint47";
+import { sprint49Router } from "./sprint49";
 import { lastResetAt } from "../src/lib/demoReset";
 
 /** CC-400: two years, every subdomain. */
@@ -112,6 +113,7 @@ export function createApp(opts: { cfg: Config; db: Db; now?: () => Date; dev?: b
   // CC-200: guardians and caregivers set up a second step before any account, payment or vault route.
   app.use(["/api/me", "/vault"], requireMfaReady);
   app.use("/api/me/payment-methods", paymentsRouter(d));
+  app.use("/api/me", sprint49Router(d)); // Sprint 49: signed-in devices (CC-431, CC-432) and time zone (CC-441)
   app.use("/api/me", accountRouter(d));
 
   if (!d.cfg.isProd && d.cfg.paymentProvider === "simulated") app.use("/vault/v1", vaultRouter(d));

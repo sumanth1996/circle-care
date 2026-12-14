@@ -15,6 +15,7 @@ import "./caregiver.css";
 import "./sprint42-caregiver.css";
 import { MyNextSteps } from "../../components/visitNotes";
 import { CatchUpCard, EmergencyAccessButton } from "../../components/sprint48";
+import { WellbeingCard } from "../../components/sprint49"; // Sprint 49, CC-148
 import { ShiftAboutMe } from "../../components/aboutMe";
 import { DoseMarked, DuplicateNote } from "../../components/saferDoses";
 import { MedHistoryLinks, PrnList } from "../../components/asNeeded";
@@ -285,6 +286,8 @@ export default function CaregiverToday() {
 
       {/* CC-418: what's new since the last visit. */}
       <CatchUpCard persona="caregiver" />
+      {/* CC-148: her own Friday-evening check-in. Only she sees her answers. */}
+      <WellbeingCard />
 
       {!onShift ? (
         <>

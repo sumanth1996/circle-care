@@ -12,11 +12,13 @@ import { hasPassed } from "../../data/visitNotes";
 import { BREAK_TITLE, breaksOn } from "../../data/breaks";
 import { GUARDIAN } from "../../data/demo";
 import { callsOn, shortTime } from "../../data/weeklyCalls"; // Sprint 41, CC-141
+import { canSeeAppointment } from "../../data/apptPrivacy"; // Sprint 49, CC-109
 import "../../components/sprint32.css";
 import "../../components/sprint42-lists.css";
 // Sprint 41, CC-157: a yellow "Renew [name]" on a document's renewal date, for Guardian only.
 import { calendarTitle, renewalsOn, LINK as RENEWALS_LINK } from "../../data/docRenewals";
-import { CalendarClock } from "lucide-react";
+import { CalendarClock, FileText } from "lucide-react";
+import { BothTimes, TimeFor } from "../../components/sprint49"; // Sprint 49, CC-442
 import "../../components/sprint41-guardian.css";
 import "../../components/sprint41.css";
 
@@ -49,7 +51,8 @@ export default function Calendar() {
 
   useEffect(() => { actions.logView("the appointment calendar"); }, [actions]);
 
-  const appts = useMemo(() => [...state.appointments].sort(sortAppts), [state.appointments]);
+  // Sprint 49, CC-109: a visit Elder keeps to herself shows to her alone.
+  const appts = useMemo(() => state.appointments.filter((a) => canSeeAppointment(state, viewer, a)).sort(sortAppts), [state, viewer]);
   const byDay = useMemo(() => {
     const m = new Map<string, Appointment[]>();
     for (const a of appts) m.set(a.date, [...(m.get(a.date) ?? []), a]);
@@ -87,7 +90,7 @@ export default function Calendar() {
           <span className="grow">
             <span className="cal-next-k">Up next · {whenText(daysBetween(today, next.date))}</span>
             <b className="cal-next-title">{next.title}</b>
-            <span className="cal-next-sub">{fmtDay(next.date)} at {fmtTime(next.time)} · {next.provider}{next.escortId ? ` · ${nameOf(state, next.escortId)} is taking her` : ""}</span>
+            <span className="cal-next-sub">{fmtDay(next.date)} at <TimeFor date={next.date} time={next.time} /> · {next.provider}{next.escortId ? ` · ${nameOf(state, next.escortId)} is taking her` : ""}</span>
           </span>
           {upcoming.length > 1 && <span className="cal-next-more tiny">then {upcoming.slice(1, 3).map((a) => `${a.title.split(" ").slice(0, 3).join(" ")} (${whenText(daysBetween(today, a.date)).toLowerCase()})`).join(" · ")}</span>}
         </button>
@@ -206,6 +209,8 @@ export default function Calendar() {
                   </div>
                   <b className="appt-title">{a.title}</b>
                   <span className="appt-time">{fmtTime(a.time)} – {fmtTime(fromMin(toMin(a.time) + a.durationMin))}</span>
+                  {/* CC-442: when Guardian's clock differs from Elder's, both times. */}
+                  <BothTimes date={a.date} time={a.time} />
                   <ul className="appt-facts">
                     <li><MapPin size={15} aria-hidden="true" /> {a.provider} · {a.location}</li>
                     {a.medIds.length > 0 && <li><Pill size={15} aria-hidden="true" /> About: {medNames(a.medIds)}</li>}
@@ -215,6 +220,8 @@ export default function Calendar() {
                   {/* CC-217: the shared question list for this visit. */}
                   {a.status === "scheduled" && a.date >= today && <Link className="btn sm secondary appt-q" to={`/app/guardian/questions?appt=${a.id}`}><ListChecks size={16} /> Questions{a.questions ? ` (${a.questions.length})` : a.prep ? " (1)" : ""}</Link>}
                   {/* CC-218: after the visit, the notes and next steps. */}
+                  {/* CC-118: a one-page summary to print for a doctor visit. */}
+                  {a.kind === "doctor" && a.status === "scheduled" && state.persona === "guardian" && <Link className="btn sm secondary appt-q" to={`/app/guardian/report/${a.id}`}><FileText size={16} aria-hidden="true" /> Prepare report</Link>}
                   {hasPassed(state, a) && <Link className="btn sm secondary appt-q" to={`/app/guardian/visit-notes/${a.id}`}><ClipboardList size={16} /> {a.notes ? "Visit notes" : "Add visit notes"}</Link>}
                   {canEdit && a.status === "scheduled" && (
                     <div className="row wrap" style={{ "--gap": "8px" } as CSSProperties}>

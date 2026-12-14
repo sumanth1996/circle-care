@@ -13,6 +13,7 @@ import { can, roleOf } from "../data/policy";
 import { fmtShortDay, fmtTime, addDays, ymd } from "../lib/time";
 import { Avatar, EmptyState, MotionIcon, Sheet, useToast } from "./ui";
 import "./sprint46.css";
+import { TimeFor } from "./sprint49"; // Sprint 49, CC-442
 
 const names = (who: string[], nameOf: (id: string) => string) => who.map(nameOf).join(" and ");
 
@@ -134,7 +135,7 @@ function PlanRow({ d, me, guardian, nameOf, onEdit, onAsk, onUnmark }: {
       {d.visits.map((v) => (
         <div key={v.id} className="row vp-visit">
           <Avatar m={member(state, v.by)} size={30} />
-          <span className="grow"><b>{nameOf(v.by)}</b> <span className="muted">{fmtTime(v.start)} to {fmtTime(v.end)}</span></span>
+          <span className="grow"><b>{nameOf(v.by)}</b> <span className="muted"><TimeFor date={d.date} time={v.start} /> to {fmtTime(v.end)}</span></span>
           {(v.by === me || guardian) && <button className="btn ghost sm" onClick={() => onEdit(v)}>Change</button>}
         </div>
       ))}

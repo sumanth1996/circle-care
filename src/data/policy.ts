@@ -27,7 +27,9 @@ export type Resource =
   // Sprint 47: CC-386, CC-387, CC-364, CC-365, CC-391, CC-367, CC-352
   | "thanks" | "visitCheckins" | "helpProfile" | "coordTime" | "disclosures"
   // Sprint 48: CC-158, CC-159, CC-348, CC-423, CC-424
-  | "carePlan" | "emergencyAccess" | "quickReplies";
+  | "carePlan" | "emergencyAccess" | "quickReplies"
+  // Sprint 49: CC-406, CC-407, CC-411, CC-412, CC-148, CC-388, CC-118
+  | "contacts" | "medHistory" | "wellbeingCheckin" | "calendarFeed" | "visitReport";
 // Sprint 41, CC-149: "ask" is its own action, so asking the circle to cover never widens who may write help requests.
 export type Action = "read" | "write" | "propose" | "approve" | "invite" | "revoke" | "export" | "delete" | "review" | "respond" | "ask";
 
@@ -172,6 +174,18 @@ export const MATRIX: Record<Resource, Partial<Record<Action, Rule[]>>> = {
   emergencyAccess: { read: ["elder", "guardian"], write: ["pro"] },
   // Sprint 48, CC-423, CC-424: everyone in the chat uses the quick replies; only Guardian edits the list.
   quickReplies:    { read: ["elder", "guardian", "family", "pro"], write: ["guardian"] },
+  // Sprint 49, CC-406, CC-407: the care team contacts book. Elder and Guardian add and edit; only Elder decides who
+  // sees each contact (respond). Each reader is narrowed further to that contact's visibility (contacts.ts).
+  contacts:        { read: ["elder", "guardian", "family", "pro"], write: ["elder", "guardian"], respond: ["elder"] },
+  // Sprint 49, CC-411, CC-412: recorded medicine changes follow medicine access. Elder and Guardian record them.
+  medHistory:      { read: ["elder", "guardian", "family", "pro@shift"], write: ["elder", "guardian"] },
+  // Sprint 49, CC-148: the weekly check-in for the people who look after Elder. Each person reads only their own
+  // answers (wellbeingCheckin.ts); no other role, Elder included, ever sees them.
+  wellbeingCheckin: { read: ["guardian", "family", "pro"], write: ["guardian", "family", "pro"] },
+  // Sprint 49, CC-388: everyone turns their own calendar feed on or off. What's in it follows what they may see.
+  calendarFeed:    { read: ["elder", "guardian", "family", "pro"], write: ["elder", "guardian", "family", "pro"] },
+  // Sprint 49, CC-118: Guardian prepares a doctor-visit report and prints or shares it.
+  visitReport:     { read: ["guardian"], export: ["guardian"] },
 };
 
 /**
@@ -237,6 +251,8 @@ export function can(s: State, actorId: string, action: Action, resource: Resourc
   const rules = MATRIX[resource][action] ?? [];
   const allowed = rules.includes(role) || (role === "pro" && rules.includes("pro@shift") && onShift(s, actorId));
   if (!allowed) return false;
+  // Sprint 49, CC-384: what Elder stopped sharing with this one person, from her preview of what they see.
+  if (role !== "elder" && !ALWAYS_SHARED.includes(resource) && s.settings.stopShared?.[actorId]?.includes(resource)) return false;
   // Sprint 45, CC-223 – CC-225: someone in the circle only by text has no app and no sign-in. They can only see and
   // take help requests, through their texts.
   if (role === "family" && s.members.find((m) => m.id === actorId)?.textOnly && resource !== "help") return false;

@@ -54,7 +54,7 @@ export function recentVisits(s: State, viewerId: string): Appointment[] {
   if (!canReadNotes(s, viewerId)) return [];
   const since = ymd(addDays(clock(s), -RECENT_DAYS));
   return s.appointments
-    .filter((a) => hasPassed(s, a) && a.date >= since)
+    .filter((a) => hasPassed(s, a) && a.date >= since && (!a.elderPrivate || viewerId === s.elderId)) // Sprint 49, CC-109
     .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
 }
 
@@ -204,6 +204,6 @@ export function runVisitNotes(s: State) {
     const who = noteTaker(a);
     const persona = personaOf(who);
     if (!persona || !canReadNotes(s, who)) continue;
-    pushAlert(s, { key: `notes-remind-${a.id}`, to: [persona], severity: "info", title: "You have a reminder from Circle Care", detail: `Add notes from Elder's visit on ${fmtShortDay(a.date)}.`, link: `/app/${persona}/visit-notes/${a.id}` });
+    pushAlert(s, { key: `notes-remind-${a.id}`, apptId: a.id, to: [persona], severity: "info", title: "You have a reminder from Circle Care", detail: `Add notes from Elder's visit on ${fmtShortDay(a.date)}.`, link: `/app/${persona}/visit-notes/${a.id}` });
   }
 }

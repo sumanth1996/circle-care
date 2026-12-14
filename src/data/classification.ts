@@ -54,6 +54,9 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       quickReplies: O,
       // Sprint 48, CC-417, CC-418: each member's catch-up times (see CatchUpMark).
       catchUp: O,
+      // Sprint 49, CC-388: one hash per member's calendar feed link (see CalendarFeed). CC-445: when each member's last
+      // summary went out.
+      calendarFeeds: O, digestSent: O,
       "health.heightCm": P, "health.birthYear": I, "health.device": O,
       "health.overrides.at": P, "health.overrides.hr": P, "health.overrides.spo2": P, "health.overrides.addedAt": P,
     },
@@ -65,6 +68,8 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       status: O, verification: I, expiresOn: O, favorite: O, invitedAt: O, demo: O,
       // Sprint 45, CC-223: gets Circle Care only by text.
       textOnly: O,
+      // Sprint 49, CC-441: the time zone a member picked. CC-445: how often they get non-urgent updates.
+      timeZone: I, updatesCadence: O,
     },
   },
   Medication: {
@@ -244,6 +249,8 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
     fields: {
       id: O, key: P, at: P, to: O, title: O, detail: P, severity: O, read: O, link: O,
       urgent: O, held: O, items: P, awayId: O, coverLink: O, movedToGuardian: P, breakId: O, planBId: O,
+      // Sprint 49, CC-109: which appointment an alert is about, so a private one stays hidden. CC-445: who it waits for.
+      apptId: P, digest: O,
     },
   },
   // CC-206: how a missed dose was settled (who marked it, when, and why), shown on the earlier alert.
@@ -539,6 +546,19 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
   ConsentRecord: { resource: "carePlan", fields: { id: O, type: O, planVersion: O, by: P, at: P } },
   // Sprint 48, CC-348: break-glass emergency access. Who opened Elder's card and medicines, when and why: PHI.
   EmergencyGrant: { resource: "emergencyAccess", fields: { id: O, by: P, reason: P, at: P, expiresAt: P, endedAt: P, endedHow: O } },
+  // Sprint 49, CC-406, CC-407: the care team contacts book. Names and numbers of the people who help with Elder's care
+  // say who treats her, so a doctor's entry is health-adjacent; the book is treated as PHI.
+  CareContact: { resource: "contacts", fields: { id: O, name: P, role: P, phone: P, email: P, note: P, visibility: O, by: P, at: P, updatedAt: P, demo: O } },
+  // Sprint 49, CC-411, CC-412: a medicine's change history.
+  MedChangeRecord: { resource: "medHistory", fields: { id: O, medId: P, kind: P, date: P, from: P, to: P, reason: P, by: P, at: P, demo: O } },
+  // Sprint 49, CC-429, CC-430: a deleted task or note, kept 30 days. The item inside keeps its own class (CareTask, CareNote).
+  TrashItem: { resource: ["tasks", "notes"], fields: { id: O, kind: O, deletedBy: O, deletedAt: O, purgeOn: O } },
+  // Sprint 49, CC-148: a helper's own weekly check-in about themselves. Never shared with anyone else.
+  WellbeingCheckin: { resource: "wellbeingCheckin", fields: { id: O, by: O, week: O, sleep: I, stress: I, time: I, support: I, at: O } },
+  // Sprint 49, CC-388: only a hash of each feed link is kept.
+  CalendarFeed: { resource: "calendarFeed", fields: { tokenHash: S, createdAt: O } },
+  // Sprint 49, CC-118: that a doctor-visit report was printed or shared, and the kind of recipient. Never its contents.
+  VisitReportRecord: { resource: "visitReport", fields: { id: O, apptId: P, by: P, at: P, recipient: O } },
   // Sprint 45, CC-215: the hospital's medicine list and what was confirmed from it are about Elder's health.
   DischargeList: { resource: "discharge", fields: { by: P, at: P, confirmedBy: P, confirmedAt: P } },
   DischargeMed: { resource: "discharge", fields: { id: O, name: P, strength: P, dose: P, times: P, status: P } },
@@ -575,6 +595,8 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
     fields: {
       id: P, date: P, time: P, durationMin: P, kind: P, title: P, provider: P, location: P, medIds: P,
       escortId: P, prep: P, notesReminded: O, status: O, autoCancelled: O, createdBy: P,
+      // Sprint 49, CC-109: Elder kept this visit to herself.
+      elderPrivate: P,
     },
   },
   // Sprint 41, CC-171: a paid caregiver's credential: its name and expiry date, and who entered or renewed it. About the
@@ -619,6 +641,8 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       "emergencyCard.power": P,
       // Sprint 45, CC-220: that Elder has advance-care papers says something about her care wishes.
       "emergencyCard.advanceCare": P,
+      // Sprint 49, CC-384: what Elder stopped sharing with whom. CC-390: which kinds of event may go into calendar feeds.
+      stopShared: O, feedKinds: O, privateClinics: P,
     },
   },
   // Sprint 41, CC-152: a caregiver's hours. The times say when someone was with Elder, so they're PHI, like Visit's.
@@ -642,8 +666,11 @@ export const DB_CLASSIFICATION: Record<string, Record<string, DataClass>> = {
     created_at: O, updated_at: O,
     // Two-step sign-in (CC-200): the authenticator secret is encrypted like an SSN.
     mfa_secret_enc: S, mfa_pending_secret_enc: S, mfa_pending_at: O, mfa_enabled_at: O, totp_last_counter: O,
+    // Sprint 49, CC-441: the time zone the person picked.
+    time_zone: I,
   },
-  sessions: { token_hash: S, user_id: O, created_at: O, last_seen_at: O, expires_at: O },
+  // Sprint 49, CC-431, CC-432: an opaque id the owner can sign out, and a rough device description. No IP or user agent.
+  sessions: { token_hash: S, user_id: O, created_at: O, last_seen_at: O, expires_at: O, public_id: O, browser: O, device: O },
   // Forgotten-password links (CC-201): only a hash of each link is kept.
   password_resets: { token_hash: S, user_id: O, created_at: O, expires_at: O, used_at: O },
   // Recovery codes and pending second steps (CC-200): hashes only.

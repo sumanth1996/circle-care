@@ -7,6 +7,7 @@ import { AVATAR_TINT, ROLE_TONE, TILE_TINT, initialsOf, tileInk } from "./tones"
 import { Link } from "react-router-dom";
 import { motionFor } from "./iconMotion";
 import "./icon-motion.css";
+import { speak as speakText } from "../lib/readAloud";
 
 export const taskIcons: Record<string, LucideIcon> = { coffee: Coffee, droplets: Droplets, footprints: Footprints, utensils: Utensils, "glass-water": GlassWater, phone: Phone, pill: Pill, heart: Heart };
 
@@ -188,15 +189,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 }
 export const useToast = () => useContext(ToastCtx);
 
-/* ---------- Speech (on-device read-aloud, CC-72) ---------- */
+/* ---------- Speech (on-device read-aloud, CC-72; one helper since CC-447) ---------- */
 export function useSpeech() {
   const supported = typeof window !== "undefined" && "speechSynthesis" in window;
   const speak = useCallback((text: string) => {
     if (!supported) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.rate = 0.92;
-    window.speechSynthesis.speak(u);
+    speakText(text);
   }, [supported]);
   return { supported, speak };
 }

@@ -120,6 +120,7 @@ nav:
       - Previews & a steadier site: wiki/features/previews-and-a-steadier-site.md
       - Care plan, catch-up & emergency access: wiki/features/care-plan-and-catch-up.md
       - Clear chat: wiki/features/clear-chat.md
+      - Contacts, medicine history & safe undo: wiki/features/contacts-history-undo.md
   - Architecture & Security:
       - System overview: wiki/architecture/system-overview.md
       - Data model: wiki/architecture/data-model.md

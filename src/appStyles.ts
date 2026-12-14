@@ -56,5 +56,7 @@ import "./components/sprint46.css";
 import "./components/sprint47.css";
 // Sprint 48: Care Plan, Catch-up & Clear Chat (CC-158, CC-159, CC-348, CC-417, CC-418, CC-421 – CC-426).
 import "./components/sprint48.css";
+// Sprint 49: Contacts, Medicine History & Safe Undo (CC-109 – CC-447).
+import "./components/sprint49.css";
 // Sprint 44, CC-354 and CC-355: the logo moves and glows wherever it shows.
 import "./components/logo-motion.css";

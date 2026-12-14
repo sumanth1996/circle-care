@@ -27,6 +27,8 @@ import { fmtShortDay, fmtTime } from "../lib/time";
 import { Avatar, EmptyState, IconTile, MotionIcon, Sheet, Toggle, useToast } from "./ui";
 
 const ROLE_LABEL: Record<Member["role"], string> = { elder: "Elder", guardian: "Guardian", family: "Family member", pro: "Caregiver" };
+import { StopSharingButton, StoppedList } from "./sprint49"; // Sprint 49, CC-384
+
 const gap = (g: string) => ({ "--gap": g }) as CSSProperties;
 
 function PageHead({ kicker, title, back }: { kicker: string; title: string; back?: boolean }) {
@@ -607,7 +609,7 @@ interface PreviewSection { res: Resource; title: string; kind: string; action: s
 const PREVIEW_SECTIONS: PreviewSection[] = [
   { res: "meds", title: "Medicines", kind: "medicines", action: "Mark a dose given", items: (s) => s.meds.filter((m) => !m.paused).map((m) => `${m.name} ${m.strength}`) },
   { res: "tasks", title: "Today's care tasks", kind: "care tasks", action: "Mark a task done", items: (s) => s.tasks.slice(0, 5).map((t) => `${t.title} at ${fmtTime(t.time)}`) },
-  { res: "appointments", title: "Appointments", kind: "appointments", action: "Add a question", items: (s) => s.appointments.filter((a) => a.status === "scheduled" && a.date >= todayOf(s)).slice(0, 3).map((a) => `Appointment on ${fmtShortDay(a.date)}`) },
+  { res: "appointments", title: "Appointments", kind: "appointments", action: "Add a question", items: (s) => s.appointments.filter((a) => !a.elderPrivate && a.status === "scheduled" && a.date >= todayOf(s)).slice(0, 3).map((a) => `Appointment on ${fmtShortDay(a.date)}`) },
   { res: "notes", title: "Notes", kind: "notes", action: "Add a note", items: (s) => [`${s.notes.length} notes`] },
   { res: "chat", title: "Family chat", kind: "the family chat", action: "Send a message" },
   { res: "help", title: "Help board", kind: "help requests", action: "Take a request", items: (s) => s.help.filter((h) => h.status === "open").slice(0, 3).map((h) => `${HELP_KINDS.find((k) => k.key === h.kind)?.label ?? h.title ?? "Help"} on ${fmtShortDay(h.date)}`) },
@@ -618,6 +620,9 @@ const PREVIEW_SECTIONS: PreviewSection[] = [
   { res: "calls", title: "Call log", kind: "the call log", action: "Log a call" },
   { res: "aboutMe", title: "What matters to me", kind: "what matters to me", action: "Suggest an edit" },
   { res: "visitCheckins", title: "Visit notes", kind: "visit notes", action: "Check in after a visit", items: (s, who) => vc.checkinsFor(s, who).map((c) => `Note from ${nameOf(s, c.by)}'s visit`) },
+  // Sprint 49: the contacts book (CC-407) and medicine history (CC-419).
+  { res: "contacts", title: "Care team contacts", kind: "care team contacts", action: "Call a contact" },
+  { res: "medHistory", title: "Medicine history", kind: "medicine history", action: "Record a change" },
   { res: "emergencyCard", title: "Emergency card", kind: "the emergency card", action: "Suggest a change" },
   { res: "sos", title: "SOS alerts", kind: "SOS alerts", action: "Respond to an SOS" },
 ];
@@ -662,11 +667,13 @@ export function PreviewPage() {
           const list = x.items?.(state, memberId) ?? [];
           return (
             <section key={x.res} className="panel stack pv-sec" style={gap("8px")} aria-label={x.title}>
-              <div className="row between"><b>{x.title}</b><button type="button" className="btn sm secondary" onClick={refuse}>{x.action}</button></div>
+              <div className="row between wrap"><b>{x.title}</b><span className="row" style={gap("6px")}><StopSharingButton memberId={memberId} resource={x.res} title={x.title} /><button type="button" className="btn sm secondary" onClick={refuse}>{x.action}</button></span></div>
               {list.length > 0 && <ul className="pv-items">{list.map((l) => <li key={l}>{l}</li>)}</ul>}
             </section>
           );
         })}
+        {/* CC-384: what she's stopped sharing with this person, with Share again. */}
+        <StoppedList memberId={memberId} titleOf={(r) => PREVIEW_SECTIONS.find((x) => x.res === r)?.title ?? r} />
         {notShared.length > 0 && (
           <p className="panel flat pv-not"><EyeOff size={16} aria-hidden="true" /> <span><b>Not shared with {who.short}:</b> {notShared.join(", ")}.</span></p>
         )}

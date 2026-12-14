@@ -24,6 +24,7 @@ import { encryptWithPassphrase, decryptWithPassphrase } from "../../lib/secureSt
 import { PrivacySprint47, RecipientField } from "../../components/sprint47"; // Sprint 47: CC-352, CC-365, CC-383
 import { EmergencyAccessLog } from "../../components/sprint48"; // Sprint 48, CC-348
 import { KIND_LABEL } from "../../data/disclosures";
+import { auditLineVisible } from "../../data/apptPrivacy"; // Sprint 49, CC-109
 import type { DisclosureRecipient } from "../../data/types";
 
 const access: Record<Member["role"], string> = {
@@ -57,7 +58,8 @@ export default function PrivacyCenter() {
   useEffect(() => { actions.logView("the Privacy Center"); }, [actions]);
 
   const since = addDays(now, -30).toISOString();
-  const log = useMemo(() => state.audit.filter((a) => a.at >= since && a.actorId !== state.elderId).sort((a, b) => b.at.localeCompare(a.at)), [state.audit, since, state.elderId]);
+  // Sprint 49, CC-109: lines about a visit Elder keeps to herself are hers alone.
+  const log = useMemo(() => state.audit.filter((a) => a.at >= since && a.actorId !== state.elderId && auditLineVisible(state, me, a.resource)).sort((a, b) => b.at.localeCompare(a.at)), [state, since, me]);
   const visible = state.members.filter((m) => m.role !== "elder" && m.status !== "revoked");
   const revoked = state.members.filter((m) => m.status === "revoked");
 

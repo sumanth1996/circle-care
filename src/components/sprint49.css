@@ -1,0 +1,91 @@
+/* Sprint 49: Contacts, Medicine History & Safe Undo.
+   Blue marks reading aloud and time, the care green carries the caregiver's own check-in, and red is kept for delete.
+   Everything tappable is at least 44px; Elder's at least 48px. */
+
+/* ---------- CC-447: read aloud ---------- */
+.ra-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none; min-width: 48px; min-height: 48px; padding: 8px 14px; border-radius: 999px; border: 1.5px solid color-mix(in srgb, var(--blue) 40%, transparent); background: var(--blue-soft); color: #0b4a8f; font: inherit; font-weight: 700; cursor: pointer; transition: box-shadow .2s ease, background .2s ease; }
+.ra-btn:not(.lg) { min-height: 44px; min-width: 44px; padding: 6px 12px; font-size: 15px; }
+.ra-btn.on { background: var(--blue); color: #fff; box-shadow: 0 0 0 4px color-mix(in srgb, var(--blue) 22%, transparent), 0 0 18px color-mix(in srgb, var(--blue) 45%, transparent); }
+.ra-btn.on svg { animation: ra-pulse 1.1s ease-in-out infinite; }
+.ra-btn:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+@keyframes ra-pulse { 50% { transform: scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { .ra-btn.on svg { animation: none; } }
+.ra-card-h { display: flex; align-items: center; gap: 10px; margin: 0; font-size: max(20px, var(--text-base)); }
+.ra-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ra-list li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--r-sm); background: rgba(255, 255, 255, 0.6); font-size: max(18px, var(--text-base)); overflow-wrap: anywhere; }
+.bubble-row .ra-btn { align-self: center; }
+
+/* ---------- CC-442: both clocks ---------- */
+.dual-time { font-weight: 600; }
+
+/* ---------- CC-406, CC-407, shared lists ---------- */
+.ct-h { margin: 0; font-size: 17px; }
+.ct-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ct-list > li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 44px; }
+.ct-row { display: grid !important; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
+.ct-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.ct-row .grow { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+.ct-vis { border: 0; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ct-vis legend { margin-bottom: 4px; }
+.ct-vis-opt > span, .cad-opt > span { min-width: 0; overflow-wrap: anywhere; }
+.ct-vis-opt, .cad-opt { display: flex; align-items: flex-start; gap: 10px; min-height: 48px; padding: 8px 10px; border-radius: var(--r-sm); border: 1px solid rgba(0, 0, 0, 0.08); cursor: pointer; }
+.ct-vis-opt input, .cad-opt input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--blue); }
+.cad-opt.on { border-color: color-mix(in srgb, var(--care) 55%, transparent); background: color-mix(in srgb, var(--care) 8%, transparent); }
+.ct-problem { color: var(--red); margin: 0; }
+.ct-list a.btn, .ct-list button.btn { min-height: 44px; }
+
+/* ---------- CC-419: medicine history ---------- */
+.mh-line { list-style: none; margin: 0; padding: 0 0 0 4px; display: grid; gap: 14px; border-left: 2px solid color-mix(in srgb, var(--blue) 30%, transparent); }
+.mh-line li { display: flex; gap: 12px; align-items: flex-start; margin-left: -15px; }
+.mh-dot { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--blue-soft); color: #0b4a8f; box-shadow: 0 0 10px color-mix(in srgb, var(--blue) 35%, transparent); }
+
+/* ---------- CC-429, CC-430: delete ---------- */
+.del-btn { color: var(--red); min-height: 44px; }
+.task-rows li { position: relative; }
+.task-del { display: flex; justify-content: flex-end; margin-top: 4px; }
+
+/* ---------- CC-412: search ---------- */
+.sr-field { display: flex; align-items: center; gap: 8px; padding-left: 12px; border-radius: var(--r-sm); background: rgba(255, 255, 255, 0.7); border: 1px solid rgba(0, 0, 0, 0.08); }
+.sr-field .input { border: 0; background: transparent; }
+.sr-hit { display: block; min-height: 44px; padding: 8px 10px; border-radius: var(--r-sm); color: var(--ink); text-decoration: none; }
+.sr-hit:hover, .sr-hit:focus-visible { background: var(--blue-soft); }
+
+/* ---------- CC-109: Elder's visits ---------- */
+.ev-row { display: flex; align-items: center; gap: 12px; min-height: 56px; }
+.ev-row .grow { min-width: 0; }
+.ev-private { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--care) 14%, transparent); font-size: 14px; font-weight: 700; }
+.ev-clinic { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.ev-clinic:last-child { border-bottom: 0; }
+.ev-visits { margin: 4px 0 0; padding-left: 18px; }
+
+/* ---------- CC-148: weekly check-in ---------- */
+.wb-card { display: flex; align-items: center; gap: 14px; color: var(--ink); text-decoration: none; border: 1.5px solid color-mix(in srgb, var(--care) 35%, transparent); }
+.wb-q { border: 0; display: grid; gap: 8px; }
+.wb-q legend { padding: 0; margin-bottom: 8px; }
+.wb-scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.wb-pt { position: relative; display: grid; place-items: center; min-height: 48px; border-radius: var(--r-sm); border: 1.5px solid rgba(0, 0, 0, 0.12); font-weight: 700; cursor: pointer; }
+.wb-pt input { position: absolute; inset: 0; opacity: 0; cursor: pointer; margin: 0; }
+.wb-pt.on { background: var(--care); color: #fff; border-color: var(--care); box-shadow: 0 0 14px color-mix(in srgb, var(--care) 40%, transparent); }
+.wb-pt:focus-within { outline: 3px solid var(--blue); outline-offset: 2px; }
+.wb-trend { display: grid; grid-template-columns: repeat(8, 1fr); align-items: end; gap: 6px; height: 96px; }
+.wb-bar { display: block; height: max(4px, var(--h)); border-radius: 6px 6px 2px 2px; background: color-mix(in srgb, var(--care) 70%, transparent); }
+.wb-bar.low { background: color-mix(in srgb, #ff9f0a 75%, transparent); }
+.wb-respite { border: 1.5px solid color-mix(in srgb, var(--care) 30%, transparent); }
+
+/* ---------- CC-388: calendar feed ---------- */
+.feed-pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; padding: 12px; border-radius: var(--r-sm); background: rgba(0, 0, 0, 0.04); max-height: 60vh; overflow: auto; }
+
+/* ---------- CC-411: settings ---------- */
+.tz-suggest { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+/* ---------- CC-118: doctor report ---------- */
+.dr-sec h2 { font-size: 17px; margin: 0 0 6px; }
+.dr-sec ul { margin: 0; padding-left: 20px; }
+.dr-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.dr-table th, .dr-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid rgba(0, 0, 0, 0.1); }
+.dr-foot { border-top: 1px solid rgba(0, 0, 0, 0.1); padding-top: 8px; }
+@media print {
+  .no-print, .app-top, .app-nav, .tabbar, .side-nav { display: none !important; }
+  .dr-page { max-width: none; color: #000; }
+  .dr-sec { break-inside: avoid; }
+}

@@ -70,6 +70,11 @@ export const GUARDIAN_TOOLS: Readonly<Record<string, ToolInfo>> = {
   "/app/guardian/help": { group: "circle", hint: "Help requests and who took them", words: "errands hand" },
 
   "/app/guardian/notes": { group: "records", hint: "Notes and files shared with the circle", words: "documents files" },
+  // Sprint 49: CC-412, CC-406, CC-419, CC-429
+  "/app/guardian/search": { group: "more", hint: "Find a task, note, contact, message or appointment", words: "find look up" },
+  "/app/guardian/contacts": { group: "more", hint: "Doctors, pharmacy and the people to call", words: "phone numbers doctor pharmacy address book care team" },
+  "/app/guardian/med-history": { group: "more", hint: "When each medicine started, changed or stopped", words: "medication changes dose stopped started timeline" },
+  "/app/guardian/recently-deleted": { group: "more", hint: "Restore a deleted task or note for 30 days", words: "undo trash bin restore deleted" },
   "/app/guardian/card": { group: "records", hint: "Elder's details for first responders", words: "emergency allergies conditions" },
   "/app/guardian/feed": { group: "records", hint: "Everything that happened", words: "history log timeline" },
   "/app/guardian/digest": { group: "records", hint: "A summary of Elder's week", words: "weekly report summary" },
@@ -96,6 +101,9 @@ export const GUARDIAN_TOOLS: Readonly<Record<string, ToolInfo>> = {
 
   // Sprint 47, CC-387, CC-367
   "/app/guardian/thanks": { group: "more", hint: "Thank-you notes sent to you", words: "thanks gratitude appreciation" },
+  // Sprint 49: CC-148, CC-388
+  "/app/guardian/my-checkin": { group: "more", hint: "Four questions each Friday, just for you", words: "wellbeing stress sleep burnout respite" },
+  "/app/guardian/calendar-feed": { group: "more", hint: "Elder's appointments in your own calendar app", words: "ics google apple outlook subscribe" },
   "/app/guardian/my-week": { group: "more", hint: "Time you spent on coordination this week", words: "minutes hours calls scheduling refills" },
 
   "/app/guardian/privacy": { group: "bottom", hint: "Who sees what about Elder", words: "sharing consent" },

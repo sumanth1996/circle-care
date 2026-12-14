@@ -22,6 +22,7 @@ import { CallChecksToAnswer } from "../../components/safeWord";
 import { GuardianPowerCard } from "../../components/powerOut";
 import { SetupChecklist } from "../../components/setupChecklist";
 import { CarePlanCard, CatchUpCard } from "../../components/sprint48";
+import { TimeFor, WellbeingCard } from "../../components/sprint49"; // Sprint 49, CC-442, CC-148
 
 /** CC-61 "today at a glance" dashboard. Sprint 12: low supply (CC-121). Sprint 42 (CC-329): the day ring and one list of asks come first. */
 export default function GuardianHome() {
@@ -50,7 +51,8 @@ export default function GuardianHome() {
     const last = r.at(-1);
     return last ? { hr: last.hr, spo2: last.spo2, events: detectEvents(r, state.settings.vitals.thresholds).length } : null;
   })();
-  const nextAppt = [...state.appointments].filter((a) => a.status === "scheduled" && a.date >= todayOf(state)).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))[0];
+  // Sprint 49, CC-109: never a visit Elder keeps to herself.
+  const nextAppt = state.appointments.filter((a) => !a.elderPrivate && a.status === "scheduled" && a.date >= todayOf(state)).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))[0];
 
   // CC-329: Elder's day as one ring, then what needs Guardian, each with one action.
   const day = guardianDay(state);
@@ -95,6 +97,8 @@ export default function GuardianHome() {
       <SetupChecklist />
       {/* CC-158: the guided care-plan setup, and whether Elder has agreed to it. */}
       <CarePlanCard />
+      {/* CC-148: her own Friday check-in. */}
+      <WellbeingCard />
 
       <AwayHome />
       <BreakHome />
@@ -146,7 +150,7 @@ export default function GuardianHome() {
         <Link to="/app/guardian/calendar" className="tile-s">
           <span className="tile-k"><MotionIcon icon={CalendarHeart} /> Next appointment</span>
           <span className="tile-v">{nextAppt ? nextAppt.title : "None scheduled"}</span>
-          <span className="tile-sub">{nextAppt ? `${nextAppt.date === todayOf(state) ? "Today" : fmtShortDay(nextAppt.date)} at ${fmtTime(nextAppt.time)}` : "Add one in Calendar"}</span>
+          <span className="tile-sub">{nextAppt ? <>{nextAppt.date === todayOf(state) ? "Today" : fmtShortDay(nextAppt.date)} at <TimeFor date={nextAppt.date} time={nextAppt.time} /></> : "Add one in Calendar"}</span>
         </Link>
         <Link to="/app/guardian/alerts" className="tile-s">
           <span className="tile-k"><MotionIcon icon={Bell} /> Alerts</span>

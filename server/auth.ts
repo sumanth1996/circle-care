@@ -6,7 +6,9 @@ import { Router, type Request, type RequestHandler, type Response } from "expres
 import { normEmail, normName, normPhone, passwordRules, ROLES, type Role } from "../src/lib/validation";
 import { audit } from "./audit";
 import type { Config } from "./config";
+import { randomBytes } from "node:crypto";
 import { dummyHash, hashPassword, randomToken, sha256, verifyPassword } from "./crypto";
+import { describeDevice } from "../src/lib/devices";
 import type { Db, Queryable } from "./db";
 import { HttpError, readCookie, route, str } from "./http";
 import { deliver, messages, type Mailer } from "./mailer";
@@ -34,7 +36,7 @@ export interface Deps {
    */
   defer: (task: () => Promise<unknown>) => void;
 }
-export interface AuthedUser { id: string; role: Role; email: string; /** CC-200: an authenticator app is set up. */ mfaEnrolled: boolean; /** When this session was started by a password (or a sign-up). */ signedInAt?: Date }
+export interface AuthedUser { id: string; role: Role; email: string; /** CC-200: an authenticator app is set up. */ mfaEnrolled: boolean; /** When this session was started by a password (or a sign-up). */ signedInAt?: Date; /** Sprint 49, CC-431: this session's opaque id. */ sessionId?: string }
 
 declare module "express-serve-static-core" {
   interface Request { user?: AuthedUser }
@@ -49,11 +51,18 @@ export function clearCookie(res: Response, cfg: Config) {
   res.setHeader("Set-Cookie", `${COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0${cfg.isProd || cfg.env === "staging" ? "; Secure" : ""}`);
 }
 
-export async function startSession(d: Deps, q: Queryable, res: Response, userId: string) {
+/**
+ * Starts a session. Sprint 49, CC-431: it gets an opaque id for "Sign out this device", and a rough description of
+ * the device from the user-agent header (browser name and phone, tablet or computer). The header itself and the IP
+ * address are never stored.
+ */
+export async function startSession(d: Deps, q: Queryable, res: Response, userId: string, userAgent?: string) {
   const token = randomToken();
   const now = d.now();
   const expires = new Date(now.getTime() + d.cfg.sessionAbsoluteHours * 3600_000);
-  await q.query("INSERT INTO sessions (token_hash, user_id, created_at, last_seen_at, expires_at) VALUES ($1, $2, $3, $3, $4)", [sha256(token), userId, now, expires]);
+  const dev = describeDevice(userAgent);
+  await q.query("INSERT INTO sessions (token_hash, user_id, created_at, last_seen_at, expires_at, public_id, browser, device) VALUES ($1, $2, $3, $3, $4, $5, $6, $7)",
+    [sha256(token), userId, now, expires, randomBytes(12).toString("hex"), dev.browser, dev.device]);
   setCookie(res, d.cfg, token);
 }
 
@@ -67,14 +76,14 @@ async function loadSession(d: Deps, req: Request, res: Response) {
     const token = readCookie(req, COOKIE);
     if (token) {
       const now = d.now();
-      const { rows } = await d.db.query<{ user_id: string; role: Role; email: string; created_at: Date; last_seen_at: Date; expires_at: Date; mfa_enabled_at: Date | null }>(
-        "SELECT s.user_id, s.created_at, s.last_seen_at, s.expires_at, u.role, u.email, u.mfa_enabled_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = $1",
+      const { rows } = await d.db.query<{ user_id: string; public_id: string; role: Role; email: string; created_at: Date; last_seen_at: Date; expires_at: Date; mfa_enabled_at: Date | null }>(
+        "SELECT s.user_id, s.public_id, s.created_at, s.last_seen_at, s.expires_at, u.role, u.email, u.mfa_enabled_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = $1",
         [sha256(token)],
       );
       const s = rows[0];
       const idleLimit = now.getTime() - d.cfg.sessionIdleMinutes * 60_000;
       if (s && new Date(s.expires_at).getTime() > now.getTime() && new Date(s.last_seen_at).getTime() > idleLimit) {
-        req.user = { id: s.user_id, role: s.role, email: s.email, mfaEnrolled: !!s.mfa_enabled_at, signedInAt: new Date(s.created_at) };
+        req.user = { id: s.user_id, role: s.role, email: s.email, mfaEnrolled: !!s.mfa_enabled_at, signedInAt: new Date(s.created_at), sessionId: s.public_id };
         if (now.getTime() - new Date(s.last_seen_at).getTime() > 30_000) await d.db.query("UPDATE sessions SET last_seen_at = $1 WHERE token_hash = $2", [now, sha256(token)]);
       } else {
         if (s) await d.db.query("DELETE FROM sessions WHERE token_hash = $1", [sha256(token)]);
@@ -177,7 +186,7 @@ export function authRouter(d: Deps): Router {
       const id = rows[0].id;
       await q.query(`INSERT INTO ${PERSONA_TABLE[role]} (user_id, first_name, last_name, phone, email, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $6)`, [id, first.value, last.value, phone.value, email.value, now]);
       await audit(q, { action: "account.created", actor: id, detail: { role }, at: now });
-      await startSession(d, q, res, id);
+      await startSession(d, q, res, id, req.get("user-agent"));
       return { id };
     });
     if (!user) throw new HttpError(409, "We couldn't create an account with these details. If you already have one, sign in.", "email");
@@ -218,7 +227,7 @@ export function authRouter(d: Deps): Router {
     await d.db.tx(async (q) => {
       await q.query("UPDATE users SET failed_attempts = 0, first_failed_at = NULL, locked_until = NULL WHERE id = $1", [u.id]);
       await audit(q, { action: "auth.signin", actor: u.id, at: now });
-      await startSession(d, q, res, u.id);
+      await startSession(d, q, res, u.id, req.get("user-agent"));
     });
     res.json({ user: { id: u.id, role: u.role } });
   }));

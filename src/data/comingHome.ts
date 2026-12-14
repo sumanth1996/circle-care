@@ -165,7 +165,7 @@ export const followUpEnd = (p: ComingHome) => ymd(addDays(atTime(p.date, "12:00"
 export function followUpBooked(s: State, p: ComingHome) {
   const end = followUpEnd(p);
   return s.appointments
-    .filter((a) => a.kind === "doctor" && a.status !== "cancelled" && a.date >= p.date && a.date <= end)
+    .filter((a) => !a.elderPrivate && a.kind === "doctor" && a.status !== "cancelled" && a.date >= p.date && a.date <= end)
     .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))[0];
 }
 

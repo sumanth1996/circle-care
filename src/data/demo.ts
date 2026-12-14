@@ -3,7 +3,7 @@ import { chain } from "./audit";
 import { ymd, hm, toMin, minutesOfDay, addDays, uid, at as atTime } from "../lib/time";
 import { emptyRota } from "./rota";
 
-export const STATE_VERSION = 22;
+export const STATE_VERSION = 23;
 
 // Fictional people. No real health information is used anywhere in Circle Care's demo.
 export const ELDER = "m-elder";
@@ -237,6 +237,18 @@ export function seed(now = new Date()): State {
     ],
     appointments,
     help: helpSeed(now, appointments),
+    // Sprint 49, CC-406, CC-407: fictional contacts (555 numbers, example.com), each with its own visibility.
+    contacts: [
+      { id: "ct-doctor", name: "Primary care doctor (demo)", role: "doctor", phone: "+1 (415) 555-0130", note: "Ask for the nurse line before 4 PM.", visibility: "family", by: GUARDIAN, at: iso(ymd(addDays(now, -20)), "10:00"), demo: true },
+      { id: "ct-pharmacy", name: "Fog City Pharmacy (demo)", role: "pharmacy", phone: "+1 (415) 555-0161", email: "refills@example.com", note: "Refills ready after 2 PM.", visibility: "everyone", by: GUARDIAN, at: iso(ymd(addDays(now, -20)), "10:05"), demo: true },
+      { id: "ct-eye", name: "Eye clinic (demo)", role: "clinic", phone: "+1 (415) 555-0124", visibility: "guardian", by: GUARDIAN, at: iso(ymd(addDays(now, -9)), "09:30"), demo: true },
+      { id: "ct-neighbour", name: "Neighbour with a spare key (demo)", role: "neighbour", phone: "+1 (415) 555-0193", note: "Home most evenings.", visibility: "family", by: ELDER, at: iso(ymd(addDays(now, -5)), "17:00"), demo: true },
+    ],
+    // Sprint 49, CC-411, CC-412: two recorded changes on dummy medicines.
+    medRecords: [
+      { id: "mc-lis-start", medId: "med-lisinopril", kind: "started", date: ymd(addDays(now, -40)), reason: "New blood pressure medicine from the primary care visit (demo).", by: GUARDIAN, at: iso(ymd(addDays(now, -40)), "10:15"), demo: true },
+      { id: "mc-lis-dose", medId: "med-lisinopril", kind: "dose", date: ymd(addDays(now, -12)), from: "5 mg", to: "10 mg", reason: "Doctor raised the dose at the follow-up (demo).", by: GUARDIAN, at: iso(ymd(addDays(now, -12)), "16:30"), demo: true },
+    ],
     plans: [],
     calls: callsSeed(now, tasks),
     aboutMe: aboutMeSeed(now),
