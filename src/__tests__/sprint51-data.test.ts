@@ -11,14 +11,22 @@ import * as rv from "../data/revisions";
 import * as bt from "../data/bulkTasks";
 import * as cl from "../data/checklists";
 import { editChat } from "../data/circleMessages";
-import { minutesOfDay, toMin } from "../lib/time";
+import { minutesOfDay, toMin, ymd } from "../lib/time";
 import type { State } from "../data/types";
 
 // Sprint 51 data rules, on the clearly labelled dummy profiles only. Pinned to noon.
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const read = (p: string) => readFileSync(join(ROOT, p), "utf8");
-const noon = () => { const s = seed(); s.clockOffsetMin += toMin("12:00") - minutesOfDay(clock(s)); evaluate(s); return s; };
+/** The demo seeds today's log up to the real time, so the day is reset to how it reads at noon: tasks before 11:30 done. */
+const atNoon = (s: State) => {
+  s.clockOffsetMin += toMin("12:00") - minutesOfDay(clock(s));
+  const today = ymd(clock(s));
+  s.taskLogs = s.taskLogs.filter((l) => l.date !== today || toMin(s.tasks.find((t) => t.id === l.taskId)?.time ?? "00:00") <= toMin("11:30"));
+  evaluate(s);
+  return s;
+};
+const noon = () => atNoon(seed());
 const lastAudit = (s: State) => s.audit[s.audit.length - 1];
 /** A task still open at noon today, whatever day the demo lands on. */
 const openToday = (s: State) => tasksFor(s).filter((t) => !t.done).map((t) => t.task);
@@ -137,6 +145,8 @@ describe("CC-433: notes and tasks keep a history", () => {
 describe("CC-477: chat edits", () => {
   it("shows Guardian who edited and when, without the earlier words", () => {
     const s = noon();
+    // Only the sender can edit, within 5 minutes of sending (CC-251), so the message is a minute old here.
+    s.chat.messages.find((m) => m.id === "msg-1")!.at = new Date(clock(s).getTime() - 60_000).toISOString();
     expect(editChat(s, FAMILY, "msg-1", "Found the photos from the beach. Adding them tonight.")).toBe(true);
     const h = rv.historyFor(s, GUARDIAN, "chat", "msg-1");
     expect(h).toHaveLength(1);

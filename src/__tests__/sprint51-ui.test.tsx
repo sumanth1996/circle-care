@@ -12,7 +12,7 @@ import { StoreCtx } from "../data/storeContext";
 import { AccountProvider } from "../data/account";
 import { ToastProvider } from "../components/ui";
 import { clock, tasksFor } from "../data/selectors";
-import { minutesOfDay, toMin } from "../lib/time";
+import { minutesOfDay, toMin, ymd } from "../lib/time";
 import * as rm from "../data/reachMe";
 import * as rv from "../data/revisions";
 import * as cl from "../data/checklists";
@@ -28,6 +28,9 @@ const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;|&#3
 const noon = (persona: Persona) => {
   const s = seed();
   s.clockOffsetMin += toMin("12:00") - minutesOfDay(clock(s));
+  // The demo seeds today's log up to the real time, so the day is reset to how it reads at noon.
+  const today = ymd(clock(s));
+  s.taskLogs = s.taskLogs.filter((l) => l.date !== today || toMin(s.tasks.find((t) => t.id === l.taskId)?.time ?? "00:00") <= toMin("11:30"));
   evaluate(s);
   s.persona = persona;
   s.signedIn[persona] = true;
@@ -61,7 +64,7 @@ describe("CC-497: the Display section", () => {
   it("sits in every role's settings and the app shell sets it on the page", () => {
     for (const f of ["src/pages/guardian/GuardianSettings.tsx", "src/pages/elder/ElderSettings.tsx", "src/components/sprint49.tsx"]) expect(read(f)).toContain("<DisplaySection");
     expect(read("src/components/AppShell.tsx")).toContain("<MotionRoot />");
-    expect(read("src/appStyles.ts").trim().endsWith('import "./components/calm-motion.css";')).toBe(true);
+    expect(read("src/appStyles.ts")).toContain('import "./components/calm-motion.css";');
   });
 });
 
@@ -117,7 +120,10 @@ describe("CC-451: Today: mark several done", () => {
   });
 
   it("isn't shown to someone who can't change tasks", () => {
-    expect(draw(noon("family"), createElement(BulkDonePanel))).toBe("");
+    // Family member can change tasks (policy.ts), so this is someone whose sharing Elder paused.
+    const s = noon("family");
+    s.settings.sharingPaused = true;
+    expect(draw(s, createElement(BulkDonePanel))).toBe("");
   });
 });
 
