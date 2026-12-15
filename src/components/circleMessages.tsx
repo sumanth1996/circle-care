@@ -11,6 +11,7 @@ import { clock, meId, nameOf } from "../data/selectors";
 import { splitMentions } from "../data/chatExtras";
 import { Sheet, useToast } from "./ui";
 import { HealthHint } from "./chat";
+import { ChatEditHistory } from "./sprint51"; // Sprint 51, CC-477
 import { SafeWordWarning } from "./safeWord";
 import { matchesSafeWord } from "../data/safeWord";
 import { addDays, fmtShortDay, fmtTime, hm, ymd } from "../lib/time";
@@ -119,6 +120,8 @@ export function MessageOptions({ m, me, large, onClose }: { m: ChatMessage; me: 
             {changeable && <button type="button" className="btn secondary lg" onClick={() => setStep({ kind: "take-back" })}><Undo2 size={20} /> Take back</button>}
             {pinnable && <button type="button" className="btn secondary lg" onClick={tryPin}><Pin size={20} /> Pin for everyone</button>}
             {canPin(me) && m.pinnedAt && <button type="button" className="btn secondary lg" onClick={() => { actions.unpinChat(m.id); onClose(); }}><PinOff size={20} /> Unpin</button>}
+            {/* Sprint 51, CC-477: Guardian sees who edited the message and when. */}
+            {m.editedAt && !m.removedAt && <ChatEditHistory messageId={m.id} />}
           </>
         )}
         {step.kind === "edit" && <EditBox initial={step.text} onSave={trySave} onCancel={onClose} />}

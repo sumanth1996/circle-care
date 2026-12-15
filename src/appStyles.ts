@@ -61,3 +61,6 @@ import "./components/sprint49.css";
 import "./components/sprint50.css";
 // Sprint 44, CC-354 and CC-355: the logo moves and glows wherever it shows.
 import "./components/logo-motion.css";
+// Sprint 51: Calm Motion, Reach Me & Shared Changes. calm-motion.css comes last so a member's Calm or Off wins.
+import "./components/sprint51.css";
+import "./components/calm-motion.css";

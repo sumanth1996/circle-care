@@ -10,6 +10,7 @@ import { relative, fmtShortDay, fmtTime } from "../../lib/time";
 import type { CareDoc } from "../../data/types";
 import { DocRenewals } from "../../components/docRenewals"; // Sprint 41, CC-157
 import { DeleteButton } from "../../components/sprint49"; // Sprint 49, CC-429
+import { EditNoteButton, HistoryButton } from "../../components/sprint51"; // Sprint 51, CC-433
 
 /** CC-66 care notes with visibility · CC-67 secure documents · CC-23 legal document upload. */
 export default function Notes() {
@@ -88,6 +89,9 @@ export default function Notes() {
                 <span className="row" style={{ gap: 6 }}>
                   {/* Sprint 50, CC-473: start a new note from this one. */}
                   {canNote && <button type="button" className="btn sm plain log-again" onClick={() => logAgain(n)} aria-label={`Log it again: ${n.text.slice(0, 40)}`}><CopyPlus size={16} aria-hidden="true" /> Log it again</button>}
+                  {/* Sprint 51, CC-433: change the note, and see who changed what and when. */}
+                  <EditNoteButton note={n} />
+                  <HistoryButton kind="note" itemId={n.id} title={n.text} />
                   {/* CC-429: delete moves it to Recently deleted, for whoever may edit it. */}
                   <DeleteButton kind="note" id={n.id} title={n.text} />
                 </span>

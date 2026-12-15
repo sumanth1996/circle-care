@@ -33,6 +33,7 @@ import { fmtShortDay, fmtTime } from "../lib/time";
 import { MotionIcon, Sheet, Toggle, download, useToast } from "./ui";
 import { lookFor, lookWords } from "../data/pillLook"; // Sprint 50, CC-460
 import { PillLookChip } from "./sprint50"; // Sprint 50, CC-460
+import { DisplaySection, ReachMePanel } from "./sprint51"; // Sprint 51, CC-497, CC-499
 import type { PillLook } from "../data/types";
 // sprint49.css loads with the first page (appStyles.ts).
 
@@ -746,6 +747,8 @@ export function MySettingsPage() {
       <Back />
       <Head kicker="Just for you" title="My settings" />
       <MyTimeAndUpdates />
+      <DisplaySection />
+      <ReachMePanel />
     </div>
   );
 }

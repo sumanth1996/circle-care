@@ -11,6 +11,7 @@ import { ELDER, GUARDIAN, FAMILY } from "./demo";
 import { DEMO_LABEL } from "./saferDoses";
 import { addDays, at as atTime, uid, ymd } from "../lib/time";
 import { matchesSafeWord } from "./safeWord";
+import { recordRevision } from "./revisions";
 
 const minutesSince = (s: State, iso: string) => (clock(s).getTime() - new Date(iso).getTime()) / 60000;
 const now = (s: State) => clock(s).toISOString();
@@ -51,6 +52,8 @@ export function editChat(s: State, by: string, id: string, text: string) {
   m.text = t;
   m.editedAt = now(s);
   delete m.via; // the words weren't all spoken any more
+  // Sprint 51, CC-477: Guardian's edit history records who edited and when. The earlier words stay out of it.
+  recordRevision(s, { kind: "chat", itemId: m.id, by, fields: ["text"], before: {}, after: {} });
   audit(s, by, "updated", "a family chat message (edited; the earlier text isn't kept)");
   return true;
 }

@@ -18,6 +18,7 @@ import "./sprint32.css";
 import { TaskToday } from "./sprint47"; // Sprint 47, CC-386, CC-367
 import { QuickReplies } from "./sprint48"; // Sprint 48, CC-423
 import { DeleteButton } from "./sprint49"; // Sprint 49, CC-429
+import { BulkDonePanel, ChecklistChip, TaskChangeSection, TaskChecklistSection } from "./sprint51"; // Sprint 51
 
 const WHO: Record<string, string> = { caregiver: "Caregiver", elder: "Elder" };
 const OFTEN: Record<CareTask["recurrence"], string> = { daily: "Every day", weekdays: "Weekdays", weekends: "Weekends", once: "Once" };
@@ -60,8 +61,11 @@ export function TaskPage() {
       <TaskToday taskId={t.id} />
       {/* CC-423: one-tap replies to the family chat, marked as from this task. */}
       <QuickReplies taskId={t.id} />
+      {/* Sprint 51: the task's checklist (CC-494), and changes with their history (CC-433). */}
+      <TaskChecklistSection task={t} />
       <HowToSection task={t} />
       <TrainingSection task={t} />
+      <TaskChangeSection task={t} />
     </div>
   );
 }
@@ -233,6 +237,8 @@ export function CareTasksPage() {
       <button className="btn ghost notes-back" onClick={() => nav(-1)}><ArrowLeft /> Back</button>
       <div className="page-head"><div><p className="page-kicker">Elder's care</p><h1>Care tasks</h1></div></div>
       <p className="muted small">Open a task to add the steps the care team showed you, record who was shown how, and see who asked for training.</p>
+      {/* Sprint 51, CC-451: tick several of today's tasks and mark them done together. */}
+      <BulkDonePanel />
       <ul className="task-rows" aria-label="Care tasks">
         {tasks.map((t) => {
           const asks = (t.trainingFlags ?? []).length;
@@ -243,6 +249,7 @@ export function CareTasksPage() {
                 <span className="grow">
                   <span className="list-title" style={{ display: "block" }}>{t.title}</span>
                   <span className="list-sub">{OFTEN[t.recurrence]} at {fmtTime(t.time)} · {whoDoes(state, t)}{t.howTo ? " · Has steps" : ""}{asks ? ` · ${asks} asked for training` : ""}</span>
+                  <ChecklistChip task={t} />
                 </span>
                 <ChevronRight size={18} aria-hidden="true" />
               </Link>
@@ -253,6 +260,7 @@ export function CareTasksPage() {
         })}
       </ul>
       {tasks.length === 0 && <p className="muted">No care tasks yet.</p>}
+      <Link className="link" to={`/app/${state.persona}/checklists`}>Checklists</Link>
       <Link className="link" to={`/app/${state.persona}/recently-deleted`}>Recently deleted</Link>
     </div>
   );

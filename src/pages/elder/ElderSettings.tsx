@@ -7,6 +7,7 @@ import { nameOf } from "../../data/selectors";
 import type { Settings } from "../../data/types";
 import { ElderAidSettings } from "../../components/confident";
 import { useElderProblem } from "../../components/elderSay";
+import { DisplaySection, ReachMePanel } from "../../components/sprint51"; // Sprint 51, CC-497, CC-499
 import "./elder.css";
 
 const sizes: { v: Settings["textSize"]; label: string; px: number }[] = [
@@ -44,6 +45,9 @@ export default function ElderSettings() {
         <label className="list-row" style={{ minHeight: 72 }}><span className="grow"><span style={{ fontWeight: 600, display: "block" }}>Show chat on my home</span><span className="muted" style={{ fontSize: "0.8em", display: "block" }}>Hide it any time. The chat stays under Family.</span></span><Toggle checked={s.elderChatOnHome} onChange={(v) => save({ elderChatOnHome: v })} label="Show chat on my home" /></label>
       </div>
       <p className="muted" style={{ fontSize: "0.8em" }}>Circle Care also follows the text size you set on your phone.</p>
+      {/* Sprint 51: how much things move and glow (CC-497), and the best way to reach me (CC-499). */}
+      <DisplaySection large />
+      <ReachMePanel />
       {/* CC-272: the rest of the home tiles. */}
       <Link to="/app/elder/my-home" className="btn secondary lg" style={{ alignSelf: "flex-start" }}><LayoutGrid size={22} /> Choose what's on my home</Link>
 

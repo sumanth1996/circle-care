@@ -61,6 +61,9 @@ const LINKS = {
   "State.settings": "Settings",
   // Sprint 50.
   "State.callRequests": "CallRequest", "Medication.look": "PillLook", "Appointment.ride": "RideState",
+  // Sprint 51.
+  "Member.reach": "ReachPref", "State.revisions": "Revision", "State.checklists": "ChecklistTemplate",
+  "CareTask.checklist": "TaskChecklist", "TaskChecklist.items": "ChecklistItem",
 };
 
 const stateFields = () => interfaceFields(read("src/data/types.ts"));

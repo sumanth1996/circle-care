@@ -18,7 +18,8 @@ export type AuditAction =
   | "security.reviewed"
   | "preview.refused" // Sprint 47, CC-385
   | "auth.signout_device" | "timezone.updated" // Sprint 49, CC-432, CC-441
-  | "session.extended"; // Sprint 50, CC-465
+  | "session.extended" // Sprint 50, CC-465
+  | "passkey.added" | "passkey.removed"; // Sprint 51, CC-382
 
 /** A standalone run of 9+ digits (SSN, account or card number) or a dashed SSN. Hex hashes don't match. */
 export const LOOKS_SENSITIVE = /(^|[^0-9a-z])\d{9,}([^0-9a-z]|$)|\b\d{3}-\d{2}-\d{4}\b/i;
@@ -39,7 +40,7 @@ const LIMIT_LABEL: Record<string, string> = { ssn: "Social Security number chang
 export function describe(action: string, d: Record<string, unknown>): string {
   switch (action) {
     case "account.created": return "Account created";
-    case "auth.signin": return d.secondStep === "recovery_code" ? "Signed in with a recovery code" : d.secondStep ? "Signed in with a code from your authenticator app" : "Signed in";
+    case "auth.signin": return d.method === "passkey" ? "Signed in with a passkey" : d.secondStep === "recovery_code" ? "Signed in with a recovery code" : d.secondStep ? "Signed in with a code from your authenticator app" : "Signed in";
     case "auth.challenge": return "Password accepted — waiting for the sign-in code";
     case "auth.mfa_failed": return "Wrong sign-in code entered";
     case "mfa.locked": return "Sign-in codes paused for 15 minutes after 5 wrong codes";
@@ -56,6 +57,8 @@ export function describe(action: string, d: Record<string, unknown>): string {
     case "auth.signout_device": return d.current ? `Signed out on this ${d.device}` : `Signed out another device (${d.device})`;
     case "timezone.updated": return `Time zone set to ${d.timeZone}`;
     case "session.extended": return "Stayed signed in";
+    case "passkey.added": return typeof d.label === "string" ? `Passkey added (${d.label})` : "Passkey added";
+    case "passkey.removed": return typeof d.label === "string" ? `Passkey removed (${d.label})` : "Passkey removed";
     case "profile.updated": return `Profile updated (${(d.fields as string[] | undefined)?.join(", ") ?? "details"})`;
     case "ssn.set": return `Social Security number ending ${d.last4} added`;
     case "ssn.changed": return `Social Security number changed to one ending ${d.last4}`;

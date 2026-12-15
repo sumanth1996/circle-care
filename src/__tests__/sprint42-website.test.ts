@@ -219,7 +219,8 @@ describe("CC-334 AC4: every website page ends with the full footer", () => {
       ["Product", ["Features /features", "How it works /how-it-works", "Who it's for /who-its-for"]],
       ["Pilot", ["Join the pilot /pilot", "Try the demo /app"]],
       // Sprint 50, CC-455, CC-469: Accessibility and What's new join Trust.
-      ["Trust", ["Privacy /privacy", "Accessibility /accessibility", "What's new /whats-new"]],
+      // Sprint 51, CC-481: Status joins Trust.
+      ["Trust", ["Privacy /privacy", "Accessibility /accessibility", "What's new /whats-new", "Status /status"]],
     ]);
     const html = render(createElement(SiteFooter));
     expect(html).toContain('<nav class="foot-nav" aria-label="Footer">');

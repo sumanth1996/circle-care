@@ -62,6 +62,8 @@ export interface AppConfig {
   /** Sprint 50, CC-465: minutes of no activity before the server signs this account out. */
   sessionIdleMinutes?: number;
   testValues?: { ssn: string; routingNumber: string; accountNumber: string; cards: { number: string; label: string }[] };
+  /** Sprint 51, CC-382: passkeys work only on this host name, the one the public address uses. */
+  passkeys?: { rpId: string };
 }
 export interface BankAccount { id: string; bankName: string; holderName: string; accountType: "checking" | "savings"; accountLast4: string; routingLast4: string; achFeeCents: number; createdAt: string }
 export interface Card { id: string; holderName: string; brand: string; brandLabel: string; funding: string; last4: string; expMonth: number; expYear: number; isPrimary: boolean; createdAt: string }

@@ -4,6 +4,13 @@ Each build adds a short, plain note here. The website's What's new page is made 
 (scripts/whats-new.mjs). Keep each sprint to 3 to 5 lines. No people's names, no prices and no promises about laws or
 certifications: the build stops if it finds any.
 
+## Sprint 51 · December 15, 2026
+- Each person can pick Full, Calm or Off for movement and glow in Settings.
+- You can tell your circle the best way and time to reach you.
+- Notes and tasks keep a history of changes, and checklists can be shared and added to any task.
+- Several of today's tasks can be marked done at once, with a short time to undo.
+- You can sign in with a passkey, and a new Status page shows whether Circle Care is up.
+
 ## Sprint 50 · December 15, 2026
 - Elder can ask someone in the circle to call back, without raising an alarm.
 - Caregivers can note what each pill looks like, and Elder's reminder shows it.

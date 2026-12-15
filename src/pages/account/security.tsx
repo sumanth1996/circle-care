@@ -11,6 +11,7 @@ import { ApiError, auth, type Me, type MfaSetup, type RecoveryWait } from "../..
 import { signInPath } from "../../lib/signOutNotice";
 import { passwordRules } from "../../lib/validation";
 import { apiErrors, describedBy, Field, focusFirstError, FormError, PasswordChecklist, type Errors } from "./parts";
+import { PasskeysPanel } from "./passkeys";
 
 /** "JBSWY3DPEHPK3PXP…" → ["JBSW", "Y3DP", …] so the key is easier to read and type. */
 export const keyGroups = (secret: string) => secret.match(/.{1,4}/g) ?? [];
@@ -302,6 +303,7 @@ function LostPhone({ challenge, recovery, onBack, onRestart, onReset }: {
 /* ---------------- My account → Sign-in & security (CC-200, CC-201) ---------------- */
 
 export function SignInSecurity({ me }: { me: Me }) {
+  const { config } = useAccount();
   return (
     <section className="panel" aria-labelledby="signin-sec-h">
       <h2 id="signin-sec-h" className="t-sm row" style={{ "--gap": "8px" } as React.CSSProperties}><ShieldCheck size={20} /> Sign-in & security</h2>
@@ -313,6 +315,8 @@ export function SignInSecurity({ me }: { me: Me }) {
         ? <p className="hint">Lost your phone? Sign in with one of your recovery codes. If you've lost those too, choose "Lost your phone and your recovery codes?" at sign-in.</p>
         : <Link to="/app/two-step" className="btn secondary">Set up two-step sign-in</Link>}
       {me.mfaEnrolled && <WaitingReset />}
+      {/* Sprint 51, CC-382: passkeys, next to two-step sign-in. */}
+      <PasskeysPanel config={config} />
       <ChangePassword me={me} />
       <SignOutEverywhere />
     </section>
