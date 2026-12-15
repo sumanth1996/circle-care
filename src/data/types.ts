@@ -60,6 +60,8 @@ export interface Medication {
   pharmacyLink?: PharmacyLink;
   /** CC-215: changed when someone confirmed the hospital medicine list. Today's doses show a tag for 14 days. */
   afterHospital?: { at: string; by: string; change: "new" | "dose" };
+  /** Sprint 50, CC-459: what the pill looks like, for recognition only. Unset until someone records it. */
+  look?: PillLook;
 }
 
 /** CC-120 – CC-121: how much of a medicine is left. */
@@ -508,6 +510,8 @@ export interface Appointment {
   /** CC-121: cancelled by Circle Care because the medicine was paused (not by a person). */
   autoCancelled?: boolean;
   createdBy: string;
+  /** Sprint 50, CC-461: someone needs to drive Elder there, and who said they would. */
+  ride?: RideState;
 }
 
 /* ---------------- Sprint 16: Help board (CC-209, CC-210) ---------------- */
@@ -989,6 +993,46 @@ export interface State {
   digestSent?: Record<string, string>;
   /** Sprint 49, CC-118: doctor-visit reports that were printed or shared (who, when, for whom; no health details). */
   visitReports?: VisitReportRecord[];
+  /** Sprint 50, CC-457, CC-458: Elder's "Please call me" requests, newest last. */
+  callRequests?: CallRequest[];
+}
+
+/* Sprint 50: Call-backs, Pill Looks & Kind Errors --------------------------------------------------------------- */
+
+/** CC-457, CC-458: Elder asked one member to call when they can. Not an SOS: no sound, no urgency. */
+export interface CallRequest {
+  id: string;
+  /** The member Elder asked. */
+  to: string;
+  at: string;
+  /** CC-458: marked "I called" by the member asked, or by Guardian. */
+  closedAt?: string;
+  closedBy?: string;
+  /** CC-458: after 24 hours with no call, Elder asked someone else instead (the new request's id). */
+  movedTo?: string;
+  demo?: boolean;
+}
+
+/** CC-459: a pill's colour, by name. Never the only clue: the name and marking are always shown in words. */
+export type PillColour = "white" | "cream" | "yellow" | "orange" | "pink" | "red" | "purple" | "blue" | "green" | "brown" | "grey";
+export type PillLookShape = "round" | "oval" | "capsule" | "oblong" | "square" | "triangle";
+/** CC-459: what a pill looks like. Every part is optional; the marking is at most 20 characters. */
+export interface PillLook {
+  colour?: PillColour;
+  shape?: PillLookShape;
+  marking?: string;
+  by: string;
+  at: string;
+}
+
+/** CC-461, CC-462: the ride to an appointment. */
+export interface RideState {
+  needed: boolean;
+  /** Who said "I'll drive". Unset while the ride still needs someone. */
+  by?: string;
+  claimedAt?: string;
+  /** CC-462: when Guardian was told the ride isn't covered yet (once per appointment). */
+  noticeAt?: string;
 }
 
 /* Sprint 49: Contacts, Medicine History & Safe Undo ------------------------------------------------------------- */

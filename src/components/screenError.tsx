@@ -1,5 +1,5 @@
 // Sprint 47, CC-381: when one screen fails to draw, that screen alone shows a calm "This page didn't load" card with
-// Reload and Go home. The header, the menu and (for Elder) SOS and Call stay where they are. What's kept is the route
+// Try again (Sprint 50, CC-468; it was Reload) and Go home, and the server's short reference code when there is one. The header, the menu and (for Elder) SOS and Call stay where they are. What's kept is the route
 // pattern, the time and the error's type name: never the message, the stack or anything on the page.
 
 import { Component, type CSSProperties, type ReactNode } from "react";
@@ -14,24 +14,40 @@ export const ERROR_TEXT = "Something on this page went wrong. The rest of Circle
 /** For tests: when sessionStorage holds this key with the current path, that screen throws once it draws. */
 export const BREAK_KEY = "cc-break-screen";
 
-/** Keep the record: on the server when there is one (the demo's static copy just drops it). */
-export function sendErrorRecord(rec: ClientErrorRecord) {
+export const REF_LABEL = "Reference code";
+const REF = /^E-[2-9A-HJKMNP-Z]{6}$/;
+
+/**
+ * Keep the record: on the server when there is one (the demo's static copy just drops it). Sprint 50, CC-468: the
+ * server answers with a short reference code that is also in its log line; the calm card shows it.
+ */
+export function sendErrorRecord(rec: ClientErrorRecord): Promise<string | null> {
   try {
-    if (typeof fetch !== "function") return;
-    void fetch("/api/client-errors", {
+    if (typeof fetch !== "function") return Promise.resolve(null);
+    return fetch("/api/client-errors", {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Requested-With": "circle-care" },
       body: JSON.stringify(rec),
       credentials: "same-origin",
       keepalive: true,
-    }).catch(() => {});
-  } catch { /* never let the record itself break anything */ }
+    }).then(async (res) => {
+      if (!res.ok) return null;
+      const data = await res.json().catch(() => ({})) as { ref?: unknown };
+      return typeof data.ref === "string" && REF.test(data.ref) ? data.ref : null;
+    }).catch(() => null);
+  } catch { return Promise.resolve(null); /* never let the record itself break anything */ }
+}
+
+/** CC-468: the code, shown plainly so it can be read out or copied. Nothing technical or personal. */
+function RefLine({ code }: { code?: string | null }) {
+  if (!code) return null;
+  return <p className="ce-ref">{REF_LABEL}: <b className="ce-ref-code">{code}</b><span className="ce-ref-hint"> Quote this if you tell us about it.</span></p>;
 }
 
 const homeOf = (p: Persona) => (p === "family" ? "/app/family" : `/app/${p}`);
 
-/** The card itself. Reload draws this screen again; Go home goes to the role's home. */
-export function ScreenErrorCard({ persona, onReload }: { persona: Persona; onReload: () => void }) {
+/** The card itself. Try again draws this screen again; Go home goes to the role's home. */
+export function ScreenErrorCard({ persona, onReload, code }: { persona: Persona; onReload: () => void; code?: string | null }) {
   const nav = useNavigate();
   return (
     <div className="ce-screen" role="alert">
@@ -40,9 +56,10 @@ export function ScreenErrorCard({ persona, onReload }: { persona: Persona; onRel
         <h1>{ERROR_TITLE}</h1>
         <p>{ERROR_TEXT}</p>
         <div className="ce-actions">
-          <button type="button" className="btn" onClick={onReload}><RotateCw size={18} aria-hidden="true" /> Reload</button>
+          <button type="button" className="btn" onClick={onReload}><RotateCw size={18} aria-hidden="true" /> Try again</button>
           <button type="button" className="btn secondary" onClick={() => { onReload(); nav(homeOf(persona)); }}><Home size={18} aria-hidden="true" /> Go home</button>
         </div>
+        <RefLine code={code} />
         {persona === "elder" && (
           <div className="ce-actions">
             <Link className="btn danger" to="/app/elder/sos"><Siren size={18} aria-hidden="true" /> SOS</Link>
@@ -55,18 +72,18 @@ export function ScreenErrorCard({ persona, onReload }: { persona: Persona; onRel
 }
 
 interface Props { persona: Persona; pathname: string; children: ReactNode }
-interface State { error: unknown; path: string | null; round: number }
+interface State { error: unknown; path: string | null; round: number; code: string | null }
 
 /** Wraps the screen in AppShell's main area. A different screen (a new path) starts fresh. */
 export class ScreenErrorBoundary extends Component<Props, State> {
-  state: State = { error: null, path: null, round: 0 };
+  state: State = { error: null, path: null, round: 0, code: null };
 
   static getDerivedStateFromError(error: unknown): Partial<State> {
     return { error };
   }
 
   static getDerivedStateFromProps(props: Props, state: State): Partial<State> | null {
-    if (state.error !== null && state.path !== null && props.pathname !== state.path) return { error: null, path: null };
+    if (state.error !== null && state.path !== null && props.pathname !== state.path) return { error: null, path: null, code: null };
     return null;
   }
 
@@ -74,19 +91,20 @@ export class ScreenErrorBoundary extends Component<Props, State> {
     // A screen that failed to download keeps its own "didn't open" page (CC-327).
     if (isLoadError(error)) return;
     this.setState({ path: this.props.pathname });
-    sendErrorRecord(errorRecord(this.props.pathname, error, new Date()));
+    const path = this.props.pathname;
+    void sendErrorRecord(errorRecord(path, error, new Date())).then((code) => { if (code && this.state.path === path) this.setState({ code }); });
   }
 
   reload = () => {
     try { sessionStorage.removeItem(BREAK_KEY); } catch { /* private mode */ }
-    this.setState((s) => ({ error: null, path: null, round: s.round + 1 }));
+    this.setState((s) => ({ error: null, path: null, round: s.round + 1, code: null }));
   };
 
   render() {
     const { error, round } = this.state;
     if (error !== null) {
       if (isLoadError(error)) throw error;
-      return <ScreenErrorCard persona={this.props.persona} onReload={this.reload} />;
+      return <ScreenErrorCard persona={this.props.persona} onReload={this.reload} code={this.state.code} />;
     }
     return <div key={round} className="ce-host">{this.props.children}</div>;
   }
@@ -112,14 +130,14 @@ export function ScreenArea({ persona, children }: { persona: Persona; children: 
   );
 }
 
-/** The last line of defense, around the whole app: the same calm card, with Reload reloading the page. */
-export class AppErrorBoundary extends Component<{ children: ReactNode }, { error: unknown }> {
-  state: { error: unknown } = { error: null };
+/** The last line of defense, around the whole app: the same calm card, with Try again reloading the page. */
+export class AppErrorBoundary extends Component<{ children: ReactNode }, { error: unknown; code?: string | null }> {
+  state: { error: unknown; code?: string | null } = { error: null };
   static getDerivedStateFromError(error: unknown) { return { error }; }
   componentDidCatch(error: unknown) {
     if (isLoadError(error)) return;
     const path = typeof window !== "undefined" ? window.location.hash.replace(/^#/, "") || "/" : "/";
-    sendErrorRecord(errorRecord(path, error, new Date()));
+    void sendErrorRecord(errorRecord(path, error, new Date())).then((code) => { if (code) this.setState({ code }); });
   }
   render() {
     if (this.state.error === null) return this.props.children;
@@ -130,9 +148,10 @@ export class AppErrorBoundary extends Component<{ children: ReactNode }, { error
           <h1>{ERROR_TITLE}</h1>
           <p>Something went wrong. Nothing you saved is lost.</p>
           <div className="ce-actions">
-            <button type="button" className="btn" onClick={() => window.location.reload()}><RotateCw size={18} aria-hidden="true" /> Reload</button>
+            <button type="button" className="btn" onClick={() => window.location.reload()}><RotateCw size={18} aria-hidden="true" /> Try again</button>
             <a className="btn secondary" href="#/app"><Home size={18} aria-hidden="true" /> Go home</a>
           </div>
+          <RefLine code={this.state.code} />
         </div>
       </main>
     );

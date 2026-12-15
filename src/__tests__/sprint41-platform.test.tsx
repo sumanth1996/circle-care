@@ -64,14 +64,14 @@ describe("CC-326 AC1: a link that doesn't exist says so", () => {
     expect(words(html)).toContain(NOT_FOUND_TITLE);
     expect(NOT_FOUND_TITLE).toBe("We can't find that page");
     expect(words(html)).toContain("This link may be out of date, or part of it may be missing.");
-    expect(buttons(html)).toEqual([["Home", "/", "dark"], ["Sign in", "/app/login", "glass"]]);
+    expect(buttons(html)).toEqual([["Go home", "/", "dark"], ["Sign in", "/app/login", "glass"]]);
     expect(html).not.toContain("Back to my circle");
   });
 });
 
 describe("CC-326 AC2: inside the app, Back to my circle comes first", () => {
   it("opens the circle the link names, then Home, then Sign in", () => {
-    expect(buttons(page("/app/guardian/no-such-screen"))).toEqual([["Back to my circle", "/app/guardian", "dark"], ["Home", "/", "glass"], ["Sign in", "/app/login", "glass"]]);
+    expect(buttons(page("/app/guardian/no-such-screen"))).toEqual([["Back to my circle", "/app/guardian", "dark"], ["Go home", "/", "glass"], ["Sign in", "/app/login", "glass"]]);
     expect(buttons(page("/app/elder/nope"))[0]).toEqual(["Back to my circle", "/app/elder", "dark"]);
     expect(buttons(page("/app/family/x/y"))[0]).toEqual(["Back to my circle", "/app/family", "dark"]);
   });
@@ -91,7 +91,7 @@ describe("CC-326 AC2: inside the app, Back to my circle comes first", () => {
 
   it("sends Sign in to the demo start page where this copy of the site has no accounts", () => {
     expect(notFoundLinks("/x", null, {}, false).signIn).toBe("/app");
-    expect(buttons(view(createElement(NotFoundView, { circle: null, signIn: "/app" })))).toEqual([["Home", "/", "dark"], ["Sign in", "/app", "glass"]]);
+    expect(buttons(view(createElement(NotFoundView, { circle: null, signIn: "/app" })))).toEqual([["Go home", "/", "dark"], ["Sign in", "/app", "glass"]]);
   });
 });
 
@@ -268,7 +268,9 @@ describe("CC-327 AC1: the website's first download has none of the /app screens"
     // Every element a route draws is either imported (the website) or an appPage screen.
     const drawn = new Set([...app.matchAll(/element=\{<(\w+)/g)].map((m) => m[1]));
     const lazy = new Set([...app.matchAll(/^const (\w+) = (?:appPage|lazy)\(/gm)].map((m) => m[1]));
-    const eager = ["Landing", "HowItWorks", "Features", "WhoItsFor", "Privacy", "Pilot", "NotFound", "AppData", "Navigate", "SosRedirect", "div"];
+    const eager = ["Landing", "HowItWorks", "Features", "WhoItsFor", "Privacy", "Pilot", "NotFound", "AppData", "Navigate", "SosRedirect", "div",
+      // Sprint 50, CC-455, CC-469, CC-454: three small website pages.
+      "Accessibility", "WhatsNew", "Invited"];
     expect([...drawn].filter((n) => !lazy.has(n) && !eager.includes(n))).toEqual([]);
   });
 

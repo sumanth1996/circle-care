@@ -81,6 +81,10 @@ import * as wellbeing from "./wellbeingCheckin"; // CC-148
 import * as feeds from "./calendarFeed"; // CC-388, CC-390
 import * as doctorReport from "./doctorReport"; // CC-118
 import { isValidZone } from "../lib/timeZones"; // CC-441
+// Sprint 50: Call-backs, Pill Looks & Kind Errors.
+import * as callBacks from "./callRequests"; // CC-457, CC-458
+import * as pillLook from "./pillLook"; // CC-459, CC-460
+import * as rides from "./rides"; // CC-461, CC-462
 import type { ContactVisibility, FeedKind, ReportRecipient, UpdatesCadence } from "./types";
 import type { CheckinItem, CheckinItemKey, CoordKind, DisclosureKind, DisclosureRecipient, HelpSkill, CarePlanStep, EmergencyReason } from "./types";
 import type { ChangeInput } from "./changeNotes";
@@ -302,6 +306,8 @@ export function evaluate(s: State) {
   // Sprint 49, CC-445: summaries go out at the times each member chose. CC-430: deleted items go for good after 30 days.
   digest.runDigests(s);
   trash.runPurge(s);
+  // Sprint 50, CC-462: two days ahead, Guardian hears once about a ride no one has said they'll give.
+  rides.runRideChecks(s);
 
   // CC-264: repeating rotas keep 8 weeks of shifts ahead.
   rota.topUp(s);
@@ -1234,6 +1240,15 @@ function useStoreState(initial: State) {
       turnOffFeed: () => update((s) => { feeds.turnOffFeed(s, actor(s)); }),
       setFeedKind: (kind: FeedKind, on: boolean) => update((s) => { feeds.setFeedKind(s, actor(s), kind, on); }),
       setUpdatesCadence: (c: UpdatesCadence) => update((s) => { digest.setCadence(s, actor(s), c); }),
+      // Sprint 50: Call-backs, Pill Looks & Kind Errors.
+      requestCall: (to: string) => update((s) => { callBacks.requestCall(s, actor(s), to); }),
+      markCalled: (id: string) => update((s) => { callBacks.markCalled(s, actor(s), id); }),
+      askSomeoneElse: (id: string, to: string) => update((s) => { callBacks.askSomeoneElse(s, actor(s), id, to); }),
+      setPillLook: (medId: string, look: pillLook.LookInput) => update((s) => { pillLook.setLook(s, actor(s), medId, look); }),
+      setRideNeeded: (apptId: string, on: boolean) => update((s) => { rides.setRideNeeded(s, actor(s), apptId, on); }),
+      claimRide: (apptId: string) => update((s) => { rides.claimRide(s, actor(s), apptId); }),
+      releaseRide: (apptId: string) => update((s) => { rides.releaseRide(s, actor(s), apptId); }),
+      readEarly: (alertId: string) => update((s) => { digest.readEarly(s, actor(s), alertId); }),
       setMyTimeZone: (zone: string) => update((s) => {
         const me = s.members.find((m) => m.id === actor(s));
         if (!me || !isValidZone(zone)) { audit(s, actor(s), "denied", "change my time zone (not recognised)"); return; }

@@ -10,6 +10,7 @@ import { scheduleCleanup } from "./cleanup";
 import { ConfigError, loadConfig } from "./config";
 import { openDb } from "./db";
 import { migrate } from "./migrate";
+import { isKnownPage } from "./sprint50";
 
 async function main() {
   let cfg;
@@ -32,7 +33,8 @@ async function main() {
   const dist = join(process.cwd(), "dist");
   if (existsSync(dist)) {
     app.use(express.static(dist, { index: "index.html", maxAge: "1h", setHeaders: (res, path) => { if (path.endsWith("index.html") || path.endsWith("sw.js")) res.setHeader("Cache-Control", "no-cache"); } }));
-    app.get(/^\/(?!api|vault).*/, (_req, res) => res.sendFile(join(dist, "index.html")));
+    // Sprint 50, CC-467: a page the site doesn't have still gets the app (which says so kindly), with status 404.
+    app.get(/^\/(?!api|vault).*/, (req, res) => res.status(isKnownPage(req.path) ? 200 : 404).sendFile(join(dist, "index.html")));
   }
   app.listen(cfg.port, "0.0.0.0", () => console.log(`[circle-care] ${cfg.env} server on :${cfg.port} (database: ${db.kind}${cfg.testData ? ", test data only" : ""})`));
 }

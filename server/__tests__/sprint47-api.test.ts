@@ -112,7 +112,8 @@ describe("CC-381 client error records", () => {
     const h = await harness();
     open.push(h.db);
     const ok = await h.agent().post("/api/client-errors", { route: "/app/elder/:id", at: "2026-12-12T10:00:00.000Z", name: "TypeError" });
-    expect(ok.status).toBe(204);
+    expect(ok.status).toBe(200); // Sprint 50, CC-468: answers with the record's reference code.
+    expect(ok.body.ref).toMatch(/^E-[2-9A-HJKMNP-Z]{6}$/);
     for (const bad of [{}, { route: "/app/elder", at: "now", name: "TypeError" }, { route: "/app", at: "2026-12-12T10:00:00.000Z", name: "TypeError", stack: "x" }, { route: "https://x", at: "2026-12-12T10:00:00.000Z", name: "E" }]) {
       expect((await h.agent().post("/api/client-errors", bad)).status).toBe(400);
     }

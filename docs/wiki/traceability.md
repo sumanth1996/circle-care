@@ -81,6 +81,17 @@ Contacts, Medicine History & Safe Undo. Every story below is Done in Notion and 
 | CC-109, CC-384, CC-148, CC-388, CC-390, CC-447 | 49 | [Contacts, medicine history & safe undo](features/contacts-history-undo.md) | `sprint49-data.test.ts`, `sprint49-ui.test.tsx` | `sprint49.py` |
 | CC-441, CC-442, CC-445, CC-431, CC-432 | 49 | [Contacts, medicine history & safe undo](features/contacts-history-undo.md) | `sprint49-data.test.ts`, `server/__tests__/sprint49-devices.test.ts` | `sprint49.py` |
 
+## Sprint 50 (Dec 15, 2026)
+
+Call-backs, Pill Looks & Kind Errors. Every story below is Done in Notion and merged after a full round of end-to-end QA.
+
+| Stories | Sprint | Feature page | Unit tests | Browser tests |
+|---|---|---|---|---|
+| CC-457, CC-458, CC-463, CC-471 | 50 Call-backs, Pill Looks & Kind Errors | [Call-backs, pill looks & kind errors](features/callbacks-pill-looks-kind-errors.md) | `sprint50-data.test.ts`, `sprint50-ui.test.tsx` | `sprint50.py` |
+| CC-459, CC-460, CC-461, CC-462, CC-473 | 50 | [Call-backs, pill looks & kind errors](features/callbacks-pill-looks-kind-errors.md) | `sprint50-data.test.ts`, `sprint50-ui.test.tsx` | `sprint50.py` |
+| CC-446, CC-465, CC-467, CC-468 | 50 | [Call-backs, pill looks & kind errors](features/callbacks-pill-looks-kind-errors.md) | `sprint50-ui.test.tsx`, `server/__tests__/sprint50.test.ts` | `sprint50.py` |
+| CC-454, CC-455, CC-469 | 50 | [Call-backs, pill looks & kind errors](features/callbacks-pill-looks-kind-errors.md) | `sprint50-data.test.ts`, `sprint50-ui.test.tsx` | `sprint50.py`, `a11y.py` |
+
 ## By story
 
 | Story | Feature page(s) | Code references |

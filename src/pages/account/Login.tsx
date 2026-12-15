@@ -15,6 +15,7 @@ import { apiErrors, describedBy, Field, FormError, type Errors } from "./parts";
 import { JustLookingCard, PasswordInput, missingFields } from "./loginParts";
 import { CodeStep } from "./security";
 import "./account.css";
+import { TwoDoors } from "../site/Sprint50Site";
 
 export default function Login() {
   const nav = useNavigate();
@@ -94,7 +95,9 @@ export default function Login() {
       </section>
       {!challenge && <JustLookingCard />}
       <div className="acct-foot">
-        <p>New to Circle Care? <Link to="/app/join" className="link">Create an account</Link></p>
+        {/* Sprint 50, CC-454: two doors, so someone who was invited doesn't start a second circle by mistake. */}
+        <p>New to Circle Care?</p>
+        <TwoDoors className="compact" />
       </div>
     </main>
   );

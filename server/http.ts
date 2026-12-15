@@ -1,6 +1,7 @@
 // Small HTTP helpers shared by the route modules.
 
 import type { NextFunction, Request, RequestHandler, Response } from "express";
+import { errorRef } from "./errorRef"; // Sprint 50, CC-468
 
 // Rate limits moved to a shared Postgres store in CC-204: see ratelimit.ts.
 
@@ -38,8 +39,10 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
   if (e?.type === "entity.parse.failed") { res.status(400).json({ error: "We couldn't read that request." }); return; }
   // Never log request bodies: they may contain SSNs or account numbers. CC-350: nor an error's message, which can
   // quote what the request carried (a health detail, a parse error's snippet). The kind and where it was thrown do.
-  console.error("[api] unexpected error:", errorLine(err));
-  res.status(500).json({ error: "Something went wrong. Please try again." });
+  // Sprint 50, CC-468: a short reference code, in the log line and in the answer, so the two can be matched.
+  const ref = errorRef();
+  console.error("[api] unexpected error:", errorLine(err), `ref=${ref}`);
+  res.status(500).json({ error: "Something went wrong. Please try again.", ref });
 }
 
 /** Reads one cookie without a dependency. */

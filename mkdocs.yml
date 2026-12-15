@@ -121,12 +121,14 @@ nav:
       - Care plan, catch-up & emergency access: wiki/features/care-plan-and-catch-up.md
       - Clear chat: wiki/features/clear-chat.md
       - Contacts, medicine history & safe undo: wiki/features/contacts-history-undo.md
+      - Call-backs, pill looks & kind errors: wiki/features/callbacks-pill-looks-kind-errors.md
   - Architecture & Security:
       - System overview: wiki/architecture/system-overview.md
       - Data model: wiki/architecture/data-model.md
       - Security & privacy: wiki/architecture/security-and-privacy.md
       - Quality & testing: wiki/architecture/quality-and-testing.md
       - Traceability matrix: wiki/traceability.md
+      - What's new: wiki/whats-new.md
   - Roadmap: wiki/roadmap.md
   - Launch readiness: wiki/launch-readiness.md
   - Agents dashboard: wiki/agents-dashboard.md

@@ -120,11 +120,11 @@ describe("CC-107: a medicine's pharmacy line", () => {
 });
 
 describe("CC-381: the calm error screen", () => {
-  it("says the page didn't load, with Reload and Go home, and SOS and Call for Elder", () => {
+  it("says the page didn't load, with Try again and Go home, and SOS and Call for Elder", () => {
     const g = text(renderToStaticMarkup(createElement(MemoryRouter, null, createElement(ScreenErrorCard, { persona: "guardian", onReload: () => {} }))));
     expect(g).toContain(ERROR_TITLE);
     expect(g).toContain(ERROR_TEXT);
-    expect(g).toMatch(/Reload.*Go home/);
+    expect(g).toMatch(/Try again.*Go home/); // Sprint 50, CC-468: Reload became Try again.
     expect(g).not.toContain("SOS");
     const e = text(renderToStaticMarkup(createElement(MemoryRouter, null, createElement(ScreenErrorCard, { persona: "elder", onReload: () => {} }))));
     expect(e).toMatch(/SOS.*Call/);
@@ -143,7 +143,7 @@ describe("CC-381: the calm error screen", () => {
     expect(sent[0]).not.toContain("Lisinopril");
     expect(ScreenErrorBoundary.getDerivedStateFromError(new Error("x"))).toMatchObject({ error: expect.any(Error) });
     // On another path the card goes away and the new screen draws.
-    expect(ScreenErrorBoundary.getDerivedStateFromProps({ persona: "guardian", pathname: "/app/guardian/health", children: null }, { error: new Error("x"), path: "/app/guardian/meds", round: 0 })).toEqual({ error: null, path: null });
+    expect(ScreenErrorBoundary.getDerivedStateFromProps({ persona: "guardian", pathname: "/app/guardian/health", children: null }, { error: new Error("x"), path: "/app/guardian/meds", round: 0 })).toEqual({ error: null, path: null, code: null });
     expect(BREAK_KEY).toBe("cc-break-screen");
     vi.unstubAllGlobals();
   });

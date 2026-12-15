@@ -1,10 +1,11 @@
 // Browser client for the Circle Care API. Same-origin cookies only; every
 // data-changing request carries the CSRF header the server requires (CC-174).
 
+import { noteActivity } from "./activity"; // Sprint 50, CC-465
 import { previewing } from "./previewFlag";
 
 export class ApiError extends Error {
-  constructor(public status: number, message: string, public field?: string, public fields?: Record<string, string>, public code?: string) {
+  constructor(public status: number, message: string, public field?: string, public fields?: Record<string, string>, public code?: string, public ref?: string) {
     super(message);
   }
 }
@@ -30,12 +31,17 @@ export async function api<T>(path: string, opts: Opts = {}): Promise<T> {
     throw new ApiError(0, "We couldn't reach Circle Care. Check your connection and try again.");
   }
   const text = await res.text();
+  // Sprint 50, CC-465: the server marked the session active, so the idle warning starts counting again, in every tab.
+  if (res.status !== 401 && path.startsWith("/api/")) noteActivity();
   let data: Record<string, unknown> = {};
   try { data = text ? JSON.parse(text) : {}; } catch { /* non-JSON (e.g. static host without the API) */ }
   if (!res.ok) {
     if (res.status === 401 && data.code === "session_expired") window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
-    const message = typeof data.error === "string" ? data.error : res.status === 404 ? "Accounts aren't available on this copy of the site." : "Something went wrong. Please try again.";
-    throw new ApiError(res.status, message, data.field as string | undefined, data.fields as Record<string, string> | undefined, data.code as string | undefined);
+    const base = typeof data.error === "string" ? data.error : res.status === 404 ? "Accounts aren't available on this copy of the site." : "Something went wrong. Please try again.";
+    // Sprint 50, CC-468: an unexpected error carries a short reference code that matches the server's log line.
+    const ref = typeof data.ref === "string" && /^E-[2-9A-HJKMNP-Z]{6}$/.test(data.ref) ? data.ref : undefined;
+    const message = ref ? `${base} Reference code ${ref}.` : base;
+    throw new ApiError(res.status, message, data.field as string | undefined, data.fields as Record<string, string> | undefined, data.code as string | undefined, ref);
   }
   return data as T;
 }
@@ -53,6 +59,8 @@ export interface AppConfig {
   env: string; testData: boolean; paymentProvider: string; achFeeCents: number;
   /** Sprint 47, CC-380, CC-405: this copy is the public demo, and when it last started fresh. */
   demo?: boolean; demoResetAt?: string;
+  /** Sprint 50, CC-465: minutes of no activity before the server signs this account out. */
+  sessionIdleMinutes?: number;
   testValues?: { ssn: string; routingNumber: string; accountNumber: string; cards: { number: string; label: string }[] };
 }
 export interface BankAccount { id: string; bankName: string; holderName: string; accountType: "checking" | "savings"; accountLast4: string; routingLast4: string; achFeeCents: number; createdAt: string }

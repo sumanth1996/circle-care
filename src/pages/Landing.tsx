@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Link } from "react-router-dom";
 import { ShieldCheck, Lock, Eye, Pill, Sun, Volume2, Clock3, Phone, ChevronRight, ClipboardCheck, HeartHandshake, CalendarClock, BellRing } from "lucide-react";
 import { SiteNav, SiteFooter } from "../components/Site";
+import { SkipToContent, TwoDoors } from "./site/Sprint50Site";
 import { RingArcs } from "../components/ring";
 import { TrustFacts, Plans, Questions } from "./site/HomeSections";
 import "./landing.css";
@@ -56,6 +57,8 @@ export default function Landing() {
 
   return (
     <div className={`lp home${large ? " home-large" : ""}`}>
+      {/* Sprint 50, CC-455: the first Tab stop on the home page. */}
+      <SkipToContent />
       <SiteNav />
 
       <div className="home-textbar">
@@ -78,6 +81,7 @@ export default function Landing() {
               <Link to="/app" className="hbtn dark">Try the demo</Link>
               <Link to="/how-it-works" className="hbtn glass">See how it works <ChevronRight size={18} aria-hidden="true" /></Link>
             </div>
+            <TwoDoors className="home-doors" />
             <ul className="home-trust">
               <li><ShieldCheck size={17} aria-hidden="true" />Designed to HIPAA standards</li>
               <li><Lock size={17} aria-hidden="true" />Elder-controlled sharing</li>

@@ -27,6 +27,8 @@ export function seed(now = new Date()): State {
       critical: true, paused: false, pill: { color: "#F7C6A3", shape: "round" },
       supply: { count: 12, countedAt: counted, perDose: 1, pharmacy: "Fog City Pharmacy" },
       history: [{ at: iso(ymd(addDays(now, -40)), "10:12"), by: GUARDIAN, change: "Added to schedule" }],
+      // Sprint 50, CC-459: what the pill looks like, noted by the caregiver, for recognition only.
+      look: { colour: "orange", shape: "round", marking: "L 10", by: CAREGIVER, at: iso(ymd(addDays(now, -3)), "09:05") },
     },
     {
       id: "med-metformin", name: "Metformin", strength: "500 mg", dose: "1 tablet", times: ["08:00", "18:00"],
@@ -362,7 +364,7 @@ function appointmentsSeed(now: Date): State["appointments"] {
     a(2, "11:00", "doctor", "Diabetes follow-up", "Primary care doctor", "Golden Gate Family Medicine, 2100 Webster St, San Francisco, CA", ["med-metformin"], { escortId: CAREGIVER, prep: "Bring the glucose log." }),
     a(toThu, "10:00", "doctor", "Eye exam (diabetes screening)", "Eye doctor", "Presidio Eye Care, 3700 California St, San Francisco, CA", ["med-metformin"], { escortId: GUARDIAN, prep: "Pupils will be dilated — bring sunglasses." }),
     a(9, "14:00", "refill", "Lisinopril 90-day refill", "Fog City Pharmacy", "Mail order", ["med-lisinopril"]),
-    a(14, "09:30", "lab", "Cholesterol panel", "Bay Area Lab", "Suite 210, 3801 Sacramento St, San Francisco, CA", ["med-atorvastatin"], { prep: "Fasting for 10 hours." }),
+    a(14, "09:30", "lab", "Cholesterol panel", "Bay Area Lab", "Suite 210, 3801 Sacramento St, San Francisco, CA", ["med-atorvastatin"], { prep: "Fasting for 10 hours.", ride: { needed: true } }), // Sprint 50, CC-461: nobody's driving yet.
     a(14, "13:00", "refill", "Vitamin D3 refill", "Fog City Pharmacy", "1840 Irving St, San Francisco, CA", ["med-vitd"], { escortId: FAMILY }),
     a(16, "15:00", "doctor", "Cardiology follow-up", "Heart doctor", "Bay Heart Center, 1100 Van Ness Ave, San Francisco, CA", ["med-lisinopril", "med-atorvastatin"], { escortId: GUARDIAN, prep: "Bring the heart-rate report from the Health tab." }),
     a(21, "10:00", "review", "Annual medication review", "Primary care doctor", "Golden Gate Family Medicine, 2100 Webster St, San Francisco, CA", ["med-lisinopril", "med-metformin", "med-vitd", "med-atorvastatin"], { escortId: GUARDIAN }),

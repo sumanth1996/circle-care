@@ -1151,6 +1151,44 @@
   .dr-table th, .dr-table td { border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
   .dr-foot { border-top: 1px solid rgba(255, 255, 255, 0.1); }
 
+  /* src/components/sprint50.css */
+  .dc-clock { color: var(--ink); }
+  .dc-clock .dc-day { color: var(--ink); }
+  .dc-clock .dc-date { color: var(--muted-ink, var(--ink)); }
+  .nv-icon { background: color-mix(in srgb, var(--care) 14%, transparent); color: var(--care); box-shadow: 0 0 18px color-mix(in srgb, var(--care) 25%, transparent); }
+  .nv-text { color: var(--ink); }
+  .cb-title { color: var(--ink); }
+  .cb-title svg { color: var(--blue); }
+  .cb-ask { background: var(--blue); color: #1c1c1e; border-color: var(--blue); }
+  .cb-ask:hover { box-shadow: 0 0 0 4px color-mix(in srgb, var(--blue) 18%, transparent), 0 0 20px color-mix(in srgb, var(--blue) 35%, transparent); }
+  .cb-lines li { background: rgba(28, 28, 30, 0.6); }
+  .cb-lines li.called svg { color: var(--green); }
+  .cb-lines li.waiting svg { color: var(--blue); }
+  .pl-chip { border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(28, 28, 30, 0.85); color: var(--ink); }
+  .pl-hint { background: var(--blue-soft); color: #86b9fb; }
+  .pl-fields select, .pl-fields input { border: 1px solid rgba(255, 255, 255, 0.16); background: #1c1c1e; color: var(--ink); }
+  .rd-row.needed { box-shadow: inset 4px 0 0 var(--elder); }
+  .rd-row.covered { box-shadow: inset 4px 0 0 var(--green); }
+  .iw-backdrop { background: rgba(241, 245, 255, 0.42); }
+  .iw-dialog { background: rgba(28, 28, 30, 0.96); color: var(--ink); box-shadow: 0 24px 60px rgba(15, 23, 42, 0.468), 0 0 0 1px rgba(28, 28, 30, 0.6) inset; }
+  .log-again-banner { background: color-mix(in srgb, var(--care) 12%, transparent); color: var(--ink); }
+  .ce-ref { color: var(--ink); }
+  .ce-ref-hint { color: var(--muted); }
+  button.nf-btn { border: 0; }
+  .skip-link { border: 0; background: var(--ink); color: #1c1c1e; }
+  .door { background: rgba(28, 28, 30, 0.72); border: 1px solid rgba(255, 255, 255, 0.06); box-shadow: 0 8px 24px -14px rgba(15, 23, 42, 0.584); color: var(--ink); text-decoration: none !important; }
+  .door:hover { box-shadow: 0 14px 30px -14px rgba(15, 23, 42, 0.751); }
+  .door-icon { background: color-mix(in srgb, var(--blue) 12%, #1c1c1e); color: var(--blue); }
+  .door-text span { color: var(--muted); }
+  .inv-role, .acc-item { background: var(--paper); border: 1px solid var(--line); }
+  .inv-role span span, .acc-item span span { color: var(--muted); }
+  .inv-icon, .acc-icon { background: color-mix(in srgb, var(--blue) 10%, #1c1c1e); color: var(--blue); }
+  .inv-note { background: color-mix(in srgb, var(--blue) 8%, #1c1c1e); color: var(--ink); }
+  .wn-entry { background: var(--paper); border: 1px solid var(--line); }
+  .wn-mark { background: color-mix(in srgb, var(--blue) 10%, #1c1c1e); color: var(--blue); }
+  .wn-notes li::before { background: var(--blue); }
+  .inv .fine-print a, .acc .fine-print a, .wn .fine-print a { text-decoration: underline; }
+
   /* src/styles.css */
   :root { --canvas: #000000; --paper: #1c1c1e; --mist: #2c2c2e; --line: #38383a; --ink: #f5f5f7; --ink-2: #d1d1d6; --muted: #a1a1a6; --faint: #98989d; --blue: #4da3ff; --blue-soft: #0f2a47; --elder: #ff9f45; --elder-soft: #3a2410; --care: #4cc6d9; --care-soft: #0e2f35; --guard: #a3a1ff; --guard-soft: #26254a; --green: #30d158; --green-soft: #0f2e19; --yellow-soft: #3a3010; --red: #ff6961; --red-soft: #3d1414; --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px rgba(0, 0, 0, 0.4); --shadow-lift: 0 2px 6px rgba(0, 0, 0, 0.5), 0 24px 48px rgba(0, 0, 0, 0.55); --warn-ink: #f5c451; --warn-ink-2: #ffb067; --ok-ink: #30d158; --ring-track: #3a3a3c; --chart-surface: #1c1c1e; --chart-grid: #38383a; --chart-axis: #98989d; --chart-band: #2c2c2e; --chart-ref: #636366; }
   body { background: var(--canvas); color: var(--ink); }

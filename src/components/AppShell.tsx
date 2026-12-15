@@ -38,6 +38,7 @@ import { Gift, Timer, UserRound } from "lucide-react"; // Sprint 47
 import { myThanks } from "../data/thanks"; // Sprint 47, CC-387
 import { checkinsFor, visitsToCheckIn } from "../data/visitCheckins"; // Sprint 47, CC-364, CC-365
 import { BookUser, CalendarPlus, HeartHandshake, History, Search, Trash2 } from "lucide-react"; // Sprint 49
+import { Car, Pill as PillIcon } from "lucide-react"; // Sprint 50
 import { can } from "../data/policy"; // Sprint 49
 import { recentlyDeleted } from "../data/trash"; // Sprint 49, CC-429
 import { isAsked } from "../data/wellbeingCheckin"; // Sprint 49, CC-148
@@ -180,6 +181,9 @@ export default function AppShell({ persona }: { persona: Persona }) {
           { to: "/app/guardian/search", label: "Search", icon: Search },
           { to: "/app/guardian/contacts", label: "Contacts", icon: BookUser },
           { to: "/app/guardian/med-history", label: "Medicine history", icon: History },
+          // Sprint 50: rides to appointments (CC-461) and what pills look like (CC-459).
+          { to: "/app/guardian/rides", label: "Rides", icon: Car },
+          { to: "/app/guardian/pill-looks", label: "What pills look like", icon: PillIcon },
           { to: "/app/guardian/recently-deleted", label: "Recently deleted", icon: Trash2 },
           { to: "/app/guardian/my-checkin", label: "My weekly check-in", icon: HeartHandshake },
           { to: "/app/guardian/calendar-feed", label: "Calendar feed", icon: CalendarPlus },
@@ -414,6 +418,9 @@ function sprint49Items(state: State, persona: "caregiver" | "family"): NavItem[]
     { to: `${base}/search`, label: "Search", icon: Search },
     ...(can(state, me, "read", "contacts") ? [{ to: `${base}/contacts`, label: "Contacts", icon: BookUser }] : []),
     ...(can(state, me, "read", "medHistory") ? [{ to: `${base}/med-history`, label: "Medicine history", icon: History }] : []),
+    // Sprint 50: rides to appointments (CC-461) and what pills look like (CC-459).
+    ...(can(state, me, "read", "appointments") ? [{ to: `${base}/rides`, label: "Rides", icon: Car }] : []),
+    ...(can(state, me, "read", "meds") ? [{ to: `${base}/pill-looks`, label: "What pills look like", icon: PillIcon }] : []),
     ...(recentlyDeleted(state, me).length ? [{ to: `${base}/recently-deleted`, label: "Recently deleted", icon: Trash2 }] : []),
     ...(isAsked(state, me) ? [{ to: `${base}/my-checkin`, label: "My weekly check-in", icon: HeartHandshake }] : []),
     { to: `${base}/calendar-feed`, label: "Calendar feed", icon: CalendarPlus },
