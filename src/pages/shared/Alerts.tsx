@@ -7,6 +7,7 @@ import { relative } from "../../lib/time";
 import { resolutionText } from "../../data/calmAlerts";
 import { Empty } from "../../components/ui";
 import { AreYouBack } from "../../components/planB";
+import { CallRequestsPanel, WaitingForSummary } from "../../components/sprint50"; // Sprint 50, CC-458 and CC-446
 
 /** Notification center. Titles are the PHI-free lock-screen text (CC-31); details show only in the app.
  *  CC-206: a settled missed-dose alert says how it was settled. CC-208: a morning summary lists what waited overnight. */
@@ -22,6 +23,10 @@ export default function Alerts() {
       <div className="page-head"><div><p className="page-kicker">Notifications</p><h1>Alerts</h1></div></div>
       {/* CC-302 criterion 4: opening alerts while Plan B is on asks, and never ends Plan B by itself. */}
       <AreYouBack />
+      {/* Sprint 50, CC-458: Elder asked for a call. "I called" closes it and Elder sees "Called back". */}
+      <CallRequestsPanel />
+      {/* Sprint 50, CC-446: what waits for my next summary, newest first, with Read now. Hidden when nothing waits. */}
+      <WaitingForSummary />
       {list.length === 0 ? <Empty><Bell size={32} style={{ margin: "0 auto 8px" }} />You're all caught up.</Empty> : (
         <div className="list">
           {list.map((a) => {

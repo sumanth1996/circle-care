@@ -239,7 +239,7 @@ with sync_playwright() as p:
             expect(heading).to_have_text(TITLE)
             expect(pg.locator("#nf-title")).to_be_focused()
             buttons = nf_buttons()
-            assert [t for t, _ in buttons] == ["Home", "Sign in"], f"buttons: {buttons}"
+            assert [t for t, _ in buttons] == ["Go home", "Sign in"], f"buttons: {buttons}"
             assert buttons[0][1] == "#/", f"Home goes to {buttons[0][1]}"
             assert buttons[1][1] in ("#/app/login", "#/app"), f"Sign in goes to {buttons[1][1]}"
             # Tab from the heading reaches the page's own buttons first, in order.
@@ -263,7 +263,7 @@ with sync_playwright() as p:
             expect(pg.get_by_role("heading", level=1)).to_have_text(TITLE)
             expect(pg.locator("#nf-title")).to_be_focused()
             labels = [t for t, _ in nf_buttons()]
-            assert labels == ["Back to my circle", "Home", "Sign in"], f"buttons: {nf_buttons()}"
+            assert labels == ["Back to my circle", "Go home", "Sign in"], f"buttons: {nf_buttons()}"
             assert nf_buttons()[0][1] == "#/app/guardian", f"Back to my circle goes to {nf_buttons()[0][1]}"
             expect(pg.get_by_role("navigation", name="Main")).to_be_visible()
             sizes(w)
@@ -304,7 +304,7 @@ with sync_playwright() as p:
 
     def known_links_still_work():
         size(1280, 800); go("/no-such-page", ".nf")
-        pg.locator(".nf-actions").get_by_role("link", name="Home").click()
+        pg.locator(".nf-actions").get_by_role("link", name="Go home").click()
         pg.wait_for_url(re.compile(r"#/$"), timeout=10000)
         expect(pg.locator("#home-title")).to_be_visible()
         for path in SITE[1:]:

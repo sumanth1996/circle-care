@@ -59,6 +59,8 @@ const LINKS = {
   "State.contacts": "CareContact", "State.medRecords": "MedChangeRecord", "State.trash": "TrashItem", "TrashItem.task": "CareTask",
   "TrashItem.note": "CareNote", "State.wellbeingCheckins": "WellbeingCheckin", "State.visitReports": "VisitReportRecord",
   "State.settings": "Settings",
+  // Sprint 50.
+  "State.callRequests": "CallRequest", "Medication.look": "PillLook", "Appointment.ride": "RideState",
 };
 
 const stateFields = () => interfaceFields(read("src/data/types.ts"));

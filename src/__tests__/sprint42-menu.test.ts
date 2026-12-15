@@ -152,7 +152,8 @@ describe("CC-330 AC2: every tool on the tools page, searchable", () => {
     expect(find("away")).toContain("Away mode");
     expect(find("away")).not.toContain("Medications");
     expect(find("MEDICINE")).toContain("Medications");
-    expect(find("pills")).toEqual(["Medications"]);
+    // Sprint 50, CC-459: What pills look like sits next to Medications.
+    expect(find("pills")).toEqual(["What pills look like", "Medications"]);
     expect(find("notes & documents")).toContain("Notes & documents");
     expect(find("notes and documents")).toContain("Notes & documents");
     expect(find("shifts")).toEqual(expect.arrayContaining(["Shift schedule", "Rota & coverage"]));

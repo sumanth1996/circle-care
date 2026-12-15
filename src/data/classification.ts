@@ -536,6 +536,12 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
   TwoStepOffer: { resource: "settings", fields: { dismissedAt: O, onAt: O } },
   // Sprint 47, CC-107: the pharmacy a medicine comes from says where Elder gets that medicine, so it is PHI with who and when.
   PharmacyLink: { resource: "meds", fields: { id: P, name: P, address: P, phone: P, by: P, at: P } },
+  // Sprint 50, CC-459: what a pill looks like, for recognition only. Tied to a medicine, so PHI like the medicine.
+  PillLook: { resource: "meds", fields: { colour: P, shape: P, marking: P, by: P, at: P } },
+  // Sprint 50, CC-457, CC-458: Elder asked someone to call her back. Who and when, nothing about why or her health.
+  CallRequest: { resource: "circle", fields: { id: O, to: I, at: I, closedAt: I, closedBy: I, movedTo: I, demo: O } },
+  // Sprint 50, CC-461, CC-462: whether a visit needs a ride and who drives. Goes with the visit, so PHI like it.
+  RideState: { resource: "appointments", fields: { needed: P, by: P, claimedAt: P, noticeAt: P } },
   // Sprint 48, CC-417, CC-418: when each member last opened Home and last tapped Caught up. Times only.
   CatchUpMark: { resource: null, fields: { since: O, lastSeenAt: O, caughtUpAt: O } },
   // Sprint 48, CC-158: which care-plan steps Guardian has marked, and a short hash of the plan (never the plan itself).

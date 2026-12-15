@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Compass } from "lucide-react";
 import { SitePage } from "../../components/Site";
 import { RingArcs } from "../../components/ring";
@@ -44,6 +44,7 @@ export function notFoundLinks(path: string, persona: Persona | null, signedIn: P
 /** The page's own content, without the website's header and footer. */
 export function NotFoundView({ circle, signIn }: NotFoundLinks) {
   const title = useRef<HTMLHeadingElement>(null);
+  const nav = useNavigate();
   // AC3: focus starts on the heading, so it's the first thing a screen reader says.
   useEffect(() => { title.current?.focus({ preventScroll: true }); }, []);
   return (
@@ -56,8 +57,10 @@ export function NotFoundView({ circle, signIn }: NotFoundLinks) {
       <p className="lede balance nf-lede">This link may be out of date, or part of it may be missing.</p>
       <div className="nf-actions">
         {circle && <Link to={circle} className="nf-btn dark">Back to my circle</Link>}
-        <Link to="/" className={circle ? "nf-btn glass" : "nf-btn dark"}>Home</Link>
+        <Link to="/" className={circle ? "nf-btn glass" : "nf-btn dark"}>Go home</Link>
         <Link to={signIn} className="nf-btn glass">Sign in</Link>
+        {/* Sprint 50, CC-467: Go back returns to the page the person came from; with nowhere to go back to, Home. */}
+        <button type="button" className="nf-btn glass" data-testid="nf-back" onClick={() => (window.history.length > 1 ? nav(-1) : nav("/"))}>Go back</button>
       </div>
     </section>
   );

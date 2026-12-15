@@ -12,6 +12,7 @@ import { HttpError } from "./http";
 import type { Config } from "./config";
 import { lastResetAt } from "../src/lib/demoReset";
 import { validRecord } from "../src/lib/clientErrors";
+import { errorRef } from "./errorRef"; // Sprint 50, CC-468
 
 export const PREVIEW_HEADER = "X-Circle-Preview";
 export const PREVIEW_REFUSED = "Preview only. Nothing was saved.";
@@ -39,8 +40,10 @@ export function sprint47Router(d: Deps): Router {
   r.post("/client-errors", (req, res) => {
     if (!validRecord(req.body)) throw new HttpError(400, "We couldn't read that request.");
     // Route pattern, time and type name only. Never a message, stack or user.
-    console.warn(`[client-error] ${JSON.stringify({ route: req.body.route, at: req.body.at, name: req.body.name })}`);
-    res.status(204).end();
+    // Sprint 50, CC-468: a reference code the calm screen shows, in the same log line.
+    const ref = errorRef();
+    console.warn(`[client-error] ${JSON.stringify({ route: req.body.route, at: req.body.at, name: req.body.name, ref })}`);
+    res.status(200).json({ ref });
   });
   return r;
 }

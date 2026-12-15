@@ -65,10 +65,11 @@ describe("CC-350 AC2: an error during a request that carries a marker is logged 
     const out = await logged(async () => {
       expect((await h.agent().post("/api/client-errors", { route: "/app/elder", at: "2026-12-12T10:00:00.000Z", name: "TypeError", message: MARK })).status).toBe(400);
       expect((await h.agent().post("/api/client-errors", { route: `/app/${MARK}`, at: "2026-12-12T10:00:00.000Z", name: "TypeError" })).status).toBe(400);
-      expect((await h.agent().post("/api/client-errors", { route: "/app/elder/:id", at: "2026-12-12T10:00:00.000Z", name: "TypeError" })).status).toBe(204);
+      expect((await h.agent().post("/api/client-errors", { route: "/app/elder/:id", at: "2026-12-12T10:00:00.000Z", name: "TypeError" })).status).toBe(200);
     });
     expect(out).not.toContain(MARK);
-    expect(out).toContain('[client-error] {"route":"/app/elder/:id","at":"2026-12-12T10:00:00.000Z","name":"TypeError"}');
+    // Sprint 50, CC-468: the reference code the person sees is on the same line.
+    expect(out).toMatch(/\[client-error\] \{"route":"\/app\/elder\/:id","at":"2026-12-12T10:00:00\.000Z","name":"TypeError","ref":"E-[2-9A-HJKMNP-Z]{6}"\}/);
   });
 });
 

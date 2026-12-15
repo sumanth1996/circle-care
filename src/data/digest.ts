@@ -95,3 +95,26 @@ export function runDigests(s: State) {
     });
   }
 }
+
+// Sprint 50, CC-446: see what is waiting for my summary, and read one early.
+/** What is waiting for my next summary, newest first. Urgent alerts never wait, so they are never here. */
+export const waitingNewest = (s: State, p: Persona) => waitingFor(s, p).slice().sort((a, b) => b.at.localeCompare(a.at));
+
+/** The heading over the waiting group: "Waiting for your 6 PM summary". Null when I get updates right away. */
+export function waitingHeading(s: State, p: Persona) {
+  const c = cadenceOf(s, p);
+  if (c === "now") return null;
+  return `Waiting for your ${nextSlotLabel(s, meId(p), c).replace(":00", "")} summary`;
+}
+
+/** CC-446: "Read now". The update leaves my summary (so it isn't counted twice) and shows as read. */
+export function readEarly(s: State, by: string, alertId: string) {
+  const p = personaOf(by);
+  const a = s.alerts.find((x) => x.id === alertId);
+  if (!p || !a || !a.digest?.includes(p)) { audit(s, by, "denied", "read a waiting update early"); return false; }
+  a.digest = a.digest.filter((x) => x !== p);
+  if (!a.digest.length) delete a.digest;
+  if (!a.read.includes(p)) a.read.push(p);
+  audit(s, by, "viewed", "a waiting update, read before the summary");
+  return true;
+}

@@ -46,7 +46,7 @@ export function SiteNav() {
 export const FOOTER_COLUMNS: { id: string; title: string; links: { to: string; label: string }[] }[] = [
   { id: "product", title: "Product", links: [{ to: "/features", label: "Features" }, { to: "/how-it-works", label: "How it works" }, { to: "/who-its-for", label: "Who it's for" }] },
   { id: "pilot", title: "Pilot", links: [{ to: "/pilot", label: "Join the pilot" }, { to: "/app", label: "Try the demo" }] },
-  { id: "trust", title: "Trust", links: [{ to: "/privacy", label: "Privacy" }] },
+  { id: "trust", title: "Trust", links: [{ to: "/privacy", label: "Privacy" }, { to: "/accessibility", label: "Accessibility" }, { to: "/whats-new", label: "What's new" }] },
 ];
 
 export function SiteFooter() {

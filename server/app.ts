@@ -17,6 +17,7 @@ import { TEST_CARDS, TEST_ROUTING } from "../src/lib/validation";
 import { vaultRouter } from "./vault";
 import { isDemo, previewGuard, sprint47Router } from "./sprint47";
 import { sprint49Router } from "./sprint49";
+import { sprint50Router } from "./sprint50"; // Sprint 50, CC-465
 import { lastResetAt } from "../src/lib/demoReset";
 
 /** CC-400: two years, every subdomain. */
@@ -93,6 +94,8 @@ export function createApp(opts: { cfg: Config; db: Db; now?: () => Date; dev?: b
       // Sprint 47, CC-380, CC-405: the public demo, and when it last started fresh (3:00 AM Pacific).
       demo: isDemo(d.cfg),
       demoResetAt: isDemo(d.cfg) ? lastResetAt(d.now()).toISOString() : undefined,
+      // Sprint 50, CC-465: the idle limit, so the page can warn two minutes before it.
+      sessionIdleMinutes: d.cfg.sessionIdleMinutes,
       testValues: d.cfg.testData ? {
         ssn: "900-12-3456",
         routingNumber: TEST_ROUTING,
@@ -103,6 +106,7 @@ export function createApp(opts: { cfg: Config; db: Db; now?: () => Date; dev?: b
   });
 
   app.use("/api", sprint47Router(d)); // Sprint 47: /api/demo/reset (CC-380), /api/client-errors (CC-381)
+  app.use("/api", sprint50Router(d)); // Sprint 50: /api/session/touch (CC-465)
   app.use("/api/auth/mfa/recovery", mfaRecoveryRouter(d)); // CC-235
   app.use("/api/auth/mfa", mfaRouter(d));
   app.use("/api/auth", authRouter(d));

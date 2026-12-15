@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { Lock, Users, FileText, Upload, ShieldCheck, Clock3, XCircle, Eye, NotebookPen } from "lucide-react";
+import { Lock, Users, FileText, Upload, ShieldCheck, Clock3, XCircle, Eye, NotebookPen, CopyPlus } from "lucide-react";
 import { useCan, useStore } from "../../data/store";
 import { member, nameOf, clock } from "../../data/selectors";
 import { Avatar, EmptyState, IconTile, Segmented, Sheet, useToast } from "../../components/ui";
 import { emptyCopy } from "../../components/emptyCopy";
 import { getFile, inspectUpload, putFile } from "../../lib/secureStorage";
 import { uid } from "../../lib/time";
-import { relative, fmtShortDay } from "../../lib/time";
+import { relative, fmtShortDay, fmtTime } from "../../lib/time";
 import type { CareDoc } from "../../data/types";
 import { DocRenewals } from "../../components/docRenewals"; // Sprint 41, CC-157
 import { DeleteButton } from "../../components/sprint49"; // Sprint 49, CC-429
@@ -23,6 +23,15 @@ export default function Notes() {
   const canNote = useCan("write", "notes");
   const [viewing, setViewing] = useState<CareDoc | null>(null);
   const [uploadError, setUploadError] = useState("");
+  // Sprint 50, CC-473: "Log it again" copies a past note into the box as a new draft. Nothing saves until Save, and
+  // the copy keeps the original's sharing setting (it is never widened).
+  const [copiedFrom, setCopiedFrom] = useState<string | null>(null);
+  const logAgain = (n: { id: string; text: string; visibility: "everyone" | "guardian" }) => {
+    setText(n.text);
+    setVis(n.visibility);
+    setCopiedFrom(n.id);
+    requestAnimationFrame(() => { noteBox.current?.focus(); noteBox.current?.scrollIntoView({ block: "center", behavior: "smooth" }); });
+  };
 
   // CC-67: check the file's real type and size, encrypt it, then store it on this device.
   const upload = async (f: File) => {
@@ -47,12 +56,20 @@ export default function Notes() {
     <div className="page narrow stack">
       <div className="page-head"><div><p className="page-kicker">Shared with the circle</p><h1>Notes & documents</h1></div></div>
 
-      <form className="panel stack" style={{ "--gap": "12px" } as React.CSSProperties} onSubmit={(e) => { e.preventDefault(); if (!text.trim()) return; actions.addNote(text.trim(), vis); setText(""); toast("Note posted"); }}>
+      <form className="panel stack" style={{ "--gap": "12px" } as React.CSSProperties} onSubmit={(e) => { e.preventDefault(); if (!text.trim()) return; actions.addNote(text.trim(), vis); setText(""); setCopiedFrom(null); toast("Note posted"); }}>
+        {copiedFrom && (
+          <p className="log-again-banner" role="status">
+            New entry for today, {fmtShortDay(clock(state))} at {fmtTime(clock(state))}, copied from an earlier note. Nothing is saved until you tap Save.
+          </p>
+        )}
         <label htmlFor="note" className="sr-only">New note</label>
         <textarea id="note" ref={noteBox} className="input" placeholder="Share an update with the circle…" value={text} onChange={(e) => setText(e.target.value)} />
         <div className="row between wrap">
           <Segmented label="Who can see this note" value={vis} onChange={setVis} options={[{ value: "everyone", label: "Everyone" }, { value: "guardian", label: "Guardian only" }]} />
-          <button className="btn" disabled={!text.trim()}>Post note</button>
+          <span className="row" style={{ gap: 8 }}>
+            {copiedFrom && <button type="button" className="btn plain" onClick={() => { setText(""); setVis("everyone"); setCopiedFrom(null); }}>Cancel</button>}
+            <button className="btn" disabled={!text.trim()}>{copiedFrom ? "Save" : "Post note"}</button>
+          </span>
         </div>
         <p className="hint">{vis === "everyone" ? "Elder and everyone in her circle will see this." : "Only Guardian will see this. Elder can see notes about her unless Guardian restricts them for a documented reason."}</p>
       </form>
@@ -68,8 +85,12 @@ export default function Notes() {
               <p style={{ marginTop: 2 }}>{n.text}</p>
               <div className="row between wrap">
                 <span className="tiny">{n.visibility === "everyone" ? <><Users size={12} style={{ verticalAlign: "-2px" }} /> Everyone</> : <><Lock size={12} style={{ verticalAlign: "-2px" }} /> Guardian only</>}</span>
-                {/* CC-429: delete moves it to Recently deleted, for whoever may edit it. */}
-                <DeleteButton kind="note" id={n.id} title={n.text} />
+                <span className="row" style={{ gap: 6 }}>
+                  {/* Sprint 50, CC-473: start a new note from this one. */}
+                  {canNote && <button type="button" className="btn sm plain log-again" onClick={() => logAgain(n)} aria-label={`Log it again: ${n.text.slice(0, 40)}`}><CopyPlus size={16} aria-hidden="true" /> Log it again</button>}
+                  {/* CC-429: delete moves it to Recently deleted, for whoever may edit it. */}
+                  <DeleteButton kind="note" id={n.id} title={n.text} />
+                </span>
               </div>
             </div>
           </div>

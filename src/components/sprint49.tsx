@@ -31,6 +31,9 @@ import { speak, stopSpeaking, useHasVoice } from "../lib/readAloud";
 import { api } from "../lib/api";
 import { fmtShortDay, fmtTime } from "../lib/time";
 import { MotionIcon, Sheet, Toggle, download, useToast } from "./ui";
+import { lookFor, lookWords } from "../data/pillLook"; // Sprint 50, CC-460
+import { PillLookChip } from "./sprint50"; // Sprint 50, CC-460
+import type { PillLook } from "../data/types";
 // sprint49.css loads with the first page (appStyles.ts).
 
 const gap = (g: string) => ({ "--gap": g }) as CSSProperties;
@@ -92,8 +95,12 @@ export function ElderReadAloudCard() {
   const me = state.elderId ?? meId("elder");
   const today = todayOf(state);
   const reminders = [
-    ...dosesFor(state, today).filter((d) => !d.log).map((d) => ({ id: `dose-${d.key}`, time: d.time, title: `${d.med.name} ${d.med.strength}`, say: `At ${fmtTime(d.time)}, take your ${d.med.name}, ${d.med.dose ?? ""}.`.replace(", .", ".") })),
-    ...tasksFor(state, today).filter((t) => !t.done).map((t) => ({ id: `task-${t.task.id}`, time: t.task.time, title: t.task.title, say: `At ${fmtTime(t.task.time)}: ${t.task.title}.` })),
+    ...dosesFor(state, today).filter((d) => !d.log).map((d) => {
+      // Sprint 50, CC-460: what the pill looks like is shown beside the name and read out too.
+      const look = lookFor(state, me, d.med);
+      return { id: `dose-${d.key}`, time: d.time, title: `${d.med.name} ${d.med.strength}`, look, say: `At ${fmtTime(d.time)}, take your ${d.med.name}, ${d.med.dose ?? ""}.`.replace(", .", ".") + (look ? ` It's the ${lookWords(look)}.` : "") };
+    }),
+    ...tasksFor(state, today).filter((t) => !t.done).map((t) => ({ id: `task-${t.task.id}`, time: t.task.time, title: t.task.title, look: undefined as PillLook | undefined, say: `At ${fmtTime(t.task.time)}: ${t.task.title}.` })),
   ].sort((a, b) => a.time.localeCompare(b.time)).slice(0, 4);
   const messages = chatMessages(state, me).filter((m) => !m.removedAt && m.by !== me).slice(-3).reverse();
   if (!hasVoice || (!reminders.length && !messages.length)) return null;
@@ -104,7 +111,7 @@ export function ElderReadAloudCard() {
         <ul className="ra-list" aria-label="Reminders">
           {reminders.map((r) => (
             <li key={r.id}>
-              <span className="grow"><b>{fmtTime(r.time)}</b> {r.title}</span>
+              <span className="grow"><b>{fmtTime(r.time)}</b> {r.title}{r.look && <> <PillLookChip look={r.look} /></>}</span>
               <ReadAloudButton id={r.id} text={r.say} label={`${r.title} at ${fmtTime(r.time)}`} />
             </li>
           ))}

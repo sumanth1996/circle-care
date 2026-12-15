@@ -7,7 +7,7 @@ import { ElderChatTile } from "../../components/chat";
 import { nextUp, clock, checkinToday, checkinButtonShows, member, isOpen, todayOf, currentQuiet } from "../../data/selectors";
 import { PillArt, taskIcons, IconTile, MotionIcon, useSpeech, useToast } from "../../components/ui";
 import { ClosingRing } from "../../components/ring";
-import { fmtTime, fmtDay, greeting } from "../../lib/time";
+import { fmtTime, greeting } from "../../lib/time";
 import { elderHelpLines } from "../../data/help";
 import { Package, PhoneIncoming } from "lucide-react";
 import { ElderCallPrompt, ElderIncomingCall } from "../../components/checkinCalls";
@@ -41,6 +41,8 @@ import { ElderAdvanceLinePrompt, ElderSignsCard, ElderSignsHelp, ElderTextInvite
 import type { HomeTileId } from "../../data/types";
 import { elderDay, pickCurrent, promptCount, promptTitle, promptsWaiting, type PromptId } from "./homeStack";
 import { ElderReadAloudCard } from "../../components/sprint49"; // Sprint 49, CC-447
+import { ElderCallBack, ElderDayClock, ElderNextVisit, PillLookChip } from "../../components/sprint50"; // Sprint 50
+import { lookFor, lookWords } from "../../data/pillLook"; // Sprint 50, CC-460
 import { BookUser, CalendarPlus, EyeOff, History } from "lucide-react"; // Sprint 49
 import "./elder.css";
 import "./sprint42-elder.css";
@@ -84,6 +86,7 @@ export default function ElderHome() {
   let late = false;
   let art: React.ReactNode = <IconTile icon={CheckCircle2} color="var(--green)" size={64} />;
   let say = "You're all done for today.";
+  let chip: React.ReactNode = null; // Sprint 50, CC-460: what the pill looks like, beside its name.
   if (n.kind === "dose") {
     const d = n.slot;
     late = isOpen(d);
@@ -92,9 +95,12 @@ export default function ElderHome() {
     title = d.med.name;
     sub = lastNight ? "Let us know if you took it." : `${d.med.dose}. ${d.med.instructions}`;
     art = <PillArt med={d.med} size={64} />;
+    const look = lookFor(state, ELDER, d.med);
+    chip = <PillLookChip look={look} />;
+    const looks = look ? ` It's the ${lookWords(look)}.` : "";
     say = lastNight
-      ? `${d.med.name} was due last night at ${fmtTime(d.time)}. Let us know if you took it.`
-      : `${late ? "It's time for" : "Next is"} ${d.med.name}, ${d.med.dose}, at ${fmtTime(d.time)}. ${d.med.instructions}`;
+      ? `${d.med.name} was due last night at ${fmtTime(d.time)}.${looks} Let us know if you took it.`
+      : `${late ? "It's time for" : "Next is"} ${d.med.name}, ${d.med.dose}, at ${fmtTime(d.time)}.${looks} ${d.med.instructions}`;
   } else if (n.kind === "task") {
     label = `Up next · ${fmtTime(n.task.time)}`;
     title = n.task.title;
@@ -111,7 +117,7 @@ export default function ElderHome() {
         {art}
         <span className="grow">
           <span className="k" style={{ display: "block", color: late ? "var(--warn-ink-2)" : undefined }}>{label}</span>
-          <span className="v" style={{ display: "block" }}>{title}</span>
+          <span className="v" style={{ display: "block" }}>{title}{chip && <> {chip}</>}</span>
           <span className="s" style={{ display: "block" }}>{sub}</span>
         </span>
       </Link>
@@ -155,7 +161,8 @@ export default function ElderHome() {
   return (
     <div className="page stack eh-page" style={{ "--gap": "20px" } as React.CSSProperties}>
       <div>
-        <p className="elder-date">{fmtDay(now)}</p>
+        {/* Sprint 50, CC-463: the day, the part of the day and the date, in large words, in her own time zone. */}
+        <ElderDayClock />
         <h1 className="elder-hello">{greeting(now)}, Elder</h1>
       </div>
 
@@ -196,6 +203,12 @@ export default function ElderHome() {
 
       {/* Sprint 49, CC-447: her reminders and latest messages, each with its own Read aloud button. */}
       <ElderReadAloudCard />
+
+      {/* Sprint 50, CC-457 and CC-458: Please call me. Calm, never an SOS. */}
+      <ElderCallBack />
+
+      {/* Sprint 50, CC-471: who visits next. Hidden when no visit is planned. */}
+      <ElderNextVisit />
 
       {/* CC-270: who is coming today. */}
       {show("coming") && <ComingTodayTile />}

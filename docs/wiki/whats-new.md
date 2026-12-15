@@ -1,0 +1,33 @@
+# What's new
+
+Each build adds a short, plain note here. The website's What's new page is made from this file when the site is built
+(scripts/whats-new.mjs). Keep each sprint to 3 to 5 lines. No people's names, no prices and no promises about laws or
+certifications: the build stops if it finds any.
+
+## Sprint 50 · December 15, 2026
+- Elder can ask someone in the circle to call back, without raising an alarm.
+- Caregivers can note what each pill looks like, and Elder's reminder shows it.
+- A visit can be marked as needing a ride, and anyone who can drive can take it.
+- Elder's home shows the day in words and when the next visit is.
+- You get a warning two minutes before being signed out, with a button to stay.
+
+## Sprint 49 · December 13, 2026
+- Elder decides who sees each care team contact.
+- Medicine history shows what changed and when.
+- Things you delete can be brought back for a while from Recently deleted.
+- You can see the devices you're signed in on and sign one out.
+
+## Sprint 48 · December 12, 2026
+- Quick replies and mentions in circle messages.
+- A catch-up view for when you've been away for a few days.
+- A care plan you can set up and review together.
+
+## Sprint 47 · December 11, 2026
+- Thank-you notes for the people who help.
+- Previews show exactly what someone else will see before you share.
+- The website loads its own fonts and photos, so pages open faster.
+
+## Sprint 46 · December 8, 2026
+- Labels are easier to read, with nothing smaller than 12 pixels.
+- Longer words and translations wrap instead of breaking the page.
+- Holiday visits and standing jobs for regular help.

@@ -13,10 +13,12 @@ import Pilot from "./pages/site/Pilot";
 // Sprint 41, CC-326: the page for a link that doesn't exist.
 // Sprint 46, CC-375: part of the website, so it reads only the small route and store-context modules, never the data layer.
 import NotFound from "./pages/site/NotFound";
+import { Accessibility, WhatsNew, Invited } from "./pages/site/Sprint50Site";
 import { AccountProvider } from "./data/account";
 // Sprint 41, CC-327: the website above is in the first download. Every screen below is under /app and downloads
 // the first time it's needed: one appPage line per screen (src/components/lazyRoutes.tsx says how).
 import { AppScreensWarmer, RouteWait, ScreenLoadBoundary, appPage } from "./components/lazyRoutes";
+import { IdleWatch } from "./components/idleWarning"; // Sprint 50, CC-465
 import { AppErrorBoundary } from "./components/screenError"; // Sprint 47, CC-381
 // Sprint 46, CC-375: the data layer (the store and every data module) and the guided demo download with the /app
 // screens, not with the homepage. The website never needed them; /app waits for them behind the same loading screen.
@@ -128,6 +130,10 @@ const CalendarFeedPage = appPage(() => s49().then((m) => ({ default: m.CalendarF
 const FeedViewPage = appPage(() => s49().then((m) => ({ default: m.FeedViewPage })));
 const MySettingsPage = appPage(() => s49().then((m) => ({ default: m.MySettingsPage })));
 const DoctorReportPage = appPage(() => s49().then((m) => ({ default: m.DoctorReportPage })));
+// Sprint 50: Call-backs, Pill Looks & Kind Errors.
+const s50 = () => import("./components/sprint50");
+const RidesPage = appPage(() => s50().then((m) => ({ default: m.RidesPage })));
+const PillLooksPage = appPage(() => s50().then((m) => ({ default: m.PillLooksPage })));
 
 function ScrollTop() {
   const { pathname } = useLocation();
@@ -155,6 +161,8 @@ export default function App() {
           {/* Sprint 47, CC-381: the last line of defense, the same calm card as a single screen's. */}
           <AppErrorBoundary>
           <AccountProvider>
+          {/* Sprint 50, CC-465: two minutes before an idle account is signed out, ask "Stay signed in?". */}
+          <IdleWatch />
           {/* Sprint 41, CC-327: app screens download when first shown; the rest follow once someone opens /app. */}
           <AppScreensWarmer />
           <ScreenLoadBoundary>
@@ -166,6 +174,9 @@ export default function App() {
             <Route path="/who-its-for" element={<WhoItsFor />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/pilot" element={<Pilot />} />
+            <Route path="/accessibility" element={<Accessibility />} />
+            <Route path="/whats-new" element={<WhatsNew />} />
+            <Route path="/invited" element={<Invited />} />
             <Route element={<AppData />}>
             <Route path="/app" element={<Welcome />} />
             <Route path="/app/join" element={<Join />} />
@@ -226,6 +237,8 @@ export default function App() {
               {/* Sprint 49: contacts (CC-406, CC-407), medicine history (CC-419), private visits (CC-109), calendar feeds (CC-390). */}
               <Route path="contacts" element={<ContactsPage />} />
               <Route path="med-history" element={<MedHistoryPage />} />
+              <Route path="rides" element={<RidesPage />} />
+              <Route path="pill-looks" element={<PillLooksPage />} />
               <Route path="my-visits" element={<ElderVisitsPage />} />
               <Route path="calendar-feed" element={<CalendarFeedPage />} />
             </Route>
@@ -262,6 +275,8 @@ export default function App() {
               {/* Sprint 49: contacts, medicine history, Recently deleted, search, weekly check-in, calendar feed, settings. */}
               <Route path="contacts" element={<ContactsPage />} />
               <Route path="med-history" element={<MedHistoryPage />} />
+              <Route path="rides" element={<RidesPage />} />
+              <Route path="pill-looks" element={<PillLooksPage />} />
               <Route path="recently-deleted" element={<RecentlyDeletedPage />} />
               <Route path="search" element={<SearchPage />} />
               <Route path="my-checkin" element={<WellbeingCheckinPage />} />
@@ -311,6 +326,8 @@ export default function App() {
               {/* Sprint 49: contacts, medicine history, Recently deleted, search, weekly check-in, calendar feed, settings. */}
               <Route path="contacts" element={<ContactsPage />} />
               <Route path="med-history" element={<MedHistoryPage />} />
+              <Route path="rides" element={<RidesPage />} />
+              <Route path="pill-looks" element={<PillLooksPage />} />
               <Route path="recently-deleted" element={<RecentlyDeletedPage />} />
               <Route path="search" element={<SearchPage />} />
               <Route path="my-checkin" element={<WellbeingCheckinPage />} />
@@ -337,6 +354,8 @@ export default function App() {
               {/* Sprint 49: contacts, medicine history, Recently deleted, search, weekly check-in, calendar feed, visit report. */}
               <Route path="contacts" element={<ContactsPage />} />
               <Route path="med-history" element={<MedHistoryPage />} />
+              <Route path="rides" element={<RidesPage />} />
+              <Route path="pill-looks" element={<PillLooksPage />} />
               <Route path="recently-deleted" element={<RecentlyDeletedPage />} />
               <Route path="search" element={<SearchPage />} />
               <Route path="my-checkin" element={<WellbeingCheckinPage />} />
