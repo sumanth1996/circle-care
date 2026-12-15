@@ -176,6 +176,9 @@ describe("CC-451: mark several done", () => {
     const s = noon();
     const done = tasksFor(s).find((t) => t.done);
     if (done) expect(bt.bulkBlock(s, GUARDIAN, done.task)).toBe("Already done today");
+    // Family member can change tasks (policy.ts) until Elder pauses sharing.
+    expect(bt.bulkBlock(s, FAMILY, openToday(s)[0])).toBeNull();
+    s.settings.sharingPaused = true;
     expect(bt.bulkBlock(s, FAMILY, openToday(s)[0])).toBe("You can't mark tasks done");
   });
 

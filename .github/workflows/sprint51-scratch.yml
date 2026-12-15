@@ -20,11 +20,9 @@ jobs:
       - run: npm ci
       - name: Regenerate dark.css
         run: npm run dark:css
-      - name: Upload dark.css
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: dark-css
-          path: src/dark.css
+      - name: Show dark.css if it changed
+        run: |
+          if git diff --quiet src/dark.css; then echo DARK_SAME; else echo DARK_CHANGED; echo "DARKB64 $(gzip -9c src/dark.css | base64 -w0)"; fi
       - name: Lint
         if: always()
         run: npm run lint 2>&1 | tail -80
