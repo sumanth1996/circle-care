@@ -144,7 +144,7 @@ with sync_playwright() as p:
         expect(pg.get_by_text("Every field is optional.", exact=False)).to_be_visible()
         expect(pg.get_by_role("img", name=re.compile(r"^Looks like: .*orange", re.I)).first).to_be_visible()
         axe("What pills look like")
-        form = pg.locator("form.pl-form").filter(has_not=pg.get_by_role("img", name=re.compile("^Looks like"))).first
+        form = pg.get_by_role("form", name="Metformin 500 mg")
         scroll(form)
         form.get_by_label("Colour").select_option(label="White")
         form.get_by_label("Shape").select_option(label="Oval")
@@ -152,6 +152,15 @@ with sync_playwright() as p:
         form.get_by_role("button", name="Save look").click()
         toast("Look saved")
         expect(form.get_by_role("img", name=re.compile(r"^Looks like: .*white.*oval", re.I))).to_be_visible()
+        # Give every other medicine a look too, so Elder's next dose has one whatever the time.
+        forms = pg.locator("form.pl-form")
+        for i in range(forms.count()):
+            f = forms.nth(i)
+            if f.get_by_role("img", name=re.compile("^Looks like")).count() == 0:
+                scroll(f)
+                f.get_by_label("Colour").select_option(label="Yellow")
+                f.get_by_role("button", name="Save look").click()
+                expect(f.get_by_role("img", name=re.compile(r"^Looks like: yellow"))).to_be_visible()
 
     step("CC-459 Guardian records a pill's colour, shape and marking", guardian_records_look)
 
