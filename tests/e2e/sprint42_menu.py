@@ -185,7 +185,9 @@ with sync_playwright() as p:
         expect(pg.get_by_role("status").filter(has_text=re.compile(r"(match|matches) .away.$"))).to_have_count(1)
         box.fill("pills")
         expect(main.get_by_role("link", name="Medications", exact=True)).to_be_visible()
-        expect(main.locator("a.tools-row")).to_have_count(1)
+        # Sprint 50 added "What pills look like", which matches too.
+        expect(main.get_by_role("link", name="What pills look like", exact=True)).to_be_visible()
+        expect(main.locator("a.tools-row")).to_have_count(2)
         # The search stays in the address, so Back from a tool comes back to the same results.
         box.fill("away")
         pg.wait_for_url(re.compile(r"/app/guardian/tools\?q=away$"))

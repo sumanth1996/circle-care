@@ -11,7 +11,7 @@ they can help with and Elder sees who can help (CC-391). Guardian notes 15 minut
 (CC-367). Guardian links a pharmacy from the demo directory (CC-107). Elder turns on two-step sign-in from the home
 card (CC-379), shares the emergency card and finds it in the disclosure log (CC-352), and previews what Family member
 sees: an action is refused with a toast and Escape leaves the preview (CC-383, CC-385). One broken screen shows the
-calm error card while the menu stays, and Reload brings it back (CC-381). The demo role switcher keeps the page
+calm error card while the menu stays, and Try again brings it back (CC-381, CC-468). The demo role switcher keeps the page
 (CC-405) and the role tour closes on Escape and gives focus back (CC-404). Each screen gets an axe pass.
 
 Exits with 1 if any scenario fails or the page throws, so CI can gate on it.
@@ -307,7 +307,7 @@ with sync_playwright() as p:
             expect(card).not_to_contain_text("Test break")
             expect(pg.get_by_role("link", name="Circle Care home")).to_be_visible()
             axe("The calm error screen")
-            card.get_by_role("button", name="Reload").click()
+            card.get_by_role("button", name="Try again").click()  # Sprint 50, CC-468: was Reload
             expect(pg.get_by_role("alert").filter(has_text="This page didn't load")).to_have_count(0)
             expect(pg.get_by_role("heading", level=1).first).to_be_visible()
             pg.wait_for_timeout(300)
@@ -315,7 +315,7 @@ with sync_playwright() as p:
             expect_break["on"] = False
             pg.evaluate("sessionStorage.removeItem('cc-break-screen')")
 
-    step("CC-381 A broken screen shows the calm card, the menu stays and Reload recovers", error_screen)
+    step("CC-381 A broken screen shows the calm card, the menu stays and Try again recovers", error_screen)
 
     # ---------------- CC-405, CC-404: role switcher and role tour ----------------
 

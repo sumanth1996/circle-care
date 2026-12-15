@@ -45,6 +45,9 @@ def step(name, fn):
         try: pg.screenshot(path=f"{OUT}/s50-fail-{len(results)}.png", full_page=True)
         except Exception: pass
         results.append(f"FAIL  {name}: {str(e).splitlines()[0][:300]}"); print(results[-1], flush=True)
+        print("      " + " | ".join(str(e).splitlines()[1:6])[:600], flush=True)
+        try: print("      main: " + pg.locator("main").first.aria_snapshot()[:1500].replace("\n", " / "), flush=True)
+        except Exception: pass
 
 
 with sync_playwright() as p:
@@ -200,7 +203,7 @@ with sync_playwright() as p:
     def path_without_hash():
         pg.goto("about:blank")
         pg.goto(BASE + "/whats-new")
-        expect(pg.get_by_role("heading", name="What's new")).to_be_visible()
+        expect(pg.get_by_role("heading", name="What changed lately.")).to_be_visible()
         assert "#/whats-new" in pg.url, f"the path wasn't moved into the hash: {pg.url}"
 
     step("CC-467 A shared link without # opens the right page", path_without_hash)
@@ -217,7 +220,7 @@ with sync_playwright() as p:
         start = pg.get_by_test_id("door-start").first
         expect(start).to_have_attribute("href", re.compile("/app/join$"))
         pg.get_by_test_id("door-invited").first.click()
-        expect(pg.get_by_role("heading", name=re.compile("invited", re.I)).first).to_be_visible()
+        expect(pg.get_by_role("heading", name="Someone wants you in their circle.")).to_be_visible()
         expect(pg.get_by_text("Elder decides who sees what.", exact=False)).to_be_visible()
         axe("I was invited")
         pg.get_by_test_id("open-invitation").click()
@@ -227,11 +230,12 @@ with sync_playwright() as p:
 
     def accessibility_and_whats_new():
         go("/accessibility")
-        expect(pg.get_by_role("heading", name="Accessibility", exact=True)).to_be_visible()
+        expect(pg.get_by_role("heading", name="Made to be used by everyone in the circle.")).to_be_visible()
         expect(pg.get_by_text("Report a problem", exact=False).first).to_be_visible()
         axe("Accessibility")
         go("/whats-new")
-        expect(pg.get_by_role("heading", name=re.compile(r"^Sprint 50")).first).to_be_visible()
+        expect(pg.get_by_test_id("wn-50")).to_be_visible()
+        expect(pg.locator("li.wn-entry").first).to_have_attribute("data-testid", "wn-50")
         axe("What's new")
 
     step("CC-455, CC-469 Accessibility and What's new pages", accessibility_and_whats_new)
