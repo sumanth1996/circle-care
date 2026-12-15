@@ -36,7 +36,7 @@
 |---|---|
 | Motion and glow | Per person; Full, Calm or Off; a phone that asks for less motion starts at Calm, and a one-time note explains it; every change of state is still said in words or colour |
 | Reach me | One way and the hours, set and cleared only by the person; no new number or address is collected; shown only to active members of the circle |
-| Change history | Who and when for every change, newest first, up to 50 a note or task; tasks show which fields changed; chat history is for Guardian only and keeps who and when, not the earlier text |
+| Change history | Who and when for every change, newest first, up to 50 a note or task; tasks show which fields changed; chat history is for Guardian only and keeps who, when and the words before and after (PO decision Dec 15 2026); taking a message back clears them |
 | Checklists | Up to 20 steps of up to 120 characters; Guardian and caregivers who can change tasks may write them; deleting one can be undone |
 | Several done | Today's open tasks only; one undo for the whole group, for ten seconds |
 | Passkeys | Up to 10 a person; the server keeps only the public key; works only on the public address's host; signing in with one is logged |

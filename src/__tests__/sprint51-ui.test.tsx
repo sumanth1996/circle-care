@@ -16,8 +16,9 @@ import { minutesOfDay, toMin, ymd } from "../lib/time";
 import * as rm from "../data/reachMe";
 import * as rv from "../data/revisions";
 import * as cl from "../data/checklists";
+import { editChat } from "../data/circleMessages";
 import type { Persona, State } from "../data/types";
-import { BulkDonePanel, ChecklistChip, ChecklistsPage, DisplaySection, HistoryButton, ReachLine, ReachMePanel, TaskChecklistSection, TaskChangeSection } from "../components/sprint51";
+import { BulkDonePanel, ChatEditHistory, ChecklistChip, ChecklistsPage, DisplaySection, HistoryButton, ReachLine, ReachMePanel, TaskChecklistSection, TaskChangeSection } from "../components/sprint51";
 import { BuildFactsView, factLines, readBuildFacts, readStatus, StatusCard } from "../pages/site/Sprint51Site";
 import { fromB64u, passkeyProblem, passkeysUsable, PasskeysPanel, toB64u } from "../pages/account/passkeys";
 
@@ -104,8 +105,17 @@ describe("CC-433: History of changes", () => {
     expect(draw(s, createElement(TaskChangeSection, { task }))).toBe("");
   });
 
-  it("keeps chat history for Guardian, inside the message menu", () => {
+  it("keeps chat history for Guardian, inside the message menu, with the words before", () => {
     expect(read("src/components/circleMessages.tsx")).toContain("<ChatEditHistory messageId={m.id} />");
+    const s = noon("guardian");
+    s.chat.messages.find((m) => m.id === "msg-1")!.at = new Date(clock(s).getTime() - 60_000).toISOString();
+    expect(editChat(s, FAMILY, "msg-1", "Found the photos. Adding them tonight.")).toBe(true);
+    const t = text(draw(s, createElement(ChatEditHistory, { messageId: "msg-1" })));
+    expect(t).toContain("Edit history · who edited, when, and the words before. Only Guardian sees this.");
+    expect(t).toContain("Ocean Beach");
+    expect(t).toContain("Found the photos. Adding them tonight.");
+    s.persona = "family";
+    expect(draw(s, createElement(ChatEditHistory, { messageId: "msg-1" }))).toBe("");
   });
 });
 

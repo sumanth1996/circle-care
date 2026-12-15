@@ -10,7 +10,7 @@ import * as rm from "../data/reachMe";
 import * as rv from "../data/revisions";
 import * as bt from "../data/bulkTasks";
 import * as cl from "../data/checklists";
-import { editChat } from "../data/circleMessages";
+import { editChat, takeBack } from "../data/circleMessages";
 import { minutesOfDay, toMin, ymd } from "../lib/time";
 import type { State } from "../data/types";
 
@@ -143,16 +143,29 @@ describe("CC-433: notes and tasks keep a history", () => {
 });
 
 describe("CC-477: chat edits", () => {
-  it("shows Guardian who edited and when, without the earlier words", () => {
+  it("shows Guardian who edited, when and the earlier words, and no one else", () => {
     const s = noon();
     // Only the sender can edit, within 5 minutes of sending (CC-251), so the message is a minute old here.
     s.chat.messages.find((m) => m.id === "msg-1")!.at = new Date(clock(s).getTime() - 60_000).toISOString();
     expect(editChat(s, FAMILY, "msg-1", "Found the photos from the beach. Adding them tonight.")).toBe(true);
     const h = rv.historyFor(s, GUARDIAN, "chat", "msg-1");
     expect(h).toHaveLength(1);
-    expect(h[0]).toMatchObject({ by: FAMILY, before: {}, after: {} });
-    expect(JSON.stringify(s.revisions)).not.toContain("Ocean Beach");
+    expect(h[0]).toMatchObject({ by: FAMILY, fields: ["text"], after: { text: "Found the photos from the beach. Adding them tonight." } });
+    expect(h[0].before.text).toContain("Ocean Beach");
+    // PO decision, Dec 15 2026: Guardian only. The sender, Elder and the audit log don't get the earlier words.
     expect(rv.historyFor(s, FAMILY, "chat", "msg-1")).toEqual([]);
+    expect(rv.historyFor(s, ELDER, "chat", "msg-1")).toEqual([]);
+    expect(JSON.stringify(s.audit)).not.toContain("Ocean Beach");
+  });
+
+  it("clears the kept words when the message is taken back", () => {
+    const s = noon();
+    s.chat.messages.find((m) => m.id === "msg-1")!.at = new Date(clock(s).getTime() - 60_000).toISOString();
+    expect(editChat(s, FAMILY, "msg-1", "Found the photos. Adding them tonight.")).toBe(true);
+    expect(takeBack(s, FAMILY, "msg-1")).toBe(true);
+    expect(JSON.stringify(s)).not.toContain("Ocean Beach");
+    expect(JSON.stringify(s)).not.toContain("Adding them tonight");
+    expect(rv.historyFor(s, GUARDIAN, "chat", "msg-1")[0]).toMatchObject({ by: FAMILY, before: {}, after: {} });
   });
 });
 

@@ -219,7 +219,7 @@ export function HistoryButton({ kind, itemId, title }: { kind: Revision["kind"];
         <Sheet title="History of changes" onClose={() => setOpen(false)}>
           <div className="stack" style={gap("10px")}>
             <p className="muted small" style={{ margin: 0 }}>Newest first. {list.length >= rev.HISTORY_MAX ? `The latest ${rev.HISTORY_MAX} changes.` : ""}</p>
-            {kind === "chat" && <p className="small" style={{ margin: 0 }}>Who edited and when. The earlier words aren't kept.</p>}
+            {kind === "chat" && <p className="small" style={{ margin: 0 }}>Who edited, when, and the words before. Only Guardian sees this.</p>}
             <ol className="hx-list">{list.map((r) => <RevisionRow key={r.id} r={r} />)}</ol>
           </div>
         </Sheet>
@@ -571,7 +571,7 @@ export function ChatEditHistory({ messageId }: { messageId: string }) {
   if (!list.length) return null;
   return (
     <section className="stack" style={gap("8px")} aria-label="Edit history">
-      <p className="small" style={{ margin: 0 }}><History size={16} aria-hidden="true" style={{ verticalAlign: "-3px" }} /> <b>Edit history</b> · who edited and when. The earlier words aren't kept.</p>
+      <p className="small" style={{ margin: 0 }}><History size={16} aria-hidden="true" style={{ verticalAlign: "-3px" }} /> <b>Edit history</b> · who edited, when, and the words before. Only Guardian sees this.</p>
       <ol className="hx-list">{list.map((r) => <RevisionRow key={r.id} r={r} />)}</ol>
     </section>
   );

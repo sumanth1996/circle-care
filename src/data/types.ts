@@ -370,9 +370,9 @@ export interface ChatMessage {
   text: string;
   /** CC-165: Elder spoke it and read it back before sending. */
   via?: "voice";
-  /** CC-251: changed by its sender within 5 minutes. The earlier text isn't kept anywhere. */
+  /** CC-251: changed by its sender within 5 minutes. The earlier text is kept only in Guardian's edit history (CC-477). */
   editedAt?: string;
-  /** CC-251: taken back by its sender within 5 minutes. The text is cleared and isn't kept anywhere, the audit log included. */
+  /** CC-251: taken back by its sender within 5 minutes. The text is cleared and isn't kept anywhere, the audit log and edit history included. */
   removedAt?: string;
   removedBy?: string;
   /** CC-249: pinned to the top of the chat by Elder or Guardian (up to 3 at once). */
