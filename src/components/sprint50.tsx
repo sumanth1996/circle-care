@@ -45,7 +45,7 @@ export function ElderDayClock() {
   useEffect(() => { const t = setInterval(() => tick((n) => n + 1), 30_000); return () => clearInterval(t); }, []);
   const c = glance.elderClockWords(state, clock(state));
   return (
-    <p className="elder-date dc-clock" data-testid="elder-day-clock">
+    <p className="dc-clock" data-testid="elder-day-clock">
       <span className="dc-day">{c.day} {c.part},</span> <span className="dc-date">{c.date}</span>
     </p>
   );

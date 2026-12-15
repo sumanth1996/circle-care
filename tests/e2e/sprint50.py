@@ -173,6 +173,8 @@ with sync_playwright() as p:
     step("CC-459 Family member sees the looks but has no form", family_has_no_look_form)
 
     def elder_sees_look_by_dose():
+        # 5:30 PM: Elder's next thing is the 6 PM Metformin dose, which Guardian just gave a look.
+        pg.clock.set_system_time(TUESDAY.replace(hour=17, minute=30))
         signin("elder")
         chip = pg.get_by_role("img", name=re.compile(r"^Looks like: ")).first
         scroll(chip)

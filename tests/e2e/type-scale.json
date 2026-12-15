@@ -39,6 +39,7 @@
       { "role": "Elder base text", "selector": ".app-elder", "x": 1 },
       { "role": "Elder greeting", "selector": ".elder-hello", "x": 1.9 },
       { "role": "Elder date", "selector": ".elder-date", "x": 0.95 },
+      { "role": "Elder day clock (Sprint 50, CC-463)", "selector": ".dc-clock", "x": 1.4 },
       { "role": "Elder tile label", "selector": ".elder-tile .k", "x": 0.8 },
       { "role": "Elder tile value", "selector": ".elder-tile .v", "x": 1.35 },
       { "role": "Elder tile subline", "selector": ".elder-tile .s", "x": 0.85 }
