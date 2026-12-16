@@ -79,7 +79,6 @@ html[data-calm] .s52-badge { animation: none; }
 .s52-chart { width: 100%; border-collapse: collapse; font-size: 15px; }
 .s52-chart th, .s52-chart td { border: 1px solid var(--line); padding: 6px 8px; text-align: center; }
 .s52-chart th:first-child, .s52-chart td:first-child { text-align: left; }
-.s52-ticks { display: inline-flex; gap: 4px; }
 .s52-box { display: inline-block; width: 18px; height: 18px; border: 1.5px solid var(--ink-2); border-radius: 4px; }
 .s52-foot { margin: 0; font-size: 14px; color: var(--muted); }
 
@@ -87,5 +86,6 @@ html[data-calm] .s52-badge { animation: none; }
   .no-print, .app-side, .app-tabs, .app-top, .s52-head .s52-badge { display: none !important; }
   .s52-chart-page { padding: 0 !important; }
   .s52-chart { font-size: 12px; }
+  .s52-chart .s52-scroll { overflow: visible; }
   .s52-chart th, .s52-chart td { border-color: currentColor; }
 }

@@ -318,7 +318,7 @@ export function MealsSleepPage() {
       <section className="panel stack" style={gap("8px")} aria-labelledby="ms-week-h">
         <h2 id="ms-week-h" className="notes-h" style={{ margin: 0 }}>This week's meals</h2>
         {showMeals ? (
-          <div className="s52-scroll">
+          <div className="s52-scroll" tabIndex={0} role="region" aria-label="This week's meals, scrolls sideways">
             <table className="s52-table">
               <thead><tr><th scope="col">Day</th>{ms.MEALS.map((m) => <th key={m} scope="col">{ms.MEAL_LABEL[m]}</th>)}</tr></thead>
               <tbody>
@@ -573,8 +573,9 @@ export function MedChartPage() {
       </div>
       {(may || isElder) && (
         <section className="s52-chart" aria-label="Medicine chart">
-          <h2 style={{ margin: "0 0 8px" }}>Elder's medicines, week of {fmtShortDay(days[0])}</h2>
-          <table className="s52-table s52-ticks">
+          <h2 className="notes-h" style={{ margin: "0 0 8px" }}>Elder's medicines, week of {fmtShortDay(days[0])}</h2>
+          <div className="s52-scroll" tabIndex={0} role="region" aria-label="Medicine chart table, scrolls sideways">
+          <table className="s52-table">
             <thead><tr><th scope="col">Time</th><th scope="col">Medicine</th>{days.map((d, i) => <th key={d} scope="col">{chart.DAY_NAMES[i]}</th>)}</tr></thead>
             <tbody>
               {rows.map(({ med, time }) => (
@@ -582,6 +583,7 @@ export function MedChartPage() {
               ))}
             </tbody>
           </table>
+          </div>
           <p className="small s52-foot">{chart.FOOTER}</p>
         </section>
       )}

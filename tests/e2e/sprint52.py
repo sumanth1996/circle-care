@@ -194,7 +194,8 @@ with sync_playwright() as p:
         go("/app/elder/spare-keys")
         holders = pg.get_by_role("group", name="Who has a spare key")
         holders.get_by_label("Family member").check()
-        expect(pg.get_by_test_id("key-list")).to_contain_text("Family member")
+        go("/app/elder/spare-keys")
+        expect(pg.get_by_role("group", name="Who has a spare key").get_by_label("Family member")).to_be_checked()
         axe("Spare keys")
         signin("family")
         go("/app/family/spare-keys")
@@ -208,6 +209,7 @@ with sync_playwright() as p:
     def paste_appointment():
         signin("guardian")
         go("/app/guardian/calendar")
+        pg.get_by_role("button", name="Add appointment").click()
         pg.get_by_role("button", name="Paste a confirmation").click()
         pg.get_by_label(re.compile("Paste the confirmation text")).fill(
             "Your appointment with Dr. Reyes is on Jan 8, 2027 at 2:30 pm at Riverside Family Clinic.")
