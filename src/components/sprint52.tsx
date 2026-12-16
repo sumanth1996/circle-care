@@ -779,9 +779,11 @@ export function PasteAppointment({ onRead }: { onRead: (p: paste.Parsed) => void
       <textarea id="pa-text" className="input" rows={4} maxLength={paste.PASTE_MAX} value={text} onChange={(e) => setText(e.target.value)} />
       <button type="button" className="btn sm" style={{ alignSelf: "flex-start" }} disabled={!text.trim()} onClick={read}>Read it</button>
       {result && (paste.readNothing(result) ? <p className="small muted" role="status" style={{ margin: 0 }}>{paste.NOTHING_READ}</p> : (
-        <ul className="s52-list small" role="status" data-testid="paste-result">
-          {line("Day", result.date && { ...result.date, value: fmtShortDay(result.date.value) })}{line("Time", result.time && { ...result.time, value: fmtTime(result.time.value) })}{line("With", result.provider)}{line("Where", result.location)}
-        </ul>
+        <div role="status" data-testid="paste-result">
+          <ul className="s52-list small">
+            {line("Day", result.date && { ...result.date, value: fmtShortDay(result.date.value) })}{line("Time", result.time && { ...result.time, value: fmtTime(result.time.value) })}{line("With", result.provider)}{line("Where", result.location)}
+          </ul>
+        </div>
       ))}
     </div>
   );
