@@ -140,7 +140,7 @@ describe("CC-443, CC-444: usual day", () => {
 
 describe("CC-479 – CC-518: meals and sleep", () => {
   it("says Not logged where nobody wrote anything", () => {
-    expect(page(noon("guardian"), "meals-sleep")).toContain("Not logged");
+    expect(page(noon("elder"), "meals-sleep")).toContain("Not logged");
   });
 });
 

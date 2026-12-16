@@ -210,10 +210,10 @@ with sync_playwright() as p:
         go("/app/guardian/calendar")
         pg.get_by_role("button", name="Paste a confirmation").click()
         pg.get_by_label(re.compile("Paste the confirmation text")).fill(
-            "Your appointment with Dr. Okafor is on Jan 8, 2027 at 2:30 pm at Riverside Family Clinic.")
+            "Your appointment with Dr. Reyes is on Jan 8, 2027 at 2:30 pm at Riverside Family Clinic.")
         pg.get_by_role("button", name="Read it").click()
         result = pg.get_by_test_id("paste-result")
-        expect(result).to_contain_text("Okafor")
+        expect(result).to_contain_text("Reyes")
         expect(result).to_contain_text(re.compile("2:30"))
         axe("Paste an appointment")
 

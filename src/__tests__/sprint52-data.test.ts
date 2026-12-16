@@ -420,10 +420,10 @@ describe("CC-507, CC-508: who holds a spare key", () => {
 
 describe("CC-509, CC-510: paste an appointment", () => {
   it("reads the date, time, who and where, and says how sure it is", () => {
-    const p = paste.parseAppointment("Your appointment with Dr. Okafor is on Jan 8, 2027 at 2:30 pm at Riverside Family Clinic.", "2026-12-16");
+    const p = paste.parseAppointment("Your appointment with Dr. Reyes is on Jan 8, 2027 at 2:30 pm at Riverside Family Clinic.", "2026-12-16");
     expect(p.date).toEqual({ value: "2027-01-08", confidence: "sure" });
     expect(p.time).toEqual({ value: "14:30", confidence: "sure" });
-    expect(p.provider?.value).toBe("Dr. Okafor");
+    expect(p.provider?.value).toBe("Dr. Reyes");
     expect(p.location?.value).toMatch(/Riverside Family Clinic/);
   });
 
