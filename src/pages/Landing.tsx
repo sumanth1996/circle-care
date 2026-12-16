@@ -5,6 +5,7 @@ import { SiteNav, SiteFooter } from "../components/Site";
 import { SkipToContent, TwoDoors } from "./site/Sprint50Site";
 import { RingArcs } from "../components/ring";
 import { TrustFacts, Plans, Questions } from "./site/HomeSections";
+import { BuildFactsStrip } from "./site/Sprint51Site";
 import "./landing.css";
 import "./home.css";
 
@@ -108,6 +109,7 @@ export default function Landing() {
 
         {/* ---------- What you can count on (CC-334) ---------- */}
         <TrustFacts />
+        <BuildFactsStrip />
 
         {/* ---------- One circle, three views ---------- */}
         <section className="home-sec" id="views" aria-labelledby="views-title">

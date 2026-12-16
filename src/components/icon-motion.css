@@ -55,11 +55,11 @@
 @keyframes ic-rise { 0% { transform: translateY(4px) scale(0.96); } 100% { transform: translateY(0) scale(1); } }
 @keyframes ic-rise-again { 0% { transform: translateY(4px) scale(0.96); } 100% { transform: translateY(0) scale(1); } }
 @media (prefers-reduced-motion: reduce) {
-  [data-motion] svg, svg.ic-motion, .icon-tile[data-motion], .empty-state-icon[data-motion] { animation: none !important; }
-  .icon-tile, .empty-state-icon { transition: none; }
+  html:not([data-calm="full"]) :is([data-motion] svg, svg.ic-motion, .icon-tile[data-motion], .empty-state-icon[data-motion]) { animation: none !important; }
+  html:not([data-calm="full"]) :is(.icon-tile, .empty-state-icon) { transition: none; }
 }
 
 /* Elder's big tiles: their icons rise into place and glow; the hand-for-help icon beats (MotionIcon). */
 .elder-tile > svg:first-child:not(.ic-motion) { filter: drop-shadow(0 0 4px color-mix(in srgb, currentColor 40%, transparent)); animation: ic-rise 0.85s cubic-bezier(0.22, 0.8, 0.24, 1) both; }
 .elder-tile:is(:hover, :focus-visible) > svg:first-child:not(.ic-motion) { animation-name: ic-rise-again; }
-@media (prefers-reduced-motion: reduce) { .elder-tile > svg:first-child { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { html:not([data-calm="full"]) .elder-tile > svg:first-child { animation: none !important; } }

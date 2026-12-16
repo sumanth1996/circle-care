@@ -1,0 +1,30 @@
+/* Sprint 51, CC-497 and CC-498: Calm motion. Each member picks Full, Calm or Off in Settings, under Display, and the app
+   shell puts the pick on the page root as data-calm. Full is how Circle Care has always looked. Calm plays each
+   movement once (nothing loops or replays on hover) and softens every glow. Off stops all movement and glow. Every
+   change of state is still said in words or colour, so nothing is lost when it's Off. */
+
+/* ---------- Calm ---------- */
+html[data-calm="calm"] *, html[data-calm="calm"] *::before, html[data-calm="calm"] *::after { animation-iteration-count: 1 !important; }
+html[data-calm="calm"] :is(:hover, :focus-visible) :is([data-motion] svg, svg.ic-motion) { animation-name: none !important; }
+html[data-calm="calm"] .icon-tile, html[data-calm="calm"] .empty-state-icon { box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ic, currentColor) 14%, transparent), 0 3px 8px -6px var(--ic-glow) !important; }
+html[data-calm="calm"] :is([data-motion] svg, svg.ic-motion, .elder-tile > svg:first-child) { filter: drop-shadow(0 0 1.5px color-mix(in srgb, currentColor 26%, transparent)) !important; }
+html[data-calm="calm"] .cr .dr-glow { opacity: 0.25; }
+
+/* ---------- Off ---------- */
+html[data-calm="off"] *, html[data-calm="off"] *::before, html[data-calm="off"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+html[data-calm="off"] .icon-tile, html[data-calm="off"] .empty-state-icon { box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ic, currentColor) 16%, transparent) !important; }
+html[data-calm="off"] :is([data-motion] svg, svg.ic-motion, .elder-tile > svg:first-child) { filter: none !important; }
+html[data-calm="off"] .cr .dr-glow { display: none; }
+html[data-calm="off"] .cc-logo .cc-halo { opacity: 0 !important; }
+
+/* ---------- The Display picker ---------- */
+.cm-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.cm-pick { display: grid; gap: 6px; justify-items: start; text-align: left; padding: 12px; min-height: 96px; border-radius: var(--r-sm, 14px); border: 1px solid var(--line, rgba(0, 0, 0, 0.1)); background: var(--paper, #fff); color: var(--ink); font: inherit; cursor: pointer; }
+.cm-pick[aria-checked="true"] { box-shadow: 0 0 0 3px var(--blue); border-color: transparent; }
+.cm-pick b { font-weight: 700; }
+.cm-pick .cm-sub { font-size: max(14px, 0.82em); color: var(--muted); line-height: 1.3; }
+.cm-pick:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.cm-demo { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; color: var(--care, #2a9d8f); --ic: var(--care, #2a9d8f); }
+.cm-note { display: flex; gap: 10px; align-items: flex-start; margin: 0 16px 12px; padding: 12px 14px; border-radius: var(--r-sm, 14px); background: color-mix(in srgb, var(--blue) 10%, var(--paper, #fff)); color: var(--ink); }
+.cm-note p { margin: 0; flex: 1; }
+@media (max-width: 460px) { .cm-picks { grid-template-columns: 1fr; } .cm-pick { min-height: 0; } }

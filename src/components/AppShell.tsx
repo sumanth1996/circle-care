@@ -38,6 +38,7 @@ import { Gift, Timer, UserRound } from "lucide-react"; // Sprint 47
 import { myThanks } from "../data/thanks"; // Sprint 47, CC-387
 import { checkinsFor, visitsToCheckIn } from "../data/visitCheckins"; // Sprint 47, CC-364, CC-365
 import { BookUser, CalendarPlus, HeartHandshake, History, Search, Trash2 } from "lucide-react"; // Sprint 49
+import { MotionRoot } from "./sprint51"; // Sprint 51, CC-497, CC-498
 import { Car, Pill as PillIcon } from "lucide-react"; // Sprint 50
 import { can } from "../data/policy"; // Sprint 49
 import { recentlyDeleted } from "../data/trash"; // Sprint 49, CC-429
@@ -166,6 +167,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
           { to: "/app/guardian/care-check", label: "3-month check", icon: CalendarCheck },
           // CC-282 – CC-284: each care task's steps and training.
           { to: "/app/guardian/tasks", label: "Care tasks", icon: ClipboardCheck },
+          // Sprint 51, CC-493: checklists to add to any care task.
+          { to: "/app/guardian/checklists", label: "Checklists", icon: ListChecks },
           // CC-317, CC-318: "Is this really them?" checks and scam reports.
           { to: "/app/guardian/scam-help", label: "Scam help", icon: ShieldQuestion, badge: checksToAnswer(state, meId("guardian")).length },
           // CC-316: the family safe word. CC-319 – CC-321: storms and outages.
@@ -324,6 +327,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
         )}
         {!paused && (npsNow || loc.pathname === `/app/${persona}`) && <div className="page narrow" style={{ paddingBottom: 0 }}><NpsCard persona={persona} force={npsNow} onDone={() => setNpsNow(false)} /></div>}
         {state.demoScenario && <div className="page narrow" style={{ paddingBottom: 0 }}><DemoBanner /></div>}
+        {/* Sprint 51, CC-497, CC-498: the member's motion and glow pick on the page, and the one-time Calm note. */}
+        <MotionRoot />
         <DoseConflictToasts />
         {/* CC-381: a screen that fails to draw shows a calm card; the header, menu and tabs stay. */}
         <ScreenArea persona={persona}>{paused ? <PausedScreen /> : persona === "elder" ? <ElderSayProvider readAloud={state.settings.readAloud}><Outlet /></ElderSayProvider> : <Outlet context={shell} />}</ScreenArea>
@@ -423,6 +428,8 @@ function sprint49Items(state: State, persona: "caregiver" | "family"): NavItem[]
     ...(can(state, me, "read", "meds") ? [{ to: `${base}/pill-looks`, label: "What pills look like", icon: PillIcon }] : []),
     ...(recentlyDeleted(state, me).length ? [{ to: `${base}/recently-deleted`, label: "Recently deleted", icon: Trash2 }] : []),
     ...(isAsked(state, me) ? [{ to: `${base}/my-checkin`, label: "My weekly check-in", icon: HeartHandshake }] : []),
+    // Sprint 51, CC-493: the circle's checklists, for a caregiver who writes care tasks.
+    ...(persona === "caregiver" && can(state, me, "read", "tasks") ? [{ to: `${base}/checklists`, label: "Checklists", icon: ListChecks }] : []),
     { to: `${base}/calendar-feed`, label: "Calendar feed", icon: CalendarPlus },
     { to: `${base}/my-settings`, label: "My settings", icon: Settings },
   ];

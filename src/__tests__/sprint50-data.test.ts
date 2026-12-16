@@ -333,7 +333,7 @@ describe("CC-469: What's new", () => {
     const built = wn.build();
     expect(read("src/data/whats-new.json")).toBe(built);
     const entries = JSON.parse(built) as { sprint: number; notes: string[] }[];
-    expect(entries[0].sprint).toBe(50);
+    expect(entries[0].sprint).toBeGreaterThanOrEqual(50); // Sprint 51 and later go on top
     expect(entries.map((e) => e.sprint)).toEqual([...entries.map((e) => e.sprint)].sort((a, b) => b - a));
     for (const e of entries) {
       expect(e.notes.length).toBeGreaterThanOrEqual(3);

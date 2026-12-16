@@ -122,6 +122,7 @@ nav:
       - Clear chat: wiki/features/clear-chat.md
       - Contacts, medicine history & safe undo: wiki/features/contacts-history-undo.md
       - Call-backs, pill looks & kind errors: wiki/features/callbacks-pill-looks-kind-errors.md
+      - Calm motion, reach me & shared changes: wiki/features/calm-motion-reach-me-shared-changes.md
   - Architecture & Security:
       - System overview: wiki/architecture/system-overview.md
       - Data model: wiki/architecture/data-model.md

@@ -92,6 +92,16 @@ Call-backs, Pill Looks & Kind Errors. Every story below is Done in Notion and me
 | CC-446, CC-465, CC-467, CC-468 | 50 | [Call-backs, pill looks & kind errors](features/callbacks-pill-looks-kind-errors.md) | `sprint50-ui.test.tsx`, `server/__tests__/sprint50.test.ts` | `sprint50.py` |
 | CC-454, CC-455, CC-469 | 50 | [Call-backs, pill looks & kind errors](features/callbacks-pill-looks-kind-errors.md) | `sprint50-data.test.ts`, `sprint50-ui.test.tsx` | `sprint50.py`, `a11y.py` |
 
+## Sprint 51 (Dec 15, 2026)
+
+Calm Motion, Reach Me & Shared Changes. Every story below is Done in Notion and merged after a full round of end-to-end QA.
+
+| Stories | Sprint | Feature page | Unit tests | Browser tests |
+|---|---|---|---|---|
+| CC-497, CC-498, CC-499, CC-500 | 51 Calm Motion, Reach Me & Shared Changes | [Calm motion, reach me & shared changes](features/calm-motion-reach-me-shared-changes.md) | `sprint51-data.test.ts`, `sprint51-ui.test.tsx` | `sprint51.py` |
+| CC-433, CC-477, CC-451, CC-493, CC-494 | 51 | [Calm motion, reach me & shared changes](features/calm-motion-reach-me-shared-changes.md) | `sprint51-data.test.ts`, `sprint51-ui.test.tsx` | `sprint51.py` |
+| CC-382, CC-481, CC-453 | 51 | [Calm motion, reach me & shared changes](features/calm-motion-reach-me-shared-changes.md) | `sprint51-ui.test.tsx`, `server/__tests__/sprint51.test.ts` | `sprint51.py`, `a11y.py` |
+
 ## By story
 
 | Story | Feature page(s) | Code references |

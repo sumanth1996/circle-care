@@ -219,7 +219,8 @@ describe("CC-334 AC4: every website page ends with the full footer", () => {
       ["Product", ["Features /features", "How it works /how-it-works", "Who it's for /who-its-for"]],
       ["Pilot", ["Join the pilot /pilot", "Try the demo /app"]],
       // Sprint 50, CC-455, CC-469: Accessibility and What's new join Trust.
-      ["Trust", ["Privacy /privacy", "Accessibility /accessibility", "What's new /whats-new"]],
+      // Sprint 51, CC-481: Status joins Trust.
+      ["Trust", ["Privacy /privacy", "Accessibility /accessibility", "What's new /whats-new", "Status /status"]],
     ]);
     const html = render(createElement(SiteFooter));
     expect(html).toContain('<nav class="foot-nav" aria-label="Footer">');
@@ -257,7 +258,7 @@ describe("CC-334 AC4: every website page ends with the full footer", () => {
     const users = files("src/pages").filter((f) => f.endsWith(".tsx") && /<(SitePage|SiteFooter)\b/.test(read(f)));
     // Sprint 41, CC-326: the page for a link that doesn't exist uses the website's layout too. Its footer is checked
     // in sprint41-platform.test.tsx, which draws it with the store it reads.
-    expect(users.sort()).toEqual(["src/pages/Landing.tsx", "src/pages/site/Features.tsx", "src/pages/site/HowItWorks.tsx", "src/pages/site/NotFound.tsx", "src/pages/site/Pilot.tsx", "src/pages/site/Privacy.tsx", "src/pages/site/Sprint50Site.tsx", "src/pages/site/WhoItsFor.tsx"]);
+    expect(users.sort()).toEqual(["src/pages/Landing.tsx", "src/pages/site/Features.tsx", "src/pages/site/HowItWorks.tsx", "src/pages/site/NotFound.tsx", "src/pages/site/Pilot.tsx", "src/pages/site/Privacy.tsx", "src/pages/site/Sprint50Site.tsx", "src/pages/site/Sprint51Site.tsx", "src/pages/site/WhoItsFor.tsx"]);
   });
 });
 

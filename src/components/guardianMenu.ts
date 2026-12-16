@@ -74,6 +74,8 @@ export const GUARDIAN_TOOLS: Readonly<Record<string, ToolInfo>> = {
   "/app/guardian/search": { group: "more", hint: "Find a task, note, contact, message or appointment", words: "find look up" },
   "/app/guardian/contacts": { group: "more", hint: "Doctors, pharmacy and the people to call", words: "phone numbers doctor pharmacy address book care team" },
   "/app/guardian/med-history": { group: "more", hint: "When each medicine started, changed or stopped", words: "medication changes dose stopped started timeline" },
+  // Sprint 51, CC-493
+  "/app/guardian/checklists": { group: "care", hint: "Steps written once and added to any care task", words: "checklist steps routine list template" },
   "/app/guardian/recently-deleted": { group: "more", hint: "Restore a deleted task or note for 30 days", words: "undo trash bin restore deleted" },
   "/app/guardian/card": { group: "records", hint: "Elder's details for first responders", words: "emergency allergies conditions" },
   "/app/guardian/feed": { group: "records", hint: "Everything that happened", words: "history log timeline" },

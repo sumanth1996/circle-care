@@ -29,6 +29,24 @@ export interface Member {
   timeZone?: string;
   /** Sprint 49, CC-445: how often non-urgent updates reach this person. Unset means right away. */
   updatesCadence?: UpdatesCadence;
+  /** Sprint 51, CC-497: how much the screens move and glow for this person. Unset: follow the device (CC-498). */
+  motion?: MotionPick;
+  /** Sprint 51, CC-498: the one-time "Your device asks for less motion" note was dismissed. */
+  motionNoteSeen?: boolean;
+  /** Sprint 51, CC-499: this person's best way and hours to be reached, in their own time zone. Unset: no preference. */
+  reach?: ReachPref;
+}
+
+/** Sprint 51, CC-497. Full is the default: animated, glowing icons. */
+export type MotionPick = "full" | "calm" | "off";
+
+/** Sprint 51, CC-499: how and when a member prefers to be reached. No new numbers or addresses are kept. */
+export interface ReachPref {
+  way: "chat" | "call" | "text";
+  /** HH:MM in the member's own time zone. */
+  from: string;
+  until: string;
+  at: string;
 }
 
 /** Sprint 49, CC-445. */
@@ -166,6 +184,52 @@ export interface CareTask {
   backupLineId?: string;
   /** CC-321: the home equipment the line names. The title then shows the item's name only to the people Elder picked. */
   powerItemId?: string;
+  /** Sprint 51, CC-494: a copy of a saved checklist, ticked on this task. Editing the saved checklist doesn't change it. */
+  checklist?: TaskChecklist;
+}
+
+/** Sprint 51, CC-494: the checklist on one task. */
+export interface TaskChecklist {
+  /** The saved checklist it was copied from (it may have been edited or deleted since). */
+  templateId?: string;
+  name: string;
+  items: ChecklistItem[];
+  by: string;
+  at: string;
+}
+
+/** Sprint 51, CC-494: one item on a task's checklist. */
+export interface ChecklistItem {
+  id: string;
+  text: string;
+  doneBy?: string;
+  doneAt?: string;
+}
+
+/** Sprint 51, CC-493: a saved, reusable checklist such as "Grocery run". Plain items, no health fields. */
+export interface ChecklistTemplate {
+  id: string;
+  name: string;
+  items: string[];
+  by: string;
+  at: string;
+  updatedAt?: string;
+  /** Deleted: hidden at once, and Undo is offered for a few seconds. */
+  deletedAt?: string;
+  deletedBy?: string;
+}
+
+/** Sprint 51, CC-433, CC-477: one change to a shared note, task or chat message: who, when and which fields changed. */
+export interface Revision {
+  id: string;
+  kind: "note" | "task" | "chat";
+  itemId: string;
+  by: string;
+  at: string;
+  fields: string[];
+  /** The changed fields' words before and after. Kept with the same sharing as the item itself. */
+  before: Record<string, string>;
+  after: Record<string, string>;
 }
 
 /* ---------------- Sprint 32: Breaks & Training (CC-279 – CC-284) ---------------- */
@@ -226,6 +290,8 @@ export interface TaskLog {
   by: string;
   at: string;
   note?: string;
+  /** Sprint 51, CC-451: marked done together with other tasks, so one Undo takes the whole batch back. */
+  batch?: string;
 }
 
 export interface Shift {
@@ -304,9 +370,9 @@ export interface ChatMessage {
   text: string;
   /** CC-165: Elder spoke it and read it back before sending. */
   via?: "voice";
-  /** CC-251: changed by its sender within 5 minutes. The earlier text isn't kept anywhere. */
+  /** CC-251: changed by its sender within 5 minutes. The earlier text is kept only in Guardian's edit history (CC-477). */
   editedAt?: string;
-  /** CC-251: taken back by its sender within 5 minutes. The text is cleared and isn't kept anywhere, the audit log included. */
+  /** CC-251: taken back by its sender within 5 minutes. The text is cleared and isn't kept anywhere, the audit log and edit history included. */
   removedAt?: string;
   removedBy?: string;
   /** CC-249: pinned to the top of the chat by Elder or Guardian (up to 3 at once). */
@@ -995,6 +1061,10 @@ export interface State {
   visitReports?: VisitReportRecord[];
   /** Sprint 50, CC-457, CC-458: Elder's "Please call me" requests, newest last. */
   callRequests?: CallRequest[];
+  /** Sprint 51, CC-433, CC-477: changes to shared notes, tasks and chat messages, oldest first. */
+  revisions?: Revision[];
+  /** Sprint 51, CC-493: saved checklists the circle can add to tasks. */
+  checklists?: ChecklistTemplate[];
 }
 
 /* Sprint 50: Call-backs, Pill Looks & Kind Errors --------------------------------------------------------------- */

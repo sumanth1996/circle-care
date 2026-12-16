@@ -15,12 +15,12 @@ import { addDays, uid, ymd } from "../lib/time";
 export const KEEP_DAYS = 30;
 
 /** Whether this person may delete (and so restore) a task: Elder or Guardian, or whoever added it. */
-function canEditTask(s: State, by: string) {
+export function canEditTask(s: State, by: string) {
   const role = roleOf(s, by);
   return can(s, by, "write", "tasks") && (role === "elder" || role === "guardian");
 }
 /** A note: its writer, or Guardian. */
-function canEditNote(s: State, by: string, n: CareNote) {
+export function canEditNote(s: State, by: string, n: CareNote) {
   return can(s, by, "write", "notes") && (n.by === by || roleOf(s, by) === "guardian");
 }
 /** Whether this person may see a note at all (the Notes page's own rule). */

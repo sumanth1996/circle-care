@@ -1,5 +1,16 @@
 [
   {
+    "sprint": 51,
+    "date": "December 15, 2026",
+    "notes": [
+      "Each person can pick Full, Calm or Off for movement and glow in Settings.",
+      "You can tell your circle the best way and time to reach you.",
+      "Notes and tasks keep a history of changes, and checklists can be shared and added to any task.",
+      "Several of today's tasks can be marked done at once, with a short time to undo.",
+      "You can sign in with a passkey, and a new Status page shows whether Circle Care is up."
+    ]
+  },
+  {
     "sprint": 50,
     "date": "December 15, 2026",
     "notes": [

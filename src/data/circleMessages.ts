@@ -11,6 +11,7 @@ import { ELDER, GUARDIAN, FAMILY } from "./demo";
 import { DEMO_LABEL } from "./saferDoses";
 import { addDays, at as atTime, uid, ymd } from "../lib/time";
 import { matchesSafeWord } from "./safeWord";
+import { recordRevision } from "./revisions";
 
 const minutesSince = (s: State, iso: string) => (clock(s).getTime() - new Date(iso).getTime()) / 60000;
 const now = (s: State) => clock(s).toISOString();
@@ -37,8 +38,9 @@ export const canChange = (s: State, who: string, m: ChatMessage) => {
 export const changeLeft = (s: State, m: ChatMessage) => Math.max(0, Math.ceil(EDIT_MIN - minutesSince(s, m.at)));
 
 /**
- * The new words replace the old ones and the message shows "edited". The earlier text isn't kept anywhere: the
- * audit log records only who edited and when (PO decision, Nov 20 2026).
+ * The new words replace the old ones and the message shows "edited". The audit log records only who edited and when.
+ * Sprint 51, CC-477 (PO decision, Dec 15 2026, replacing the Nov 20 rule for Guardian only): the earlier words are kept
+ * in the message's edit history, which only Guardian can open. Taking the message back clears them there too.
  */
 export function editChat(s: State, by: string, id: string, text: string) {
   const m = find(s, id);
@@ -48,16 +50,19 @@ export function editChat(s: State, by: string, id: string, text: string) {
   if (!canChange(s, by, m)) { audit(s, by, "denied", "edit a family chat message"); return false; }
   if (!allowed(s, by, "write", "chat")) return false;
   if (t === m.text) return false;
+  const was = m.text;
   m.text = t;
   m.editedAt = now(s);
   delete m.via; // the words weren't all spoken any more
-  audit(s, by, "updated", "a family chat message (edited; the earlier text isn't kept)");
+  // Sprint 51, CC-477: Guardian's edit history keeps who edited, when, and the words before and after.
+  recordRevision(s, { kind: "chat", itemId: m.id, by, fields: ["text"], before: { text: was }, after: { text: t } });
+  audit(s, by, "updated", "a family chat message (edited; the earlier text is in Guardian's edit history)");
   return true;
 }
 
 /**
- * Others see "Message removed by Guardian". The text is cleared and isn't kept anywhere, the audit log included:
- * the log records only who took it back and when. A pinned message is unpinned, and search no longer finds it.
+ * Others see "Message removed by Guardian". The text is cleared and isn't kept anywhere, the audit log and the edit
+ * history included (CC-477): the log records only who took it back and when. A pinned message is unpinned, and search no longer finds it.
  */
 export function takeBack(s: State, by: string, id: string) {
   const m = find(s, id);
@@ -68,6 +73,7 @@ export function takeBack(s: State, by: string, id: string) {
   m.removedAt = now(s);
   m.removedBy = by;
   delete m.via; delete m.editedAt; delete m.pinnedAt; delete m.pinnedBy;
+  for (const r of s.revisions ?? []) if (r.kind === "chat" && r.itemId === m.id) { r.before = {}; r.after = {}; }
   audit(s, by, "removed", "a family chat message (taken back; the text isn't kept)");
   return true;
 }

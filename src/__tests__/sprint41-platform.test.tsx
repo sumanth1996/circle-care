@@ -270,7 +270,9 @@ describe("CC-327 AC1: the website's first download has none of the /app screens"
     const lazy = new Set([...app.matchAll(/^const (\w+) = (?:appPage|lazy)\(/gm)].map((m) => m[1]));
     const eager = ["Landing", "HowItWorks", "Features", "WhoItsFor", "Privacy", "Pilot", "NotFound", "AppData", "Navigate", "SosRedirect", "div",
       // Sprint 50, CC-455, CC-469, CC-454: three small website pages.
-      "Accessibility", "WhatsNew", "Invited"];
+      "Accessibility", "WhatsNew", "Invited",
+      // Sprint 51, CC-481: the public status page.
+      "Status"];
     expect([...drawn].filter((n) => !lazy.has(n) && !eager.includes(n))).toEqual([]);
   });
 

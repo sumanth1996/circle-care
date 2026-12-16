@@ -54,5 +54,5 @@
 @keyframes cc-glow { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.8; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .cc-logo * { animation: none !important; }
+  html:not([data-calm="full"]) .cc-logo * { animation: none !important; }
 }

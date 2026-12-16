@@ -4,7 +4,7 @@
   "description": "Circle Care \u2014 a private, consent-driven care circle for elders, caregivers and legal guardians.",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "node scripts/whats-new.mjs && tsc --noEmit && tsc --noEmit -p tsconfig.server.json && vite build",
+    "build": "node scripts/whats-new.mjs && node scripts/build-facts.mjs && tsc --noEmit && tsc --noEmit -p tsconfig.server.json && vite build",
     "start": "tsx server/index.ts",
     "preview": "vite preview --host 0.0.0.0 --port 4173",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.server.json",

@@ -23,7 +23,7 @@ const say = (s: State, by: string, text: string) => { expect(sendChat(s, by, tex
 const chatAlerts = (s: State) => s.alerts.filter((a) => a.title === "New message in Circle Care");
 
 describe("edit or take back a message within 5 minutes (CC-251)", () => {
-  it("lets the sender edit for 5 minutes, shows 'edited' and keeps no earlier text", () => {
+  it("lets the sender edit for 5 minutes, shows 'edited' and keeps the earlier text only in Guardian's edit history", () => {
     const s = noon();
     const m = say(s, GUARDIAN, "Dinner at 5 on Sunday");
     later(s, 2);
@@ -34,7 +34,10 @@ describe("edit or take back a message within 5 minutes (CC-251)", () => {
     const log = s.audit.at(-1)!;
     expect(log).toMatchObject({ actorId: GUARDIAN, action: "updated" });
     expect(log.resource).not.toContain("5 on Sunday");
-    expect(JSON.stringify(s)).not.toContain("Dinner at 5 on Sunday");
+    // Sprint 51, CC-477 (PO decision, Dec 15 2026): the earlier words live only in Guardian's edit history.
+    const { revisions, ...rest } = s;
+    expect(JSON.stringify(rest)).not.toContain("Dinner at 5 on Sunday");
+    expect(JSON.stringify(revisions)).toContain("Dinner at 5 on Sunday");
   });
 
   it("refuses others, and the sender once 5 minutes have passed", () => {

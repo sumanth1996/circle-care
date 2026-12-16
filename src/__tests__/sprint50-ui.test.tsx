@@ -230,7 +230,8 @@ describe("CC-469: What's new", () => {
   it("lists updates newest first, with no person names", () => {
     const t = text(draw(null, createElement(WhatsNew)));
     expect(WHATS_NEW[0].sprint).toBeGreaterThan(WHATS_NEW[WHATS_NEW.length - 1].sprint);
-    expect(t.indexOf(WHATS_NEW[0].date)).toBeLessThan(t.indexOf(WHATS_NEW[1].date));
+    // Two sprints can land on the same day (Sprints 50 and 51), so the order is checked by their first notes.
+    expect(t.indexOf(WHATS_NEW[0].notes[0])).toBeLessThan(t.indexOf(WHATS_NEW[1].notes[0]));
     expect(t).not.toMatch(/Sumanth|Grace/);
   });
 });

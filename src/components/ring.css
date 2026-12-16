@@ -10,5 +10,5 @@
 
 /* AC3: the ring appears without animation when the phone asks for reduced motion. */
 @media (prefers-reduced-motion: reduce) {
-  .cr-svg circle, .dr circle { animation: none !important; }
+  html:not([data-calm="full"]) :is(.cr-svg circle, .dr circle) { animation: none !important; }
 }

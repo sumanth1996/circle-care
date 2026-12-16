@@ -59,5 +59,9 @@ import "./components/sprint48.css";
 // Sprint 49: Contacts, Medicine History & Safe Undo (CC-109 – CC-447).
 import "./components/sprint49.css";
 import "./components/sprint50.css";
+// Sprint 51: Calm Motion, Reach Me & Shared Changes. A member's Calm or Off wins through !important and
+// html[data-calm] selectors, so logo-motion.css can stay last as Sprint 44 set it.
+import "./components/sprint51.css";
+import "./components/calm-motion.css";
 // Sprint 44, CC-354 and CC-355: the logo moves and glows wherever it shows.
 import "./components/logo-motion.css";

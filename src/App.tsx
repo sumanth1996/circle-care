@@ -14,6 +14,7 @@ import Pilot from "./pages/site/Pilot";
 // Sprint 46, CC-375: part of the website, so it reads only the small route and store-context modules, never the data layer.
 import NotFound from "./pages/site/NotFound";
 import { Accessibility, WhatsNew, Invited } from "./pages/site/Sprint50Site";
+import { Status } from "./pages/site/Sprint51Site";
 import { AccountProvider } from "./data/account";
 // Sprint 41, CC-327: the website above is in the first download. Every screen below is under /app and downloads
 // the first time it's needed: one appPage line per screen (src/components/lazyRoutes.tsx says how).
@@ -134,6 +135,9 @@ const DoctorReportPage = appPage(() => s49().then((m) => ({ default: m.DoctorRep
 const s50 = () => import("./components/sprint50");
 const RidesPage = appPage(() => s50().then((m) => ({ default: m.RidesPage })));
 const PillLooksPage = appPage(() => s50().then((m) => ({ default: m.PillLooksPage })));
+// Sprint 51: Calm Motion, Reach Me & Shared Changes (CC-493: the circle's checklists).
+const s51 = () => import("./components/sprint51");
+const ChecklistsPage = appPage(() => s51().then((m) => ({ default: m.ChecklistsPage })));
 
 function ScrollTop() {
   const { pathname } = useLocation();
@@ -177,6 +181,7 @@ export default function App() {
             <Route path="/accessibility" element={<Accessibility />} />
             <Route path="/whats-new" element={<WhatsNew />} />
             <Route path="/invited" element={<Invited />} />
+            <Route path="/status" element={<Status />} />
             <Route element={<AppData />}>
             <Route path="/app" element={<Welcome />} />
             <Route path="/app/join" element={<Join />} />
@@ -261,6 +266,7 @@ export default function App() {
               <Route path="calls" element={<CallLogPage />} />
               <Route path="about-me" element={<AboutMePage />} />
               <Route path="tasks/:id" element={<TaskPage />} />
+              <Route path="checklists" element={<ChecklistsPage />} />
               <Route path="memory-aids" element={<MemoryAidsPage />} />
               <Route path="family-decisions" element={<FamilyDecisionsPage />} />
               {/* Sprint 39: the safe word line only, and the power plan during shifts. */}
@@ -389,6 +395,7 @@ export default function App() {
               <Route path="breaks" element={<BreaksPage />} />
               <Route path="tasks" element={<CareTasksPage />} />
               <Route path="tasks/:id" element={<TaskPage />} />
+              <Route path="checklists" element={<ChecklistsPage />} />
               <Route path="away" element={<AwayPage />} />
               <Route path="plan-b" element={<PlanBPage />} />
               <Route path="family-decisions" element={<FamilyDecisionsPage />} />

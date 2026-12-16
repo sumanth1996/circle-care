@@ -48,6 +48,8 @@ pages = ["/", "/how-it-works", "/features", "/who-its-for", "/privacy", "/pilot"
          "/app/elder/rides", "/app/guardian/rides", "/app/family/rides", "/app/caregiver/rides",
          "/app/elder/pill-looks", "/app/guardian/pill-looks", "/app/family/pill-looks", "/app/caregiver/pill-looks",
          "/accessibility", "/whats-new", "/invited",
+         # Sprint 51: the status page and the shared checklists screen.
+         "/status", "/app/guardian/checklists", "/app/caregiver/checklists",
          "/no-such-page", "/app/guardian/no-such-screen",  # Sprint 41, CC-326: the page for a link that doesn't exist
          # Sprint 30, CC-276: every other screen in the app, so the sweep covers all of them.
          "/app/elder/sos", "/app/elder/call", "/app/elder/decisions", "/app/elder/card", "/app/elder/my-home",

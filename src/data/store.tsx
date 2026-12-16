@@ -85,6 +85,13 @@ import { isValidZone } from "../lib/timeZones"; // CC-441
 import * as callBacks from "./callRequests"; // CC-457, CC-458
 import * as pillLook from "./pillLook"; // CC-459, CC-460
 import * as rides from "./rides"; // CC-461, CC-462
+// Sprint 51: Calm Motion, Reach Me & Shared Changes.
+import * as calm from "./calmMotion"; // CC-497, CC-498
+import * as reach from "./reachMe"; // CC-499, CC-500
+import * as revisions from "./revisions"; // CC-433
+import * as bulk from "./bulkTasks"; // CC-451
+import * as lists from "./checklists"; // CC-493, CC-494
+import type { MotionPick } from "./types";
 import type { ContactVisibility, FeedKind, ReportRecipient, UpdatesCadence } from "./types";
 import type { CheckinItem, CheckinItemKey, CoordKind, DisclosureKind, DisclosureRecipient, HelpSkill, CarePlanStep, EmergencyReason } from "./types";
 import type { ChangeInput } from "./changeNotes";
@@ -1255,6 +1262,21 @@ function useStoreState(initial: State) {
         me.timeZone = zone;
         audit(s, actor(s), "updated", "my time zone");
       }),
+      // Sprint 51: Calm Motion, Reach Me & Shared Changes.
+      setMotion: (pick: MotionPick) => update((s) => { calm.setMotion(s, actor(s), pick); }),
+      dismissMotionNote: () => update((s) => { calm.dismissMotionNote(s, actor(s)); }),
+      setReach: (input: reach.ReachInput) => update((s) => { reach.setReach(s, actor(s), input); }),
+      clearReach: () => update((s) => { reach.clearReach(s, actor(s)); }),
+      editNote: (id: string, edit: revisions.NoteEdit) => update((s) => { revisions.editNote(s, actor(s), id, edit); }),
+      editTask: (id: string, edit: revisions.TaskEdit) => update((s) => { revisions.editTask(s, actor(s), id, edit); }),
+      markManyDone: (ids: string[], batch: string) => update((s) => { bulk.markManyDone(s, actor(s), ids, batch); }),
+      undoBatch: (batch: string) => update((s) => { bulk.undoBatch(s, actor(s), batch); }),
+      saveChecklist: (input: { id?: string; name: string; items: string[] }) => update((s) => { lists.saveChecklist(s, actor(s), input); }),
+      deleteChecklist: (id: string) => update((s) => { lists.deleteChecklist(s, actor(s), id); }),
+      restoreChecklist: (id: string) => update((s) => { lists.restoreChecklist(s, actor(s), id); }),
+      addChecklistToTask: (taskId: string, checklistId: string) => update((s) => { lists.addChecklistToTask(s, actor(s), taskId, checklistId); }),
+      removeChecklistFromTask: (taskId: string) => update((s) => { lists.removeChecklistFromTask(s, actor(s), taskId); }),
+      tickChecklistItem: (taskId: string, itemId: string, done: boolean) => update((s) => { lists.tickItem(s, actor(s), taskId, itemId, done); }),
       recordVisitReport: (apptId: string, recipient: ReportRecipient) => update((s) => { doctorReport.recordReport(s, actor(s), apptId, recipient); }),
       readChat: () => update((s) => everyday.readChat(s, actor(s))),
       setChatPro: (memberId: string, on: boolean) => update((s) => everyday.setChatPro(s, actor(s), memberId, on)),

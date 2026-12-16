@@ -70,8 +70,12 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       textOnly: O,
       // Sprint 49, CC-441: the time zone a member picked. CC-445: how often they get non-urgent updates.
       timeZone: I, updatesCadence: O,
+      // Sprint 51, CC-497, CC-498: the member's own motion and glow pick, and whether they saw the one-time note.
+      motion: O, motionNoteSeen: O,
     },
   },
+  // Sprint 51, CC-499: how and when a member likes to be reached. Their own choice, about them, never a new number.
+  ReachPref: { resource: "circle", fields: { way: I, from: I, until: I, at: O } },
   Medication: {
     resource: "meds",
     fields: {
@@ -131,7 +135,8 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
   },
   TaskLog: {
     resource: "tasks",
-    fields: { taskId: P, date: P, by: P, at: P, note: P },
+    // Sprint 51, CC-451: the batch a task was marked done in, so Undo takes back exactly that batch.
+    fields: { taskId: P, date: P, by: P, at: P, note: P, batch: O },
   },
   Shift: {
     resource: "schedule",
@@ -542,6 +547,13 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
   CallRequest: { resource: "circle", fields: { id: O, to: I, at: I, closedAt: I, closedBy: I, movedTo: I, demo: O } },
   // Sprint 50, CC-461, CC-462: whether a visit needs a ride and who drives. Goes with the visit, so PHI like it.
   RideState: { resource: "appointments", fields: { needed: P, by: P, claimedAt: P, noticeAt: P } },
+  // Sprint 51, CC-493, CC-494: shared checklists. Steps for a care task say how Elder is cared for, so PHI with who and when.
+  ChecklistTemplate: { resource: "tasks", fields: { id: O, name: P, items: P, by: P, at: P, updatedAt: P, deletedAt: P, deletedBy: P } },
+  TaskChecklist: { resource: "tasks", fields: { templateId: O, name: P, by: P, at: P } },
+  ChecklistItem: { resource: "tasks", fields: { id: O, text: P, doneBy: P, doneAt: P } },
+  // Sprint 51, CC-433, CC-477: one change to a note, a care task or a chat message: who, when, and the values before and
+  // after. Notes and task names are health information, so all of it is PHI.
+  Revision: { resource: ["notes", "tasks", "chat"], fields: { id: O, kind: O, itemId: P, by: P, at: P, fields: P, before: P, after: P } },
   // Sprint 48, CC-417, CC-418: when each member last opened Home and last tapped Caught up. Times only.
   CatchUpMark: { resource: null, fields: { since: O, lastSeenAt: O, caughtUpAt: O } },
   // Sprint 48, CC-158: which care-plan steps Guardian has marked, and a short hash of the plan (never the plan itself).
@@ -687,6 +699,9 @@ export const DB_CLASSIFICATION: Record<string, Record<string, DataClass>> = {
     id: O, user_id: O, confirm_hash: S, cancel_hash: S, created_at: O, confirm_expires_at: O,
     confirmed_at: O, ready_at: O, cancelled_at: O, completed_at: O,
   },
+  // Sprint 51, CC-382: passkeys. Only the public key is kept; the credential id is treated as a credential.
+  passkey_credentials: { public_id: O, user_id: O, credential_id: S, public_key: O, alg: O, sign_count: O, label: O, created_at: O, last_used_at: O },
+  passkey_challenges: { challenge_hash: S, user_id: O, purpose: O, created_at: O, expires_at: O },
   // Shared rate-limit counters (CC-204): keys are hashes of an address or account id.
   rate_limits: { key: O, reset_at: O, count: O },
   elders: { ...persona },

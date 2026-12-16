@@ -246,7 +246,8 @@ with sync_playwright() as p:
         axe("Accessibility")
         go("/whats-new")
         expect(pg.get_by_test_id("wn-50")).to_be_visible()
-        expect(pg.locator("li.wn-entry").first).to_have_attribute("data-testid", "wn-50")
+        # Sprint 51: newer sprints sit above Sprint 50, so the first entry is the newest one, whichever it is.
+        expect(pg.locator("li.wn-entry").first).to_have_attribute("data-testid", re.compile(r"^wn-\d+$"))
         axe("What's new")
 
     step("CC-455, CC-469 Accessibility and What's new pages", accessibility_and_whats_new)

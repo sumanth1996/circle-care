@@ -8,6 +8,7 @@ import { fmtShortDay, ymd, addDays } from "../../lib/time";
 import type { Member } from "../../data/types";
 import { CredentialLine } from "../../components/credentials"; // Sprint 41, CC-171
 import { HelpProfileLine } from "../../components/sprint47"; // Sprint 47, CC-391
+import { ReachLine } from "../../components/sprint51"; // Sprint 51, CC-500
 
 const roleLabel: Record<Member["role"], string> = { elder: "Elder", guardian: "Legal guardian", family: "Family caregiver", pro: "Professional caregiver" };
 
@@ -51,6 +52,8 @@ export default function Circle() {
               <CredentialLine m={m} />
               {/* Sprint 47, CC-391: what they can help with, or "Not set". */}
               {m.role !== "elder" && m.status === "active" && <HelpProfileLine memberId={m.id} />}
+              {/* Sprint 51, CC-500: their best way and hours, in my own time zone. */}
+              <ReachLine memberId={m.id} />
             </div>
             {m.status === "pending" && (
               <div className="row" style={{ "--gap": "4px" } as React.CSSProperties}>

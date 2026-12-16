@@ -16,12 +16,13 @@ import { JustLookingCard, PasswordInput, missingFields } from "./loginParts";
 import { CodeStep } from "./security";
 import "./account.css";
 import { TwoDoors } from "../site/Sprint50Site";
+import { PasskeySignIn } from "./passkeys";
 
 export default function Login() {
   const nav = useNavigate();
   const toast = useToast();
   const [params] = useSearchParams();
-  const { me, needsSetup, ready, refresh } = useAccount();
+  const { me, needsSetup, ready, refresh, config } = useAccount();
   const [f, setF] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState<Errors>({});
   const [message, setMessage] = useState<string | undefined>(() => signOutMessage(params));
@@ -88,6 +89,8 @@ export default function Login() {
               <PasswordInput id="li-password" name="password" autoComplete="current-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} error={errors.password} />
             </Field>
             <button className="btn lg block" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
+            {/* Sprint 51, CC-382: where this browser and address can use one. A passkey skips the code step. */}
+            <PasskeySignIn config={config} onSignedIn={() => { setBusy(true); return finish(); }} />
             <Link to="/app/forgot-password" className="btn plain block">Forgot your password?</Link>
             <p className="hint center">After 5 wrong passwords, sign-in is paused for 15 minutes to protect your account, and we email you.</p>
           </form>
