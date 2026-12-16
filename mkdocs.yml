@@ -123,6 +123,7 @@ nav:
       - Contacts, medicine history & safe undo: wiki/features/contacts-history-undo.md
       - Call-backs, pill looks & kind errors: wiki/features/callbacks-pill-looks-kind-errors.md
       - Calm motion, reach me & shared changes: wiki/features/calm-motion-reach-me-shared-changes.md
+      - Christmas privacy pack, visit swaps & errand runs: wiki/features/christmas-privacy-pack.md
   - Architecture & Security:
       - System overview: wiki/architecture/system-overview.md
       - Data model: wiki/architecture/data-model.md

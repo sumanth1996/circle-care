@@ -875,6 +875,18 @@ export interface Settings {
   privateClinics?: string[];
   /** Sprint 49, CC-390: the kinds of event Elder lets into members' calendar feeds. Unset: all of them. */
   feedKinds?: FeedKind[];
+  /** Sprint 52, CC-439: who sees Elder's vaccine record. Unset: Guardian only. Only Elder sets it. */
+  vaccinesTo?: string[];
+  /** Sprint 52, CC-479: Elder shares how much she ate with the circle, and since when (nothing logged before shows). */
+  mealShare?: { on: boolean; since?: string };
+  /** Sprint 52, CC-517: the same for sleep and naps. */
+  sleepShare?: { on: boolean; since?: string };
+  /** Sprint 52, CC-483: a dose or time change waits for a second person to check it. Guardian or Elder turns it on. */
+  secondCheck?: boolean;
+  /** Sprint 52, CC-502: who besides Elder sees the ward and reason of a hospital stay. Only Elder sets it. */
+  stayDetailsTo?: string[];
+  /** Sprint 52, CC-508: who sees who holds a spare key. Unset: Guardian only. Only Elder sets it. */
+  keysTo?: string[];
   emergencyCard: {
     allergies: string;
     conditions: string;
@@ -1065,6 +1077,33 @@ export interface State {
   revisions?: Revision[];
   /** Sprint 51, CC-493: saved checklists the circle can add to tasks. */
   checklists?: ChecklistTemplate[];
+  /** Sprint 52, CC-437, CC-438: who left the circle or was removed, and what came back. */
+  exits?: CircleExit[];
+  /** Sprint 52, CC-389: calendar feed links made, reset or turned off. */
+  feedLog?: FeedLogEntry[];
+  /** Sprint 52, CC-439: Elder's vaccine record. */
+  vaccines?: VaccineRecord[];
+  /** Sprint 52, CC-443: Elder's usual day. */
+  usualDay?: UsualDayEntry[];
+  /** Sprint 52, CC-479, CC-517: meals and sleep a caregiver logged. */
+  meals?: MealEntry[];
+  sleep?: SleepEntry[];
+  /** Sprint 52, CC-483: medicine changes waiting for a second check. */
+  pendingMedChanges?: PendingMedChange[];
+  /** Sprint 52, CC-491: voice notes and typed replies. */
+  voiceNotes?: VoiceNote[];
+  /** Sprint 52, CC-496: asks to print the medicine chart. */
+  medChartAsks?: MedChartAsk[];
+  /** Sprint 52, CC-501: hospital stays, newest last. */
+  hospitalStays?: HospitalStay[];
+  /** Sprint 52, CC-503: falls written down. */
+  falls?: FallRecord[];
+  /** Sprint 52, CC-507: who holds a spare key. */
+  spareKeys?: SpareKeys;
+  /** Sprint 52, CC-513: asks to take a planned visit. */
+  visitSwaps?: VisitSwap[];
+  /** Sprint 52, CC-515: errand runs. */
+  errands?: ErrandRun[];
 }
 
 /* Sprint 50: Call-backs, Pill Looks & Kind Errors --------------------------------------------------------------- */
@@ -2109,4 +2148,220 @@ export interface EmergencyGrant {
   /** Ended early by the caregiver, or noted when it expired. */
   endedAt?: string;
   endedHow?: "ended" | "expired";
+}
+
+/* ---------------- Sprint 52: Christmas privacy stories ---------------- */
+
+/** Sprint 52, CC-437, CC-438: someone left the circle, or Guardian removed them. Who and when only, never why. */
+export interface CircleExit {
+  id: string;
+  /** The person who left or was removed. */
+  memberId: string;
+  how: "left" | "removed";
+  by: string;
+  at: string;
+  /** What they had that went back to the circle: standing jobs, claimed help and covered rounds, by id. */
+  items: { kind: "job" | "help" | "round"; id: string }[];
+  /** Guardian closed the calm card that lists what came back. */
+  seenAt?: string;
+}
+
+/** Sprint 52, CC-389: a calendar feed link was made, reset or turned off. Who and when only. */
+export interface FeedLogEntry {
+  id: string;
+  /** Whose feed it is. */
+  memberId: string;
+  what: "created" | "reset" | "off" | "left";
+  by: string;
+  at: string;
+}
+
+/** Sprint 52, CC-439, CC-440: one vaccine in Elder's family record. Not a medical record and not advice. */
+export interface VaccineRecord {
+  id: string;
+  /** Up to 60 characters, like "Flu shot". */
+  name: string;
+  /** The day it was given, YYYY-MM-DD. */
+  givenOn: string;
+  /** The day the next one is due, if the clinic said. */
+  dueOn?: string;
+  /** Up to 60 characters: the clinic or pharmacy, if Elder wants it kept. */
+  place?: string;
+  by: string;
+  at: string;
+  updatedAt?: string;
+  removedAt?: string;
+  removedBy?: string;
+  /** CC-440: the one "due soon" note went out. */
+  notedAt?: string;
+  /** CC-440: the "Book a visit" task someone added from the note. */
+  taskId?: string;
+}
+
+/** Sprint 52, CC-443, CC-444: one line of Elder's usual day. Only Elder sees it until she shares that line. */
+export interface UsualDayEntry {
+  id: string;
+  /** About when, HH:MM. */
+  time: string;
+  /** Up to 120 characters, in Elder's words. */
+  text: string;
+  shared: boolean;
+  by: string;
+  at: string;
+  updatedAt?: string;
+  removedAt?: string;
+}
+
+export type MealAmount = "none" | "some" | "most";
+/** Sprint 52, CC-479: how much Elder ate at one meal, logged by a caregiver on shift. */
+export interface MealEntry {
+  id: string;
+  date: string;
+  meal: Meal;
+  amount: MealAmount;
+  /** Cups of water or other drinks with the meal, 0 to 12. */
+  cups?: number;
+  by: string;
+  at: string;
+}
+
+export type SleepQuality = "well" | "soso" | "poorly";
+/** Sprint 52, CC-517: how Elder slept the night before `date`, and naps that day. */
+export interface SleepEntry {
+  id: string;
+  date: string;
+  quality: SleepQuality;
+  naps?: number;
+  by: string;
+  at: string;
+}
+
+/** Sprint 52, CC-483: a dose or time change waiting for a second person to check it against the label. */
+export interface PendingMedChange {
+  id: string;
+  medId: string;
+  dose: string;
+  times: string[];
+  /** The dose and times before the change, to show side by side. */
+  beforeDose: string;
+  beforeTimes: string[];
+  by: string;
+  at: string;
+  status: "waiting" | "confirmed" | "mismatch" | "withdrawn";
+  checkedBy?: string;
+  checkedAt?: string;
+}
+
+/** Sprint 52, CC-491, CC-492: a short voice note (or a typed reply) in the circle. The sound stays on the device, encrypted. */
+export interface VoiceNote {
+  id: string;
+  kind: "voice" | "text";
+  /** Everyone, or one member's id. */
+  to: string;
+  /** Length of the recording in whole seconds, 1 to 60. */
+  seconds?: number;
+  /** A typed reply, up to 280 characters. */
+  text?: string;
+  /** The note this one answers. */
+  replyTo?: string;
+  by: string;
+  at: string;
+  listenedBy: string[];
+  /** CC-492: Elder deleted it for everyone. The sound is wiped. */
+  deletedAt?: string;
+  deletedBy?: string;
+}
+
+/** Sprint 52, CC-496: someone asked to print the medicine chart; Elder said Allow or Not now, once a week. */
+export interface MedChartAsk {
+  id: string;
+  /** The Monday of the week asked about, in Elder's time zone. */
+  week: string;
+  by: string;
+  at: string;
+  answer?: "allow" | "notnow";
+  answeredAt?: string;
+}
+
+/** Sprint 52, CC-501, CC-502: Elder is staying in hospital. Reminders and nudges pause; SOS never does. */
+export interface HospitalStay {
+  id: string;
+  /** The day she went in, YYYY-MM-DD. */
+  startedOn: string;
+  /** Up to 60 characters. Only Elder, whoever wrote it, and the people she allows see it. */
+  ward?: string;
+  /** Up to 120 characters. Same people as the ward. */
+  reason?: string;
+  /** Up to 200 characters, for everyone: visiting hours and what to bring. */
+  visiting?: string;
+  by: string;
+  at: string;
+  endedAt?: string;
+  endedBy?: string;
+}
+
+/** Sprint 52, CC-503, CC-504: a fall, written down so it can be raised at the next visit. No alert goes out. */
+export interface FallRecord {
+  id: string;
+  /** When it happened: YYYY-MM-DD and HH:MM. */
+  date: string;
+  time: string;
+  /** Up to 60 characters, like "Bathroom". */
+  place: string;
+  /** Up to 80 characters: who was told, like "Guardian and the doctor". */
+  told: string;
+  by: string;
+  at: string;
+  removedAt?: string;
+  removedBy?: string;
+  /** CC-504: Guardian added it to the next visit's questions. */
+  askedAt?: string;
+}
+
+/** Sprint 52, CC-507, CC-508: who holds a spare key. Never a code or where it's hidden. */
+export interface SpareKeys {
+  holders: string[];
+  updatedBy: string;
+  updatedAt: string;
+}
+
+/** Sprint 52, CC-513, CC-514: someone asked the circle to take their planned visit. */
+export interface VisitSwap {
+  id: string;
+  visitId: string;
+  /** One member's id, or "anyone". */
+  askedTo: string;
+  by: string;
+  at: string;
+  status: "open" | "accepted" | "declined" | "withdrawn";
+  answeredBy?: string;
+  answeredAt?: string;
+}
+
+export type ErrandPlace = "pharmacy" | "grocery" | "hardware" | "other";
+/** Sprint 52, CC-515, CC-516: someone's going out and offers to pick things up until a set time. */
+export interface ErrandRun {
+  id: string;
+  place: ErrandPlace;
+  /** HH:MM today: after this the run is closed. */
+  until: string;
+  date: string;
+  by: string;
+  at: string;
+  items: ErrandItem[];
+  closedAt?: string;
+  closedBy?: string;
+}
+
+/** Sprint 52, CC-516: one thing to pick up. The text never goes into the log or an alert. */
+export interface ErrandItem {
+  id: string;
+  /** Up to 60 characters, no prices or addresses. */
+  text: string;
+  /** From Elder's care supplies, if picked from the list. */
+  supplyId?: string;
+  by: string;
+  at: string;
+  pickedAt?: string;
+  pickedBy?: string;
 }

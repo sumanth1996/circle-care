@@ -1,10 +1,10 @@
-import type { FeedKind, State } from "./types";
+import type { FeedKind, FeedLogEntry, State } from "./types";
 import { audit, allowed } from "./store";
 import { can, roleOf } from "./policy";
 import { clock, shiftForDay, todayOf } from "./selectors";
 import { canSeeAppointment } from "./apptPrivacy";
 import { sha256 } from "../lib/sha256";
-import { addDays, ymd } from "../lib/time";
+import { addDays, uid, ymd } from "../lib/time";
 import { CIRCLE_DEFAULT_ZONE, instantIn } from "../lib/timeZones";
 
 // Sprint 49, CC-388: a private calendar feed link.
@@ -48,12 +48,24 @@ export const newFeedToken = () => {
   return Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
 };
 
-/** CC-388: turn the feed on (or make a new link). Returns the token to show once, or null when refused. */
+/** Sprint 52, CC-389: the label on the button that replaces a link, and what it says once pressed. */
+export const RESET_LABEL = "Reset link";
+export const RESET_DONE = "New link made. The old link stopped working.";
+
+/** Sprint 52, CC-389: note who made, reset or turned off whose feed, and when. Never the link. */
+export function logFeed(s: State, memberId: string, what: FeedLogEntry["what"], by: string) {
+  (s.feedLog ??= []).push({ id: uid("fl"), memberId, what, by, at: clock(s).toISOString() });
+  if (s.feedLog.length > 200) s.feedLog.splice(0, s.feedLog.length - 200);
+}
+
+/** CC-388: turn the feed on, or (CC-389) reset it: the old link stops at once. Returns the token to show once. */
 export function turnOnFeed(s: State, by: string, token = newFeedToken()): string | null {
   if (!allowed(s, by, "write", "calendarFeed")) return null;
   if (!/^[0-9a-f]{48}$/.test(token)) { audit(s, by, "denied", "make a calendar feed link (not valid)"); return null; }
+  const reset = !!s.calendarFeeds?.[by];
   (s.calendarFeeds ??= {})[by] = { tokenHash: sha256(token), createdAt: clock(s).toISOString() };
-  audit(s, by, "created", "my calendar feed link");
+  audit(s, by, reset ? "updated" : "created", reset ? "my calendar feed link (reset)" : "my calendar feed link");
+  logFeed(s, by, reset ? "reset" : "created", by);
   return token;
 }
 
@@ -62,8 +74,28 @@ export function turnOffFeed(s: State, by: string) {
   if (!s.calendarFeeds?.[by]) return false;
   delete s.calendarFeeds[by];
   audit(s, by, "removed", "my calendar feed link");
+  logFeed(s, by, "off", by);
   return true;
 }
+
+/** Sprint 52, CC-389: someone left the circle or was removed, so their link stops at once. */
+export function endFeedFor(s: State, memberId: string, by: string) {
+  if (!s.calendarFeeds?.[memberId]) return false;
+  delete s.calendarFeeds[memberId];
+  logFeed(s, memberId, "left", by);
+  return true;
+}
+
+/** Sprint 52, CC-389: feed activity, newest first. Each person sees their own; Guardian sees everyone's (who and when). */
+export function feedActivity(s: State, viewer: string, limit = 20): FeedLogEntry[] {
+  const role = roleOf(s, viewer);
+  if (!role) return [];
+  return (s.feedLog ?? []).filter((e) => role === "guardian" || e.memberId === viewer).slice(-limit).reverse();
+}
+
+export const FEED_WHAT: Record<FeedLogEntry["what"], string> = {
+  created: "turned on a feed link", reset: "reset the feed link", off: "turned the feed off", left: "feed link stopped (left the circle)",
+};
 
 export const feedOn = (s: State, who: string) => !!s.calendarFeeds?.[who];
 

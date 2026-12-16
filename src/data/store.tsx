@@ -91,6 +91,19 @@ import * as reach from "./reachMe"; // CC-499, CC-500
 import * as revisions from "./revisions"; // CC-433
 import * as bulk from "./bulkTasks"; // CC-451
 import * as lists from "./checklists"; // CC-493, CC-494
+import * as exits from "./circleExit"; // CC-437, CC-438
+import * as vaccines from "./vaccines"; // CC-439, CC-440
+import * as usual from "./usualDay"; // CC-443, CC-444
+import * as mealsSleep from "./mealsSleep"; // CC-479, CC-480, CC-517, CC-518
+import * as second from "./secondCheck"; // CC-483
+import * as voice from "./voiceNotes"; // CC-491, CC-492
+import * as medChart from "./medChart"; // CC-495, CC-496
+import * as hospital from "./hospitalStay"; // CC-501, CC-502
+import * as falls from "./fallLog"; // CC-503, CC-504
+import * as keys from "./spareKeys"; // CC-507, CC-508
+import * as swaps from "./visitSwaps"; // CC-513, CC-514
+import * as errands from "./errandRuns"; // CC-515, CC-516
+import type { ErrandPlace, Meal, MealAmount, SleepQuality } from "./types";
 import type { MotionPick } from "./types";
 import type { ContactVisibility, FeedKind, ReportRecipient, UpdatesCadence } from "./types";
 import type { CheckinItem, CheckinItemKey, CoordKind, DisclosureKind, DisclosureRecipient, HelpSkill, CarePlanStep, EmergencyReason } from "./types";
@@ -316,6 +329,9 @@ export function evaluate(s: State) {
   // Sprint 50, CC-462: two days ahead, Guardian hears once about a ride no one has said they'll give.
   rides.runRideChecks(s);
 
+  // Sprint 52, CC-440: one calm note 14 days before a vaccine is due.
+  vaccines.runVaccineNotes(s);
+
   // CC-264: repeating rotas keep 8 weeks of shifts ahead.
   rota.topUp(s);
 
@@ -328,8 +344,9 @@ export function evaluate(s: State) {
   // Missed-dose escalation (CC-42, CC-43): caregiver first, then guardian. Yesterday's late-evening doses whose
   // escalation was still running at midnight carry on with the same timings, and so does a chain the app slept
   // through (CC-199). Keys name the day the dose was due, so nothing repeats across midnight.
+  // Sprint 52, CC-501: nothing is chased while Elder is in hospital, and slots from the stay never come back as late.
   for (const d of [...followUpDoses(s), ...dosesFor(s)]) {
-    if (d.log) continue;
+    if (d.log || hospital.pausedSlot(s, d.date, d.time)) continue;
     const th = doseThresholds(s, d.med);
     if (d.minutesLate >= th.caregiver) {
       pushAlert(s, {
@@ -354,6 +371,7 @@ export function evaluate(s: State) {
   // Missed daily check-in (CC-52): one more prompt to the elder, then the guardian 15 minutes later. A window
   // that ends after midnight, or whose guardian prompt does, is followed up under the day it opened (CC-199).
   for (const w of checkinFollowUps(s)) {
+    if (hospital.pausedSlot(s, w.date)) continue; // CC-501
     // The greeting follows the clock, so a prompt after midnight says "Hello", not "Good morning".
     pushAlert(s, { key: `checkin-elder-${w.date}`, to: ["elder"], severity: "info", title: "You have a reminder from Circle Care", detail: `${greeting(now)}, Elder. Tap “I'm OK” so Guardian knows you're fine.`, link: "/app/elder" });
     if (w.minutesPast > 15) {
@@ -732,7 +750,7 @@ function useStoreState(initial: State) {
         const d = s.doses.find((d) => d.medId === medId && d.date === todayOf(s) && d.time === time);
         if (d) d.verified = true;
       }),
-      saveMed: (med: Medication, isNew: boolean) => update((s) => { saveMedication(s, actor(s), med, isNew); }),
+      saveMed: (med: Medication, isNew: boolean) => update((s) => { if (!second.holdIfNeeded(s, actor(s), med, isNew)) saveMedication(s, actor(s), med, isNew); }),
       requestMedChange: (med: Medication, reason: string) => update((s) => { requestMedication(s, actor(s), med, reason); }),
       decide: (id: string, approve: boolean, note?: string) => update((s) => {
         if (!guard(s, "approve", "approvals")) return;
@@ -1277,6 +1295,48 @@ function useStoreState(initial: State) {
       addChecklistToTask: (taskId: string, checklistId: string) => update((s) => { lists.addChecklistToTask(s, actor(s), taskId, checklistId); }),
       removeChecklistFromTask: (taskId: string) => update((s) => { lists.removeChecklistFromTask(s, actor(s), taskId); }),
       tickChecklistItem: (taskId: string, itemId: string, done: boolean) => update((s) => { lists.tickItem(s, actor(s), taskId, itemId, done); }),
+      // Sprint 52: Christmas privacy stories
+      leaveCircle: () => update((s) => { exits.leaveCircle(s, actor(s)); }),
+      closeHandBack: (id: string) => update((s) => { exits.closeHandBack(s, actor(s), id); }),
+      saveVaccine: (input: vaccines.VaccineInput & { id?: string }) => update((s) => { vaccines.saveVaccine(s, actor(s), input); }),
+      removeVaccine: (id: string) => update((s) => { vaccines.removeVaccine(s, actor(s), id); }),
+      setVaccinesTo: (ids: string[]) => update((s) => { vaccines.setVaccinesTo(s, actor(s), ids); }),
+      addVaccineTask: (id: string) => update((s) => { vaccines.addBookingTask(s, actor(s), id); }),
+      saveUsualLine: (input: { id?: string; time: string; text: string }) => update((s) => { usual.saveLine(s, actor(s), input); }),
+      shareUsualLine: (id: string, shared: boolean) => update((s) => { usual.shareLine(s, actor(s), id, shared); }),
+      removeUsualLine: (id: string) => update((s) => { usual.removeLine(s, actor(s), id); }),
+      logMeal: (input: { date?: string; meal: Meal; amount: MealAmount; cups?: number }) => update((s) => { mealsSleep.logMeal(s, actor(s), input); }),
+      logSleep: (input: { date?: string; quality: SleepQuality; naps?: number }) => update((s) => { mealsSleep.logSleep(s, actor(s), input); }),
+      setMealSleepSharing: (kind: "meals" | "sleep", on: boolean) => update((s) => { mealsSleep.setSharing(s, actor(s), kind, on); }),
+      sleepToVisit: () => update((s) => { mealsSleep.addToVisitPrep(s, actor(s), mealsSleep.sleepVisitText(s, actor(s))); }),
+      setSecondCheck: (on: boolean) => update((s) => { second.setSecondCheck(s, actor(s), on); }),
+      confirmMedChange: (id: string) => update((s) => { second.confirmChange(s, actor(s), id); }),
+      flagMedChange: (id: string) => update((s) => { second.flagMismatch(s, actor(s), id); }),
+      withdrawMedChange: (id: string) => update((s) => { second.withdrawChange(s, actor(s), id); }),
+      addVoiceNote: (input: { id: string; kind: "voice" | "text"; to: string; seconds?: number; text?: string; replyTo?: string }) => update((s) => {
+        voice.addNote(s, actor(s), input); // the screen stored the sound under input.id
+      }),
+      listenVoiceNote: (id: string) => update((s) => { voice.markListened(s, actor(s), id); }),
+      deleteVoiceNote: (id: string) => update((s) => { voice.deleteNote(s, actor(s), id); }),
+      askMedChart: () => update((s) => { medChart.askToPrint(s, actor(s)); }),
+      answerMedChart: (id: string, answer: "allow" | "notnow") => update((s) => { medChart.answerAsk(s, actor(s), id, answer); }),
+      printedMedChart: () => update((s) => { medChart.recordPrint(s, actor(s)); }),
+      startStay: (input: { startedOn: string; ward?: string; reason?: string; visiting?: string }) => update((s) => { hospital.startStay(s, actor(s), input); }),
+      endStay: (comingHome: boolean) => update((s) => { if (hospital.endStay(s, actor(s)) && comingHome) hospital.startComingHome(s, actor(s)); }),
+      setStayDetailsTo: (ids: string[]) => update((s) => { hospital.setDetailsTo(s, actor(s), ids); }),
+      recordFall: (input: { date: string; time: string; place: string; told: string }) => update((s) => { falls.recordFall(s, actor(s), input); }),
+      removeFall: (id: string) => update((s) => { falls.removeFall(s, actor(s), id); }),
+      fallToVisit: (id: string) => update((s) => { falls.askAtVisit(s, actor(s), id); }),
+      setKeyHolders: (ids: string[]) => update((s) => { keys.setHolders(s, actor(s), ids); }),
+      setKeysTo: (ids: string[]) => update((s) => { keys.setKeysTo(s, actor(s), ids); }),
+      askVisitSwap: (visitId: string, askedTo: string) => update((s) => { swaps.askSwap(s, actor(s), visitId, askedTo); }),
+      acceptVisitSwap: (id: string) => update((s) => { swaps.acceptSwap(s, actor(s), id); }),
+      declineVisitSwap: (id: string) => update((s) => { swaps.declineSwap(s, actor(s), id); }),
+      withdrawVisitSwap: (id: string) => update((s) => { swaps.withdrawSwap(s, actor(s), id); }),
+      startErrand: (place: ErrandPlace, until: string) => update((s) => { errands.startRun(s, actor(s), place, until); }),
+      addErrandItem: (runId: string, input: { text?: string; supplyId?: string }) => update((s) => { errands.addItem(s, actor(s), runId, input); }),
+      toggleErrandItem: (runId: string, itemId: string) => update((s) => { errands.togglePicked(s, actor(s), runId, itemId); }),
+      closeErrand: (id: string) => update((s) => { errands.closeRun(s, actor(s), id); }),
       recordVisitReport: (apptId: string, recipient: ReportRecipient) => update((s) => { doctorReport.recordReport(s, actor(s), apptId, recipient); }),
       readChat: () => update((s) => everyday.readChat(s, actor(s))),
       setChatPro: (memberId: string, on: boolean) => update((s) => everyday.setChatPro(s, actor(s), memberId, on)),
@@ -1309,14 +1369,10 @@ function useStoreState(initial: State) {
       }),
       acceptInvite: (id: string) => update((s) => { const m = s.members.find((x) => x.id === id); if (m) m.status = "active"; }),
       revoke: (id: string) => update((s) => {
-        if (!guard(s, "revoke", "circle")) return;
+        // Sprint 52, CC-437/438: removing someone hands their jobs and help back and tells Elder (or Guardian).
         const m = s.members.find((x) => x.id === id);
         if (!m || m.role === "elder" || m.role === "guardian") return;
-        m.status = "revoked";
-        s.settings.escalation = s.settings.escalation.filter((x) => x !== id);
-        leaveChat(s, id);
-        pushAlert(s, { to: ["guardian"], severity: "info", title: "Update from Circle Care", detail: `${nameOf(s, actor(s))} removed ${m.name} from the circle.` });
-        audit(s, actor(s), "removed", `${m.name}'s access`);
+        exits.removeMember(s, actor(s), id);
       }),
       settings: (patch: Partial<Settings>) => update((s) => { applySettings(s, actor(s), patch); }),
       /** CC-22: consent by the elder, or by her guardian on her behalf with a documented reason. */

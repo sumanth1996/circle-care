@@ -1,0 +1,91 @@
+/* Sprint 52: the Christmas privacy stories (CC-389, CC-437 – CC-444, CC-479, CC-480, CC-483, CC-491, CC-492,
+   CC-495, CC-496, CC-501 – CC-504, CC-507 – CC-510, CC-513 – CC-518). Tokens only, no literal colours, so the
+   generated dark stylesheet stays as it is and dark mode comes from the tokens. */
+
+/* Page head: the animated icon in a soft glowing badge. */
+.s52-head { display: flex; align-items: center; gap: 14px; }
+.s52-badge {
+  display: inline-grid; place-items: center; width: 48px; height: 48px; flex: none; border-radius: 16px;
+  background: var(--care-soft); color: var(--care);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--care) 25%, transparent), 0 6px 22px color-mix(in srgb, var(--care) 28%, transparent);
+  animation: s52-glow 3.6s var(--ease) infinite;
+}
+@keyframes s52-glow {
+  0%, 100% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--care) 25%, transparent), 0 6px 22px color-mix(in srgb, var(--care) 22%, transparent); }
+  50% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--care) 40%, transparent), 0 8px 30px color-mix(in srgb, var(--care) 40%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { .s52-badge { animation: none; } }
+html[data-calm] .s52-badge { animation: none; }
+
+/* Pick people */
+.s52-picks { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.s52-picks legend { width: 100%; margin-bottom: 6px; }
+.s52-pick { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); cursor: pointer; }
+.s52-pick input { width: 20px; height: 20px; accent-color: var(--care); }
+.s52-pick:has(input:checked) { background: var(--care-soft); border-color: var(--care); }
+.s52-pick:focus-within { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+.s52-empty { margin: 0; padding: 14px 16px; border-radius: var(--r-sm); background: var(--mist); }
+.s52-leave { border-color: color-mix(in srgb, var(--red) 30%, var(--line)); }
+.s52-card { display: grid; gap: 8px; }
+.s52-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.s52-list > li { padding: 10px 12px; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--paper); overflow-wrap: anywhere; }
+.s52-rows { display: grid; gap: 10px; }
+.s52-row { display: grid; gap: 6px; }
+.s52-hi { border-color: var(--care); box-shadow: 0 0 0 1px var(--care); }
+.s52-tag {
+  display: inline-flex; align-items: center; margin-left: 8px; padding: 2px 10px; border-radius: 999px; vertical-align: middle;
+  font-size: 14px; font-weight: 600; background: var(--yellow-soft); color: var(--warn-ink);
+}
+.s52-note { margin: 0; font-size: 15px; color: var(--muted); }
+.s52-warn { margin: 0; padding: 10px 12px; border-radius: var(--r-sm); background: var(--yellow-soft); color: var(--warn-ink); }
+.s52-time { color: var(--muted); font-size: 15px; }
+.s52-seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.s52-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.s52-item { display: flex; align-items: center; gap: 10px; min-height: 48px; }
+.s52-item input { width: 22px; height: 22px; accent-color: var(--care); flex: none; }
+.s52-closed { opacity: 0.75; }
+
+/* Meals and sleep */
+.s52-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.s52-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.s52-table th, .s52-table td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+.s52-table th { color: var(--muted); font-weight: 600; }
+.s52-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.s52-night { display: grid; place-items: center; gap: 2px; min-height: 64px; padding: 6px 4px; border-radius: var(--r-sm); border: 1px solid var(--line); font-size: 14px; text-align: center; }
+.s52-night.q-well { background: var(--green-soft); color: var(--ok-ink); border-color: color-mix(in srgb, var(--green) 35%, var(--line)); }
+.s52-night.q-soso { background: var(--yellow-soft); color: var(--warn-ink); }
+.s52-night.q-poorly { background: var(--red-soft); color: var(--red); }
+.s52-night.q-none { background: var(--mist); color: var(--muted); }
+
+/* Voice notes */
+.s52-player { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.s52-type { font-size: 15px; color: var(--muted); }
+.s52-voice { border-left: 4px solid var(--care); }
+.s52-reply { margin-left: 22px; border-left-color: var(--guard); }
+
+/* Hospital stay */
+.s52-banner {
+  display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: var(--r-md);
+  background: var(--blue-soft); color: var(--ink); border: 1px solid color-mix(in srgb, var(--blue) 30%, var(--line));
+}
+.s52-banner svg { color: var(--blue); flex: none; margin-top: 2px; }
+.s52-urgent { border-color: var(--red); background: var(--red-soft); }
+
+/* Paste an appointment */
+.s52-paste { background: var(--mist); }
+
+/* Printable medicine chart */
+.s52-chart { width: 100%; border-collapse: collapse; font-size: 15px; }
+.s52-chart th, .s52-chart td { border: 1px solid var(--line); padding: 6px 8px; text-align: center; }
+.s52-chart th:first-child, .s52-chart td:first-child { text-align: left; }
+.s52-ticks { display: inline-flex; gap: 4px; }
+.s52-box { display: inline-block; width: 18px; height: 18px; border: 1.5px solid var(--ink-2); border-radius: 4px; }
+.s52-foot { margin: 0; font-size: 14px; color: var(--muted); }
+
+@media print {
+  .no-print, .app-side, .app-tabs, .app-top, .s52-head .s52-badge { display: none !important; }
+  .s52-chart-page { padding: 0 !important; }
+  .s52-chart { font-size: 12px; }
+  .s52-chart th, .s52-chart td { border-color: currentColor; }
+}

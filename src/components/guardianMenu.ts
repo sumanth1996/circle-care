@@ -11,6 +11,9 @@
  * added later (or on another branch) is never lost.
  */
 import type { LucideIcon } from "lucide-react";
+import { S52_PAGES } from "./s52Menu";
+
+const S52_HINT: Record<string, { hint: string; words: string }> = Object.fromEntries(S52_PAGES.map((x) => [x.path, x]));
 
 /** One link in an app's menu. `tab` puts it on the phone tab bar; `badge` is a count shown beside it. */
 export type NavItem = { to: string; label: string; icon: LucideIcon; badge?: number; tab?: boolean };
@@ -107,6 +110,20 @@ export const GUARDIAN_TOOLS: Readonly<Record<string, ToolInfo>> = {
   "/app/guardian/my-checkin": { group: "more", hint: "Four questions each Friday, just for you", words: "wellbeing stress sleep burnout respite" },
   "/app/guardian/calendar-feed": { group: "more", hint: "Elder's appointments in your own calendar app", words: "ics google apple outlook subscribe" },
   "/app/guardian/my-week": { group: "more", hint: "Time you spent on coordination this week", words: "minutes hours calls scheduling refills" },
+
+  // Sprint 52: the Christmas privacy stories, all with the other tools.
+  "/app/guardian/vaccines": { group: "more", hint: S52_HINT["vaccines"].hint, words: S52_HINT["vaccines"].words },
+  "/app/guardian/usual-day": { group: "more", hint: S52_HINT["usual-day"].hint, words: S52_HINT["usual-day"].words },
+  "/app/guardian/meals-sleep": { group: "more", hint: S52_HINT["meals-sleep"].hint, words: S52_HINT["meals-sleep"].words },
+  "/app/guardian/voice-notes": { group: "more", hint: S52_HINT["voice-notes"].hint, words: S52_HINT["voice-notes"].words },
+  "/app/guardian/med-chart": { group: "more", hint: S52_HINT["med-chart"].hint, words: S52_HINT["med-chart"].words },
+  "/app/guardian/hospital": { group: "more", hint: S52_HINT["hospital"].hint, words: S52_HINT["hospital"].words },
+  "/app/guardian/falls": { group: "more", hint: S52_HINT["falls"].hint, words: S52_HINT["falls"].words },
+  "/app/guardian/spare-keys": { group: "more", hint: S52_HINT["spare-keys"].hint, words: S52_HINT["spare-keys"].words },
+  "/app/guardian/visit-swaps": { group: "more", hint: S52_HINT["visit-swaps"].hint, words: S52_HINT["visit-swaps"].words },
+  "/app/guardian/errands": { group: "more", hint: S52_HINT["errands"].hint, words: S52_HINT["errands"].words },
+  "/app/guardian/second-check": { group: "more", hint: S52_HINT["second-check"].hint, words: S52_HINT["second-check"].words },
+  "/app/guardian/circle-changes": { group: "more", hint: S52_HINT["circle-changes"].hint, words: S52_HINT["circle-changes"].words },
 
   "/app/guardian/privacy": { group: "bottom", hint: "Who sees what about Elder", words: "sharing consent" },
   "/app/guardian/settings": { group: "bottom", hint: "How we reach you, recaps and security", words: "notifications alerts lock" },

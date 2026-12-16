@@ -15,6 +15,8 @@ import { AfterHospitalTag } from "../../components/nothingLeftBehind";
 import { PharmacyLine } from "../../components/sprint47"; // Sprint 47, CC-107
 import "./guardian.css";
 import "../../components/sprint42-lists.css";
+import { wouldHold } from "../../data/secondCheck"; // Sprint 52, CC-483
+import { SecondCheckTag } from "../../components/sprint52"; // Sprint 52, CC-483
 
 const blank = (): Medication => ({ id: uid("med"), name: "", strength: "", dose: "1 tablet", times: ["08:00"], instructions: "", prescriber: "", purpose: "", critical: false, paused: false, pill: { color: "#FFFFFF", shape: "round" }, history: [] });
 const pillColors = ["#FFFFFF", "#F7C6A3", "#FFD966", "#D9E7FF", "#C9F0D5", "#F5C2D9"];
@@ -68,7 +70,7 @@ export default function Medications() {
               <PillArt med={m} size={56} />
               <div className="grow">
                 <div className="row wrap" style={{ "--gap": "6px" } as React.CSSProperties}>
-                  <h2 className="t-sm">{m.name} {m.strength}<AfterHospitalTag med={m} /></h2>
+                  <h2 className="t-sm">{m.name} {m.strength}<AfterHospitalTag med={m} /><SecondCheckTag medId={m.id} /></h2>
                   {m.critical && <span className="badge red"><AlertCircle size={13} /> High priority</span>}
                   {m.paused && <span className="badge">Paused</span>}
                 </div>
@@ -111,7 +113,8 @@ export default function Medications() {
         const was = edit.isNew ? stoppedMatch(state, m.name) : undefined;
         if (was) { setAgain({ med: m, stopped: was }); return; }
         if (edit.isNew) { addNew(m); return; }
-        actions.saveMed(m, false); setEdit(null); toast(`${m.name} updated`);
+        const held = wouldHold(state, m, false);
+        actions.saveMed(m, false); setEdit(null); toast(held ? `${m.name}: the dose change is waiting for a second check` : `${m.name} updated`);
       }} />}
       {again && (
         <Sheet title="Add it again?" onClose={() => setAgain(null)}>

@@ -102,6 +102,17 @@ Calm Motion, Reach Me & Shared Changes. Every story below is Done in Notion and 
 | CC-433, CC-477, CC-451, CC-493, CC-494 | 51 | [Calm motion, reach me & shared changes](features/calm-motion-reach-me-shared-changes.md) | `sprint51-data.test.ts`, `sprint51-ui.test.tsx` | `sprint51.py` |
 | CC-382, CC-481, CC-453 | 51 | [Calm motion, reach me & shared changes](features/calm-motion-reach-me-shared-changes.md) | `sprint51-ui.test.tsx`, `server/__tests__/sprint51.test.ts` | `sprint51.py`, `a11y.py` |
 
+## Sprint 52 (Dec 16, 2026)
+
+Christmas Privacy Pack, Visit Swaps & Errand Runs. Every story below is Done in Notion and merged after a full round of end-to-end QA.
+
+| Stories | Sprint | Feature page | Unit tests | Browser tests |
+|---|---|---|---|---|
+| CC-437, CC-438, CC-389 | 52 Christmas Privacy Pack, Visit Swaps & Errand Runs | [Christmas privacy pack](features/christmas-privacy-pack.md) | `sprint52-data.test.ts`, `sprint52-ui.test.tsx` | `sprint52.py` |
+| CC-439, CC-440, CC-443, CC-444, CC-479, CC-480, CC-517, CC-518 | 52 | [Christmas privacy pack](features/christmas-privacy-pack.md) | `sprint52-data.test.ts`, `sprint52-ui.test.tsx` | `sprint52.py` |
+| CC-483, CC-491, CC-492, CC-495, CC-496, CC-501, CC-502 | 52 | [Christmas privacy pack](features/christmas-privacy-pack.md) | `sprint52-data.test.ts`, `sprint52-ui.test.tsx` | `sprint52.py` |
+| CC-503, CC-504, CC-507, CC-508, CC-509, CC-510, CC-513, CC-514, CC-515, CC-516 | 52 | [Christmas privacy pack](features/christmas-privacy-pack.md) | `sprint52-data.test.ts`, `sprint52-ui.test.tsx` | `sprint52.py` |
+
 ## By story
 
 | Story | Feature page(s) | Code references |
