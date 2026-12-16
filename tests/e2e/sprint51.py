@@ -95,8 +95,14 @@ with sync_playwright() as p:
         toast("Motion and glow: Off")
         assert pg.evaluate("document.documentElement.dataset.calm") == "off"
         expect(pg.get_by_test_id("motion-off")).to_have_attribute("aria-checked", "true")
+        pg.wait_for_timeout(600)  # the demo saves its state a moment after a change
         go("/app/guardian/settings")
-        assert pg.evaluate("document.documentElement.dataset.calm") == "off", "the pick should stay after a reload"
+        expect(pg.get_by_role("heading", name="Settings", level=1)).to_be_visible()
+        try:
+            pg.wait_for_function("document.documentElement.dataset.calm === 'off'", timeout=5000)
+        except Exception:
+            raise AssertionError(f"the pick should stay after a reload (page has {pg.evaluate('document.documentElement.dataset.calm')!r})")
+        expect(pg.get_by_test_id("motion-off")).to_have_attribute("aria-checked", "true")
         pg.get_by_test_id("motion-full").click()
         assert pg.evaluate("document.documentElement.dataset.calm") == "full"
 

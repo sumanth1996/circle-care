@@ -45,7 +45,7 @@ OLD_MENU = [
 ]
 SIDE_ORDER = ["Home", "Approvals", "Chat", "Care", "Circle", "Records", TOOLS, "Privacy Center", "Settings"]
 GROUPS = {
-    "Care": ["Health", "Medications", "Calendar", "Care tasks"],
+    "Care": ["Health", "Medications", "Calendar", "Care tasks", "Checklists"],  # Sprint 51, CC-493
     "Circle": ["Care circle", "Shift schedule", "Rota & coverage", "Family by text", "Visits", "Help board"],
     "Records": ["Notes & documents", "Emergency card", "Activity", "Weekly digest"],
 }

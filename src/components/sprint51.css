@@ -14,7 +14,7 @@
 .hx-btn { display: inline-flex; align-items: center; gap: 6px; }
 .hx-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .hx-row { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper, #fff); }
-.hx-diff { margin: 6px 0 0; display: grid; gap: 4px; font-size: 0.9em; }
+.hx-diff { margin: 6px 0 0; display: grid; gap: 4px; font-size: 15px; }
 .hx-diff div { display: grid; grid-template-columns: 90px 1fr; gap: 8px; }
 .hx-diff dt { color: var(--muted); }
 .hx-diff dd { margin: 0; overflow-wrap: anywhere; }
@@ -28,17 +28,17 @@
 .bd-row input { width: 22px; height: 22px; accent-color: var(--care); flex: none; }
 .bd-list li.off .bd-row { cursor: default; background: color-mix(in srgb, var(--line) 35%, transparent); }
 .bd-list li.off .list-title { color: var(--muted); }
-.bd-why { font-size: 0.82em; color: var(--muted); text-align: right; max-width: 45%; }
+.bd-why { font-size: max(14px, 0.82em); color: var(--muted); text-align: right; max-width: 45%; }
 
 /* CC-493, CC-494: checklists */
 .cl-steps { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; }
 .cl-steps legend { margin-bottom: 6px; }
 .cl-step { display: flex; align-items: center; gap: 8px; }
 .cl-step .input { flex: 1; }
-.cl-n { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--care-soft); color: #0d5f6d; font-weight: 700; font-size: 0.85em; flex: none; }
+.cl-n { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--care-soft); color: #0d5f6d; font-weight: 700; font-size: 14px; flex: none; }
 .cl-warn { color: #8a5a00; background: #fff6e5; padding: 8px 12px; border-radius: 10px; }
 .cl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.cl-preview { margin: 0; padding-left: 22px; color: var(--muted); font-size: 0.92em; display: grid; gap: 2px; }
+.cl-preview { margin: 0; padding-left: 22px; color: var(--muted); font-size: 15px; display: grid; gap: 2px; }
 .cl-empty { align-items: center; text-align: center; }
 .cl-empty-icon { --ic: var(--care); color: var(--care); }
 .cl-choice { width: 100%; text-align: left; }
@@ -54,20 +54,20 @@
 .pk-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .pk-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); }
 .pk-row > span:first-child { display: grid; gap: 2px; flex: 1; min-width: 0; }
-.pk-or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 0.85em; margin: 4px 0; }
+.pk-or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; margin: 4px 0; }
 .pk-or::before, .pk-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 
 /* CC-481: status page */
 .st { display: grid; gap: 16px; max-width: 640px; padding-bottom: 56px; }
 .st h2 { display: flex; align-items: center; gap: 10px; }
 .st-card { display: grid; gap: 16px; justify-items: center; text-align: center; padding: 28px 20px; border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--paper); box-shadow: var(--shadow-soft); margin: 0; }
-.st-state { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 1.35em; }
+.st-state { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 22px; }
 .st-dot { width: 18px; height: 18px; border-radius: 50%; background: var(--muted); flex: none; }
 .st-up .st-dot { background: var(--green); box-shadow: 0 0 0 6px var(--green-soft), 0 0 18px var(--green); animation: st-breathe 2.4s var(--ease) infinite; }
 .st-down .st-dot { background: var(--red); box-shadow: 0 0 0 6px var(--red-soft), 0 0 18px var(--red); }
 .st-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; width: 100%; margin: 0; }
 .st-facts div { padding: 12px; border-radius: var(--r-md); border: 1px solid var(--line); text-align: left; }
-.st-facts dt { color: var(--muted); font-size: 0.85em; }
+.st-facts dt { color: var(--muted); font-size: 14px; }
 .st-facts dd { margin: 2px 0 0; font-weight: 600; color: var(--ink); }
 .st-line, .st-note { margin: 0; color: var(--ink-2); }
 @keyframes st-breathe { 50% { box-shadow: 0 0 0 10px var(--green-soft), 0 0 26px var(--green); } }
