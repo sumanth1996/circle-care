@@ -297,7 +297,7 @@ export function GoalRingCard() {
   const toClose = goals.goalToClose(state);
   const cheers = g?.cheers.length ?? 0;
   return (
-    <Link to="/app/elder/weekly-goal" className="goal-card" aria-label={g ? `My goal this week: ${g.text}. Open my weekly goal` : "Set a goal for this week"}>
+    <Link to="/app/elder/weekly-goal" className="goal-card">
       <span className={`goal-ring${g ? " on" : ""}`} aria-hidden="true"><MotionIcon icon={Target} size={26} /></span>
       <span className="grow">
         <span className="goal-kicker">{g ? "My goal this week" : toClose ? "Last week's goal is waiting" : "One small goal"}</span>
