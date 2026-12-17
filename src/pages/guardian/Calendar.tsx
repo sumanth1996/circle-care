@@ -144,24 +144,24 @@ export default function Calendar() {
                           const I = KINDS[a.kind].icon;
                           return (
                             <span key={a.id} className={`cal-chip ${a.status}`} style={{ "--k": KINDS[a.kind].color, "--ks": KINDS[a.kind].soft } as CSSProperties}>
-                              <span className="cal-chip-top"><I size={12} aria-hidden="true" /><span className="cal-chip-t">{fmtTime(a.time).replace(":00", "").replace(" ", "").toLowerCase()}</span></span><span className="cal-chip-n">{a.title}</span>
+                              <span className="cal-chip-top"><I size={12} aria-hidden="true" /><span className="cal-chip-t" data-t={fmtTime(a.time).replace(":00", "").replace(" ", "").toLowerCase()} /></span><span className="cal-chip-n" data-t={a.title} />
                             </span>
                           );
                         })}
-                        {list.length > 3 && <span className="cal-more">+{list.length - 3} more</span>}
+                        {list.length > 3 && <span className="cal-more" data-t={`+${list.length - 3} more`} />}
                         {brk.map((b) => (
                           <span key={b.week.id} className="cal-chip chip-break">
-                            <span className="cal-chip-top"><Coffee size={12} aria-hidden="true" /><span className="cal-chip-t">{fmtTime(b.week.start).replace(":00", "").replace(" ", "").toLowerCase()}</span></span><span className="cal-chip-n">{BREAK_TITLE}</span>
+                            <span className="cal-chip-top"><Coffee size={12} aria-hidden="true" /><span className="cal-chip-t" data-t={fmtTime(b.week.start).replace(":00", "").replace(" ", "").toLowerCase()} /></span><span className="cal-chip-n" data-t={BREAK_TITLE} />
                           </span>
                         ))}
                         {renew.map((r) => (
                           <span key={r.id} className="cal-chip chip-renew" data-testid="cal-renew">
-                            <span className="cal-chip-top"><CalendarClock size={12} aria-hidden="true" /><span className="cal-chip-t">Renew</span></span><span className="cal-chip-n">{calendarTitle(r.name)}</span>
+                            <span className="cal-chip-top"><CalendarClock size={12} aria-hidden="true" /><span className="cal-chip-t" data-t="Renew" /></span><span className="cal-chip-n" data-t={calendarTitle(r.name)} />
                           </span>
                         ))}
                         {calls.filter((c) => !c.skipped).map((c) => (
                           <span key={c.call.id} className="cal-chip chip-call">
-                            <span className="cal-chip-top"><PhoneCall size={12} aria-hidden="true" /><span className="cal-chip-t">{fmtTime(c.call.time).replace(":00", "").replace(" ", "").toLowerCase()}</span></span><span className="cal-chip-n">Weekly call</span>
+                            <span className="cal-chip-top"><PhoneCall size={12} aria-hidden="true" /><span className="cal-chip-t" data-t={fmtTime(c.call.time).replace(":00", "").replace(" ", "").toLowerCase()} /></span><span className="cal-chip-n" data-t="Weekly call" />
                           </span>
                         ))}
                       </span>

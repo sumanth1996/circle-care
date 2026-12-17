@@ -150,7 +150,7 @@ describe("CC-171 criterion 1 and 5: Guardian sees each paid caregiver's credenti
     expect(html.match(/class="panel cred-card/g)).toHaveLength(2);
     for (const label of ["Current", "Expires soon", "Expired"]) expect(html).toContain(`>${label}</span>`);
     expect(html).toContain('aria-label="Renew Caregiver&#x27;s CPR"');
-    expect(html).toContain('aria-label="Add a date for Respite caregiver&#x27;s Training hours"');
+    expect(html).toContain('aria-label="Add date for Respite caregiver&#x27;s Training hours"');
     expect(html).toContain("Respite caregiver&#x27;s CPR expired on Oct 18. Renew it to add Respite caregiver to new shifts.");
     expect(html).toContain("not joined yet");
     // .btn is 44px high; the 34px .btn.sm is never used here.

@@ -304,7 +304,7 @@ export default function AppShell({ persona }: { persona: Persona }) {
       <header className="app-top">
         <Link to={persona === "elder" ? "/app/elder" : `/app/${persona}`} className="app-brand" aria-label="Circle Care home"><Logo size={26} /><span>Circle Care</span></Link>
         <div className="row" style={{ "--gap": "8px" } as CSSProperties}>
-          <button className="demo-pill" onClick={() => setSwitcher(true)} aria-label={`Demo mode. Viewing as ${me?.short}. Switch person`}>
+          <button className="demo-pill" onClick={() => setSwitcher(true)} aria-label={`Demo · ${me?.short}. Demo mode. Viewing as ${me?.short}. Switch person`}>
             <span className="demo-dot" /> Demo · {me?.short} <ChevronDown size={16} />
           </button>
           {persona !== "elder" && (
@@ -353,14 +353,14 @@ export default function AppShell({ persona }: { persona: Persona }) {
         <nav className="tabbar" aria-label="Tabs">
           {tabs.map((i) => (
             <NavLink key={i.to} to={i.to} end className="tab" aria-label={badgeName(tabText(i), i)}>
-              <span className="tab-icon"><i.icon size={24} />{!!i.badge && <span className="dot-count sm" aria-hidden="true">{i.badge}</span>}</span>
+              <span className="tab-icon"><i.icon size={24} />{!!i.badge && <span className="dot-count sm" aria-hidden="true" data-count={i.badge} />}</span>
               <span className="tab-label">{tabText(i)}</span>
             </NavLink>
           ))}
           {extra.length > 0 && (
             <button ref={moreTabRef} type="button" className={`tab${inMore ? " active" : ""}`} onClick={() => setMore(true)}
               aria-haspopup="dialog" aria-expanded={more} aria-label={moreInfo.count ? moreInfo.name : undefined}>
-              <span className="tab-icon"><MoreHorizontal size={24} />{moreInfo.count > 0 && <span className="dot-count sm" aria-hidden="true">{moreInfo.count}</span>}</span>
+              <span className="tab-icon"><MoreHorizontal size={24} />{moreInfo.count > 0 && <span className="dot-count sm" aria-hidden="true" data-count={moreInfo.count} />}</span>
               <span className="tab-label">More</span>
             </button>
           )}

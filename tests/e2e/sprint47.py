@@ -279,7 +279,7 @@ with sync_playwright() as p:
     def preview():
         signin("elder")
         go("/app/elder/privacy")
-        pg.get_by_role("button", name="See what Family member sees").click()
+        pg.get_by_role("button", name="See what they see, Family member").click()
         pg.wait_for_url("**/app/elder/preview/**", timeout=5000)
         banner = region("Preview")
         expect(banner).to_contain_text("Previewing as Family member (Family member)")

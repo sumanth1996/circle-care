@@ -321,7 +321,7 @@ export function GuardianPowerCard() {
   if (!fresh && !unowned) return null;
   const st = last && fresh ? weatherStatus(last) : null;
   return (
-    <Link to="/app/guardian/power" className="panel pw-home" aria-label="Power & weather">
+    <Link to="/app/guardian/power" className="panel pw-home">
       <CloudLightning size={28} aria-hidden="true" />
       <span className="grow">
         <b style={{ display: "block" }}>Power & weather</b>

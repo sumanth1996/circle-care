@@ -276,7 +276,7 @@ export function PlanBCard() {
   if (!run && !asked) return null;
   const title = run?.status === "on" ? "You've taken over for Guardian" : run ? "Guardian needs you to take over" : "Guardian asked you to be her Plan B";
   return (
-    <Link to={`/app/${state.persona}/plan-b`} className={`panel away-banner row ${run?.status === "on" ? "on" : "warn"}`} aria-label={title}>
+    <Link to={`/app/${state.persona}/plan-b`} className={`panel away-banner row ${run?.status === "on" ? "on" : "warn"}`}>
       <LifeBuoy size={22} color="var(--blue)" aria-hidden="true" />
       <span className="grow"><b>{title}</b><span className="muted small" style={{ display: "block" }}>{run?.status === "asked" ? "Can you take over?" : run ? "Her alerts come to you until she's back." : "Tap to answer."}</span></span>
     </Link>

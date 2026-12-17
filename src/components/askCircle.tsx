@@ -86,7 +86,7 @@ export function AskTaskButton({ taskId, title, time, look = "icon" }: { taskId: 
   const { state, me } = useStore();
   const [open, setOpen] = useState(false);
   if (!canAskTask(state, me, taskId)) return null;
-  const label = `Ask the circle to cover ${title}`;
+  const label = `Ask the circle to cover this: ${title}`;
   return (
     <>
       {look === "icon"
