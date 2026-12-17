@@ -11,12 +11,15 @@ import type { CareDoc } from "../../data/types";
 import { DocRenewals } from "../../components/docRenewals"; // Sprint 41, CC-157
 import { DeleteButton } from "../../components/sprint49"; // Sprint 49, CC-429
 import { EditNoteButton, HistoryButton } from "../../components/sprint51"; // Sprint 51, CC-433
+import { DraftBanner, useDraft } from "../../components/s53Widgets"; // Sprint 53, CC-466
 
 /** CC-66 care notes with visibility · CC-67 secure documents · CC-23 legal document upload. */
 export default function Notes() {
   const { state, actions, me } = useStore();
   const toast = useToast();
   const [text, setText] = useState("");
+  // Sprint 53, CC-466: what was typed stays in this tab if the app locks or signs out, and is offered back.
+  const draft = useDraft("note", text);
   const [vis, setVis] = useState<"everyone" | "guardian">("everyone");
   const [kind, setKind] = useState<CareDoc["kind"]>("Care plan");
   const file = useRef<HTMLInputElement>(null);
@@ -57,12 +60,13 @@ export default function Notes() {
     <div className="page narrow stack">
       <div className="page-head"><div><p className="page-kicker">Shared with the circle</p><h1>Notes & documents</h1></div></div>
 
-      <form className="panel stack" style={{ "--gap": "12px" } as React.CSSProperties} onSubmit={(e) => { e.preventDefault(); if (!text.trim()) return; actions.addNote(text.trim(), vis); setText(""); setCopiedFrom(null); toast("Note posted"); }}>
+      <form className="panel stack" style={{ "--gap": "12px" } as React.CSSProperties} onSubmit={(e) => { e.preventDefault(); if (!text.trim()) return; actions.addNote(text.trim(), vis); draft.saved(); setText(""); setCopiedFrom(null); toast("Note posted"); }}>
         {copiedFrom && (
           <p className="log-again-banner" role="status">
             New entry for today, {fmtShortDay(clock(state))} at {fmtTime(clock(state))}, copied from an earlier note. Nothing is saved until you tap Save.
           </p>
         )}
+        <DraftBanner draft={draft} onRestore={(t) => { setText(t); noteBox.current?.focus(); }} />
         <label htmlFor="note" className="sr-only">New note</label>
         <textarea id="note" ref={noteBox} className="input" placeholder="Share an update with the circle…" value={text} onChange={(e) => setText(e.target.value)} />
         <div className="row between wrap">

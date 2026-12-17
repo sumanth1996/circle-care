@@ -8,6 +8,7 @@ import type { Settings } from "../../data/types";
 import { ElderAidSettings } from "../../components/confident";
 import { useElderProblem } from "../../components/elderSay";
 import { DisplaySection, ReachMePanel } from "../../components/sprint51"; // Sprint 51, CC-497, CC-499
+import { S53Settings } from "../../components/s53Widgets"; // Sprint 53, CC-511, CC-464
 import "./elder.css";
 
 const sizes: { v: Settings["textSize"]; label: string; px: number }[] = [
@@ -48,6 +49,8 @@ export default function ElderSettings() {
       {/* Sprint 51: how much things move and glow (CC-497), and the best way to reach me (CC-499). */}
       <DisplaySection large />
       <ReachMePanel />
+      {/* Sprint 53: what the circle calls her (CC-511) and her day clock (CC-464). */}
+      <S53Settings large />
       {/* CC-272: the rest of the home tiles. */}
       <Link to="/app/elder/my-home" className="btn secondary lg" style={{ alignSelf: "flex-start" }}><LayoutGrid size={22} /> Choose what's on my home</Link>
 

@@ -200,7 +200,8 @@ export function VisitCheckinsPage() {
 }
 
 function CheckinForm({ visitId, label }: { visitId: string; label: string }) {
-  const { actions } = useStore();
+  const { state, actions } = useStore();
+  const last = vc.lastAnswers(state, meId(state.persona)); // Sprint 53, CC-474
   const toast = useToast();
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<Partial<Record<CheckinItemKey, CheckinItem>>>({});
@@ -218,6 +219,8 @@ function CheckinForm({ visitId, label }: { visitId: string; label: string }) {
   return (
     <form className="panel stack vc-form" style={gap("14px")} onSubmit={(e) => { e.preventDefault(); if (!problem) { actions.addCheckin(visitId, items); toast("Saved. Only Elder sees it until she decides"); } }} aria-label={`Check-in for your visit, ${label}`}>
       <p className="small muted">Every item is optional. Answer what you noticed.</p>
+      {/* Sprint 53, CC-474: copy the answers from your last check-in. Notes stay empty, and you can change each one. */}
+      {last && <button type="button" className="btn plain sm vc-same" onClick={() => { setItems(last); toast("Filled in from your last visit. Notes start empty"); }}>Same as last visit</button>}
       {vc.CHECKIN_ITEMS.map(({ key, label: l, hint }) => {
         const cur = items[key];
         return (

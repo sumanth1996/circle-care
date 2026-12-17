@@ -47,12 +47,18 @@ import { BookUser, CalendarPlus, EyeOff, History } from "lucide-react"; // Sprin
 import "./elder.css";
 import "./sprint42-elder.css";
 import { s52Pages } from "../../components/s52Menu"; // Sprint 52
+import { s53Pages } from "../../components/s53Menu"; // Sprint 53
+import { dayClockOn } from "../../data/memberPrefs"; // Sprint 53, CC-464
+import { GoalRingCard } from "../../components/s53Widgets"; // Sprint 53, CC-519
 import { StayBanner } from "../../components/sprint52"; // Sprint 52, CC-502
 /** Sprint 52: the new pages as Elder reads them. */
 const ELDER_S52_LABEL: Record<string, string> = {
   vaccines: "My vaccines", "usual-day": "My usual day", "meals-sleep": "My meals and sleep", "voice-notes": "Voice notes", "med-chart": "My medicine chart",
   hospital: "If I go into hospital", falls: "My falls", "spare-keys": "Who has my spare key", errands: "Errand runs", "second-check": "Second check on dose changes", "circle-changes": "Who left my circle",
 };
+
+/** Sprint 53: the new pages as Elder reads them. */
+const ELDER_S53_LABEL: Record<string, string> = { notices: "Family notices", "weekly-goal": "My weekly goal" };
 
 /** CC-68: elder home with three big actions — What's next, SOS, Call my person.
  *  CC-142: optional one-tap check-ins below them. CC-165: the family chat tile, unless Elder hides it.
@@ -171,8 +177,10 @@ export default function ElderHome() {
       <StayBanner />
       <div>
         {/* Sprint 50, CC-463: the day, the part of the day and the date, in large words, in her own time zone. */}
-        <ElderDayClock />
-        <h1 className="elder-hello">{greeting(now)}, Elder</h1>
+        {/* Sprint 53, CC-464: Elder can turn the day clock off in her settings. */}
+        {dayClockOn(state) && <ElderDayClock />}
+        {/* Sprint 53, CC-512: her preferred name, when she set one. */}
+        <h1 className="elder-hello">{greeting(now)}, {state.members.find((m) => m.role === "elder")?.preferredName || "Elder"}</h1>
       </div>
 
       {/* CC-331 AC1: first in reading and Tab order, fixed to the bottom of the screen. */}
@@ -200,6 +208,9 @@ export default function ElderHome() {
         </ClosingRing>
         {!showCheckin && checkedIn && <p className="eh-checked"><CheckCircle2 size={20} aria-hidden="true" /> You checked in at {fmtTime(checkedIn.at)}</p>}
       </div>
+
+      {/* Sprint 53, CC-519: her one small goal for the week, in its own ring. No score anywhere. */}
+      <GoalRingCard />
 
       {/* CC-331 AC2: what is waiting for her, one card at a time. */}
       <PromptStack ids={prompts} current={stack.current} go={stack.go} cardRef={stack.cardRef}>{stack.current && promptCard(stack.current)}</PromptStack>
@@ -285,6 +296,8 @@ export default function ElderHome() {
         <Link to="/app/elder/calendar-feed"><CalendarPlus size={20} /> Calendar feeds</Link>
         {/* Sprint 52: her vaccines, usual day, voice notes and the rest, in her own words. */}
         {s52Pages("elder").map((x) => <Link key={x.path} to={`/app/elder/${x.path}`}><x.icon size={20} /> {ELDER_S52_LABEL[x.path] ?? x.label}</Link>)}
+        {/* Sprint 53: the circle's notices (CC-530) and her weekly goal (CC-519). */}
+        {s53Pages("elder").map((x) => <Link key={x.path} to={`/app/elder/${x.path}`}><x.icon size={20} /> {ELDER_S53_LABEL[x.path] ?? x.label}</Link>)}
         <Link to="/app/elder/card"><IdCard size={20} /> Emergency card</Link>
         {/* CC-220: where her advance-care papers are. */}
         <Link to="/app/elder/advance-care"><FileText size={20} /> My advance-care papers</Link>

@@ -69,6 +69,8 @@ const LINKS = {
   "State.meals": "MealEntry", "State.sleep": "SleepEntry", "State.pendingMedChanges": "PendingMedChange", "State.voiceNotes": "VoiceNote",
   "State.medChartAsks": "MedChartAsk", "State.hospitalStays": "HospitalStay", "State.falls": "FallRecord", "State.spareKeys": "SpareKeys",
   "State.visitSwaps": "VisitSwap", "State.errands": "ErrandRun", "ErrandRun.items": "ErrandItem",
+  // Sprint 53.
+  "State.announcements": "Announcement", "State.weeklyGoals": "WeeklyGoal", "WeeklyGoal.cheers": "GoalCheer",
 };
 
 const stateFields = () => interfaceFields(read("src/data/types.ts"));

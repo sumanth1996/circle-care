@@ -4,7 +4,7 @@ import type { ChatMessage, State } from "../data/types";
 import { useStore } from "../data/store";
 import { CHAT_MAX, phiHint } from "../data/everyday";
 import {
-  PIN_MAX, canChange, canPin, changeLeft, chatMutedUntil, demoTag, messageText, pinnedNotes, pinsFull, readAloudLines,
+  PIN_MAX, canChange, canPin, pinnedLine, changeLeft, chatMutedUntil, demoTag, messageText, pinnedNotes, pinsFull, readAloudLines,
   scheduledBy, searchChat, seenLine, type ReadLine,
 } from "../data/circleMessages";
 import { clock, meId, nameOf } from "../data/selectors";
@@ -40,11 +40,14 @@ export function PinnedNotes({ large, me, onSpeak }: { large: boolean; me: string
       <h2 className="pinned-title"><Pin size={large ? 22 : 16} /> Pinned</h2>
       {pins.map((m) => (
         <div key={m.id} className="pinned-note" data-testid="pinned-note">
-          <p className="pinned-text">{m.text}</p>
+          {/* Sprint 53, CC-475 AC4: each pin jumps to its message in the chat. */}
+          <p className="pinned-text"><a href={`#msg-${m.id}`} className="pinned-jump" onClick={(e) => { const el = document.getElementById(`msg-${m.id}`); if (el) { e.preventDefault(); el.scrollIntoView({ block: "center" }); el.focus({ preventScroll: true }); } }}>{m.text}</a></p>
           <p className="pinned-meta">
             {m.by === me ? "You" : nameOf(state, m.by)}, {fmtShortDay(m.at)}
             {m.pinnedBy && <> · pinned by {m.pinnedBy === me ? "you" : nameOf(state, m.pinnedBy)}</>}
           </p>
+          {/* Sprint 53, CC-476: the pinner's role and the day it was pinned, in Pacific time. */}
+          <p className="pinned-when small">{pinnedLine(state, m)}</p>
           <p className="pinned-seen">{seenLine(state, m)}</p>
           <div className="pinned-actions">
             {large && onSpeak && <button type="button" className="btn secondary" onClick={() => onSpeak(`Pinned note from ${m.by === me ? "you" : nameOf(state, m.by)}: ${m.text}`)}><Volume2 size={22} /> Read aloud</button>}
@@ -192,7 +195,7 @@ export function ScheduleSheet({ initial, edit, onClose, onScheduled }: { initial
   if (wordHit) return <SafeWordWarning onEdit={() => setWordHit(false)} />;
   if (hint) return <HealthHint text={t} spotted={hint} canNote={false} sendLabel="Schedule anyway" noNoteText="Edit the message, or schedule it anyway." onEdit={() => setHint(null)} onSend={save} onNote={() => undefined} />;
   return (
-    <Sheet title={edit ? "Change scheduled message" : "Send later"} onClose={onClose}>
+    <Sheet title={edit ? "Edit scheduled message" : "Send later"} onClose={onClose}>
       <div className="stack" style={{ "--gap": "12px" } as CSSProperties}>
         <label className="field"><span className="k">Message</span>
           <textarea className="input" rows={3} value={text} onChange={(e) => setText(e.target.value)} aria-label="Message to send later" autoFocus />
@@ -200,7 +203,7 @@ export function ScheduleSheet({ initial, edit, onClose, onScheduled }: { initial
         <label className="field"><span className="k">Send at</span>
           <input className="input" type="datetime-local" value={at} onChange={(e) => setAt(e.target.value)} aria-label="Send at" />
         </label>
-        {past && <p className="small" role="alert" style={{ color: "var(--red)" }}>Pick a time later than now.</p>}
+        {past && <p className="small" role="alert" style={{ color: "var(--red)" }}>Pick a later time.</p>}
         {over && <p className="small" role="alert" style={{ color: "var(--red)" }}>Messages can be up to {CHAT_MAX} characters.</p>}
         <button type="button" className="btn lg" disabled={!t || past || over} onClick={() => { if (matchesSafeWord(state, t)) return setWordHit(true); const spotted = phiHint(state, t); if (spotted.length) setHint(spotted); else save(); }}><Clock size={18} /> {edit ? "Save" : "Schedule"}</button>
         <p className="tiny">Only you can see it until it's sent. In this demo it goes out while Circle Care is open on this device.</p>
@@ -218,14 +221,16 @@ export function ScheduledList({ me }: { me: string }) {
   const now = clock(state);
   return (
     <section className="scheduled" aria-label="Your scheduled messages">
+      {/* Sprint 53, CC-525: only your own, with their send times. */}
+      <h2 className="scheduled-title">My scheduled messages</h2>
       {list.map((x) => (
         <div key={x.id} className="scheduled-row glass">
           <p className="scheduled-when"><Clock size={14} /> Scheduled for {when(x.sendAt, now)}</p>
           <p className="scheduled-text">{x.text}</p>
           <div className="scheduled-actions">
             <button type="button" className="btn plain sm" onClick={() => actions.sendScheduledNow(x.id)}>Send now</button>
-            <button type="button" className="btn plain sm" onClick={() => setEditing(x)}>Change</button>
-            <button type="button" className="btn plain sm" onClick={() => actions.cancelScheduledChat(x.id)}>Cancel</button>
+            <button type="button" className="btn plain sm" onClick={() => setEditing(x)} aria-label={`Edit the message scheduled for ${when(x.sendAt, now)}`}>Edit</button>
+            <button type="button" className="btn plain sm" onClick={() => actions.cancelScheduledChat(x.id)} aria-label={`Cancel the message scheduled for ${when(x.sendAt, now)}`}>Cancel</button>
           </div>
         </div>
       ))}

@@ -113,6 +113,17 @@ Christmas Privacy Pack, Visit Swaps & Errand Runs. Every story below is Done in 
 | CC-483, CC-491, CC-492, CC-495, CC-496, CC-501, CC-502 | 52 | [Christmas privacy pack](features/christmas-privacy-pack.md) | `sprint52-data.test.ts`, `sprint52-ui.test.tsx` | `sprint52.py` |
 | CC-503, CC-504, CC-507, CC-508, CC-509, CC-510, CC-513, CC-514, CC-515, CC-516 | 52 | [Christmas privacy pack](features/christmas-privacy-pack.md) | `sprint52-data.test.ts`, `sprint52-ui.test.tsx` | `sprint52.py` |
 
+## Sprint 53 (Dec 17, 2026)
+
+Announcements, Weekly Goal & Everyday Shortcuts. Every story below is Done in Notion and merged after a full round of end-to-end QA.
+
+| Stories | Sprint | Feature page | Unit tests | Browser tests |
+|---|---|---|---|---|
+| CC-435, CC-436, CC-452, CC-466, CC-470 | 53 Announcements, Weekly Goal & Everyday Shortcuts | [Announcements and weekly goal](features/christmas-everyday-pack.md) | `sprint53-data.test.ts`, `sprint53-ui.test.tsx` | `sprint53.py` |
+| CC-475, CC-476, CC-478, CC-524, CC-525, CC-530, CC-531 | 53 | [Announcements and weekly goal](features/christmas-everyday-pack.md) | `sprint53-data.test.ts`, `sprint53-ui.test.tsx` | `sprint53.py` |
+| CC-511, CC-512, CC-519, CC-520, CC-474, CC-464 | 53 | [Announcements and weekly goal](features/christmas-everyday-pack.md) | `sprint53-data.test.ts`, `sprint53-ui.test.tsx` | `sprint53.py` |
+| CC-482, CC-456 | 53 | [Announcements and weekly goal](features/christmas-everyday-pack.md) | `server/__tests__/sprint53.test.ts` | `sprint53.py` |
+
 ## By story
 
 | Story | Feature page(s) | Code references |

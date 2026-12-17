@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Activity, ShieldCheck, MonitorCheck, Rocket } from "lucide-react";
+import { Activity, CalendarRange, ShieldCheck, MonitorCheck, Rocket } from "lucide-react";
 import { SitePage, PageHero } from "../../components/Site";
 import { MotionIcon } from "../../components/ui";
 
@@ -75,10 +75,42 @@ export function StatusCard({ load }: { load: Load }) {
   );
 }
 
+/* ---------- Sprint 53, CC-482: the last 7 days ---------- */
+
+export type DayState = "Up" | "Some trouble" | "No data";
+export interface UptimeDay { day: string; label: string; state: DayState }
+
+/** Only well-formed days from the server; anything else is dropped. */
+export function readDays(body: unknown): UptimeDay[] | null {
+  const list = (body as { days?: unknown })?.days;
+  if (!Array.isArray(list)) return null;
+  const ok = list.filter((d): d is UptimeDay => !!d && typeof d === "object" && /^\d{4}-\d{2}-\d{2}$/.test(String((d as UptimeDay).day)) && typeof (d as UptimeDay).label === "string" && ["Up", "Some trouble", "No data"].includes((d as UptimeDay).state));
+  return ok.length === 7 ? ok : null;
+}
+
+const DAY_CLASS: Record<DayState, string> = { "Up": "st-day-up", "Some trouble": "st-day-trouble", "No data": "st-day-none" };
+
+/** CC-482: seven marks, each with its state in words, so it reads without colour. */
+export function UptimeStrip({ days }: { days: UptimeDay[] | null }) {
+  if (!days) return <p className="st-line" data-testid="uptime-none">The last 7 days can't be shown right now.</p>;
+  return (
+    <ol className="st-days" aria-label="The last 7 days, Pacific time" data-testid="uptime-strip">
+      {days.map((d) => (
+        <li key={d.day} className={`st-day ${DAY_CLASS[d.state]}`}>
+          <span className="st-mark" aria-hidden="true" />
+          <span className="st-day-name">{d.label}</span>
+          <span className="st-day-state">{d.state}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 /** CC-481: is Circle Care up, when was that checked, and when was it last updated. */
 export function Status() {
   useTitle("Status");
   const [load, setLoad] = useState<Load>({ kind: "loading" });
+  const [days, setDays] = useState<UptimeDay[] | null | undefined>(undefined);
   useEffect(() => {
     let live = true;
     const check = async () => {
@@ -88,6 +120,13 @@ export function Status() {
         if (live) setLoad(status ? { kind: "ok", status } : { kind: "unreachable", at: new Date().toISOString() });
       } catch {
         if (live) setLoad({ kind: "unreachable", at: new Date().toISOString() });
+      }
+      try {
+        const res = await fetch("/api/status/days", { headers: { Accept: "application/json" }, cache: "no-store" });
+        const d = res.ok ? readDays(await res.json()) : null;
+        if (live) setDays(d);
+      } catch {
+        if (live) setDays(null);
       }
     };
     void check();
@@ -101,6 +140,11 @@ export function Status() {
         <h2 id="st-now" className="t-md"><MotionIcon icon={Activity} size={20} /> Right now</h2>
         <StatusCard load={load} />
         <p className="st-note">All times are Pacific time.</p>
+      </section>
+      <section className="lp-wrap st" aria-labelledby="st-week">
+        <h2 id="st-week" className="t-md"><MotionIcon icon={CalendarRange} size={20} /> The last 7 days</h2>
+        {days !== undefined && <UptimeStrip days={days} />}
+        <p className="st-note">A day with no checks shows No data, never Up. Any failed check makes the day Some trouble.</p>
       </section>
     </SitePage>
   );

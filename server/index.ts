@@ -11,6 +11,7 @@ import { ConfigError, loadConfig } from "./config";
 import { openDb } from "./db";
 import { migrate } from "./migrate";
 import { isKnownPage } from "./sprint50";
+import { scheduleSelfCheck } from "./sprint53";
 
 async function main() {
   let cfg;
@@ -28,6 +29,9 @@ async function main() {
   // CC-201: delete expired sessions, reset tokens, sign-in challenges and rate-limit
   // buckets now and once a day, on a timer that never keeps the process alive.
   await scheduleCleanup(db, cfg).first;
+
+  // Sprint 53, CC-482: a status check every 10 minutes for the 7-day strip, on a timer that never keeps the process alive.
+  await scheduleSelfCheck(db).first;
 
   const app = createApp({ cfg, db });
   const dist = join(process.cwd(), "dist");

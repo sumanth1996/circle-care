@@ -34,6 +34,7 @@ import { MotionIcon, Sheet, Toggle, download, useToast } from "./ui";
 import { lookFor, lookWords } from "../data/pillLook"; // Sprint 50, CC-460
 import { PillLookChip } from "./sprint50"; // Sprint 50, CC-460
 import { DisplaySection, ReachMePanel } from "./sprint51"; // Sprint 51, CC-497, CC-499
+import { S53Settings } from "./s53Widgets"; // Sprint 53, CC-511, CC-435
 import { LeaveCircleSection } from "./sprint52"; // Sprint 52, CC-438
 import type { PillLook } from "../data/types";
 // sprint49.css loads with the first page (appStyles.ts).
@@ -763,6 +764,8 @@ export function MySettingsPage() {
       <MyTimeAndUpdates />
       <DisplaySection />
       <ReachMePanel />
+      {/* Sprint 53: preferred name (CC-511) and keyboard shortcuts (CC-435). */}
+      <S53Settings />
       <LeaveCircleSection />
     </div>
   );

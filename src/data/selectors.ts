@@ -9,7 +9,8 @@ export const todayOf = (s: State) => ymd(clock(s));
 export const yesterdayOf = (s: State) => ymd(addDays(clock(s), -1));
 
 export const member = (s: State, id?: string | null): Member | undefined => s.members.find((m) => m.id === id);
-export const nameOf = (s: State, id?: string | null) => member(s, id)?.short ?? "Someone";
+/** CC-512: what the circle calls someone: their preferred name when they set one (CC-511), otherwise the short name. */
+export const nameOf = (s: State, id?: string | null) => { const m = member(s, id); return m?.preferredName || m?.short || "Someone"; };
 
 /** Which member the current persona signs in as in the demo. */
 export const meId = (p: Persona | null) => (p === "elder" ? ELDER : p === "caregiver" ? CAREGIVER : p === "family" ? FAMILY : GUARDIAN);

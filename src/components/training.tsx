@@ -19,6 +19,7 @@ import { TaskToday } from "./sprint47"; // Sprint 47, CC-386, CC-367
 import { QuickReplies } from "./sprint48"; // Sprint 48, CC-423
 import { DeleteButton } from "./sprint49"; // Sprint 49, CC-429
 import { BulkDonePanel, ChecklistChip, TaskChangeSection, TaskChecklistSection } from "./sprint51"; // Sprint 51
+import { BulkMovePanel } from "./sprint53"; // Sprint 53, CC-452
 
 const WHO: Record<string, string> = { caregiver: "Caregiver", elder: "Elder" };
 const OFTEN: Record<CareTask["recurrence"], string> = { daily: "Every day", weekdays: "Weekdays", weekends: "Weekends", once: "Once" };
@@ -239,6 +240,8 @@ export function CareTasksPage() {
       <p className="muted small">Open a task to add the steps the care team showed you, record who was shown how, and see who asked for training.</p>
       {/* Sprint 51, CC-451: tick several of today's tasks and mark them done together. */}
       <BulkDonePanel />
+      {/* Sprint 53, CC-452: move several to another day, or hand them to someone, all or nothing. */}
+      <BulkMovePanel />
       <ul className="task-rows" aria-label="Care tasks">
         {tasks.map((t) => {
           const asks = (t.trainingFlags ?? []).length;

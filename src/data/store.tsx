@@ -103,6 +103,10 @@ import * as falls from "./fallLog"; // CC-503, CC-504
 import * as keys from "./spareKeys"; // CC-507, CC-508
 import * as swaps from "./visitSwaps"; // CC-513, CC-514
 import * as errands from "./errandRuns"; // CC-515, CC-516
+import * as notices from "./announcements"; // CC-530, CC-531
+import * as goals from "./weeklyGoal"; // CC-519, CC-520
+import * as prefs from "./memberPrefs"; // CC-511, CC-435, CC-470, CC-464
+import { clearDrafts } from "../lib/drafts"; // CC-466
 import type { ErrandPlace, Meal, MealAmount, SleepQuality } from "./types";
 import type { MotionPick } from "./types";
 import type { ContactVisibility, FeedKind, ReportRecipient, UpdatesCadence } from "./types";
@@ -624,15 +628,17 @@ function useStoreState(initial: State) {
       return false;
     };
     return {
-      setPersona: (p: Persona | null) => update((s) => { s.persona = p; }),
+      // Sprint 53, CC-466: someone else signing in on this device drops the last person's kept drafts.
+      setPersona: (p: Persona | null) => update((s) => { if (p !== s.persona) clearDrafts(p ? meId(p) : undefined); s.persona = p; }),
       signIn: (p: Persona) => update((s) => {
         s.signedIn[p] = true;
         s.persona = p;
         audit(s, meId(p), "signed in", "Circle Care");
       }),
-      signOut: (p: Persona) => update((s) => { s.signedIn[p] = false; audit(s, meId(p), "signed out", "Circle Care"); }),
+      signOut: (p: Persona) => update((s) => { s.signedIn[p] = false; clearDrafts(); audit(s, meId(p), "signed out", "Circle Care"); }),
       /** CC-27: sign out on every device. In production this revokes all server sessions and push tokens. */
       signOutEverywhere: () => update((s) => {
+        clearDrafts(); // CC-466
         for (const p of Object.keys(s.signedIn) as Persona[]) s.signedIn[p] = false;
         audit(s, actor(s), "signed out", "all devices");
         pushAlert(s, { to: ["guardian"], severity: "info", title: "Update from Circle Care", detail: `${nameOf(s, actor(s))} signed out of Circle Care on all devices.` });
@@ -1337,6 +1343,21 @@ function useStoreState(initial: State) {
       addErrandItem: (runId: string, input: { text?: string; supplyId?: string }) => update((s) => { errands.addItem(s, actor(s), runId, input); }),
       toggleErrandItem: (runId: string, itemId: string) => update((s) => { errands.togglePicked(s, actor(s), runId, itemId); }),
       closeErrand: (id: string) => update((s) => { errands.closeRun(s, actor(s), id); }),
+      // Sprint 53: Circle Board, Weekly Goal & Quicker Days
+      postNotice: (title: string, body: string) => update((s) => { notices.postNotice(s, actor(s), title, body); }),
+      editNotice: (id: string, title: string, body: string) => update((s) => { notices.editNotice(s, actor(s), id, title, body); }),
+      pinNotice: (id: string, pinned: boolean) => update((s) => { notices.pinNotice(s, actor(s), id, pinned); }),
+      archiveNotice: (id: string, archived: boolean) => update((s) => { notices.archiveNotice(s, actor(s), id, archived); }),
+      setWeeklyGoal: (text: string) => update((s) => { goals.setGoal(s, actor(s), text); }),
+      hideWeeklyGoal: (hidden: boolean) => update((s) => { goals.hideGoal(s, actor(s), hidden); }),
+      closeWeeklyGoal: (id: string, outcome: "done" | "let-go") => update((s) => { goals.closeGoal(s, actor(s), id, outcome); }),
+      cheerWeeklyGoal: () => update((s) => { goals.cheerGoal(s, actor(s)); }),
+      setPreferredName: (name: string, soundsLike: string) => update((s) => { prefs.setPreferredName(s, actor(s), name, soundsLike); }),
+      setShortcuts: (on: boolean) => update((s) => { prefs.setShortcuts(s, actor(s), on); }),
+      markWhatsNewSeen: () => update((s) => { prefs.markWhatsNewSeen(s, actor(s)); }),
+      setDayClock: (on: boolean) => update((s) => { prefs.setDayClock(s, actor(s), on); }),
+      moveTasks: (ids: string[], day: string) => update((s) => { bulk.moveMany(s, actor(s), ids, day); }),
+      handOverTasks: (ids: string[], to: string) => update((s) => { bulk.handOverMany(s, actor(s), ids, to); }),
       recordVisitReport: (apptId: string, recipient: ReportRecipient) => update((s) => { doctorReport.recordReport(s, actor(s), apptId, recipient); }),
       readChat: () => update((s) => everyday.readChat(s, actor(s))),
       setChatPro: (memberId: string, on: boolean) => update((s) => everyday.setChatPro(s, actor(s), memberId, on)),

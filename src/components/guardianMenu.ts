@@ -12,8 +12,10 @@
  */
 import type { LucideIcon } from "lucide-react";
 import { S52_PAGES } from "./s52Menu";
+import { S53_PAGES } from "./s53Menu";
 
 const S52_HINT: Record<string, { hint: string; words: string }> = Object.fromEntries(S52_PAGES.map((x) => [x.path, x]));
+const S53_HINT: Record<string, { hint: string; words: string }> = Object.fromEntries(S53_PAGES.map((x) => [x.path, x]));
 
 /** One link in an app's menu. `tab` puts it on the phone tab bar; `badge` is a count shown beside it. */
 export type NavItem = { to: string; label: string; icon: LucideIcon; badge?: number; tab?: boolean };
@@ -124,6 +126,9 @@ export const GUARDIAN_TOOLS: Readonly<Record<string, ToolInfo>> = {
   "/app/guardian/errands": { group: "more", hint: S52_HINT["errands"].hint, words: S52_HINT["errands"].words },
   "/app/guardian/second-check": { group: "more", hint: S52_HINT["second-check"].hint, words: S52_HINT["second-check"].words },
   "/app/guardian/circle-changes": { group: "more", hint: S52_HINT["circle-changes"].hint, words: S52_HINT["circle-changes"].words },
+  // Sprint 53
+  "/app/guardian/notices": { group: "more", hint: S53_HINT["notices"].hint, words: S53_HINT["notices"].words },
+  "/app/guardian/weekly-goal": { group: "more", hint: S53_HINT["weekly-goal"].hint, words: S53_HINT["weekly-goal"].words },
 
   "/app/guardian/privacy": { group: "bottom", hint: "Who sees what about Elder", words: "sharing consent" },
   "/app/guardian/settings": { group: "bottom", hint: "How we reach you, recaps and security", words: "notifications alerts lock" },

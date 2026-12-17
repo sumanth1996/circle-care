@@ -19,6 +19,7 @@ import { isDemo, previewGuard, sprint47Router } from "./sprint47";
 import { sprint49Router } from "./sprint49";
 import { sprint50Router } from "./sprint50"; // Sprint 50, CC-465
 import { sprint51Router } from "./sprint51"; // Sprint 51, CC-481
+import { sprint53Router } from "./sprint53"; // Sprint 53, CC-482
 import { passkeyAccountRouter, passkeyConfig, passkeySigninRouter } from "./passkeys"; // Sprint 51, CC-382
 import { lastResetAt } from "../src/lib/demoReset";
 
@@ -111,6 +112,7 @@ export function createApp(opts: { cfg: Config; db: Db; now?: () => Date; dev?: b
 
   app.use("/api", sprint47Router(d)); // Sprint 47: /api/demo/reset (CC-380), /api/client-errors (CC-381)
   app.use("/api", sprint50Router(d)); // Sprint 50: /api/session/touch (CC-465)
+  app.use("/api", sprint53Router(d)); // Sprint 53: /api/status/days (CC-482), before /status
   app.use("/api", sprint51Router(d)); // Sprint 51: /api/status (CC-481)
   app.use("/api/auth/passkeys", passkeySigninRouter(d)); // Sprint 51, CC-382: sign in with a passkey
   app.use("/api/auth/mfa/recovery", mfaRecoveryRouter(d)); // CC-235
