@@ -34,7 +34,10 @@ export type Resource =
   // spare keys, errand runs).
   | "vaccines" | "usualDay" | "mealsSleep" | "voiceNotes" | "medChart" | "hospitalStay" | "falls" | "spareKeys" | "errands"
   // Sprint 53: CC-530, CC-531 (announcements board) and CC-519, CC-520 (Elder's weekly goal).
-  | "announcements" | "weeklyGoal";
+  | "announcements" | "weeklyGoal"
+  // Sprint 54: CC-413, CC-414 (house notes), CC-415, CC-416 (welcome guide), CC-393, CC-394 (care binder), CC-371 (life
+  // story) and CC-409, CC-410 (key information reviews).
+  | "houseNotes" | "welcomeGuide" | "binder" | "lifeStory" | "keyReview";
 // Sprint 41, CC-149: "ask" is its own action, so asking the circle to cover never widens who may write help requests.
 export type Action = "read" | "write" | "propose" | "approve" | "invite" | "revoke" | "export" | "delete" | "review" | "respond" | "ask";
 
@@ -217,6 +220,17 @@ export const MATRIX: Record<Resource, Partial<Record<Action, Rule[]>>> = {
   announcements:   { read: ["elder", "guardian", "family", "pro"], write: ["elder", "guardian"] },
   // Sprint 53, CC-519: only Elder sets her goal. Others read it unless she hides it; respond is a cheer (CC-520).
   weeklyGoal:      { read: ["elder", "guardian", "family", "pro"], write: ["elder"], respond: ["guardian", "family", "pro"] },
+  // Sprint 54, CC-413: everyone reads house notes; Elder and Guardian write them. CC-414: a Family-only note is left out
+  // for paid caregivers, every time it is read (houseNotes.ts).
+  houseNotes:      { read: ["elder", "guardian", "family", "pro"], write: ["elder", "guardian"] },
+  // Sprint 54, CC-415, CC-416: everyone gets the guide; only Guardian writes its welcome note.
+  welcomeGuide:    { read: ["elder", "guardian", "family", "pro"], write: ["guardian"] },
+  // Sprint 54, CC-393: Guardian asks for and prints the binder. CC-394: respond is Elder's Approve or Leave out.
+  binder:          { read: ["elder", "guardian"], write: ["guardian"], respond: ["elder"] },
+  // Sprint 54, CC-371: Elder and family write sections; each is narrowed to the people Elder picks (lifeStory.ts).
+  lifeStory:       { read: ["elder", "guardian", "family", "pro"], write: ["elder", "guardian", "family"] },
+  // Sprint 54, CC-409, CC-410: everyone sees "Checked on"; only Guardian marks information still correct.
+  keyReview:       { read: ["elder", "guardian", "family", "pro"], write: ["guardian"] },
 };
 
 /**

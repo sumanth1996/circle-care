@@ -1,5 +1,16 @@
 [
   {
+    "sprint": 54,
+    "date": "December 17, 2026",
+    "notes": [
+      "House notes keep the practical details of Elder's home, room by room, with a family-only option.",
+      "New members get a short welcome guide the first time they open the app, starting with Guardian's own note.",
+      "Elder's life story grows with help from the circle, and nobody sees a part until Elder approves it.",
+      "A printable care binder for a stand-in helper holds only what Elder approved.",
+      "Guardian's Home shows when medicines, contacts or the emergency card are due for a quick check."
+    ]
+  },
+  {
     "sprint": 53,
     "date": "December 17, 2026",
     "notes": [

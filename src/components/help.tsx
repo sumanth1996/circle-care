@@ -23,6 +23,7 @@ import { CallChecksToAnswer } from "./safeWord";
 import { AskCircleTo, MyAskNote } from "./askCircle"; // Sprint 41, CC-149
 import { MyJobRounds } from "./standingJobs"; // Sprint 46, CC-361
 import { SayThanks } from "./sprint47"; // Sprint 47, CC-386
+import { FitList } from "./s54Widgets"; // Sprint 54, CC-392
 import { CatchUpCard } from "./sprint48"; // Sprint 48, CC-418
 
 const KIND_ICON: Record<HelpKind, typeof Car> = { ride: Car, groceries: ShoppingBasket, company: Coffee, visit: Home, phone: Smartphone, other: Sparkles };
@@ -124,6 +125,8 @@ export function HelpBoard() {
                 {/* Sprint 41, CC-149: the caregiver who asked sees where her ask stands, never "I'll do it" on her own ask.
                     A shift goes only to someone who works shifts, so Guardian doesn't take one herself. */}
                 <MyAskNote r={r} />
+                {/* Sprint 54, CC-392: who is a good fit, first. Anyone can still take it. */}
+                <FitList r={r} />
                 <div className="row wrap" style={{ "--gap": "8px" } as CSSProperties}>
                   {canRespond && !isGuardian && r.by !== me && <button className="btn" onClick={() => claim(r)}>I'll do it</button>}
                   {isGuardian && !r.shiftId && <button className="btn" onClick={() => claim(r)}>I'll do it myself</button>}

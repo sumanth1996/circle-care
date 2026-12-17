@@ -13,6 +13,7 @@ import { can, roleOf } from "../data/policy";
 import { fmtShortDay, fmtTime, addDays, ymd } from "../lib/time";
 import { Avatar, EmptyState, MotionIcon, Sheet, useToast } from "./ui";
 import "./sprint46.css";
+import { TrendCards } from "./s54Widgets"; // Sprint 54, CC-366
 import { TimeFor } from "./sprint49"; // Sprint 49, CC-442
 
 const names = (who: string[], nameOf: (id: string) => string) => who.map(nameOf).join(" and ");
@@ -94,6 +95,8 @@ export function VisitsPage() {
         {mayPlan && <button className="btn" onClick={() => setEditing("new")}>Plan a visit</button>}
       </div>
       <p className="muted small">The next {PLAN_WEEKS} weeks. Everyone in the family sees the same plan, so visits spread out. Elder sees who's coming this week, by name and day.</p>
+      {/* Sprint 54, CC-366: something visitors noticed a few times lately. */}
+      <TrendCards />
 
       {guardian && lonely.length > 0 && (
         <p className="panel flat vp-lonely" role="status"><MotionIcon icon={Gift} size={20} /> {lonely.length === 1 ? `${fmtShortDay(lonely[0].date)} is a holiday with no one with Elder yet.` : `${lonely.length} holidays have no one with Elder yet.`}</p>

@@ -24,6 +24,10 @@ export const SEARCH_SOURCES: { key: SearchSource; label: string }[] = [
   { key: "appointments", label: "Appointments" },
 ];
 
+/** Sprint 54, CC-420: the type chips on the results, in this order. */
+export const SOURCES: SearchSource[] = SEARCH_SOURCES.map((x) => x.key);
+export const SOURCE_LABEL: Record<SearchSource, string> = Object.fromEntries(SEARCH_SOURCES.map((x) => [x.key, x.label])) as Record<SearchSource, string>;
+
 export const MIN_QUERY = 2;
 const norm = (t: string) => t.toLocaleLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "");
 

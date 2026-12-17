@@ -45,6 +45,9 @@ export interface Member {
   lastSeenSprint?: number;
   /** Sprint 53, CC-464: Elder turned the day clock off on her home. Only Elder changes it. */
   hideDayClock?: boolean;
+  /** Sprint 54, CC-415: set when they accept an invite; the welcome guide shows until they finish or skip it. */
+  guideDue?: boolean;
+  guideDoneAt?: string;
 }
 
 /** Sprint 51, CC-497. Full is the default: animated, glowing icons. */
@@ -1118,6 +1121,18 @@ export interface State {
   announcements?: Announcement[];
   /** Sprint 53, CC-519, CC-520: Elder's one small goal a week, with cheers. */
   weeklyGoals?: WeeklyGoal[];
+  /** Sprint 54, CC-413, CC-414: practical notes about Elder's home, by room. */
+  houseNotes?: HouseNote[];
+  /** Sprint 54, CC-416: Guardian's welcome note on the first step of the welcome guide. */
+  welcomeNote?: WelcomeNote;
+  /** Sprint 54, CC-393, CC-394: which sections Elder lets into the printed care binder. */
+  binder?: BinderSection[];
+  /** Sprint 54, CC-371: Elder's life story, section by section. */
+  lifeStory?: LifeSection[];
+  /** Sprint 54, CC-409, CC-410: when key information was last checked. */
+  keyReviews?: KeyReview[];
+  /** Sprint 54, CC-366: noticed items Guardian already put on a visit's questions. */
+  trendAsks?: TrendAsk[];
 }
 
 /* Sprint 50: Call-backs, Pill Looks & Kind Errors --------------------------------------------------------------- */
@@ -2416,4 +2431,69 @@ export interface WeeklyGoal {
 export interface GoalCheer {
   by: string;
   at: string;
+}
+
+/* ---------------- Sprint 54: House Notes, Welcome, Binder & Reviews ---------------- */
+
+export type HouseRoom = "kitchen" | "living" | "bedroom" | "bathroom" | "outside" | "other";
+
+/** Sprint 54, CC-413: one practical note about Elder's home. CC-414: Family only hides it from paid caregivers. */
+export interface HouseNote {
+  id: string;
+  room: HouseRoom;
+  text: string;
+  audience: "everyone" | "family";
+  by: string;
+  at: string;
+  editedAt?: string;
+  demo?: boolean;
+}
+
+/** Sprint 54, CC-416: plain text Guardian writes for new members. */
+export interface WelcomeNote {
+  text: string;
+  by: string;
+  at: string;
+}
+
+export type BinderKey = "contacts" | "routines" | "medicines";
+
+/** Sprint 54, CC-394: Elder's say on one binder section. No choice yet means it stays out. */
+export interface BinderSection {
+  key: BinderKey;
+  askedBy?: string;
+  askedAt?: string;
+  choice?: "approved" | "left-out";
+  choiceAt?: string;
+}
+
+/** Sprint 54, CC-371: one section of Elder's life story. Nobody else sees it until she approves it. */
+export interface LifeSection {
+  id: string;
+  title: string;
+  text: string;
+  by: string;
+  at: string;
+  approvedAt?: string;
+  /** The people Elder picked. Empty means only Elder (and the writer while it waits). */
+  sharedWith: string[];
+  demo?: boolean;
+}
+
+export type KeyInfo = "medicines" | "contacts" | "emergencyCard";
+
+/** Sprint 54, CC-409, CC-410: when Guardian last said this is still correct, and any 30-day snooze. */
+export interface KeyReview {
+  key: KeyInfo;
+  checkedAt?: string;
+  checkedBy?: string;
+  snoozedUntil?: string;
+}
+
+/** Sprint 54, CC-366: Guardian put a noticed item on a visit's questions. */
+export interface TrendAsk {
+  item: CheckinItemKey;
+  askedAt: string;
+  askedBy: string;
+  apptId: string;
 }

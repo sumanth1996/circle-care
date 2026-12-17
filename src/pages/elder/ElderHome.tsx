@@ -48,6 +48,7 @@ import "./elder.css";
 import "./sprint42-elder.css";
 import { s52Pages } from "../../components/s52Menu"; // Sprint 52
 import { s53Pages } from "../../components/s53Menu"; // Sprint 53
+import { s54Pages } from "../../components/s54Menu"; // Sprint 54
 import { dayClockOn } from "../../data/memberPrefs"; // Sprint 53, CC-464
 import { GoalRingCard } from "../../components/s53Widgets"; // Sprint 53, CC-519
 import { StayBanner } from "../../components/sprint52"; // Sprint 52, CC-502
@@ -59,6 +60,7 @@ const ELDER_S52_LABEL: Record<string, string> = {
 
 /** Sprint 53: the new pages as Elder reads them. */
 const ELDER_S53_LABEL: Record<string, string> = { notices: "Family notices", "weekly-goal": "My weekly goal" };
+const ELDER_S54_LABEL: Record<string, string> = { "house-notes": "My house notes", "life-story": "My life story", binder: "My care binder" };
 
 /** CC-68: elder home with three big actions — What's next, SOS, Call my person.
  *  CC-142: optional one-tap check-ins below them. CC-165: the family chat tile, unless Elder hides it.
@@ -298,6 +300,8 @@ export default function ElderHome() {
         {s52Pages("elder").map((x) => <Link key={x.path} to={`/app/elder/${x.path}`}><x.icon size={20} /> {ELDER_S52_LABEL[x.path] ?? x.label}</Link>)}
         {/* Sprint 53: the circle's notices (CC-530) and her weekly goal (CC-519). */}
         {s53Pages("elder").map((x) => <Link key={x.path} to={`/app/elder/${x.path}`}><x.icon size={20} /> {ELDER_S53_LABEL[x.path] ?? x.label}</Link>)}
+        {/* Sprint 54: notes about her home (CC-413), her life story (CC-371) and the care binder choices (CC-394). */}
+        {s54Pages("elder").map((x) => <Link key={x.path} to={`/app/elder/${x.path}`}><x.icon size={20} /> {ELDER_S54_LABEL[x.path] ?? x.label}</Link>)}
         <Link to="/app/elder/card"><IdCard size={20} /> Emergency card</Link>
         {/* CC-220: where her advance-care papers are. */}
         <Link to="/app/elder/advance-care"><FileText size={20} /> My advance-care papers</Link>

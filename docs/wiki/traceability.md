@@ -113,6 +113,16 @@ Christmas Privacy Pack, Visit Swaps & Errand Runs. Every story below is Done in 
 | CC-483, CC-491, CC-492, CC-495, CC-496, CC-501, CC-502 | 52 | [Christmas privacy pack](features/christmas-privacy-pack.md) | `sprint52-data.test.ts`, `sprint52-ui.test.tsx` | `sprint52.py` |
 | CC-503, CC-504, CC-507, CC-508, CC-509, CC-510, CC-513, CC-514, CC-515, CC-516 | 52 | [Christmas privacy pack](features/christmas-privacy-pack.md) | `sprint52-data.test.ts`, `sprint52-ui.test.tsx` | `sprint52.py` |
 
+## Sprint 54 (Dec 17, 2026)
+
+House Notes, Welcome Guide & Life Story. Every story below is Done in Notion and merged after a full round of end-to-end QA.
+
+| Stories | Sprint | Feature page | Unit tests | Browser tests |
+|---|---|---|---|---|
+| CC-413, CC-414, CC-415, CC-416 | 54 House Notes, Welcome Guide & Life Story | [House notes and welcome guide](features/house-notes-welcome-pack.md) | `sprint54-data.test.ts`, `sprint54-ui.test.tsx` | `sprint54.py` |
+| CC-371, CC-393, CC-394, CC-409, CC-410 | 54 | [House notes and welcome guide](features/house-notes-welcome-pack.md) | `sprint54-data.test.ts`, `sprint54-ui.test.tsx` | `sprint54.py` |
+| CC-366, CC-392, CC-434, CC-420 | 54 | [House notes and welcome guide](features/house-notes-welcome-pack.md) | `sprint54-data.test.ts`, `sprint54-ui.test.tsx` | `a11y.py` |
+
 ## Sprint 53 (Dec 17, 2026)
 
 Announcements, Weekly Goal & Everyday Shortcuts. Every story below is Done in Notion and merged after a full round of end-to-end QA.

@@ -23,6 +23,7 @@ import { GuardianPowerCard } from "../../components/powerOut";
 import { SetupChecklist } from "../../components/setupChecklist";
 import { CarePlanCard, CatchUpCard } from "../../components/sprint48";
 import { TimeFor, WellbeingCard } from "../../components/sprint49"; // Sprint 49, CC-442, CC-148
+import { KeyReviewCard } from "../../components/s54Widgets"; // Sprint 54, CC-409
 import { StayBanner } from "../../components/sprint52"; // Sprint 52, CC-502
 
 /** CC-61 "today at a glance" dashboard. Sprint 12: low supply (CC-121). Sprint 42 (CC-329): the day ring and one list of asks come first. */
@@ -108,6 +109,8 @@ export default function GuardianHome() {
       <PlanBHome />
       {/* CC-303: the 3-month check reminder. */}
       <GuardianCareCheckCard />
+      {/* Sprint 54, CC-409: a gentle "still correct?" for key lists, every few months. */}
+      <KeyReviewCard />
 
       {/* CC-132, CC-133: scam checks. CC-129: resting or away. */}
       <GuardianScams />

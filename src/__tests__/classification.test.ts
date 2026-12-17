@@ -71,6 +71,9 @@ const LINKS = {
   "State.visitSwaps": "VisitSwap", "State.errands": "ErrandRun", "ErrandRun.items": "ErrandItem",
   // Sprint 53.
   "State.announcements": "Announcement", "State.weeklyGoals": "WeeklyGoal", "WeeklyGoal.cheers": "GoalCheer",
+  // Sprint 54.
+  "State.houseNotes": "HouseNote", "State.welcomeNote": "WelcomeNote", "State.binder": "BinderSection", "State.lifeStory": "LifeSection",
+  "State.keyReviews": "KeyReview", "State.trendAsks": "TrendAsk",
 };
 
 const stateFields = () => interfaceFields(read("src/data/types.ts"));

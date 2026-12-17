@@ -8,6 +8,7 @@ import { fmtShortDay } from "../../lib/time";
 import { escalationOrder } from "../../data/away";
 import { CardPowerLine, ElderCardLinePrompt } from "../../components/powerOut";
 import { CardAdvanceLine, ElderAdvanceLinePrompt } from "../../components/nothingLeftBehind";
+import { CheckedOn } from "../../components/s54Widgets"; // Sprint 54, CC-410
 import { CardCopyButtons } from "../../components/sprint47"; // Sprint 47, CC-352
 
 /** CC-53: elder-approved emergency info card for first responders. Every view is logged. */
@@ -38,6 +39,8 @@ export default function EmergencyCard() {
           {canEdit && <button className="btn plain sm" onClick={() => { setForm(card); setEdit(true); }}><Pencil size={16} /> Edit</button>}
         </div>
       </div>
+      {/* Sprint 54, CC-410: when the card was last confirmed. */}
+      <CheckedOn k="emergencyCard" />
 
       <ElderCardLinePrompt />
       <ElderAdvanceLinePrompt />
