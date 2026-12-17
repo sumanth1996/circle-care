@@ -60,7 +60,7 @@ const ELDER_S52_LABEL: Record<string, string> = {
 
 /** Sprint 53: the new pages as Elder reads them. */
 const ELDER_S53_LABEL: Record<string, string> = { notices: "Family notices", "weekly-goal": "My weekly goal" };
-const ELDER_S54_LABEL: Record<string, string> = { "house-notes": "Notes about my home", "life-story": "My life story", binder: "My care binder" };
+const ELDER_S54_LABEL: Record<string, string> = { "house-notes": "My house notes", "life-story": "My life story", binder: "My care binder" };
 
 /** CC-68: elder home with three big actions — What's next, SOS, Call my person.
  *  CC-142: optional one-tap check-ins below them. CC-165: the family chat tile, unless Elder hides it.

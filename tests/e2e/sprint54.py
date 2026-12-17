@@ -88,7 +88,7 @@ with sync_playwright() as p:
         signin("guardian")
         go("/app/guardian/house-notes")
         heading("House notes")
-        pg.get_by_label("Room").select_option("kitchen")
+        pg.locator("#hn-new-room").select_option("kitchen")
         pg.get_by_label("The note").fill("The good scissors live in the drawer by the sink.")
         pg.get_by_role("checkbox", name=re.compile("Family only")).check()
         pg.get_by_role("button", name="Add note").click()
