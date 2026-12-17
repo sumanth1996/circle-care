@@ -46,6 +46,13 @@ import { lookFor, lookWords } from "../../data/pillLook"; // Sprint 50, CC-460
 import { BookUser, CalendarPlus, EyeOff, History } from "lucide-react"; // Sprint 49
 import "./elder.css";
 import "./sprint42-elder.css";
+import { s52Pages } from "../../components/s52Menu"; // Sprint 52
+import { StayBanner } from "../../components/sprint52"; // Sprint 52, CC-502
+/** Sprint 52: the new pages as Elder reads them. */
+const ELDER_S52_LABEL: Record<string, string> = {
+  vaccines: "My vaccines", "usual-day": "My usual day", "meals-sleep": "My meals and sleep", "voice-notes": "Voice notes", "med-chart": "My medicine chart",
+  hospital: "If I go into hospital", falls: "My falls", "spare-keys": "Who has my spare key", errands: "Errand runs", "second-check": "Second check on dose changes", "circle-changes": "Who left my circle",
+};
 
 /** CC-68: elder home with three big actions — What's next, SOS, Call my person.
  *  CC-142: optional one-tap check-ins below them. CC-165: the family chat tile, unless Elder hides it.
@@ -160,6 +167,8 @@ export default function ElderHome() {
 
   return (
     <div className="page stack eh-page" style={{ "--gap": "20px" } as React.CSSProperties}>
+      {/* Sprint 52, CC-502: a calm note while Elder is in hospital. */}
+      <StayBanner />
       <div>
         {/* Sprint 50, CC-463: the day, the part of the day and the date, in large words, in her own time zone. */}
         <ElderDayClock />
@@ -274,6 +283,8 @@ export default function ElderHome() {
         <Link to="/app/elder/med-history"><History size={20} /> My medicine history</Link>
         <Link to="/app/elder/my-visits"><EyeOff size={20} /> My doctor visits</Link>
         <Link to="/app/elder/calendar-feed"><CalendarPlus size={20} /> Calendar feeds</Link>
+        {/* Sprint 52: her vaccines, usual day, voice notes and the rest, in her own words. */}
+        {s52Pages("elder").map((x) => <Link key={x.path} to={`/app/elder/${x.path}`}><x.icon size={20} /> {ELDER_S52_LABEL[x.path] ?? x.label}</Link>)}
         <Link to="/app/elder/card"><IdCard size={20} /> Emergency card</Link>
         {/* CC-220: where her advance-care papers are. */}
         <Link to="/app/elder/advance-care"><FileText size={20} /> My advance-care papers</Link>

@@ -29,7 +29,10 @@ export type Resource =
   // Sprint 48: CC-158, CC-159, CC-348, CC-423, CC-424
   | "carePlan" | "emergencyAccess" | "quickReplies"
   // Sprint 49: CC-406, CC-407, CC-411, CC-412, CC-148, CC-388, CC-118
-  | "contacts" | "medHistory" | "wellbeingCheckin" | "calendarFeed" | "visitReport";
+  | "contacts" | "medHistory" | "wellbeingCheckin" | "calendarFeed" | "visitReport"
+  // Sprint 52: CC-439 – CC-518 (vaccines, usual day, meals and sleep, voice notes, medicine chart, hospital stay, falls,
+  // spare keys, errand runs).
+  | "vaccines" | "usualDay" | "mealsSleep" | "voiceNotes" | "medChart" | "hospitalStay" | "falls" | "spareKeys" | "errands";
 // Sprint 41, CC-149: "ask" is its own action, so asking the circle to cover never widens who may write help requests.
 export type Action = "read" | "write" | "propose" | "approve" | "invite" | "revoke" | "export" | "delete" | "review" | "respond" | "ask";
 
@@ -186,6 +189,27 @@ export const MATRIX: Record<Resource, Partial<Record<Action, Rule[]>>> = {
   calendarFeed:    { read: ["elder", "guardian", "family", "pro"], write: ["elder", "guardian", "family", "pro"] },
   // Sprint 49, CC-118: Guardian prepares a doctor-visit report and prints or shares it.
   visitReport:     { read: ["guardian"], export: ["guardian"] },
+  // Sprint 52, CC-439: Elder and Guardian keep the vaccine record. Everyone else reads it only once Elder picks them
+  // (canSeeVaccines in vaccines.ts); respond is Elder choosing who.
+  vaccines:        { read: ["elder", "guardian", "family", "pro"], write: ["elder", "guardian"], respond: ["elder"] },
+  // Sprint 52, CC-443, CC-444: only Elder writes her usual day. Others read only the lines she shares (usualDay.ts).
+  usualDay:        { read: ["elder", "guardian", "family", "pro"], write: ["elder"] },
+  // Sprint 52, CC-479, CC-517: a caregiver on shift (or Guardian) logs meals and sleep. Readers see entries only while
+  // Elder shares them, and only from when she started (mealsSleep.ts); respond is Elder's sharing switch.
+  mealsSleep:      { read: ["elder", "guardian", "family", "pro"], write: ["guardian", "pro@shift"], respond: ["elder"] },
+  // Sprint 52, CC-491, CC-492: everyone in the circle sends and hears voice notes; only Elder deletes one for everyone.
+  voiceNotes:      { read: ["elder", "guardian", "family", "pro"], write: ["elder", "guardian", "family", "pro"], delete: ["elder"] },
+  // Sprint 52, CC-495, CC-496: the printable medicine chart. Elder prints it; others ask her once a week (respond).
+  medChart:        { read: ["elder", "guardian", "family", "pro"], export: ["elder", "guardian", "family", "pro"], respond: ["elder"] },
+  // Sprint 52, CC-501, CC-502: Guardian starts and ends a hospital stay. The ward and reason go further only to the
+  // people Elder picks (hospitalStay.ts); respond is her pick.
+  hospitalStay:    { read: ["elder", "guardian", "family", "pro"], write: ["guardian"], respond: ["elder"] },
+  // Sprint 52, CC-503, CC-504: anyone writes a fall down; only Elder and Guardian read the list.
+  falls:           { read: ["elder", "guardian"], write: ["elder", "guardian", "family", "pro"] },
+  // Sprint 52, CC-507, CC-508: only Elder says who holds a key and who may see that (spareKeys.ts).
+  spareKeys:       { read: ["elder", "guardian", "family", "pro"], write: ["elder"] },
+  // Sprint 52, CC-515, CC-516: anyone in the circle starts an errand run or adds to one.
+  errands:         { read: ["elder", "guardian", "family", "pro"], write: ["elder", "guardian", "family", "pro"] },
 };
 
 /**

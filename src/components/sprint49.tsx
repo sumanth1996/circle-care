@@ -34,6 +34,7 @@ import { MotionIcon, Sheet, Toggle, download, useToast } from "./ui";
 import { lookFor, lookWords } from "../data/pillLook"; // Sprint 50, CC-460
 import { PillLookChip } from "./sprint50"; // Sprint 50, CC-460
 import { DisplaySection, ReachMePanel } from "./sprint51"; // Sprint 51, CC-497, CC-499
+import { LeaveCircleSection } from "./sprint52"; // Sprint 52, CC-438
 import type { PillLook } from "../data/types";
 // sprint49.css loads with the first page (appStyles.ts).
 
@@ -616,6 +617,8 @@ export function CalendarFeedPage() {
   if (!can(state, me, "read", "calendarFeed")) return <Navigate to={baseOf(state.persona)} replace />;
   const on = feeds.feedOn(state, me);
   const isElder = state.persona === "elder";
+  const isGuardian = state.persona === "guardian";
+  const activity = feeds.feedActivity(state, me, 10);
   const kinds = feeds.feedKinds(state);
   const link = shown ? `${window.location.origin}${window.location.pathname}#/app/calendar-feed/${shown}` : null;
   const turnOn = () => {
@@ -641,11 +644,22 @@ export function CalendarFeedPage() {
           </div>
         )}
         <div className="row wrap" style={gap("8px")}>
-          <button type="button" className="btn" onClick={turnOn}><CalendarPlus size={18} aria-hidden="true" /> {on ? "Make a new link" : "Turn on my feed"}</button>
+          <button type="button" className="btn" onClick={() => { const wasOn = on; turnOn(); if (wasOn) toast(feeds.RESET_DONE); }}><CalendarPlus size={18} aria-hidden="true" /> {on ? feeds.RESET_LABEL : "Turn on my feed"}</button>
           {on && <button type="button" className="btn plain" onClick={() => { actions.turnOffFeed(); setShown(null); toast("Feed turned off. The old link no longer works."); }}>Turn off</button>}
         </div>
-        {on && !link && <p className="tiny" style={{ margin: 0 }}>Lost the link? Make a new one. The old one stops working.</p>}
+        {on && !link && <p className="tiny" style={{ margin: 0 }}>Lost the link, or shared it by mistake? Reset it. The old one stops working at once.</p>}
       </section>
+      {/* Sprint 52, CC-389: when links were made, reset or stopped. Never the link itself. */}
+      {activity.length > 0 && (
+        <section className="panel flat stack" style={gap("6px")} aria-labelledby="feed-log-h">
+          <h2 id="feed-log-h" className="ct-h">{isGuardian ? "Feed activity in the circle" : "Your feed activity"}</h2>
+          <ul className="ct-list">
+            {activity.map((e) => (
+              <li key={e.id} className="small">{fmtShortDay(e.at)} at {fmtTime(e.at)}: {e.memberId === me ? "You" : nameOf(state, e.memberId)} {feeds.FEED_WHAT[e.what]}{e.by !== e.memberId ? ` (by ${nameOf(state, e.by)})` : ""}</li>
+            ))}
+          </ul>
+        </section>
+      )}
       {isElder ? (
         <section className="panel stack" style={gap("8px")} aria-labelledby="feed-kinds-h">
           <h2 id="feed-kinds-h" className="ct-h">What goes in your circle's feeds</h2>
@@ -749,6 +763,7 @@ export function MySettingsPage() {
       <MyTimeAndUpdates />
       <DisplaySection />
       <ReachMePanel />
+      <LeaveCircleSection />
     </div>
   );
 }

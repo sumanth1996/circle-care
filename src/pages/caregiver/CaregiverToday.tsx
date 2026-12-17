@@ -24,6 +24,7 @@ import { HandoffChange, MyChangeNotes } from "../../components/changes";
 import { AskTaskButton, CoveredTasks, TaskAskLine } from "../../components/askCircle";
 import { taskHolder } from "../../data/help";
 import { planToday, shiftRingLabel, shiftLeftLine, lateWords, listWords, doneSummary, pillsSummary, type PlanItem } from "./todayPlan";
+import { StayBanner } from "../../components/sprint52"; // Sprint 52, CC-502
 
 /* Badges on a dose row that has no buttons. Late and overdue are orange: red is kept for emergencies (Sprint 42).
    An upcoming dose shows no badge; its time is on the row. */
@@ -250,6 +251,8 @@ export default function CaregiverToday() {
         <div><p className="page-kicker">{fmtDay(now)}</p><h1>Today with Elder</h1></div>
         <Avatar m={member(state, state.elderId)} size={56} />
       </div>
+      {/* Sprint 52, CC-502: a calm note while Elder is in hospital. */}
+      <StayBanner />
 
       {/* AC1: the shift bar stays at the top while the page scrolls. */}
       <section className={`cg-bar ${onShift ? "on" : ""}`} aria-label="Your shift">

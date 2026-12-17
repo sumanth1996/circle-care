@@ -2,6 +2,7 @@ import type { State, Alert, Persona, DoseStatus, DoseReminder } from "./types";
 import { audit, pushAlert, allowed } from "./store";
 import { clock, dosesFor, nameOf, todayOf, yesterdayOf, overnightDoses } from "./selectors";
 import { inQuietHours } from "./everyday";
+import { pausedSlot } from "./hospitalStay";
 import { at as atTime, fmtTime, hm, minutesOfDay, toMin } from "../lib/time";
 
 // Sprint 16 "Calm alerts & all-clear" (CC-206 – CC-208). Plain functions on the state, so the store,
@@ -44,7 +45,7 @@ export function runReminders(s: State) {
     || (r.date === yesterday && (overnight.includes(r.key) || (r.sent < r.limit && new Date(r.nextAt).getTime() >= midnight))));
   const fromYesterday = dosesFor(s, yesterday).filter((d) => overnight.includes(d.key) || s.reminders.some((r) => r.date === yesterday && r.key === d.key));
   for (const d of [...fromYesterday, ...dosesFor(s)]) {
-    if (d.log || (d.date === today && toMin(d.time) > nowMin)) continue;
+    if (d.log || (d.date === today && toMin(d.time) > nowMin) || pausedSlot(s, d.date, d.time)) continue; // CC-501
     let r = s.reminders.find((x) => x.date === d.date && x.key === d.key);
     if (!r) {
       // The limit is fixed when a dose's reminders start, so a new setting applies from the next dose.

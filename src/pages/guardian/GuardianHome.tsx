@@ -23,6 +23,7 @@ import { GuardianPowerCard } from "../../components/powerOut";
 import { SetupChecklist } from "../../components/setupChecklist";
 import { CarePlanCard, CatchUpCard } from "../../components/sprint48";
 import { TimeFor, WellbeingCard } from "../../components/sprint49"; // Sprint 49, CC-442, CC-148
+import { StayBanner } from "../../components/sprint52"; // Sprint 52, CC-502
 
 /** CC-61 "today at a glance" dashboard. Sprint 12: low supply (CC-121). Sprint 42 (CC-329): the day ring and one list of asks come first. */
 export default function GuardianHome() {
@@ -60,6 +61,8 @@ export default function GuardianHome() {
 
   return (
     <div className="page">
+      {/* Sprint 52, CC-502: a calm note while Elder is in hospital. */}
+      <StayBanner />
       {/* CC-329 AC1, AC5: the ring of today's moments and one plain sentence come first, then the first ask. */}
       <section className="g-hero g-day" aria-labelledby="g-day-h">
         <ClosingRing className="g-day-ring" size={116} stroke={11} glow total={Math.max(1, day.total)} done={day.done} label={day.label}>

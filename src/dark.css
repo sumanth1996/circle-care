@@ -1226,6 +1226,39 @@
   .bf-strip li { border: 1px solid var(--line); background: color-mix(in srgb, var(--paper) 80%, transparent); color: var(--ink-2); }
   .bf-icon { color: var(--care); }
 
+  /* src/components/sprint52.css */
+  .s52-badge { background: var(--care-soft); color: var(--care); box-shadow: 0 0 0 1px color-mix(in srgb, var(--care) 25%, transparent), 0 6px 22px color-mix(in srgb, var(--care) 28%, transparent); }
+  .s52-picks { border: 0; }
+  .s52-pick { border: 1px solid var(--line); background: var(--paper); }
+  .s52-pick input { accent-color: var(--care); }
+  .s52-pick:has(input:checked) { background: var(--care-soft); border-color: var(--care); }
+  .s52-empty { background: var(--mist); }
+  .s52-leave { border-color: color-mix(in srgb, var(--red) 30%, var(--line)); }
+  .s52-list > li { border: 1px solid var(--line); background: var(--paper); }
+  .s52-hi { border-color: var(--care); box-shadow: 0 0 0 1px var(--care); }
+  .s52-tag { background: var(--yellow-soft); color: var(--warn-ink); }
+  .s52-note { color: var(--muted); }
+  .s52-warn { background: var(--yellow-soft); color: var(--warn-ink); }
+  .s52-time { color: var(--muted); }
+  .s52-item input { accent-color: var(--care); }
+  .s52-table th, .s52-table td { border-bottom: 1px solid var(--line); }
+  .s52-table th { color: var(--muted); }
+  .s52-night { border: 1px solid var(--line); }
+  .s52-night.q-well { background: var(--green-soft); color: var(--ok-ink); border-color: color-mix(in srgb, var(--green) 35%, var(--line)); }
+  .s52-night.q-soso { background: var(--yellow-soft); color: var(--warn-ink); }
+  .s52-night.q-poorly { background: var(--red-soft); color: var(--red); }
+  .s52-night.q-none { background: var(--mist); color: var(--muted); }
+  .s52-type { color: var(--muted); }
+  .s52-voice { border-left: 4px solid var(--care); }
+  .s52-reply { border-left-color: var(--guard); }
+  .s52-banner { background: var(--blue-soft); color: var(--ink); border: 1px solid color-mix(in srgb, var(--blue) 30%, var(--line)); }
+  .s52-banner svg { color: var(--blue); }
+  .s52-urgent { border-color: var(--red); background: var(--red-soft); }
+  .s52-paste { background: var(--mist); }
+  .s52-chart th, .s52-chart td { border: 1px solid var(--line); }
+  .s52-box { border: 1.5px solid var(--ink-2); }
+  .s52-foot { color: var(--muted); }
+
   /* src/components/calm-motion.css */
   html[data-calm="calm"] .icon-tile, html[data-calm="calm"] .empty-state-icon { box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ic, currentColor) 14%, transparent), 0 3px 8px -6px var(--ic-glow) !important; }
   html[data-calm="off"] .icon-tile, html[data-calm="off"] .empty-state-icon { box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ic, currentColor) 16%, transparent) !important; }

@@ -4,6 +4,13 @@ Each build adds a short, plain note here. The website's What's new page is made 
 (scripts/whats-new.mjs). Keep each sprint to 3 to 5 lines. No people's names, no prices and no promises about laws or
 certifications: the build stops if it finds any.
 
+## Sprint 52 · December 16, 2026
+- Family and caregivers can leave the circle themselves, and anything they looked after goes back to Guardian.
+- Elder can keep her vaccines, her usual day, and who holds a spare key, and choose who sees each.
+- Caregivers can log meals and sleep, and the circle can leave short voice notes for each other.
+- A hospital stay pauses reminders, falls are written down calmly, and dose changes can get a second check.
+- You can paste an appointment to fill it in, ask the circle to take a visit, and share an errand list.
+
 ## Sprint 51 · December 15, 2026
 - Each person can pick Full, Calm or Off for movement and glow in Settings.
 - You can tell your circle the best way and time to reach you.

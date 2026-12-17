@@ -21,6 +21,7 @@ import { CalendarClock, FileText } from "lucide-react";
 import { BothTimes, TimeFor } from "../../components/sprint49"; // Sprint 49, CC-442
 import "../../components/sprint41-guardian.css";
 import "../../components/sprint41.css";
+import { PasteAppointment } from "../../components/sprint52"; // Sprint 52, CC-509, CC-510
 
 // Categorical colors in fixed order (dataviz validator: all checks pass on light; contrast WARN
 // is relieved by an icon + text label on every chip and in the legend).
@@ -262,6 +263,8 @@ function ApptSheet({ initial, onClose, onSave }: { initial: Partial<Appointment>
             return <label key={k} className={f.kind === k ? "on" : ""} style={{ "--k": KINDS[k].color, "--ks": KINDS[k].soft } as CSSProperties}><input type="radio" name="kind" checked={f.kind === k} onChange={() => set("kind", k)} /><I size={16} aria-hidden="true" /> {KINDS[k].label}</label>;
           })}
         </fieldset>
+        {/* Sprint 52, CC-509, CC-510: paste a confirmation to fill the form. The text is read here and not kept. */}
+        {!f.id && <PasteAppointment onRead={(p) => setF((cur) => ({ ...cur, date: p.date?.value ?? cur.date, time: p.time?.value ?? cur.time, provider: p.provider?.value ?? cur.provider, location: p.location?.value ?? cur.location }))} />}
         <label className="field"><span>What</span><input className="input" value={f.title} onChange={(e) => set("title", e.target.value)} placeholder="e.g. Diabetes follow-up" required /></label>
         <div className="grid-3">
           <label className="field"><span>Date</span><input className="input" type="date" value={f.date} onChange={(e) => set("date", e.target.value)} required /></label>

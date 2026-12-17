@@ -64,6 +64,11 @@ const LINKS = {
   // Sprint 51.
   "Member.reach": "ReachPref", "State.revisions": "Revision", "State.checklists": "ChecklistTemplate",
   "CareTask.checklist": "TaskChecklist", "TaskChecklist.items": "ChecklistItem",
+  // Sprint 52.
+  "State.exits": "CircleExit", "State.feedLog": "FeedLogEntry", "State.vaccines": "VaccineRecord", "State.usualDay": "UsualDayEntry",
+  "State.meals": "MealEntry", "State.sleep": "SleepEntry", "State.pendingMedChanges": "PendingMedChange", "State.voiceNotes": "VoiceNote",
+  "State.medChartAsks": "MedChartAsk", "State.hospitalStays": "HospitalStay", "State.falls": "FallRecord", "State.spareKeys": "SpareKeys",
+  "State.visitSwaps": "VisitSwap", "State.errands": "ErrandRun", "ErrandRun.items": "ErrandItem",
 };
 
 const stateFields = () => interfaceFields(read("src/data/types.ts"));

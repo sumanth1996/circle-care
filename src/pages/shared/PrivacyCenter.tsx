@@ -260,7 +260,8 @@ export default function PrivacyCenter() {
           <div className="stack">
             <p>{revoke.short} will stop seeing your information right away, on every device. Guardian will be told.</p>
             <button className="btn lg block danger" onClick={() => { actions.revoke(revoke.id); setRevoke(null); toast(`${revoke.short} was removed`); }}><UserMinus size={20} /> Remove {revoke.short}</button>
-            <button className="btn lg block plain" onClick={() => setRevoke(null)}>Keep {revoke.short}</button>
+            {/* Sprint 52, CC-437: Keep is the safe default, so it has focus when the sheet opens. */}
+            <button className="btn lg block plain" onClick={() => setRevoke(null)} autoFocus>Keep {revoke.short}</button>
           </div>
         </Sheet>
       )}

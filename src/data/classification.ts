@@ -629,6 +629,61 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
     resource: "docs.renewals",
     fields: { id: O, name: P, renewOn: P, by: P, at: P, renewedBy: P, renewedAt: P },
   },
+  // Sprint 52, CC-437, CC-438: who left the circle or was removed, by whom and when, and the ids of what came back.
+  // Never why. Membership alone isn't health information.
+  CircleExit: { resource: "circle", fields: { id: O, memberId: I, how: O, by: I, at: I, "items.kind": O, "items.id": O, seenAt: I } },
+  // Sprint 52, CC-389: a calendar feed link was made, reset or turned off. Who and when only.
+  FeedLogEntry: { resource: "calendarFeed", fields: { id: O, memberId: I, what: O, by: I, at: I } },
+  // Sprint 52, CC-439, CC-440: Elder's vaccines are health information, with who wrote them and when.
+  VaccineRecord: {
+    resource: "vaccines",
+    fields: { id: O, name: P, givenOn: P, dueOn: P, place: P, by: P, at: P, updatedAt: P, removedAt: P, removedBy: P, notedAt: P, taskId: P },
+  },
+  // Sprint 52, CC-443, CC-444: Elder's usual day, in her words. It can say how she's cared for, so PHI.
+  UsualDayEntry: { resource: "usualDay", fields: { id: O, time: P, text: P, shared: O, by: P, at: P, updatedAt: P, removedAt: P } },
+  // Sprint 52, CC-479, CC-517: how much Elder ate and how she slept are health information.
+  MealEntry: { resource: "mealsSleep", fields: { id: O, date: P, meal: P, amount: P, cups: P, by: P, at: P } },
+  SleepEntry: { resource: "mealsSleep", fields: { id: O, date: P, quality: P, naps: P, by: P, at: P } },
+  // Sprint 52, CC-483: a medicine change waiting for a second check: the medicine, dose and times are PHI.
+  PendingMedChange: {
+    resource: "meds",
+    fields: { id: O, medId: P, dose: P, times: P, beforeDose: P, beforeTimes: P, by: P, at: P, status: O, checkedBy: P, checkedAt: P },
+  },
+  // Sprint 52, CC-491, CC-492: a voice note can say anything about Elder's care, so PHI with who and when. The sound
+  // itself never enters the state: it's kept encrypted on the device (secureStorage putFile).
+  VoiceNote: {
+    resource: "voiceNotes",
+    fields: { id: O, kind: O, to: P, seconds: O, text: P, replyTo: O, by: P, at: P, listenedBy: P, deletedAt: P, deletedBy: P },
+  },
+  // Sprint 52, CC-496: asking to print Elder's medicine chart, and her answer.
+  MedChartAsk: { resource: "medChart", fields: { id: O, week: P, by: P, at: P, answer: P, answeredAt: P } },
+  // Sprint 52, CC-501, CC-502: a hospital stay is health information.
+  HospitalStay: {
+    resource: "hospitalStay",
+    fields: { id: O, startedOn: P, ward: P, reason: P, visiting: P, by: P, at: P, endedAt: P, endedBy: P },
+  },
+  // Sprint 52, CC-503, CC-504: a fall is health information.
+  FallRecord: {
+    resource: "falls",
+    fields: { id: O, date: P, time: P, place: P, told: P, by: P, at: P, removedAt: P, removedBy: P, askedAt: P },
+  },
+  // Sprint 52, CC-507, CC-508: who holds a spare key to Elder's home. Not health information, but it identifies people.
+  SpareKeys: { resource: "spareKeys", fields: { holders: I, updatedBy: I, updatedAt: I } },
+  // Sprint 52, CC-513, CC-514: asking the circle to take a planned visit. Times and names only, like FamilyVisit.
+  VisitSwap: {
+    resource: "visits",
+    fields: { id: O, visitId: O, askedTo: I, by: I, at: O, status: O, answeredBy: I, answeredAt: O },
+  },
+  // Sprint 52, CC-515, CC-516: an errand run. The items can name care supplies, so items are PHI; the run itself
+  // (where and until when) is operational.
+  ErrandRun: {
+    resource: "errands",
+    fields: { id: O, place: O, until: O, date: O, by: I, at: O, closedAt: O, closedBy: I },
+  },
+  ErrandItem: {
+    resource: "errands",
+    fields: { id: O, text: P, supplyId: P, by: P, at: P, pickedAt: P, pickedBy: P },
+  },
   Settings: {
     resource: ["settings", "emergencyCard", "vitals", "wellbeing"],
     fields: {
@@ -661,6 +716,11 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       "emergencyCard.advanceCare": P,
       // Sprint 49, CC-384: what Elder stopped sharing with whom. CC-390: which kinds of event may go into calendar feeds.
       stopShared: O, feedKinds: O, privateClinics: P,
+      // Sprint 52: who Elder lets see her vaccines (CC-439), meal and sleep sharing and since when (CC-479, CC-517), the
+      // second check for medicine changes (CC-483), who sees a hospital stay's ward and reason (CC-502) and who sees
+      // who holds a spare key (CC-508). Lists of member ids and switches.
+      vaccinesTo: O, "mealShare.on": O, "mealShare.since": O, "sleepShare.on": O, "sleepShare.since": O, secondCheck: O,
+      stayDetailsTo: O, keysTo: O,
     },
   },
   // Sprint 41, CC-152: a caregiver's hours. The times say when someone was with Elder, so they're PHI, like Visit's.

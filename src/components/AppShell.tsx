@@ -39,6 +39,8 @@ import { myThanks } from "../data/thanks"; // Sprint 47, CC-387
 import { checkinsFor, visitsToCheckIn } from "../data/visitCheckins"; // Sprint 47, CC-364, CC-365
 import { BookUser, CalendarPlus, HeartHandshake, History, Search, Trash2 } from "lucide-react"; // Sprint 49
 import { MotionRoot } from "./sprint51"; // Sprint 51, CC-497, CC-498
+import { s52Items } from "./s52Menu"; // Sprint 52
+import { BedDouble, DoorOpen, Footprints, Hospital, Mic, Printer, Repeat2, ShoppingBag, Syringe, Utensils } from "lucide-react"; // Sprint 52
 import { Car, Pill as PillIcon } from "lucide-react"; // Sprint 50
 import { can } from "../data/policy"; // Sprint 49
 import { recentlyDeleted } from "../data/trash"; // Sprint 49, CC-429
@@ -190,6 +192,19 @@ export default function AppShell({ persona }: { persona: Persona }) {
           { to: "/app/guardian/recently-deleted", label: "Recently deleted", icon: Trash2 },
           { to: "/app/guardian/my-checkin", label: "My weekly check-in", icon: HeartHandshake },
           { to: "/app/guardian/calendar-feed", label: "Calendar feed", icon: CalendarPlus },
+          // Sprint 52: the Christmas privacy stories.
+          { to: "/app/guardian/vaccines", label: "Vaccines", icon: Syringe },
+          { to: "/app/guardian/usual-day", label: "Elder's usual day", icon: BedDouble },
+          { to: "/app/guardian/meals-sleep", label: "Meals and sleep", icon: Utensils },
+          { to: "/app/guardian/voice-notes", label: "Voice notes", icon: Mic },
+          { to: "/app/guardian/med-chart", label: "Medicine chart", icon: Printer },
+          { to: "/app/guardian/hospital", label: "Hospital stay", icon: Hospital },
+          { to: "/app/guardian/falls", label: "Falls", icon: Footprints },
+          { to: "/app/guardian/spare-keys", label: "Spare keys", icon: KeyRound },
+          { to: "/app/guardian/visit-swaps", label: "Swap a visit", icon: Repeat2 },
+          { to: "/app/guardian/errands", label: "Errand runs", icon: ShoppingBag },
+          { to: "/app/guardian/second-check", label: "Second check", icon: ShieldCheck },
+          { to: "/app/guardian/circle-changes", label: "Circle changes", icon: DoorOpen },
           { to: "/app/guardian/notes", label: "Notes & documents", icon: StickyNote },
           { to: "/app/guardian/card", label: "Emergency card", icon: IdCard },
           { to: "/app/guardian/privacy", label: "Privacy Center", icon: Shield },
@@ -431,6 +446,8 @@ function sprint49Items(state: State, persona: "caregiver" | "family"): NavItem[]
     // Sprint 51, CC-493: the circle's checklists, for a caregiver who writes care tasks.
     ...(persona === "caregiver" && can(state, me, "read", "tasks") ? [{ to: `${base}/checklists`, label: "Checklists", icon: ListChecks }] : []),
     { to: `${base}/calendar-feed`, label: "Calendar feed", icon: CalendarPlus },
+    // Sprint 52: the Christmas privacy stories.
+    ...s52Items(persona),
     { to: `${base}/my-settings`, label: "My settings", icon: Settings },
   ];
 }
