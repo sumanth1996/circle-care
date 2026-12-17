@@ -493,7 +493,7 @@ export function MyWeekPage() {
           <p className="muted small">Tap "{coord.SPENT_BUTTON}" on a care task or a call log entry, and it adds up here.</p>
         )}
       </section>
-      <p className="tiny center"><Lock size={12} aria-hidden="true" /> Only you see your minutes.</p>
+      <p className="tiny center"><Lock size={12} aria-hidden="true" /> Only you see your entries. {roleOf(state, me) === "guardian" ? "Your weekly total shows on your load board." : "Guardian sees each person's weekly total, never single entries."}</p>
     </div>
   );
 }

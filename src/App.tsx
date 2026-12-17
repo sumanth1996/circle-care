@@ -112,6 +112,8 @@ const S52Page = appPage(() => import("./components/sprint52").then((m) => ({ def
 const S53Page = appPage(() => import("./components/sprint53").then((m) => ({ default: m.S53Page })));
 const S54Page = appPage(() => import("./components/sprint54").then((m) => ({ default: m.S54Page })));
 const S55Page = appPage(() => import("./components/sprint55").then((m) => ({ default: m.S55Page })));
+// Sprint 56, CC-368: Guardian's weekly load board.
+const LoadBoardPage = appPage(() => import("./components/sprint56").then((m) => ({ default: m.LoadBoardPage })));
 const MyAccount = appPage(() => import("./pages/account/MyAccount"));
 // Sprint 47: Thanks, Previews and a Steadier Site.
 const s47 = () => import("./components/sprint47");
@@ -402,6 +404,8 @@ export default function App() {
               <Route path="spare-keys" element={<S52Page path="spare-keys" />} />
               <Route path="visit-swaps" element={<S52Page path="visit-swaps" />} />
               <Route path="errands" element={<S52Page path="errands" />} />
+              {/* Sprint 56, CC-484: a family member Guardian picked to confirm dose changes. The page checks the pick. */}
+              <Route path="second-check" element={<S52Page path="second-check" />} />
             </Route>
             <Route path="/app/guardian" element={<AppShell persona="guardian" />}>
               <Route index element={<GuardianHome />} />
@@ -501,6 +505,7 @@ export default function App() {
               <Route path="errands" element={<S52Page path="errands" />} />
               <Route path="second-check" element={<S52Page path="second-check" />} />
               <Route path="circle-changes" element={<S52Page path="circle-changes" />} />
+              <Route path="load-board" element={<LoadBoardPage />} />
             </Route>
             <Route path="/app/sos" element={<SosRedirect />} />
             <Route path="/app/chat" element={<SosRedirect to="chat" />} />
@@ -560,6 +565,9 @@ function SosRedirect({ to = "sos" }: { to?: "sos" | "chat" | "help" | "family-de
   if (to === "care-check" && p === "caregiver") return <Navigate to="/app/caregiver" replace />;
   // CC-317: "Did you just call Elder?" opens the answer page. Elder's own checks are on her home; a caregiver is never asked.
   if (to === "call-check") return <Navigate to={p === "elder" || p === "caregiver" ? `/app/${p}` : `/app/${p}/call-check/${id}`} replace />;
+  // Sprint 56, CC-484: a family member picked to confirm dose changes opens the second check from its alert.
+  // The page itself checks that he was picked, so the router needn't load the rules.
+  if (to === "second-check" && p === "family") return <Navigate to="/app/family/second-check" replace />;
   // Sprint 52: a page this persona doesn't have opens their home instead.
   if ((S52_PATHS as readonly string[]).includes(to) && !(S52_FOR[p as keyof typeof S52_FOR] as readonly string[] | undefined)?.includes(to)) return <Navigate to={`/app/${p}`} replace />;
   if ((S53_PATHS as readonly string[]).includes(to) && !(S53_FOR[p as keyof typeof S53_FOR] as readonly string[] | undefined)?.includes(to)) return <Navigate to={`/app/${p}`} replace />;

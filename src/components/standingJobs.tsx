@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft, BellRing, CheckCircle2, ListTodo, Repeat } from "lucide-react";
 import { useStore } from "../data/store";
 import { meId, member, todayOf } from "../data/selectors";
@@ -45,7 +45,9 @@ export function StandingJobsPage() {
   const nav = useNavigate();
   const me = meId(state.persona);
   const guardian = roleOf(state, me) === "guardian";
-  const [creating, setCreating] = useState(false);
+  // Sprint 56, CC-368: the load board's suggestion opens the new job form with the task's name filled in.
+  const prefill = ((useLocation().state as { newJob?: string } | null)?.newJob ?? "").slice(0, TITLE_MAX);
+  const [creating, setCreating] = useState(guardian && !!prefill);
   const list = jobList(state, me);
 
   return (
@@ -67,7 +69,7 @@ export function StandingJobsPage() {
         </ul>
       )}
 
-      {creating && <CreateJobSheet onClose={() => setCreating(false)} />}
+      {creating && <CreateJobSheet initialTitle={prefill} onClose={() => setCreating(false)} />}
     </div>
   );
 }
@@ -123,11 +125,11 @@ function JobRow({ job, state: js, me, guardian }: { job: StandingJob; state: Job
 }
 
 /** CC-361 AC3: Guardian makes a job: a title, how often, the first due day, and an owner if they know one. */
-function CreateJobSheet({ onClose }: { onClose: () => void }) {
+function CreateJobSheet({ onClose, initialTitle = "" }: { onClose: () => void; initialTitle?: string }) {
   const { state, actions } = useStore();
   const toast = useToast();
   const today = todayOf(state);
-  const [title, setTitle] = useState("");
+  const [title, setTitle] = useState(initialTitle);
   const [repeat, setRepeat] = useState<JobRepeat>("monthly");
   const [firstDue, setFirstDue] = useState(ymd(addDays(new Date(`${today}T12:00:00`), 7)));
   const [ownerId, setOwnerId] = useState("");

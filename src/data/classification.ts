@@ -688,7 +688,7 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
   // Sprint 52, CC-483: a medicine change waiting for a second check: the medicine, dose and times are PHI.
   PendingMedChange: {
     resource: "meds",
-    fields: { id: O, medId: P, dose: P, times: P, beforeDose: P, beforeTimes: P, by: P, at: P, status: O, checkedBy: P, checkedAt: P },
+    fields: { id: O, medId: P, dose: P, times: P, beforeDose: P, beforeTimes: P, by: P, at: P, status: O, checkedBy: P, checkedAt: P, remindedAt: P },
   },
   // Sprint 52, CC-491, CC-492: a voice note can say anything about Elder's care, so PHI with who and when. The sound
   // itself never enters the state: it's kept encrypted on the device (secureStorage putFile).
@@ -762,6 +762,8 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       // who holds a spare key (CC-508). Lists of member ids and switches.
       vaccinesTo: O, "mealShare.on": O, "mealShare.since": O, "sleepShare.on": O, "sleepShare.since": O, secondCheck: O,
       stayDetailsTo: O, keysTo: O,
+      // Sprint 56, CC-484: the members picked to confirm dose changes: who, beside a medicine record, so PHI like other "who".
+      secondCheckBy: P,
       // Sprint 55, CC-448: Elder's Read aloud speed and the device voice's name. Nothing about her health.
       "voice.rate": O, "voice.name": O,
     },
