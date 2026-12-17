@@ -35,12 +35,13 @@ export function initialsSize(size: number, ratio = 0.4): number {
  * the initials in that colour (Elder orange, Caregiver teal, Guardian purple, Family member blue). The tint is light
  * enough for the initials to keep 4.5:1. Same size API as before.
  */
-export function Avatar({ m, size = 40 }: { m?: Member; size?: number }) {
+/** `quiet` draws the initials with CSS so they stay out of a labelled link's visible text (axe-core label-in-name rule). */
+export function Avatar({ m, size = 40, quiet = false }: { m?: Member; size?: number; quiet?: boolean }) {
   if (!m) return <div className="avatar" style={{ width: size, height: size }} aria-hidden="true" />;
   const tone = ROLE_TONE[m.role] ?? "var(--muted)";
   return (
-    <div className="avatar" data-role={m.role} style={{ width: size, height: size, fontSize: initialsSize(size, 0.4), color: tone, background: `color-mix(in srgb, ${tone} ${AVATAR_TINT}%, var(--paper))` }} aria-hidden="true">
-      {initialsOf(m.name)}
+    <div className="avatar" data-role={m.role} style={{ width: size, height: size, fontSize: initialsSize(size, 0.4), color: tone, background: `color-mix(in srgb, ${tone} ${AVATAR_TINT}%, var(--paper))` }} aria-hidden="true" data-initials={quiet ? initialsOf(m.name) : undefined}>
+      {quiet ? null : initialsOf(m.name)}
     </div>
   );
 }

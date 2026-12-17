@@ -174,6 +174,7 @@ button.list-row:hover, a.list-row:hover { background: #fafafa; }
 .badge.orange { background: var(--elder-soft); color: #9a4f00; }
 
 /* CC-338: initials only, in the role colour on a light tint of it (Avatar sets both). */
+.avatar[data-initials]::after { content: attr(data-initials); }
 .avatar { border-radius: 50%; flex: none; display: grid; place-items: center; color: var(--ink-2); font-weight: 600; line-height: 1; letter-spacing: 0; overflow: hidden; background: var(--mist); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05); user-select: none; }
 
 /* Toggle (iOS switch) */

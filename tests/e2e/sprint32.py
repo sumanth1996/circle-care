@@ -224,7 +224,7 @@ with sync_playwright() as p:
         expect(card).to_contain_text("I'll have my phone on.")
         axe("Family member's Help board with Guardian's break")
         card.get_by_role("button", name="I'll cover it").click()
-        banner = pg.get_by_role("link", name="Guardian's break you've taken")
+        banner = pg.get_by_role("link", name="You're covering Guardian's break")
         expect(banner).to_contain_text("Wed, Dec 30, 2:00 PM to 5:00 PM")
         banner.click()
         pg.wait_for_url("**/app/family/breaks")

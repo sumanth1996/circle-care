@@ -26,13 +26,16 @@ export default function ElderCall() {
       {missed && <p className="vc-heard" role="status">{DIDNT_CATCH}</p>}
       <h1 style={{ fontSize: "1.8em" }}>Who would you like to call?</h1>
       <div className="call-grid">
-        {favs.map((m) => (
-          <a key={m.id} href={telOf(m)} className="call-card" aria-label={`Call ${m.short}`}>
-            <Avatar m={m} size={88} />
-            <span><span style={{ display: "block" }}>{m.short}</span><span className="muted" style={{ fontSize: "0.6em", fontWeight: 500 }}>{m.id === cover ? "Covering for Guardian" : m.relation.split(" · ")[0]}</span></span>
-            <span className="call-btn"><Phone size={30} /></span>
-          </a>
-        ))}
+        {favs.map((m) => {
+          const rel = m.id === cover ? "Covering for Guardian" : m.relation.split(" · ")[0];
+          return (
+            <a key={m.id} href={telOf(m)} className="call-card" aria-label={`Call ${m.short}, ${rel}`}>
+              <Avatar m={m} size={88} quiet />
+              <span><span style={{ display: "block" }}>{m.short}</span>{" "}<span className="muted" style={{ fontSize: "0.6em", fontWeight: 500 }}>{rel}</span></span>
+              <span className="call-btn"><Phone size={30} /></span>
+            </a>
+          );
+        })}
       </div>
     </div>
   );

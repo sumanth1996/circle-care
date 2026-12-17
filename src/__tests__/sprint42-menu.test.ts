@@ -172,17 +172,17 @@ describe("CC-330 AC2: every tool on the tools page, searchable", () => {
     expect(out).toContain('role="search"');
     expect(out).toContain('role="status"');
     expect((out.match(/class="menu-row tools-row"/g) ?? []).length).toBe(items.length);
-    expect(out).toMatch(/aria-label="Away mode" aria-describedby="tool-hint-app-guardian-away"/);
+    expect(out).toContain('aria-label="Away mode. Your away dates and who covers"');
     expect(out).toContain('id="tool-hint-app-guardian-away">Your away dates and who covers</span>');
-    expect(out).toContain('aria-label="Approvals, 2 waiting"');
+    expect(out).toContain('aria-label="Approvals. Decisions waiting for you, 2 waiting"');
     expect(out.indexOf(">Plan ahead</h2>")).toBeLessThan(out.indexOf(">Care</h2>"));
   });
 
   it("filters from the address, and says what to do when nothing matches", () => {
     const away = html(createElement(ToolsDirectory, { items }), `${TOOLS_ROUTE}?q=away`);
     expect(away).toContain('value="away"');
-    expect(away).toContain('aria-label="Away mode"');
-    expect(away).not.toContain('aria-label="Medications"');
+    expect(away).toContain('aria-label="Away mode. ');
+    expect(away).not.toContain('aria-label="Medications');
     const none = html(createElement(ToolsDirectory, { items }), `${TOOLS_ROUTE}?q=zzzz`);
     expect(none).toContain("No tools match “zzzz”. Check the spelling, or try one word such as medicines.");
     expect(none).toMatch(/<button type="button" class="btn">Clear search<\/button>/);

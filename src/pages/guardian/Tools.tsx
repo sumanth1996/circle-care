@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useOutletContext, useSearchParams } from "react-router-dom";
 import { ChevronRight, Search, SearchX } from "lucide-react";
 import { EmptyState } from "../../components/ui";
-import { badgeName, hintOf, searchTools, toolSections, TOOLS_LABEL, type NavItem, type ShellContext } from "../../components/guardianMenu";
+import { badgeText, hintOf, searchTools, toolSections, TOOLS_LABEL, type NavItem, type ShellContext } from "../../components/guardianMenu";
 import "./tools.css";
 
 /**
@@ -16,6 +16,11 @@ export default function GuardianTools() {
 }
 
 const plural = (n: number) => `${n} ${n === 1 ? "tool" : "tools"}`;
+/** Spoken name holds the visible words in order (label, hint) then the count, for axe-core's label-in-name rule. */
+const toolName = (i: NavItem, hint?: string) => {
+  const base = hint ? `${i.label}. ${hint}` : i.label;
+  return i.badge ? `${base}, ${badgeText(i)}` : base;
+};
 const hintId = (to: string) => `tool-hint${to.replace(/[^a-z0-9]+/gi, "-")}`;
 
 export function ToolsDirectory({ items }: { items: NavItem[] }) {
@@ -76,12 +81,12 @@ export function ToolsDirectory({ items }: { items: NavItem[] }) {
                 const hint = hintOf(i.to);
                 return (
                   <li key={i.to}>
-                    <Link to={i.to} className="menu-row tools-row" aria-label={badgeName(i.label, i) ?? i.label} aria-describedby={hint ? hintId(i.to) : undefined}>
+                    <Link to={i.to} className="menu-row tools-row" aria-label={toolName(i, hint)}>
                       <span className="menu-icon" aria-hidden="true"><i.icon size={20} /></span>
                       <span className="tools-text">
                         <span className="menu-label">{i.label}</span>
-                        {hint && <span className="tools-hint" id={hintId(i.to)}>{hint}</span>}
-                      </span>
+                        {hint && <>{" "}<span className="tools-hint" id={hintId(i.to)}>{hint}</span></>}
+                      </span>{" "}
                       {!!i.badge && <span className="menu-badge" aria-hidden="true">{i.badge}</span>}
                       <ChevronRight size={18} className="menu-chev" />
                     </Link>

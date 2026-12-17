@@ -229,7 +229,7 @@ export function CoverCard() {
   if (!v || v.away.status === "declined" || v.away.status === "ended") return null;
   const a = v.away;
   return (
-    <Link to={`/app/${state.persona}/away`} className={`panel away-banner row ${v.active ? "on" : a.status === "asked" ? "warn" : ""}`} aria-label={a.status === "asked" ? "Guardian asked you to cover" : "Covering for Guardian"}>
+    <Link to={`/app/${state.persona}/away`} className={`panel away-banner row ${v.active ? "on" : a.status === "asked" ? "warn" : ""}`}>
       <Plane size={22} color="var(--blue)" aria-hidden="true" />
       <span className="grow"><b>{a.status === "asked" ? "Guardian asked you to cover" : v.active ? `Covering for Guardian ${untilText(state, a.end)}` : "You're covering for Guardian"}</b><span className="muted small" style={{ display: "block" }}>{fmtShortDay(a.start)} to {fmtShortDay(a.end)}</span></span>
     </Link>

@@ -10,6 +10,8 @@
 .icon-btn:hover { background: var(--mist); }
 .dot-count { position: absolute; top: 2px; right: 0; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: var(--red); color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; line-height: 1; }
 .dot-count.sm { top: -4px; right: -10px; }
+/* The tab bar's counts are drawn from data-count, so a tab's visible words match its spoken name (axe label-content-name-mismatch). */
+.dot-count[data-count]::after { content: attr(data-count); }
 
 .app-main { padding: 20px 16px calc(110px + env(safe-area-inset-bottom)); }
 .page { width: min(980px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }

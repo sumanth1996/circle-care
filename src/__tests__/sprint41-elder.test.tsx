@@ -795,7 +795,7 @@ describe("CC-141 AC5: tapping the line", () => {
     storeFor(stateAt(WED));
     const first = draw(createElement(ElderCall), callFirstLink(FAMILY));
     const plainList = draw(createElement(ElderCall), "/app/elder/call");
-    const order = (html: string) => [...html.matchAll(/aria-label="Call ([^"]+)"/g)].map((m) => m[1]);
+    const order = (html: string) => [...html.matchAll(/aria-label="Call ([^",]+)/g)].map((m) => m[1]);
     expect(order(first)[0]).toBe("Family member");
     expect(order(plainList)[0]).toBe("Guardian");
     expect(order(first)).toHaveLength(order(plainList).length);

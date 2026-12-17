@@ -102,7 +102,7 @@ with sync_playwright() as p:
         expect(pg.get_by_role("heading", name="Today with Elder", level=1)).to_be_visible()
         row = region("Next").locator(".list-row", has_text=TASK)
         expect(row).to_be_visible()
-        row.get_by_role("button", name=f"Ask the circle to cover {TASK}").click()
+        row.get_by_role("button", name=f"Ask the circle to cover this: {TASK}").click()
         dlg = pg.get_by_role("dialog", name="Ask the circle to cover")
         expect(dlg).to_contain_text(TASK)
         expect(dlg).to_contain_text("Today at 9:30")
@@ -114,7 +114,7 @@ with sync_playwright() as p:
         dlg.get_by_role("button", name="Send to the circle").click()
         expect(pg.get_by_text("Asked the circle. Guardian has been told.")).to_be_visible()
         expect(row).to_contain_text("You asked the circle. No one has it yet.")
-        expect(row.get_by_role("button", name=f"Ask the circle to cover {TASK}")).to_have_count(0)
+        expect(row.get_by_role("button", name=f"Ask the circle to cover this: {TASK}")).to_have_count(0)
         expect(row.get_by_role("button", name="Take it back")).to_be_visible()
         axe("Caregiver Today with an open ask")
 

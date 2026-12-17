@@ -86,10 +86,10 @@ export function ElderSpeak() {
     <>
       {ready && !listening && (
         <div className="vc-speak-wrap">
-          <button type="button" className="vc-speak" aria-label="Speak" aria-describedby="vc-speak-hint" onClick={listen}>
+          <button type="button" className="vc-speak" aria-label="Speak. Say “Call” and a name, or “Help”" onClick={listen}>
             <span className="vc-mic" aria-hidden="true"><Mic size={30} /></span>
             <span className="vc-speak-txt">
-              <span className="k">Speak</span>
+              <span className="k">Speak</span>{" "}
               <span id="vc-speak-hint" className="v">Say “Call” and a name, or “Help”</span>
             </span>
           </button>
