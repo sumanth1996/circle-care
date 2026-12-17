@@ -54,9 +54,9 @@
 
 /* Help menu and What's new */
 .help-wrap { position: relative; }
-.help-btn { position: relative; }
+.icon-btn.help-btn { position: relative; width: 44px; height: 44px; } /* CC-275: tap target at least 44 by 44 px */
 .new-badge {
-  position: absolute; top: 2px; right: 0; padding: 1px 6px; border-radius: 999px; font-size: 11px; font-weight: 700; line-height: 1.4;
+  position: absolute; top: 2px; right: 0; padding: 1px 6px; border-radius: 999px; font-size: 12px; font-weight: 700; line-height: 1.4;
   background: var(--care); color: var(--paper); box-shadow: 0 0 10px color-mix(in srgb, var(--care) 45%, transparent);
 }
 .new-badge.inline { position: static; margin-left: 6px; font-size: 12px; }

@@ -58,11 +58,11 @@ function NoticeForm({ initial, onDone }: { initial?: Announcement; onDone: () =>
     <form className="stack" style={gap("10px")} onSubmit={submit} noValidate>
       <label className="field">
         <span>Title</span>
-        <input id={`${id}-title`} value={title} maxLength={notices.TITLE_MAX + 20} onChange={(e) => setTitle(e.target.value)} aria-describedby={`${id}-count`} />
+        <input className="input" id={`${id}-title`} value={title} maxLength={notices.TITLE_MAX + 20} onChange={(e) => setTitle(e.target.value)} aria-describedby={`${id}-count`} />
       </label>
       <label className="field">
         <span>What everyone should know</span>
-        <textarea id={`${id}-body`} rows={4} value={body} onChange={(e) => setBody(e.target.value)} aria-describedby={`${id}-count`} />
+        <textarea className="input" id={`${id}-body`} rows={4} value={body} onChange={(e) => setBody(e.target.value)} aria-describedby={`${id}-count`} />
       </label>
       <p className="tiny muted" id={`${id}-count`}>Title {title.trim().length} of {notices.TITLE_MAX}. Text {body.trim().length} of {notices.BODY_MAX}.</p>
       {err && <p className="nt-err" role="alert">{err}</p>}
@@ -177,7 +177,7 @@ function ElderGoal() {
           </div>
           <label className="field">
             <span>Or say it in your own words</span>
-            <input id="wg-text" value={text} maxLength={goals.GOAL_MAX + 20} onChange={(e) => setText(e.target.value)} />
+            <input className="input" id="wg-text" value={text} maxLength={goals.GOAL_MAX + 20} onChange={(e) => setText(e.target.value)} />
           </label>
           {err && <p className="nt-err" role="alert">{err}</p>}
           <button type="submit" className="btn">Save goal</button>
@@ -287,12 +287,12 @@ export function BulkMovePanel() {
       <div className="bm-controls">
         <label className="field">
           <span>Move to</span>
-          <input id="bm-day" type="date" value={day} min={today} onChange={(e) => { setDay(e.target.value); setFailed([]); }} />
+          <input className="input" id="bm-day" type="date" value={day} min={today} onChange={(e) => { setDay(e.target.value); setFailed([]); }} />
         </label>
         <button type="button" className="btn secondary" disabled={!picked.length} onClick={move}><CalendarDays size={18} aria-hidden="true" /> Move{picked.length ? ` (${picked.length})` : ""}</button>
         <label className="field">
           <span>Hand over to</span>
-          <select id="bm-to" value={to} onChange={(e) => { setTo(e.target.value); setFailed([]); }}>
+          <select className="input" id="bm-to" value={to} onChange={(e) => { setTo(e.target.value); setFailed([]); }}>
             <option value="">Pick someone</option>
             {people.map((m) => <option key={m.id} value={m.id}>{nameOf(state, m.id)}</option>)}
           </select>
