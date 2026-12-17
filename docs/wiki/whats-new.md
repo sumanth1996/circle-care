@@ -4,6 +4,13 @@ Each build adds a short, plain note here. The website's What's new page is made 
 (scripts/whats-new.mjs). Keep each sprint to 3 to 5 lines. No people's names, no prices and no promises about laws or
 certifications: the build stops if it finds any.
 
+## Sprint 54 · December 17, 2026
+- House notes keep the practical details of Elder's home, room by room, with a family-only option.
+- New members get a short welcome guide the first time they open the app, starting with Guardian's own note.
+- Elder's life story grows with help from the circle, and nobody sees a part until Elder approves it.
+- A printable care binder for a stand-in helper holds only what Elder approved.
+- Guardian's Home shows when medicines, contacts or the emergency card are due for a quick check.
+
 ## Sprint 53 · December 17, 2026
 - Guardian and Elder can post house notices on a new Announcements board.
 - Elder can set a small goal for the week, and the circle can cheer her on.

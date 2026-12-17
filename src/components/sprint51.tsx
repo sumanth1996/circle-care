@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEven
 import { useNavigate } from "react-router-dom";
 import {
   ArrowLeft, CheckCheck, CircleOff, ClipboardList, Feather, History, ListChecks, MessageCircle, Pencil, Phone, Plus, Sparkles,
-  Trash2, Undo2, X,
+  RotateCcw, Trash2, Undo2, X,
 } from "lucide-react";
 import { useStore } from "../data/store";
 import { clock, meId, nameOf, tasksFor } from "../data/selectors";
@@ -172,8 +172,12 @@ export function ReachLine({ memberId }: { memberId: string }) {
 /* ---------------------------------------------------------------------------------------------------------------- */
 
 function RevisionRow({ r }: { r: Revision }) {
-  const { state } = useStore();
+  const { state, actions } = useStore();
+  const toast = useToast();
   const keys = r.fields.filter((f) => f in r.before || f in r.after);
+  // Sprint 54, CC-434: bring back the words before this change. Offered only to someone who may edit the note.
+  const note = r.kind === "note" ? state.notes.find((n) => n.id === r.itemId) : undefined;
+  const canRestore = !!note && typeof r.before.text === "string" && r.before.text !== note.text && canEditNote(state, meId(state.persona), note);
   return (
     <li className="hx-row">
       <div className="row between wrap" style={gap("6px")}>
@@ -190,6 +194,11 @@ function RevisionRow({ r }: { r: Revision }) {
             </div>
           ))}
         </dl>
+      )}
+      {canRestore && (
+        <button type="button" className="btn sm secondary hx-restore" onClick={() => { actions.restoreNoteVersion(r.id); toast("Earlier version restored"); }}>
+          <RotateCcw size={16} aria-hidden="true" /> Restore this version
+        </button>
       )}
     </li>
   );

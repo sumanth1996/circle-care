@@ -1287,6 +1287,24 @@
   .ks-then { color: var(--muted); }
   .draft-banner { border: 1px solid color-mix(in srgb, var(--blue) 30%, var(--line)); background: var(--blue-soft); }
 
+  /* src/components/sprint54.css */
+  .hn-tag { background: var(--care-soft); color: var(--care); }
+  .hn-only { background: var(--blue-soft, var(--care-soft)); color: var(--blue, var(--care)); }
+  .wg-note { background: color-mix(in srgb, var(--paper) 78%, transparent); border: 1px solid color-mix(in srgb, var(--care) 25%, var(--line)); }
+  .wg-people li, .wg-shared li, .wg-help li { background: var(--care-soft); }
+  .ls-card.waiting { border-style: dashed; }
+  .bn-row { border-bottom: 1px solid var(--line); }
+  .bn-row:last-child { border-bottom: 0; }
+  .bn-paper { border: 1px solid var(--line); background: var(--paper); }
+  .kr-card { border-color: color-mix(in srgb, var(--care) 35%, var(--line)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--care) 20%, transparent), 0 8px 24px color-mix(in srgb, var(--care) 12%, transparent); }
+  .kr-checked { color: var(--muted); }
+  .tr-card { border-color: color-mix(in srgb, var(--warn-ink, var(--care)) 30%, var(--line)); }
+  .fit-list li { border: 1px solid var(--line); }
+  .fit-badge { color: var(--care); }
+  .fit-you { background: var(--care-soft); }
+  .sr-chips button { border: 1px solid var(--line); background: var(--paper); color: inherit; }
+  .sr-chips button[aria-pressed="true"] { background: var(--care-soft); border-color: var(--care); color: var(--care); }
+
   /* src/components/calm-motion.css */
   html[data-calm="calm"] .icon-tile, html[data-calm="calm"] .empty-state-icon { box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ic, currentColor) 14%, transparent), 0 3px 8px -6px var(--ic-glow) !important; }
   html[data-calm="off"] .icon-tile, html[data-calm="off"] .empty-state-icon { box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ic, currentColor) 16%, transparent) !important; }

@@ -106,8 +106,15 @@ import * as errands from "./errandRuns"; // CC-515, CC-516
 import * as notices from "./announcements"; // CC-530, CC-531
 import * as goals from "./weeklyGoal"; // CC-519, CC-520
 import * as prefs from "./memberPrefs"; // CC-511, CC-435, CC-470, CC-464
+import * as house from "./houseNotes"; // CC-413, CC-414
+import * as welcome from "./welcomeGuide"; // CC-415, CC-416
+import * as binder from "./careBinder"; // CC-393, CC-394
+import * as life from "./lifeStory"; // CC-371
+import * as keyReview from "./keyReview"; // CC-409, CC-410
+import * as trends from "./checkinTrends"; // CC-366
 import { clearDrafts } from "../lib/drafts"; // CC-466
 import type { ErrandPlace, Meal, MealAmount, SleepQuality } from "./types";
+import type { BinderKey, HouseNote, HouseRoom, KeyInfo } from "./types";
 import type { MotionPick } from "./types";
 import type { ContactVisibility, FeedKind, ReportRecipient, UpdatesCadence } from "./types";
 import type { CheckinItem, CheckinItemKey, CoordKind, DisclosureKind, DisclosureRecipient, HelpSkill, CarePlanStep, EmergencyReason } from "./types";
@@ -1356,6 +1363,22 @@ function useStoreState(initial: State) {
       setShortcuts: (on: boolean) => update((s) => { prefs.setShortcuts(s, actor(s), on); }),
       markWhatsNewSeen: () => update((s) => { prefs.markWhatsNewSeen(s, actor(s)); }),
       setDayClock: (on: boolean) => update((s) => { prefs.setDayClock(s, actor(s), on); }),
+      // Sprint 54: House Notes, Welcome, Binder & Reviews
+      addHouseNote: (room: HouseRoom, text: string, audience: HouseNote["audience"]) => update((s) => { house.addHouseNote(s, actor(s), room, text, audience); }),
+      editHouseNote: (id: string, text: string, audience: HouseNote["audience"]) => update((s) => { house.editHouseNote(s, actor(s), id, { text, audience }); }),
+      removeHouseNote: (id: string) => update((s) => { house.removeHouseNote(s, actor(s), id); }),
+      finishWelcomeGuide: (memberId: string) => update((s) => { welcome.finishGuide(s, memberId); }),
+      setWelcomeNote: (text: string) => update((s) => { welcome.setWelcomeNote(s, actor(s), text); }),
+      askBinder: () => update((s) => { binder.askBinder(s, actor(s)); }),
+      answerBinder: (key: BinderKey, choice: "approved" | "left-out") => update((s) => { binder.answerBinder(s, actor(s), key, choice); }),
+      printBinder: () => update((s) => { binder.printBinder(s, actor(s)); }),
+      addLifeSection: (title: string, text: string) => update((s) => { life.addLife(s, actor(s), title, text); }),
+      approveLifeSection: (id: string, sharedWith: string[]) => update((s) => { life.approveLife(s, actor(s), id, sharedWith); }),
+      removeLifeSection: (id: string) => update((s) => { life.removeLife(s, actor(s), id); }),
+      markKeyInfoCorrect: (key: KeyInfo) => update((s) => { keyReview.markStillCorrect(s, actor(s), key); }),
+      snoozeKeyReview: (key: KeyInfo) => update((s) => { keyReview.snoozeReview(s, actor(s), key); }),
+      askTrendAtVisit: (item: CheckinItemKey) => update((s) => { trends.askAtNextVisit(s, actor(s), item); }),
+      restoreNoteVersion: (revisionId: string) => update((s) => { revisions.restoreNoteVersion(s, actor(s), revisionId); }),
       moveTasks: (ids: string[], day: string) => update((s) => { bulk.moveMany(s, actor(s), ids, day); }),
       handOverTasks: (ids: string[], to: string) => update((s) => { bulk.handOverMany(s, actor(s), ids, to); }),
       recordVisitReport: (apptId: string, recipient: ReportRecipient) => update((s) => { doctorReport.recordReport(s, actor(s), apptId, recipient); }),
@@ -1388,7 +1411,7 @@ function useStoreState(initial: State) {
         pushAlert(s, { to: ["elder"], severity: "info", title: "Update from Circle Care", detail: `${m.name} was invited to your circle as ${m.relation}.`, link: "/app/elder/privacy" });
         audit(s, actor(s), "created", `an invitation for ${m.name}`);
       }),
-      acceptInvite: (id: string) => update((s) => { const m = s.members.find((x) => x.id === id); if (m) m.status = "active"; }),
+      acceptInvite: (id: string) => update((s) => { const m = s.members.find((x) => x.id === id); if (m) { m.status = "active"; welcome.markGuideDue(m); } }),
       revoke: (id: string) => update((s) => {
         // Sprint 52, CC-437/438: removing someone hands their jobs and help back and tells Elder (or Guardian).
         const m = s.members.find((x) => x.id === id);

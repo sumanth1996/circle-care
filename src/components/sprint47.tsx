@@ -27,6 +27,7 @@ import { fmtShortDay, fmtTime } from "../lib/time";
 import { Avatar, EmptyState, IconTile, MotionIcon, Sheet, Toggle, useToast } from "./ui";
 
 const ROLE_LABEL: Record<Member["role"], string> = { elder: "Elder", guardian: "Guardian", family: "Family member", pro: "Caregiver" };
+import { TrendCards } from "./s54Widgets"; // Sprint 54, CC-366
 import { StopSharingButton, StoppedList } from "./sprint49"; // Sprint 49, CC-384
 
 const gap = (g: string) => ({ "--gap": g }) as CSSProperties;
@@ -170,6 +171,8 @@ export function VisitCheckinsPage() {
       {isElder && <Link to="/app/elder" className="btn ghost notes-back"><ArrowLeft /> Home</Link>}
       <PageHead kicker="After a visit" title={isElder ? "Notes from visits" : "Visit check-ins"} />
       {!isElder && <p className="muted vc-lede">What you noticed at Elder's home, in a few taps. Only Elder sees it until she decides who else does.</p>}
+      {/* Sprint 54, CC-366: something visitors noticed a few times lately. */}
+      {!isElder && <TrendCards />}
 
       {toFill.length > 0 && (
         <section className="stack" style={gap("12px")} aria-labelledby="vc-fill">

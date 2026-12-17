@@ -104,3 +104,17 @@ export function historyFor(s: State, viewerId: string, kind: Revision["kind"], i
 
 /** How many changes an item has had, for the History button. 0 when the viewer can't see it. */
 export const historyCount = (s: State, viewerId: string, kind: Revision["kind"], itemId: string) => historyFor(s, viewerId, kind, itemId).length;
+
+/**
+ * Sprint 54, CC-434: bring back an earlier version of a note. It sets the note's text to the text before that change
+ * and records the restore as a new history entry, so nothing is lost. Only someone who may edit the note.
+ */
+export function restoreNoteVersion(s: State, by: string, revisionId: string) {
+  const r = (s.revisions ?? []).find((x) => x.id === revisionId && x.kind === "note");
+  if (!r) return false;
+  const n = s.notes.find((x) => x.id === r.itemId);
+  if (!n || !canEditNote(s, by, n)) { audit(s, by, "denied", "restore a note version"); return false; }
+  const before = (r.before as { text?: string }).text;
+  if (typeof before !== "string" || before === n.text) return false;
+  return editNote(s, by, n.id, { text: before });
+}

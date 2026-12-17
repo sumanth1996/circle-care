@@ -271,6 +271,7 @@ export function seed(now = new Date()): State {
     // Sprint 46, CC-357 – CC-363: two planned visits, a holiday with no one yet, and three standing jobs (dummy data).
     ...visitsSeed(now),
     ...sprint47Seed(now),
+    ...sprint54Seed(now), // Sprint 54: house notes, life story, a key review that's due
     health: { heightCm: 163, birthYear: 1946, device: "Elder's watch", overrides: [] },
     audit,
     alerts: [
@@ -490,5 +491,26 @@ export function sprint47Seed(now: Date): Pick<State, "visitCheckins" | "thanks" 
     }],
     thanks: [{ id: "ty-demo", kind: "help", ref: "help-groceries", from: ELDER, to: FAMILY, note: "Thank you, this made my day easier.", at: at(-1, "09:15"), demo: true }],
     helpProfiles: [{ member: FAMILY, skills: ["driving", "errands", "tech"], free: ["sat-afternoon", "sun-morning", "sun-afternoon", "wed-evening"], at: at(-6, "20:00") }],
+  };
+}
+
+/**
+ * Sprint 54 (dummy data). CC-393/394: three house notes, one kept to family only. CC-366: two life story sections,
+ * one Elder wrote and one from Family member waiting for Elder's OK. CC-409: the emergency card was last checked
+ * 120 days ago, so Guardian's Home shows it as worth a quick look.
+ */
+export function sprint54Seed(now: Date): Pick<State, "houseNotes" | "lifeStory" | "keyReviews"> {
+  const at = (n: number, t: string) => atTime(ymd(addDays(now, n)), t).toISOString();
+  return {
+    houseNotes: [
+      { id: "hn-demo-1", room: "kitchen", text: "The toaster lever sticks. Press it down gently twice.", audience: "everyone", by: ELDER, at: at(-9, "10:00"), demo: true },
+      { id: "hn-demo-2", room: "bedroom", text: "Spare reading glasses are in the bedside drawer, left side.", audience: "everyone", by: CAREGIVER, at: at(-5, "14:20"), demo: true },
+      { id: "hn-demo-3", room: "living", text: "The thermostat is set to 70. Please leave it there.", audience: "family", by: GUARDIAN, at: at(-3, "18:05"), demo: true },
+    ],
+    lifeStory: [
+      { id: "ls-demo-1", title: "Growing up by the sea", text: "I grew up in a small town on the coast and learned to swim before I could ride a bike.", by: ELDER, at: at(-12, "11:00"), approvedAt: at(-12, "11:00"), sharedWith: [GUARDIAN, CAREGIVER, FAMILY], demo: true },
+      { id: "ls-demo-2", title: "Sunday pancakes", text: "Every Sunday she made pancakes for the whole street. The secret was a pinch of nutmeg.", by: FAMILY, at: at(-2, "19:30"), sharedWith: [GUARDIAN, CAREGIVER], demo: true },
+    ],
+    keyReviews: [{ key: "emergencyCard", checkedAt: at(-120, "09:00"), checkedBy: GUARDIAN }],
   };
 }

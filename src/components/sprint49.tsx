@@ -36,6 +36,7 @@ import { PillLookChip } from "./sprint50"; // Sprint 50, CC-460
 import { DisplaySection, ReachMePanel } from "./sprint51"; // Sprint 51, CC-497, CC-499
 import { S53Settings } from "./s53Widgets"; // Sprint 53, CC-511, CC-435
 import { LeaveCircleSection } from "./sprint52"; // Sprint 52, CC-438
+import { CheckedOn } from "./s54Widgets"; // Sprint 54, CC-410
 import type { PillLook } from "../data/types";
 // sprint49.css loads with the first page (appStyles.ts).
 
@@ -197,6 +198,8 @@ export function ContactsPage() {
     <div className="page narrow stack" style={gap("18px")}>
       <Back />
       <Head kicker="Elder's care team" title="Contacts" />
+      {/* Sprint 54, CC-410: when the list was last confirmed. */}
+      <CheckedOn k="contacts" />
       <p className="muted small">Doctors, the pharmacy and the people to call, in one place. Tap a number to call it.</p>
       {people.length > 0 && (
         <section className="panel stack" style={gap("8px")} aria-labelledby="ct-em">
@@ -423,9 +426,14 @@ export function SearchPage() {
   const me = meId(state.persona);
   const [q, setQ] = useState("");
   const base = baseOf(state.persona);
-  const groups = useMemo(() => find.search(state, me, q, base), [state, me, q, base]);
+  const all = useMemo(() => find.search(state, me, q, base), [state, me, q, base]);
+  // Sprint 54, CC-420: narrow the results to one type. Only types that have results get a chip.
+  const [only, setOnly] = useState<find.SearchSource | "all">("all");
+  const groups = only === "all" ? all : all.filter((g) => g.source === only);
   const total = groups.reduce((n, g) => n + g.hits.length, 0);
+  const allTotal = all.reduce((n, g) => n + g.hits.length, 0);
   const typed = q.trim();
+  const onlyLabel = only === "all" ? "" : (find.SOURCE_LABEL[only] ?? only).toLowerCase();
   return (
     <div className="page narrow stack" style={gap("18px")}>
       <Back />
@@ -435,7 +443,23 @@ export function SearchPage() {
         <div className="sr-field"><Search size={18} aria-hidden="true" /><input id="cc-search" className="input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Try pharmacy or Tuesday" autoComplete="off" autoFocus /></div>
       </div>
       <p className="sr-only" role="status" aria-live="polite">{typed.length >= find.MIN_QUERY ? `${total} result${total === 1 ? "" : "s"}` : ""}</p>
-      {typed.length >= find.MIN_QUERY && !total && <p className="panel flat muted">Nothing you can see matches “{typed}”.</p>}
+      {typed.length >= find.MIN_QUERY && (all.length > 1 || only !== "all") && (
+        <div className="sr-chips" role="group" aria-label="Show only">
+          <button type="button" className={`chip${only === "all" ? " on" : ""}`} aria-pressed={only === "all"} onClick={() => setOnly("all")}>All ({allTotal})</button>
+          {find.SOURCES.map((src) => {
+            const g = all.find((x) => x.source === src);
+            if (!g && only !== src) return null;
+            return <button key={src} type="button" className={`chip${only === src ? " on" : ""}`} aria-pressed={only === src} onClick={() => setOnly(src)}>{find.SOURCE_LABEL[src]} ({g?.hits.length ?? 0})</button>;
+          })}
+        </div>
+      )}
+      {typed.length >= find.MIN_QUERY && !allTotal && <p className="panel flat muted">Nothing you can see matches “{typed}”.</p>}
+      {typed.length >= find.MIN_QUERY && !!allTotal && !total && (
+        <div className="panel flat stack sr-none" style={gap("8px")}>
+          <p className="muted" style={{ margin: 0 }}>No {onlyLabel} match “{typed}”. Clear the filter to see all {allTotal} result{allTotal === 1 ? "" : "s"}.</p>
+          <button type="button" className="btn sm secondary" onClick={() => setOnly("all")}>Clear filter</button>
+        </div>
+      )}
       {groups.map((g) => (
         <section key={g.source} className="panel stack" style={gap("6px")} aria-labelledby={`sr-${g.source}`}>
           <h2 id={`sr-${g.source}`} className="ct-h">{g.label} <span className="tiny">({g.hits.length})</span></h2>

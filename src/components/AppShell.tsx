@@ -43,6 +43,8 @@ import { s52Items } from "./s52Menu"; // Sprint 52
 import { BedDouble, DoorOpen, Footprints, Hospital, Mic, Printer, Repeat2, ShoppingBag, Syringe, Utensils } from "lucide-react"; // Sprint 52
 import { Megaphone, Target } from "lucide-react"; // Sprint 53
 import { s53Items } from "./s53Menu"; // Sprint 53
+import { s54Items } from "./s54Menu"; // Sprint 54
+import { WelcomeGuideGate } from "./s54Widgets"; // Sprint 54, CC-415
 import { HelpMenu, ShortcutsLayer } from "./s53Widgets"; // Sprint 53, CC-470, CC-435
 import { Car, Pill as PillIcon } from "lucide-react"; // Sprint 50
 import { can } from "../data/policy"; // Sprint 49
@@ -212,6 +214,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
           // Sprint 53: the announcements board (CC-530) and Elder's weekly goal (CC-520).
           { to: "/app/guardian/notices", label: "Announcements", icon: Megaphone },
           { to: "/app/guardian/weekly-goal", label: "Weekly goal", icon: Target },
+          // Sprint 54: house notes (CC-413), life story (CC-371), care binder (CC-393) and the welcome note (CC-416).
+          ...s54Items("guardian"),
           { to: "/app/guardian/notes", label: "Notes & documents", icon: StickyNote },
           { to: "/app/guardian/card", label: "Emergency card", icon: IdCard },
           { to: "/app/guardian/privacy", label: "Privacy Center", icon: Shield },
@@ -326,6 +330,7 @@ export default function AppShell({ persona }: { persona: Persona }) {
       </header>
       {/* Sprint 53, CC-435: keyboard shortcuts, off for Elder and for anyone who turned them off. */}
       <ShortcutsLayer persona={persona} open={shortcuts} setOpen={setShortcuts} />
+      <WelcomeGuideGate />
 
       {items.length > 0 && (
         <aside className="app-side" aria-label="Sections">
@@ -461,6 +466,8 @@ function sprint49Items(state: State, persona: "caregiver" | "family"): NavItem[]
     ...s52Items(persona),
     // Sprint 53: announcements and Elder's weekly goal.
     ...s53Items(persona),
+    // Sprint 54: house notes and Elder's life story.
+    ...s54Items(persona),
     { to: `${base}/my-settings`, label: "My settings", icon: Settings },
   ];
 }

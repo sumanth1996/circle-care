@@ -1,9 +1,12 @@
+import { useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { Check, Clock } from "lucide-react";
 import { useStore } from "../data/store";
 import { member, nameOf } from "../data/selectors";
 import { Avatar, useToast } from "../components/ui";
 import { fmtDay } from "../lib/time";
+import * as welcome from "../data/welcomeGuide"; // Sprint 54, CC-415
+import { WelcomeGuideSheet } from "../components/s54Widgets";
 import "./welcome.css";
 
 const sees: Record<string, string[]> = {
@@ -18,10 +21,12 @@ export default function Invite() {
   const { state, actions } = useStore();
   const nav = useNavigate();
   const toast = useToast();
+  const [tour, setTour] = useState(false);
   const m = member(state, memberId);
   if (!m) return <main className="auth"><p>This invitation link isn't valid. <Link to="/app">Go to Circle Care</Link></p></main>;
   const expired = m.invitedAt ? Date.now() - new Date(m.invitedAt).getTime() > 72 * 3600000 : false;
   const accepted = m.status === "active";
+  const guide = accepted && welcome.guideDue(state, m.id);
 
   return (
     <main className="auth">
@@ -39,7 +44,11 @@ export default function Invite() {
           ))}
         </div>
         {accepted ? (
-          <button className="btn lg block" onClick={() => nav("/app")}>You're in — open Circle Care</button>
+          <>
+            {/* Sprint 54, CC-415: a short tour of what this new member can see, once. */}
+            {guide && <button className="btn lg block" onClick={() => setTour(true)}>Show me around</button>}
+            <button className={`btn lg block${guide ? " secondary" : ""}`} onClick={() => nav("/app")}>You're in — open Circle Care</button>
+          </>
         ) : expired ? (
           <>
             <p className="badge yellow" style={{ alignSelf: "center" }}><Clock size={14} /> This invitation expired after 72 hours</p>
@@ -49,6 +58,7 @@ export default function Invite() {
           <button className="btn lg block" onClick={() => { actions.acceptInvite(m.id); toast("Welcome to the circle"); }}>Accept invitation</button>
         )}
         <p className="hint">Elder is notified whenever someone joins her circle.</p>
+        {tour && <WelcomeGuideSheet memberId={m.id} onDone={() => setTour(false)} />}
       </div>
     </main>
   );

@@ -74,6 +74,8 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       motion: O, motionNoteSeen: O,
       // Sprint 53, CC-511: what they like to be called and how to say it. CC-435, CC-470, CC-464: their own settings.
       preferredName: I, soundsLike: I, shortcutsOff: O, lastSeenSprint: O, hideDayClock: O,
+      // Sprint 54, CC-415: whether the welcome guide still waits for them, and when they finished it.
+      guideDue: O, guideDoneAt: O,
     },
   },
   // Sprint 53, CC-530, CC-531: a notice on the announcements board. House rules and plans, never health information.
@@ -81,6 +83,18 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
   // Sprint 53, CC-519, CC-520: Elder's weekly goal. The words could mention her health, so PHI; cheers are who and when.
   WeeklyGoal: { resource: "weeklyGoal", fields: { id: O, week: P, text: P, at: P, hidden: O, outcome: P, outcomeAt: P } },
   GoalCheer: { resource: "weeklyGoal", fields: { by: I, at: O } },
+  // Sprint 54, CC-413, CC-414: a practical note about Elder's home, by room. Never codes; who wrote it is PII.
+  HouseNote: { resource: "houseNotes", fields: { id: O, room: O, text: I, audience: O, by: I, at: O, editedAt: O, demo: O } },
+  // Sprint 54, CC-416: Guardian's welcome words for new members.
+  WelcomeNote: { resource: "welcomeGuide", fields: { text: I, by: I, at: O } },
+  // Sprint 54, CC-393, CC-394: Elder's choice per binder section. The choice says nothing about her health.
+  BinderSection: { resource: "binder", fields: { key: O, askedBy: I, askedAt: O, choice: O, choiceAt: O } },
+  // Sprint 54, CC-371: Elder's life story. The words could mention her health, so PHI, like the weekly goal.
+  LifeSection: { resource: "lifeStory", fields: { id: O, title: P, text: P, by: P, at: P, approvedAt: P, sharedWith: P, demo: O } },
+  // Sprint 54, CC-409, CC-410: when Guardian last confirmed a key list. Dates only.
+  KeyReview: { resource: "keyReview", fields: { key: O, checkedAt: O, checkedBy: I, snoozedUntil: O } },
+  // Sprint 54, CC-366: a check-in pattern was asked about at a visit. Which item was noticed is about Elder, so PHI.
+  TrendAsk: { resource: "visitCheckins", fields: { item: P, askedAt: P, askedBy: P, apptId: O } },
   // Sprint 51, CC-499: how and when a member likes to be reached. Their own choice, about them, never a new number.
   ReachPref: { resource: "circle", fields: { way: I, from: I, until: I, at: O } },
   Medication: {
