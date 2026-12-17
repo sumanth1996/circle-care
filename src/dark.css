@@ -1328,6 +1328,17 @@
   .s55-starters { border-color: color-mix(in srgb, var(--care) 25%, var(--line)); }
   .s55-tip { background: var(--care-soft); color: var(--care); }
 
+  /* src/components/sprint56.css */
+  .s56-total { color: var(--ink-2); }
+  .s56-bar { background: var(--line); }
+  .s56-calls { background: var(--guard); box-shadow: 0 0 12px color-mix(in srgb, var(--guard) 45%, transparent); }
+  .s56-scheduling { background: var(--blue); box-shadow: 0 0 12px color-mix(in srgb, var(--blue) 40%, transparent); }
+  .s56-refills { background: var(--green); box-shadow: 0 0 12px color-mix(in srgb, var(--green) 40%, transparent); }
+  .s56-other { background: var(--elder); box-shadow: 0 0 12px color-mix(in srgb, var(--elder) 40%, transparent); }
+  .s56-key { color: var(--ink-2); }
+  .s56-tip { border: 1px solid color-mix(in srgb, var(--guard) 30%, transparent); }
+  .s56-who { border: 0; }
+
   /* src/components/calm-motion.css */
   html[data-calm="calm"] .icon-tile, html[data-calm="calm"] .empty-state-icon { box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ic, currentColor) 14%, transparent), 0 3px 8px -6px var(--ic-glow) !important; }
   html[data-calm="off"] .icon-tile, html[data-calm="off"] .empty-state-icon { box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ic, currentColor) 16%, transparent) !important; }

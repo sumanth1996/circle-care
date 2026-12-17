@@ -356,6 +356,8 @@ export function evaluate(s: State) {
   vaccines.runVaccineNotes(s);
   // Sprint 55, CC-533: one calm note three days before a date to remember, for members who turned them on.
   rememberDates.runDateNotes(s);
+  // Sprint 56, CC-484: a dose change still waiting after 24 hours reminds the person who made it, once.
+  second.runReminders(s);
 
   // CC-264: repeating rotas keep 8 weeks of shifts ahead.
   rota.topUp(s);
@@ -1339,6 +1341,7 @@ function useStoreState(initial: State) {
       setMealSleepSharing: (kind: "meals" | "sleep", on: boolean) => update((s) => { mealsSleep.setSharing(s, actor(s), kind, on); }),
       sleepToVisit: () => update((s) => { mealsSleep.addToVisitPrep(s, actor(s), mealsSleep.sleepVisitText(s, actor(s))); }),
       setSecondCheck: (on: boolean) => update((s) => { second.setSecondCheck(s, actor(s), on); }),
+      setSecondCheckBy: (ids: string[]) => update((s) => { second.setConfirmers(s, actor(s), ids); }),
       confirmMedChange: (id: string) => update((s) => { second.confirmChange(s, actor(s), id); }),
       flagMedChange: (id: string) => update((s) => { second.flagMismatch(s, actor(s), id); }),
       withdrawMedChange: (id: string) => update((s) => { second.withdrawChange(s, actor(s), id); }),

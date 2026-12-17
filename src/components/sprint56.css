@@ -1,0 +1,23 @@
+/* Sprint 56, CC-368: the weekly load board. Light liquid glass bars with a soft glow, one colour per kind of work. */
+.s56-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.s56-row-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-bottom: 6px; }
+.s56-name { flex: 1 1 10em; min-width: 0; overflow-wrap: anywhere; }
+.s56-total { font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.s56-bar { display: flex; height: 12px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.s56-seg { display: block; height: 100%; transition: width 0.6s var(--ease); }
+.s56-calls { background: var(--guard); box-shadow: 0 0 12px color-mix(in srgb, var(--guard) 45%, transparent); }
+.s56-scheduling { background: var(--blue); box-shadow: 0 0 12px color-mix(in srgb, var(--blue) 40%, transparent); }
+.s56-refills { background: var(--green); box-shadow: 0 0 12px color-mix(in srgb, var(--green) 40%, transparent); }
+.s56-other { background: var(--elder); box-shadow: 0 0 12px color-mix(in srgb, var(--elder) 40%, transparent); }
+.s56-key { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.9em; color: var(--ink-2); }
+.s56-key li { display: inline-flex; align-items: center; gap: 6px; }
+.s56-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.s56-tip { border: 1px solid color-mix(in srgb, var(--guard) 30%, transparent); }
+.s56-tip .notes-h { display: flex; align-items: center; gap: 8px; overflow-wrap: anywhere; }
+/* CC-484: who can confirm a dose change. */
+.s56-who { border: 0; }
+.s56-who legend { padding: 0; margin-bottom: 4px; }
+.s56-who-row { align-items: flex-start; }
+.s56-who-row input { margin-top: 4px; width: 20px; height: 20px; flex: none; }
+.s56-who-row .grow { flex: 1 1 12em; min-width: 0; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .s56-seg { transition: none; } }

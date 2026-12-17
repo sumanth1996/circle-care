@@ -898,6 +898,8 @@ export interface Settings {
   sleepShare?: { on: boolean; since?: string };
   /** Sprint 52, CC-483: a dose or time change waits for a second person to check it. Guardian or Elder turns it on. */
   secondCheck?: boolean;
+  /** Sprint 56, CC-484: the members picked to confirm a change. Unset or empty: any other Elder or Guardian. */
+  secondCheckBy?: string[];
   /** Sprint 52, CC-502: who besides Elder sees the ward and reason of a hospital stay. Only Elder sets it. */
   stayDetailsTo?: string[];
   /** Sprint 52, CC-508: who sees who holds a spare key. Unset: Guardian only. Only Elder sets it. */
@@ -2297,6 +2299,8 @@ export interface PendingMedChange {
   status: "waiting" | "confirmed" | "mismatch" | "withdrawn";
   checkedBy?: string;
   checkedAt?: string;
+  /** Sprint 56, CC-484: when the person who made it was reminded that it still waits (once, after 24 hours). */
+  remindedAt?: string;
 }
 
 /** Sprint 52, CC-491, CC-492: a short voice note (or a typed reply) in the circle. The sound stays on the device, encrypted. */

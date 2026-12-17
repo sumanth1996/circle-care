@@ -34,6 +34,7 @@ pages = ["/", "/how-it-works", "/features", "/who-its-for", "/privacy", "/pilot"
          "/app/elder/helpers", "/app/guardian/profile", "/app/family/profile", "/app/caregiver/profile",  # Sprint 47, CC-367: help profiles
          "/app/guardian/thanks", "/app/family/thanks", "/app/caregiver/thanks",  # Sprint 47, CC-365: thanks
          "/app/guardian/my-week", "/app/family/my-week",  # Sprint 47, CC-379: coordination time
+         "/app/guardian/load-board", "/app/family/second-check",  # Sprint 56: load board (CC-368), a picked family checker (CC-484)
          "/app/elder/preview/m-family",  # Sprint 47, CC-352: preview what a member sees
          "/app/guardian/care-plan", "/app/caregiver/emergency-access",  # Sprint 48, CC-158 and CC-348
          # Sprint 49: contacts, medicine history, safe undo, search, check-ins, calendar feeds and settings.

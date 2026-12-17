@@ -68,6 +68,8 @@ import "./components/sprint52.css";
 import "./components/sprint53.css";
 import "./components/sprint54.css";
 import "./components/sprint55.css";
+// Sprint 56: the load board (CC-368) and who can confirm a dose change (CC-484).
+import "./components/sprint56.css";
 import "./components/calm-motion.css";
 // Sprint 44, CC-354 and CC-355: the logo moves and glows wherever it shows.
 import "./components/logo-motion.css";

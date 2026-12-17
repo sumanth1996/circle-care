@@ -40,6 +40,7 @@ import { checkinsFor, visitsToCheckIn } from "../data/visitCheckins"; // Sprint 
 import { BookUser, CalendarPlus, HeartHandshake, History, Search, Trash2 } from "lucide-react"; // Sprint 49
 import { MotionRoot } from "./sprint51"; // Sprint 51, CC-497, CC-498
 import { s52Items } from "./s52Menu"; // Sprint 52
+import { canConfirm as canConfirmDoses, toCheck as toCheckDoses } from "../data/secondCheck"; // Sprint 56, CC-484
 import { BedDouble, DoorOpen, Footprints, Hospital, Mic, Printer, Repeat2, ShoppingBag, Syringe, Utensils } from "lucide-react"; // Sprint 52
 import { Megaphone, Target } from "lucide-react"; // Sprint 53
 import { s53Items } from "./s53Menu"; // Sprint 53
@@ -189,6 +190,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
           { to: "/app/guardian/profile", label: "My profile", icon: UserRound },
           { to: "/app/guardian/thanks", label: "My thanks", icon: Gift, badge: myThanks(state, meId("guardian")).filter((t) => !t.seenAt).length },
           { to: "/app/guardian/my-week", label: "My week", icon: Timer },
+          // Sprint 56, CC-368: everyone's coordination minutes this week, and one suggested hand-off.
+          { to: "/app/guardian/load-board", label: "Load board", icon: Scale },
           // Sprint 49: contacts (CC-406), medicine history (CC-419), Recently deleted (CC-429), search (CC-412),
           // her own weekly check-in (CC-148) and the calendar feed (CC-388).
           { to: "/app/guardian/search", label: "Search", icon: Search },
@@ -297,6 +300,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
               { to: "/app/family/profile", label: "My profile", icon: UserRound },
               { to: "/app/family/thanks", label: "My thanks", icon: Gift, badge: myThanks(state, meId("family")).filter((t) => !t.seenAt).length },
               { to: "/app/family/my-week", label: "My week", icon: Timer },
+              // Sprint 56, CC-484: once Guardian picks Family member to confirm dose changes.
+              ...(canConfirmDoses(state, meId("family")) ? [{ to: "/app/family/second-check", label: "Second check", icon: ShieldCheck, badge: toCheckDoses(state, meId("family")).length }] : []),
               // Sprint 49: search, contacts, medicine history, Recently deleted, his check-in, calendar feed, settings.
               ...sprint49Items(state, "family"),
             ]

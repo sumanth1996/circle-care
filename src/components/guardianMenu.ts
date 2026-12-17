@@ -116,6 +116,7 @@ export const GUARDIAN_TOOLS: Readonly<Record<string, ToolInfo>> = {
   "/app/guardian/my-checkin": { group: "more", hint: "Four questions each Friday, just for you", words: "wellbeing stress sleep burnout respite" },
   "/app/guardian/calendar-feed": { group: "more", hint: "Elder's appointments in your own calendar app", words: "ics google apple outlook subscribe" },
   "/app/guardian/my-week": { group: "more", hint: "Time you spent on coordination this week", words: "minutes hours calls scheduling refills" },
+  "/app/guardian/load-board": { group: "more", hint: "Who is carrying the coordination this week", words: "load share balance burnout hours fair" },
 
   // Sprint 52: the Christmas privacy stories, all with the other tools.
   "/app/guardian/vaccines": { group: "more", hint: S52_HINT["vaccines"].hint, words: S52_HINT["vaccines"].words },

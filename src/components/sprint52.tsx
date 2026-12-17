@@ -359,7 +359,8 @@ export function SecondCheckPage() {
   const { state, actions } = useStore();
   const me = useMe();
   const toast = useToast();
-  if (!second.roleCanCheck(state, me)) return <div className="page narrow stack"><Back /><Empty>Only Elder and Guardian check dose changes.</Empty></div>;
+  if (!second.canOpen(state, me)) return <div className="page narrow stack"><Back /><Empty>Only Elder, Guardian and the people they pick check dose changes.</Empty></div>;
+  const sets = second.roleCanCheck(state, me) && can(state, me, "write", "meds");
   const mine = second.myWaiting(state, me);
   const check = second.toCheck(state, me);
   const med = (id: string) => state.meds.find((m) => m.id === id);
@@ -367,10 +368,13 @@ export function SecondCheckPage() {
     <div className="page narrow stack" style={gap("18px")}>
       <Back />
       <Head kicker="Medicines" title="Second check on dose changes" icon={ShieldCheck} />
-      <label className="panel s52-pick">
-        <input type="checkbox" checked={second.secondCheckOn(state)} onChange={(e) => actions.setSecondCheck(e.target.checked)} />
-        <span>Ask a second person to check any change to a dose or its times</span>
-      </label>
+      {sets && (
+        <label className="panel s52-pick">
+          <input type="checkbox" checked={second.secondCheckOn(state)} onChange={(e) => actions.setSecondCheck(e.target.checked)} />
+          <span>Ask a second person to check any change to a dose or its times</span>
+        </label>
+      )}
+      {sets && second.secondCheckOn(state) && <ConfirmerPicker />}
       <p className="muted small s52-note" style={{ margin: 0 }}>{second.CHECK_HINT}</p>
       {check.map((p) => (
         <section key={p.id} className="panel stack s52-card" style={gap("8px")} data-testid="to-check">
@@ -390,6 +394,32 @@ export function SecondCheckPage() {
       ))}
       {!check.length && !mine.length && <Empty>Nothing waiting for a check.</Empty>}
     </div>
+  );
+}
+
+/** Sprint 56, CC-484: who may confirm. With nobody picked, any other Elder or Guardian can. */
+function ConfirmerPicker() {
+  const { state, actions } = useStore();
+  const toast = useToast();
+  const chosen = second.picked(state);
+  const flip = (id: string, on: boolean) => {
+    actions.setSecondCheckBy(on ? [...chosen, id] : chosen.filter((x) => x !== id));
+    toast(on ? `${nameOf(state, id)} can confirm` : `${nameOf(state, id)} can't confirm now`);
+  };
+  return (
+    <fieldset className="panel stack s56-who" style={gap("8px")} data-testid="confirmers">
+      <legend className="notes-h">Who can confirm</legend>
+      {second.candidates(state).map((m) => (
+        <label key={m.id} className="row s56-who-row" style={gap("10px")}>
+          <input type="checkbox" checked={chosen.includes(m.id)} onChange={(e) => flip(m.id, e.target.checked)} />
+          <span className="grow">{m.name}<span className="muted small" style={{ display: "block" }}>{m.relation}</span></span>
+        </label>
+      ))}
+      <p className="muted small" style={{ margin: 0 }}>
+        {chosen.length ? "Only the people ticked can confirm, and nobody confirms their own change." : "Nobody is ticked, so any other Elder or Guardian can confirm."}
+        {chosen.length === 1 ? " Changes made by the one person ticked can't be confirmed, so tick a second person." : ""}
+      </p>
+    </fieldset>
   );
 }
 
