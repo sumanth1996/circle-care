@@ -164,3 +164,35 @@ export function reminderState(s: State, medId: string, time: string, date = toda
   if (!r || r.sent === 0) return undefined;
   return { sent: r.sent, limit: r.limit, canSnooze: r.sent < r.limit, snoozed: !!r.snoozed, nextAt: r.nextAt };
 }
+
+/* ---------------- Sprint 55: one calm note, held in quiet hours (CC-523, CC-533) ---------------- */
+
+/** Keys of calm notes start with this, so they can be found and released together. */
+export const CALM_PREFIX = "calm-";
+
+/** Whether the circle's quiet hours are on right now. */
+export const quietNow = (s: State) => inQuietHours(s.settings.quietHours, minutesOfDay(clock(s)));
+
+/**
+ * Sprint 55, CC-523, CC-533: one calm, in-app note. Never urgent and never sent as a text or a push. Its key makes it
+ * once only: a note with the same key sends nothing new. In the circle's quiet hours it waits for everyone it goes to,
+ * not only Guardian, and goes out when they end (releaseCalmNotes). Returns whether a new note was made.
+ */
+export function pushCalmNote(s: State, input: { key: string; to: Persona[]; detail: string; link?: string }) {
+  const key = input.key.startsWith(CALM_PREFIX) ? input.key : `${CALM_PREFIX}${input.key}`;
+  if (!input.to.length || s.alerts.some((a) => a.key === key)) return false;
+  pushAlert(s, { key, to: input.to, severity: "info", title: "Update from Circle Care", detail: input.detail, ...(input.link ? { link: input.link } : {}) });
+  const a = s.alerts.find((x) => x.key === key);
+  if (a && quietNow(s)) a.held = [...new Set([...(a.held ?? []), ...a.to])];
+  return true;
+}
+
+/** Sprint 55: when quiet hours end, calm notes go out. Guardian's part goes in her morning summary (releaseHeld). */
+export function releaseCalmNotes(s: State) {
+  if (quietNow(s)) return;
+  for (const a of s.alerts) {
+    if (!a.key?.startsWith(CALM_PREFIX) || !a.held) continue;
+    a.held = a.held.filter((p) => p === "guardian");
+    if (!a.held.length) delete a.held;
+  }
+}

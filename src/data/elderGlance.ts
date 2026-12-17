@@ -1,3 +1,4 @@
+import { heldOn } from "./notToday";
 import type { State } from "./types";
 import { ELDER } from "./demo";
 import { clock, member, todayOf } from "./selectors";
@@ -38,7 +39,8 @@ const dayNumber = (d: string) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d
 export function nextVisit(s: State) {
   const today = todayOf(s);
   const now = minutesOfDay(clock(s));
-  const v = liveVisits(s).find((x) => x.date > today || (x.date === today && toMin(x.end) > now));
+  // Sprint 55, CC-522: a day Elder said "Not today" for is skipped; its visits are held, not gone.
+  const v = liveVisits(s).find((x) => !heldOn(s, x.date) && (x.date > today || (x.date === today && toMin(x.end) > now)));
   if (!v) return null;
   const who = member(s, v.by)?.name ?? "Someone from your circle";
   const days = dayNumber(v.date) - dayNumber(today);

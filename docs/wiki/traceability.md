@@ -113,6 +113,17 @@ Christmas Privacy Pack, Visit Swaps & Errand Runs. Every story below is Done in 
 | CC-483, CC-491, CC-492, CC-495, CC-496, CC-501, CC-502 | 52 | [Christmas privacy pack](features/christmas-privacy-pack.md) | `sprint52-data.test.ts`, `sprint52-ui.test.tsx` | `sprint52.py` |
 | CC-503, CC-504, CC-507, CC-508, CC-509, CC-510, CC-513, CC-514, CC-515, CC-516 | 52 | [Christmas privacy pack](features/christmas-privacy-pack.md) | `sprint52-data.test.ts`, `sprint52-ui.test.tsx` | `sprint52.py` |
 
+## Sprint 55 (Dec 17, 2026)
+
+Holiday Together. Every story below is Done in Notion and merged after a full round of end-to-end QA.
+
+| Stories | Sprint | Feature page | Unit tests | Browser tests |
+|---|---|---|---|---|
+| CC-369, CC-370, CC-372 | 55 Holiday Together | [Holiday together](features/holiday-together.md) | `sprint55-data.test.ts`, `sprint55-ui.test.tsx` | `sprint55.py` |
+| CC-396, CC-397, CC-448 | 55 | [Holiday together](features/holiday-together.md) | `sprint55-data.test.ts`, `sprint55-ui.test.tsx` | `sprint55.py` |
+| CC-449, CC-450, CC-472 | 55 | [Holiday together](features/holiday-together.md) | `sprint55-data.test.ts`, `sprint55-ui.test.tsx` | `sprint55.py` |
+| CC-487, CC-488, CC-522, CC-523, CC-532, CC-533 | 55 | [Holiday together](features/holiday-together.md) | `sprint55-data.test.ts`, `sprint55-ui.test.tsx` | `sprint55.py`, `a11y.py` |
+
 ## Sprint 54 (Dec 17, 2026)
 
 House Notes, Welcome Guide & Life Story. Every story below is Done in Notion and merged after a full round of end-to-end QA.

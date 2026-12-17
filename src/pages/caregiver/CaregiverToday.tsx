@@ -25,6 +25,7 @@ import { AskTaskButton, CoveredTasks, TaskAskLine } from "../../components/askCi
 import { taskHolder } from "../../data/help";
 import { planToday, shiftRingLabel, shiftLeftLine, lateWords, listWords, doneSummary, pillsSummary, type PlanItem } from "./todayPlan";
 import { StayBanner } from "../../components/sprint52"; // Sprint 52, CC-502
+import { StartersCard } from "../../components/s55Widgets"; // Sprint 55, CC-372
 
 /* Badges on a dose row that has no buttons. Late and overdue are orange: red is kept for emergencies (Sprint 42).
    An upcoming dose shows no badge; its time is on the row. */
@@ -295,6 +296,8 @@ export default function CaregiverToday() {
       {!onShift ? (
         <>
           <MyNextSteps />
+          {/* Sprint 55, CC-372: things to talk about today, from life-story sections shared with her. */}
+          <StartersCard />
           {/* CC-348: off shift, emergency access to the card and medicines, for 60 minutes, with Elder and Guardian told. */}
           <EmergencyAccessButton />
           <div className="panel center stack" style={{ "--gap": "8px", padding: 36 } as CSSProperties}>
@@ -381,6 +384,8 @@ export default function CaregiverToday() {
             <MyNextSteps />
             {/* CC-219: what Elder shares with Caregiver, only while she's on shift. */}
             <ShiftAboutMe />
+            {/* Sprint 55, CC-372: kept in the side column so the Now card stays in view on a phone (Sprint 42). */}
+            <StartersCard />
             {/* CC-261: Caregiver's own change notes, with Settled, during her shift. */}
             <MyChangeNotes />
             {/* CC-241, CC-242: as-needed medicines with the label limits (Caregiver can't change them). CC-245: history. */}

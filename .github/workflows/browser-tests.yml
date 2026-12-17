@@ -278,6 +278,11 @@ jobs:
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
         run: python tests/e2e/retry.py tests/e2e/sprint54.py
 
+      # Sprint 55: the wish list, calm visit planning, Not today, photo of the day, the year recap and dates.
+      - name: Holiday Together (sprint55.py)
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: python tests/e2e/retry.py tests/e2e/sprint55.py
+
       # Sprint 41, CC-111: every page in the accessibility sweep with text 40% longer, then at 200% text size.
       - name: Sprint 41 Platform, longer translated text (sprint41_longtext.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}

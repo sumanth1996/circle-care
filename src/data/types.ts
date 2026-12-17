@@ -48,6 +48,8 @@ export interface Member {
   /** Sprint 54, CC-415: set when they accept an invite; the welcome guide shows until they finish or skip it. */
   guideDue?: boolean;
   guideDoneAt?: string;
+  /** Sprint 55, CC-533: a gentle in-app note 3 days before a date to remember. Off unless they turn it on. */
+  datesNote?: boolean;
 }
 
 /** Sprint 51, CC-497. Full is the default: animated, glowing icons. */
@@ -900,6 +902,8 @@ export interface Settings {
   stayDetailsTo?: string[];
   /** Sprint 52, CC-508: who sees who holds a spare key. Unset: Guardian only. Only Elder sets it. */
   keysTo?: string[];
+  /** Sprint 55, CC-448: Elder's reading speed and the device voice she picked for Read aloud. Only Elder sets it. */
+  voice?: { rate: ReadSpeed; name?: string };
   emergencyCard: {
     allergies: string;
     conditions: string;
@@ -1133,6 +1137,20 @@ export interface State {
   keyReviews?: KeyReview[];
   /** Sprint 54, CC-366: noticed items Guardian already put on a visit's questions. */
   trendAsks?: TrendAsk[];
+  /** Sprint 55, CC-369, CC-370: Elder's wish list and her "Please don't" notes. */
+  wishList?: WishItem[];
+  /** Sprint 55, CC-397: Elder's own words at the top of "Our year together". */
+  yearNote?: YearNote;
+  /** Sprint 55, CC-487, CC-488: photos of the day for Elder's home. */
+  dayPhotos?: DayPhoto[];
+  /** Sprint 55, CC-532, CC-533: birthdays and anniversaries, by day and month only. */
+  datesToRemember?: RememberDate[];
+  /** Sprint 55, CC-522, CC-523: days Elder said "Not today" to visits. */
+  notToday?: HeldDay[];
+  /** Sprint 55, CC-472: a visitor's short message on Elder's visit countdown. */
+  visitMessages?: VisitMessage[];
+  /** Sprint 55, CC-450: weekdays Elder keeps as quiet days (0 is Sunday). Only Elder sets them. */
+  quietWeekdays?: number[];
 }
 
 /* Sprint 50: Call-backs, Pill Looks & Kind Errors --------------------------------------------------------------- */
@@ -2496,4 +2514,89 @@ export interface TrendAsk {
   askedAt: string;
   askedBy: string;
   apptId: string;
+}
+
+/* ---------------- Sprint 55: Holiday Together ---------------- */
+
+/** CC-448: how fast Read aloud speaks for Elder. */
+export type ReadSpeed = "slow" | "normal" | "fast";
+
+/** CC-369: a wish, or a "Please don't" note. No price, shop link or payment field, ever. */
+export type WishKind = "wish" | "dont";
+
+/** CC-369, CC-370: one line on Elder's wish list. */
+export interface WishItem {
+  id: string;
+  kind: WishKind;
+  /** Plain text, up to 80 characters. */
+  text: string;
+  by: string;
+  at: string;
+  /** CC-369: who said "I'll get this". Only they ever see it: Elder and everyone else see no name. */
+  claimedBy?: string;
+  claimedAt?: string;
+  /** CC-370: Guardian suggested it; it waits for Elder's Accept or No thanks. */
+  suggested?: boolean;
+  acceptedAt?: string;
+  declinedAt?: string;
+  removedAt?: string;
+  demo?: boolean;
+}
+
+/** CC-397: Elder's message on the year recap. */
+export interface YearNote {
+  text: string;
+  by: string;
+  at: string;
+}
+
+/** CC-487, CC-488: one photo of the day. Hidden and kept are Elder's alone; the sender is never told. */
+export interface DayPhoto {
+  id: string;
+  /** One of the stock photos that ship with the app (src/data/images.ts). */
+  photo: string;
+  /** Plain text, up to 80 characters. */
+  caption: string;
+  /** The Pacific day it shows on Elder's home. */
+  day: string;
+  by: string;
+  at: string;
+  hiddenAt?: string;
+  keptAt?: string;
+  demo?: boolean;
+}
+
+export type RememberKind = "birthday" | "anniversary" | "other";
+
+/** CC-532: a date to remember. Day and month only: there is no year field anywhere. */
+export interface RememberDate {
+  id: string;
+  name: string;
+  day: number;
+  month: number;
+  kind: RememberKind;
+  by: string;
+  at: string;
+  demo?: boolean;
+}
+
+/** CC-522: Elder said "Not today" for visits on this day. Visits are held, never deleted. No reason is asked or kept. */
+export interface HeldDay {
+  id: string;
+  date: string;
+  at: string;
+  undoneAt?: string;
+  /** CC-523: visitors who already got the one calm note for this day, so a second toggle sends nothing new. */
+  noted: string[];
+}
+
+/** CC-472: a visitor's short message on their own planned visit. Elder can hide it. */
+export interface VisitMessage {
+  id: string;
+  visitId: string;
+  /** Plain text, up to 80 characters. */
+  text: string;
+  by: string;
+  at: string;
+  hiddenAt?: string;
 }

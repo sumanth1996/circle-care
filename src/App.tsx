@@ -111,6 +111,7 @@ const Login = appPage(() => import("./pages/account/Login"));
 const S52Page = appPage(() => import("./components/sprint52").then((m) => ({ default: m.S52Page })));
 const S53Page = appPage(() => import("./components/sprint53").then((m) => ({ default: m.S53Page })));
 const S54Page = appPage(() => import("./components/sprint54").then((m) => ({ default: m.S54Page })));
+const S55Page = appPage(() => import("./components/sprint55").then((m) => ({ default: m.S55Page })));
 const MyAccount = appPage(() => import("./pages/account/MyAccount"));
 // Sprint 47: Thanks, Previews and a Steadier Site.
 const s47 = () => import("./components/sprint47");
@@ -258,6 +259,9 @@ export default function App() {
               <Route path="house-notes" element={<S54Page path="house-notes" />} />
               <Route path="life-story" element={<S54Page path="life-story" />} />
               <Route path="binder" element={<S54Page path="binder" />} />
+              <Route path="wishes" element={<S55Page path="wishes" />} />
+              <Route path="year" element={<S55Page path="year" />} />
+              <Route path="dates" element={<S55Page path="dates" />} />
               <Route path="usual-day" element={<S52Page path="usual-day" />} />
               <Route path="meals-sleep" element={<S52Page path="meals-sleep" />} />
               <Route path="voice-notes" element={<S52Page path="voice-notes" />} />
@@ -317,6 +321,8 @@ export default function App() {
               {/* Sprint 54: house notes, life story, care binder and welcome note. */}
               <Route path="house-notes" element={<S54Page path="house-notes" />} />
               <Route path="life-story" element={<S54Page path="life-story" />} />
+              <Route path="year" element={<S55Page path="year" />} />
+              <Route path="dates" element={<S55Page path="dates" />} />
               <Route path="usual-day" element={<S52Page path="usual-day" />} />
               <Route path="meals-sleep" element={<S52Page path="meals-sleep" />} />
               <Route path="voice-notes" element={<S52Page path="voice-notes" />} />
@@ -383,6 +389,10 @@ export default function App() {
               {/* Sprint 54: house notes, life story, care binder and welcome note. */}
               <Route path="house-notes" element={<S54Page path="house-notes" />} />
               <Route path="life-story" element={<S54Page path="life-story" />} />
+              <Route path="wishes" element={<S55Page path="wishes" />} />
+              <Route path="year" element={<S55Page path="year" />} />
+              <Route path="photos" element={<S55Page path="photos" />} />
+              <Route path="dates" element={<S55Page path="dates" />} />
               <Route path="usual-day" element={<S52Page path="usual-day" />} />
               <Route path="meals-sleep" element={<S52Page path="meals-sleep" />} />
               <Route path="voice-notes" element={<S52Page path="voice-notes" />} />
@@ -476,6 +486,10 @@ export default function App() {
               <Route path="life-story" element={<S54Page path="life-story" />} />
               <Route path="binder" element={<S54Page path="binder" />} />
               <Route path="welcome-note" element={<S54Page path="welcome-note" />} />
+              <Route path="wishes" element={<S55Page path="wishes" />} />
+              <Route path="year" element={<S55Page path="year" />} />
+              <Route path="photos" element={<S55Page path="photos" />} />
+              <Route path="dates" element={<S55Page path="dates" />} />
               <Route path="usual-day" element={<S52Page path="usual-day" />} />
               <Route path="meals-sleep" element={<S52Page path="meals-sleep" />} />
               <Route path="voice-notes" element={<S52Page path="voice-notes" />} />
@@ -513,6 +527,10 @@ export default function App() {
             <Route path="/app/house-notes" element={<SosRedirect to="house-notes" />} />
             <Route path="/app/life-story" element={<SosRedirect to="life-story" />} />
             <Route path="/app/binder" element={<SosRedirect to="binder" />} />
+            <Route path="/app/wishes" element={<SosRedirect to="wishes" />} />
+            <Route path="/app/year" element={<SosRedirect to="year" />} />
+            <Route path="/app/photos" element={<SosRedirect to="photos" />} />
+            <Route path="/app/dates" element={<SosRedirect to="dates" />} />
             {/* Sprint 41, CC-326: a link that doesn't exist says so, instead of jumping to Home without a word. */}
             <Route path="/app/*" element={<NotFound />} />
             </Route>
@@ -531,8 +549,9 @@ import { useStore } from "./data/storeContext";
 import { S52_FOR, S52_PATHS, type S52Path as S52Link } from "./components/s52Paths";
 import { S53_FOR, S53_PATHS, type S53Path as S53Link } from "./components/s53Paths";
 import { S54_FOR, S54_PATHS, type S54Path as S54Link } from "./components/s54Paths";
+import { S55_FOR, S55_PATHS, type S55Path as S55Link } from "./components/s55Paths";
 /** Alert links like /app/sos, /app/chat and /app/help open the same page for whoever is signed in. */
-function SosRedirect({ to = "sos" }: { to?: "sos" | "chat" | "help" | "family-decisions" | "care-check" | "safe-word" | "call-check" | S52Link | S53Link | S54Link }) {
+function SosRedirect({ to = "sos" }: { to?: "sos" | "chat" | "help" | "family-decisions" | "care-check" | "safe-word" | "call-check" | S52Link | S53Link | S54Link | S55Link }) {
   const { state } = useStore();
   const { id } = useParams();
   const p = state.persona ?? "guardian";
@@ -545,5 +564,6 @@ function SosRedirect({ to = "sos" }: { to?: "sos" | "chat" | "help" | "family-de
   if ((S52_PATHS as readonly string[]).includes(to) && !(S52_FOR[p as keyof typeof S52_FOR] as readonly string[] | undefined)?.includes(to)) return <Navigate to={`/app/${p}`} replace />;
   if ((S53_PATHS as readonly string[]).includes(to) && !(S53_FOR[p as keyof typeof S53_FOR] as readonly string[] | undefined)?.includes(to)) return <Navigate to={`/app/${p}`} replace />;
   if ((S54_PATHS as readonly string[]).includes(to) && !(S54_FOR[p as keyof typeof S54_FOR] as readonly string[] | undefined)?.includes(to)) return <Navigate to={`/app/${p}`} replace />;
+  if ((S55_PATHS as readonly string[]).includes(to) && !(S55_FOR[p as keyof typeof S55_FOR] as readonly string[] | undefined)?.includes(to)) return <Navigate to={`/app/${p}`} replace />;
   return <Navigate to={p === "family" && to === "help" ? "/app/family" : `/app/${p}/${to}`} replace />;
 }

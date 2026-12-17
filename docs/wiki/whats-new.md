@@ -4,6 +4,13 @@ Each build adds a short, plain note here. The website's What's new page is made 
 (scripts/whats-new.mjs). Keep each sprint to 3 to 5 lines. No people's names, no prices and no promises about laws or
 certifications: the build stops if it finds any.
 
+## Sprint 55 · December 17, 2026
+- Elder can keep a wish list, and the circle can quietly say they'll get a wish.
+- A December recap shows the year together, with a message from Elder on top.
+- Elder can say "Not today" to hold visits, and visitors get one calm note.
+- Planning a visit now warns about Elder's appointments and quiet day.
+- A photo of the day, dates to remember and a reading speed that suits Elder.
+
 ## Sprint 54 · December 17, 2026
 - House notes keep the practical details of Elder's home, room by room, with a family-only option.
 - New members get a short welcome guide the first time they open the app, starting with Guardian's own note.
