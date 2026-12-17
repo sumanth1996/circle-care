@@ -497,7 +497,7 @@ export function StopSharingButton({ memberId, resource, title }: { memberId: str
   const who = nameOf(state, memberId);
   return (
     <>
-      <button type="button" className="btn sm plain" onClick={() => setAsking(true)} aria-label={`Stop sharing ${title.toLowerCase()} with ${who}`}><EyeOff size={16} aria-hidden="true" /> Stop sharing this</button>
+      <button type="button" className="btn sm plain" onClick={() => setAsking(true)} aria-label={`Stop sharing this: ${title.toLowerCase()} with ${who}`}><EyeOff size={16} aria-hidden="true" /> Stop sharing this</button>
       {asking && (
         <Sheet title={`Stop sharing ${title.toLowerCase()} with ${who}?`} onClose={() => setAsking(false)}>
           <div className="stack" style={gap("12px")}>
@@ -540,9 +540,9 @@ export function WellbeingCard() {
   const me = meId(state.persona);
   if (!state.persona || !wb.cardShows(state, me)) return null;
   return (
-    <Link to={`${baseOf(state.persona)}/my-checkin`} className="panel wb-card" aria-label="Your weekly check-in. Four questions, just for you">
+    <Link to={`${baseOf(state.persona)}/my-checkin`} className="panel wb-card">
       <MotionIcon icon={HeartHandshake} size={26} color="var(--care)" />
-      <span className="grow"><b>How was your week?</b><span className="small muted" style={{ display: "block" }}>Four questions, just for you. No one else sees your answers.</span></span>
+      <span className="grow"><b>How was your week?</b>{" "}<span className="small muted" style={{ display: "block" }}>Four questions, just for you. No one else sees your answers.</span></span>
     </Link>
   );
 }
@@ -845,7 +845,7 @@ export function SignedInDevices({ onSignedOutHere }: { onSignedOutHere: () => vo
                 <I size={20} aria-hidden="true" />
                 <span className="grow"><b>{d.browser} on a {DEVICE_LABEL[d.device].toLowerCase()}</b>{d.current && <span className="badge green" style={{ marginLeft: 6 }}>This device</span>}
                   <span className="small muted" style={{ display: "block" }}>Signed in {new Date(d.signedInAt).toLocaleString()} · last active {new Date(d.lastActiveAt).toLocaleString()}</span></span>
-                <button type="button" className="btn sm plain" onClick={() => setAsking(d)} aria-label={`Sign out ${d.current ? "this device" : `${d.browser} on a ${DEVICE_LABEL[d.device].toLowerCase()}`}`}>Sign out this device</button>
+                <button type="button" className="btn sm plain" onClick={() => setAsking(d)} aria-label={`Sign out ${d.current ? "this device" : `${d.browser} on a ${DEVICE_LABEL[d.device].toLowerCase()}`}`}>{d.current ? "Sign out this device" : "Sign out"}</button>
               </li>
             );
           })}

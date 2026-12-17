@@ -8,6 +8,7 @@ Exits with 1 if any scenario fails or the page throws, so CI can gate on it.
 """
 import datetime
 import os
+import re
 import sys
 
 from playwright.sync_api import sync_playwright, expect
@@ -88,7 +89,7 @@ with sync_playwright() as p:
         expect(region).to_contain_text("Family member is covering for Guardian until Friday.")
         pg.goto(B + "/app/elder/call")
         first = pg.locator(".call-card").first
-        expect(first).to_have_attribute("aria-label", "Call Family member")
+        expect(first).to_have_attribute("aria-label", "Call Family member, Covering for Guardian")
         expect(first).to_contain_text("Covering for Guardian")
         pg.goto(B + "/app/elder")
         region = pg.get_by_role("region", name="Who is covering")
@@ -125,7 +126,7 @@ with sync_playwright() as p:
         signin("elder")
         expect(pg.get_by_role("region", name="Who is covering")).to_have_count(0)
         pg.goto(B + "/app/elder/call")
-        expect(pg.locator(".call-card").first).to_have_attribute("aria-label", "Call Guardian")
+        expect(pg.locator(".call-card").first).to_have_attribute("aria-label", re.compile(r"^Call Guardian, "))
 
     step("CC-231 After Guardian is back, Elder's call shows Guardian first again", elder_after)
 

@@ -11,7 +11,7 @@ export function SideLink({ i, path }: { i: NavItem; path: string }) {
   return (
     <NavLink to={i.to} end aria-label={badgeName(i.label, i)}
       className={({ isActive }) => `side-link${isActive ? " active" : isAt(path, i.to) ? " within" : ""}`}>
-      <i.icon size={20} /> <span className="grow">{i.label}</span>
+      <i.icon size={20} /> <span className="grow">{i.label}</span>{" "}
       {!!i.badge && <span className="side-badge" aria-hidden="true">{i.badge}</span>}
     </NavLink>
   );
@@ -59,7 +59,7 @@ function MoreRow({ i, onGo }: { i: Pick<NavItem, "to" | "label" | "icon" | "badg
     <li>
       <Link to={i.to} className="menu-row" onClick={onGo} aria-label={badgeName(i.label, i)}>
         <span className="menu-icon" aria-hidden="true"><i.icon size={20} /></span>
-        <span className="menu-label">{i.label}</span>
+        <span className="menu-label">{i.label}</span>{" "}
         {!!i.badge && <span className="menu-badge" aria-hidden="true">{i.badge}</span>}
         <ChevronRight size={18} className="menu-chev" />
       </Link>

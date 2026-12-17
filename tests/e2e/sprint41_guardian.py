@@ -140,7 +140,7 @@ with sync_playwright() as p:
         expect(row(rc, "CPR")).to_contain_text("Expired")
         expect(row(rc, "CPR")).to_contain_text("Oct 18, 3 days ago")
         expect(rc.get_by_role("note")).to_have_text(BLOCK)
-        expect(row(rc, "Training hours").get_by_role("button", name="Add a date for Respite caregiver's Training hours")).to_be_visible()
+        expect(row(rc, "Training hours").get_by_role("button", name="Add date for Respite caregiver's Training hours")).to_be_visible()
         # Nothing but a name and a date: no upload, number or result field anywhere on the page.
         expect(pg.locator("#main input[type=file], #main input[type=number]")).to_have_count(0)
         targets(pg.locator("article.cred-card").first, "Caregiver's card")
@@ -159,7 +159,7 @@ with sync_playwright() as p:
 
     def menu_count():
         go("/app/guardian/tools")
-        expect(pg.get_by_role("link", name="Caregiver credentials, 1 expired")).to_be_visible()
+        expect(pg.get_by_role("link", name=re.compile(r"^Caregiver credentials\b.*, 1 expired$"))).to_be_visible()
         go("/app/guardian/circle")
         link = pg.get_by_role("link", name=re.compile(r"CPR expired Oct 18"))
         expect(link).to_have_count(1)
@@ -222,7 +222,8 @@ with sync_playwright() as p:
             expect(cell()).to_have_count(1)
             chip = cell().locator("[data-testid=cal-renew]")
             expect(chip).to_be_visible()
-            expect(chip).to_contain_text("Renew Elder's photo ID")
+            expect(chip.locator(".cal-chip-t")).to_have_attribute("data-t", "Renew")
+            expect(chip.locator(".cal-chip-n")).to_have_attribute("data-t", "Renew Elder's photo ID")
             bg = chip.evaluate("el => getComputedStyle(el).backgroundColor")
             assert bg == "rgb(255, 248, 225)", f"the Renew entry should be yellow, it is {bg}"
             pg.screenshot(path=f"{OUT}/s41-calendar.png")

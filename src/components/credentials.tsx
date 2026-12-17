@@ -142,7 +142,7 @@ function CaregiverCard({ m, onEdit }: { m: Member; onEdit: (e: Editing) => void 
               {c ? (
                 <button className={`btn ${st === "current" ? "plain" : "secondary"}`} onClick={() => onEdit({ kind: "renew", m, c })} aria-label={`Renew ${m.short}'s ${name}`}><RotateCcw size={18} aria-hidden="true" /> Renew</button>
               ) : (
-                <button className="btn plain" onClick={() => onEdit({ kind: "add", m, name })} aria-label={`Add a date for ${m.short}'s ${name}`}><CalendarPlus size={18} aria-hidden="true" /> Add date</button>
+                <button className="btn plain" onClick={() => onEdit({ kind: "add", m, name })} aria-label={`Add date for ${m.short}'s ${name}`}><CalendarPlus size={18} aria-hidden="true" /> Add date</button>
               )}
             </li>
           );

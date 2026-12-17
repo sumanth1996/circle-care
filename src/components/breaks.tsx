@@ -303,7 +303,7 @@ export function BreakCoverCard() {
   const next = v.active ?? v.claimed[0];
   if (!next) return null;
   return (
-    <Link to={`/app/${state.persona}/breaks`} className={`panel away-banner row ${v.active ? "on" : ""}`} aria-label={v.active ? "Covering Guardian's break" : "Guardian's break you've taken"}>
+    <Link to={`/app/${state.persona}/breaks`} className={`panel away-banner row ${v.active ? "on" : ""}`}>
       <Coffee size={22} color="var(--blue)" aria-hidden="true" />
       <span className="grow"><b>{v.active ? `Covering Guardian's break until ${fmtTime(next.end)}` : "You're covering Guardian's break"}</b><span className="muted small" style={{ display: "block" }}>{breakWhen(next)}</span></span>
     </Link>

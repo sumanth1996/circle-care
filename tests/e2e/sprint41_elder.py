@@ -275,7 +275,7 @@ with sync_playwright() as p:
         pg.evaluate("(p) => { window.__heard = p; }", list(phrases))
 
     def speak_button():
-        return pg.get_by_role("button", name="Speak", exact=True)
+        return pg.get_by_role("button", name=re.compile(r"^Speak\b"))
 
     def voice_call():
         signin("elder")
@@ -400,7 +400,7 @@ with sync_playwright() as p:
         go("/app/guardian/calendar")
         sat = pg.locator('button[aria-label^="Saturday, October 24"]')
         expect(sat).to_have_attribute("aria-label", re.compile(r"weekly call 10:00\s?AM"))
-        expect(sat.locator(".chip-call")).to_contain_text("Weekly call")
+        expect(sat.locator(".chip-call .cal-chip-n")).to_have_attribute("data-t", "Weekly call")
         expect(pg.locator('button[aria-label^="Sunday, October 25"]')).to_have_attribute("aria-label", re.compile(r"weekly call 5:00\s?PM"))
         sat.click()
         call = pg.get_by_role("link").filter(has_text="Weekly call, 10 AM")
@@ -428,7 +428,7 @@ with sync_playwright() as p:
         axe("Elder's home with a weekly call soon")
         soon.click()
         pg.wait_for_url(re.compile(r".*/app/elder/call\?first=m-family$"))
-        expect(pg.locator(".call-card").first).to_have_attribute("aria-label", "Call Family member")
+        expect(pg.locator(".call-card").first).to_have_attribute("aria-label", re.compile(r"^Call Family member, "))
         assert pg.locator(".call-card").first.get_attribute("href") == FAMILY_TEL
 
     step("CC-141 AC2, AC3, AC5 Sunday: the call on Elder's home with their picture, '10 minutes', and it opens her call screen", elder_sees_it)

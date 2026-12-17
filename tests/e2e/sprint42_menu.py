@@ -169,8 +169,8 @@ with sync_playwright() as p:
             expect(row.locator(".menu-label")).to_have_text(label)
         assert main.locator("a.tools-row").count() >= len(OLD_MENU), "fewer tools than the old menu had"
         # Each tool is named by its title, with its one line as the description.
-        away = main.get_by_role("link", name="Away mode", exact=True)
-        expect(away).to_have_accessible_description("Your away dates and who covers")
+        away = main.get_by_role("link", name="Away mode. Your away dates and who covers", exact=True)
+        expect(away.locator(".tools-hint")).to_have_text("Your away dates and who covers")
         axe("Plan ahead and more tools")
         pg.screenshot(path=f"{OUT}/s42-menu-tools.png", full_page=True)
     step("CC-330 AC2 Plan ahead and more tools lists every tool from the old menu, grouped", tools_page_lists_everything)
@@ -180,25 +180,25 @@ with sync_playwright() as p:
         box = main.get_by_role("searchbox", name="Search tools")
         everything = main.locator("a.tools-row").count()
         box.press_sequentially("away", delay=40)
-        expect(main.get_by_role("link", name="Away mode", exact=True)).to_be_visible()
-        expect(main.get_by_role("link", name="Medications", exact=True)).to_have_count(0)
+        expect(main.get_by_role("link", name=re.compile(r"^Away mode\."))).to_be_visible()
+        expect(main.get_by_role("link", name=re.compile(r"^Medications\b"))).to_have_count(0)
         expect(pg.get_by_role("status").filter(has_text=re.compile(r"(match|matches) .away.$"))).to_have_count(1)
         box.fill("pills")
-        expect(main.get_by_role("link", name="Medications", exact=True)).to_be_visible()
+        expect(main.get_by_role("link", name=re.compile(r"^Medications\b"))).to_be_visible()
         # Sprint 50 added "What pills look like", which matches too.
-        expect(main.get_by_role("link", name="What pills look like", exact=True)).to_be_visible()
+        expect(main.get_by_role("link", name=re.compile(r"^What pills look like\b"))).to_be_visible()
         expect(main.locator("a.tools-row")).to_have_count(2)
         # The search stays in the address, so Back from a tool comes back to the same results.
         box.fill("away")
         pg.wait_for_url(re.compile(r"/app/guardian/tools\?q=away$"))
-        main.get_by_role("link", name="Away mode", exact=True).click()
+        main.get_by_role("link", name=re.compile(r"^Away mode\.")).click()
         pg.wait_for_url("**/app/guardian/away")
         # While a tool from behind the link is open, the link shows it.
         expect(side().get_by_role("link", name=TOOLS)).to_have_class(re.compile(r"\bwithin\b"))
         pg.go_back()
         pg.wait_for_url(re.compile(r"/app/guardian/tools\?q=away$"))
         expect(box).to_have_value("away")
-        expect(main.get_by_role("link", name="Away mode", exact=True)).to_be_visible()
+        expect(main.get_by_role("link", name=re.compile(r"^Away mode\."))).to_be_visible()
         # Nothing matches: it says so and offers to clear the search.
         box.fill("zzzz")
         expect(main.get_by_text("No tools match “zzzz”. Check the spelling, or try one word such as medicines.")).to_be_visible()

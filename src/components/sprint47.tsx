@@ -562,7 +562,7 @@ export function PrivacySprint47() {
               <div key={m.id} className="list-row">
                 <Avatar m={m} size={36} />
                 <span className="grow">{m.short} <span className="tiny">{ROLE_LABEL[m.role]}</span></span>
-                <button type="button" className="btn sm secondary" onClick={() => nav(`/app/elder/preview/${m.id}`)} aria-label={`See what ${m.short} sees`}><Eye size={15} aria-hidden="true" /> See what they see</button>
+                <button type="button" className="btn sm secondary" onClick={() => nav(`/app/elder/preview/${m.id}`)} aria-label={`See what they see, ${m.short}`}><Eye size={15} aria-hidden="true" /> See what they see</button>
               </div>
             ))}
           </div>
@@ -695,7 +695,7 @@ export function PharmacyLine({ med, canEdit }: { med: Medication; canEdit: boole
     <div className="ph-line">
       <MotionIcon icon={Pill} size={16} color="var(--blue)" />
       {p ? (
-        <span className="grow small"><b>{p.name}</b>{p.address ? `, ${p.address}` : ""} · <a href={ph.telOf(p.phone)} aria-label={`Call ${p.name}`}>{p.phone}</a></span>
+        <span className="grow small"><b>{p.name}</b>{p.address ? `, ${p.address}` : ""} · <a href={ph.telOf(p.phone)} aria-label={`Call ${p.name}, ${p.phone}`}>{p.phone}</a></span>
       ) : (
         <span className="grow small muted">No pharmacy linked</span>
       )}

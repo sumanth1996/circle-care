@@ -256,7 +256,7 @@ export function CatchUpCard({ persona }: { persona: "guardian" | "caregiver" | "
         {rows.map((r) => (
           <li key={r.key}>
             <Link to={r.link} className="cu-row" aria-label={`${cu.capped(r.count)} ${r.label}`}>
-              <span className="cu-n" aria-hidden="true">{cu.capped(r.count)}</span>
+              <span className="cu-n" aria-hidden="true">{cu.capped(r.count)}</span>{" "}
               <span className="grow" aria-hidden="true">{r.label}</span>
               <ChevronRight size={18} aria-hidden="true" />
             </Link>
@@ -284,9 +284,9 @@ export function CarePlanCard() {
     <Link to="/app/guardian/care-plan" className="panel cp-card" aria-label={`Care plan: ${done} of ${plan.STEPS.length} set up${change ? ". Elder would like a change" : ""}. ${started ? "Continue" : "Start"}`}>
       <Ring value={done / plan.STEPS.length} size={52} stroke={6} color="var(--guard)" glow={done === plan.STEPS.length} />
       <span className="grow" aria-hidden="true">
-        <b className="cp-card-t">Care plan</b>
+        <b className="cp-card-t">Care plan</b>{" "}
         <span className="small muted cp-card-s">{done} of {plan.STEPS.length} set up{change ? ". Elder would like a change" : ""}</span>
-      </span>
+      </span>{" "}
       <span className="btn secondary sm" aria-hidden="true">{started ? "Continue" : "Start"}</span>
     </Link>
   );

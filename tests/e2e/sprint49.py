@@ -267,7 +267,7 @@ with sync_playwright() as p:
 
     def caregiver_checkin():
         signin("caregiver")
-        card = pg.get_by_role("link", name="Your weekly check-in. Four questions, just for you")
+        card = pg.get_by_role("link", name=re.compile(r"^How was your week\?"))
         card.evaluate("e => e.scrollIntoView({ block: 'center' })")
         card.click()
         expect(pg.get_by_role("heading", name="Your weekly check-in")).to_be_visible()
