@@ -92,7 +92,7 @@ with sync_playwright() as p:
         go("/app/guardian/calls")
         pg.get_by_role("button", name="I spent time on this").first.click()
         pick = pg.get_by_role("group", name="I spent time on this")
-        pick.get_by_role("button", name="30 min").click()
+        pick.get_by_role("button", name="30 min", exact=True).click()
         expect(pg.get_by_role("status").filter(has_text="Noted 30 min.")).to_be_visible()
         go("/app/guardian/load-board")
         heading("Who's carrying what")
