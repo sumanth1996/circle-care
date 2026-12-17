@@ -16,6 +16,8 @@ exclude_docs: |
 
 theme:
   name: material
+  # Sprint 53, CC-456: link previews for the wiki (overrides/main.html).
+  custom_dir: overrides
   language: en
   font:
     text: Inter
@@ -124,6 +126,7 @@ nav:
       - Call-backs, pill looks & kind errors: wiki/features/callbacks-pill-looks-kind-errors.md
       - Calm motion, reach me & shared changes: wiki/features/calm-motion-reach-me-shared-changes.md
       - Christmas privacy pack, visit swaps & errand runs: wiki/features/christmas-privacy-pack.md
+      - Announcements, weekly goal & everyday shortcuts: wiki/features/christmas-everyday-pack.md
   - Architecture & Security:
       - System overview: wiki/architecture/system-overview.md
       - Data model: wiki/architecture/data-model.md

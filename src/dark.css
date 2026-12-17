@@ -1225,6 +1225,11 @@
   .st-line, .st-note { color: var(--ink-2); }
   .bf-strip li { border: 1px solid var(--line); background: color-mix(in srgb, var(--paper) 80%, transparent); color: var(--ink-2); }
   .bf-icon { color: var(--care); }
+  .st-day { background: color-mix(in srgb, var(--paper) 72%, transparent); border: 1px solid var(--line); }
+  .st-day-up .st-mark { background: var(--green); box-shadow: 0 0 0 4px var(--green-soft), 0 0 12px var(--green); }
+  .st-day-trouble .st-mark { background: repeating-linear-gradient(45deg, var(--red) 0 3px, var(--red-soft) 3px 6px); border: 2px solid var(--red); }
+  .st-day-none .st-mark { border: 2px dashed var(--muted); background: transparent; }
+  .st-day-state { color: var(--ink-2, var(--muted)); }
 
   /* src/components/sprint52.css */
   .s52-badge { background: var(--care-soft); color: var(--care); box-shadow: 0 0 0 1px color-mix(in srgb, var(--care) 25%, transparent), 0 6px 22px color-mix(in srgb, var(--care) 28%, transparent); }
@@ -1258,6 +1263,29 @@
   .s52-chart th, .s52-chart td { border: 1px solid var(--line); }
   .s52-box { border: 1.5px solid var(--ink-2); }
   .s52-foot { color: var(--muted); }
+
+  /* src/components/sprint53.css */
+  .nt-card.pinned { border-color: color-mix(in srgb, var(--care) 45%, var(--line)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--care) 30%, transparent), 0 8px 24px color-mix(in srgb, var(--care) 14%, transparent); }
+  .nt-pin { background: var(--care-soft); color: var(--care); }
+  .nt-err { background: var(--yellow-soft); color: var(--warn-ink); }
+  .goal-card { border: 1px solid var(--line); background: var(--paper); color: inherit; text-decoration: none; }
+  .goal-ring { color: var(--care); background: var(--care-soft); box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--care) 25%, transparent); }
+  .goal-ring.on { box-shadow: inset 0 0 0 3px var(--care), 0 0 22px color-mix(in srgb, var(--care) 35%, transparent); }
+  .goal-kicker { color: var(--muted); }
+  .goal-cheers { color: var(--care); }
+  .goal-close { border-color: color-mix(in srgb, var(--care) 35%, var(--line)); }
+  .wg-chips .chip { border: 1px solid var(--line); background: var(--paper); color: inherit; }
+  .wg-chips .chip.on { background: var(--care-soft); border-color: var(--care); color: var(--care); }
+  .wg-cheer-list li { background: var(--care-soft); color: var(--care); }
+  .bm-failed { background: var(--yellow-soft); color: var(--warn-ink); }
+  .pn-line { color: var(--muted); }
+  .new-badge { background: var(--care); color: var(--paper); box-shadow: 0 0 10px color-mix(in srgb, var(--care) 45%, transparent); }
+  .help-menu { border: 1px solid var(--line); background: var(--paper); box-shadow: 0 12px 32px color-mix(in srgb, var(--ink) 16%, transparent); }
+  .help-item { background: none; border: 0; color: inherit; }
+  .help-item:hover, .help-item:focus-visible { background: var(--mist); }
+  .ks-row kbd, .ks-sheet kbd { border: 1px solid var(--line); background: var(--mist); }
+  .ks-then { color: var(--muted); }
+  .draft-banner { border: 1px solid color-mix(in srgb, var(--blue) 30%, var(--line)); background: var(--blue-soft); }
 
   /* src/components/calm-motion.css */
   html[data-calm="calm"] .icon-tile, html[data-calm="calm"] .empty-state-icon { box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ic, currentColor) 14%, transparent), 0 3px 8px -6px var(--ic-glow) !important; }

@@ -321,7 +321,7 @@ export function ChatView({ large = false }: { large?: boolean }) {
           const hasOptions = !m.removedAt && (canChange(state, me, m) || canPin(me));
           const tags = messageTags(m);
           return (
-            <div key={m.id} id={`msg-${m.id}`} className={flash === m.id ? "msg-flash" : undefined}>
+            <div key={m.id} id={`msg-${m.id}`} tabIndex={-1} className={flash === m.id ? "msg-flash" : undefined}>
               {showDay && <p className="chat-day">{day === today ? "Today" : fmtShortDay(day)}</p>}
               <div className={`bubble-row ${mine ? "mine" : ""}`}>
                 {!mine && <Avatar m={who} size={large ? 48 : 32} />}

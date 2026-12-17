@@ -64,6 +64,8 @@ import "./components/sprint50.css";
 import "./components/sprint51.css";
 // Sprint 52: the Christmas privacy stories.
 import "./components/sprint52.css";
+// Sprint 53: announcements, weekly goal, help menu, shortcuts and drafts.
+import "./components/sprint53.css";
 import "./components/calm-motion.css";
 // Sprint 44, CC-354 and CC-355: the logo moves and glows wherever it shows.
 import "./components/logo-motion.css";

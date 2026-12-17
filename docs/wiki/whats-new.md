@@ -4,6 +4,13 @@ Each build adds a short, plain note here. The website's What's new page is made 
 (scripts/whats-new.mjs). Keep each sprint to 3 to 5 lines. No people's names, no prices and no promises about laws or
 certifications: the build stops if it finds any.
 
+## Sprint 53 · December 17, 2026
+- Guardian and Elder can post house notices on a new Announcements board.
+- Elder can set a small goal for the week, and the circle can cheer her on.
+- Everyone can choose the name the circle calls them.
+- Several tasks can be moved or handed over at once, and notes keep a draft if the page closes.
+- A Help menu lists keyboard shortcuts, and the Status page shows uptime by day.
+
 ## Sprint 52 · December 16, 2026
 - Family and caregivers can leave the circle themselves, and anything they looked after goes back to Guardian.
 - Elder can keep her vaccines, her usual day, and who holds a spare key, and choose who sees each.

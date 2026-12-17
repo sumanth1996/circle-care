@@ -176,3 +176,18 @@ export function setCheckinsToLegalGuardian(s: State, by: string, on: boolean): b
   audit(s, by, "updated", on ? "let her legal guardian read visit notes" : "stopped her legal guardian reading visit notes");
   return true;
 }
+
+/* ---------- Sprint 53, CC-474: Same as last visit ---------- */
+
+/**
+ * The answers from this visitor's own most recent check-in, so a routine visit is quick to record. Only the All fine
+ * or Noticed something choices come across: notes always start empty (AC2). Nothing is saved until they tap Save,
+ * and each answer can still be changed or cleared. Someone else's check-in is never read here.
+ */
+export function lastAnswers(s: State, me: string): Partial<Record<CheckinItemKey, CheckinItem>> | null {
+  const mine = (s.visitCheckins ?? []).filter((c) => c.by === me).sort((a, b) => b.at.localeCompare(a.at))[0];
+  if (!mine) return null;
+  const out: Partial<Record<CheckinItemKey, CheckinItem>> = {};
+  for (const { key } of CHECKIN_ITEMS) { const i = mine.items[key]; if (i) out[key] = { status: i.status }; }
+  return Object.keys(out).length ? out : null;
+}

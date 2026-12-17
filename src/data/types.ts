@@ -35,6 +35,16 @@ export interface Member {
   motionNoteSeen?: boolean;
   /** Sprint 51, CC-499: this person's best way and hours to be reached, in their own time zone. Unset: no preference. */
   reach?: ReachPref;
+  /** Sprint 53, CC-511: what this person likes to be called (up to 40 characters, plain text). */
+  preferredName?: string;
+  /** Sprint 53, CC-511: how to say it, e.g. "MAH-ree" (up to 40 characters, plain text). */
+  soundsLike?: string;
+  /** Sprint 53, CC-435: keyboard shortcuts turned off for this person, on every device. Unset: on. */
+  shortcutsOff?: boolean;
+  /** Sprint 53, CC-470: the newest What's new sprint this person has opened. */
+  lastSeenSprint?: number;
+  /** Sprint 53, CC-464: Elder turned the day clock off on her home. Only Elder changes it. */
+  hideDayClock?: boolean;
 }
 
 /** Sprint 51, CC-497. Full is the default: animated, glowing icons. */
@@ -1104,6 +1114,10 @@ export interface State {
   visitSwaps?: VisitSwap[];
   /** Sprint 52, CC-515: errand runs. */
   errands?: ErrandRun[];
+  /** Sprint 53, CC-530, CC-531: the circle's announcements board. */
+  announcements?: Announcement[];
+  /** Sprint 53, CC-519, CC-520: Elder's one small goal a week, with cheers. */
+  weeklyGoals?: WeeklyGoal[];
 }
 
 /* Sprint 50: Call-backs, Pill Looks & Kind Errors --------------------------------------------------------------- */
@@ -2364,4 +2378,42 @@ export interface ErrandItem {
   at: string;
   pickedAt?: string;
   pickedBy?: string;
+}
+
+/* ---------------- Sprint 53: Pins, Notices & Small Goals ---------------- */
+
+/** Sprint 53, CC-530, CC-531: one notice on the circle's announcements board. Replies are always off. */
+export interface Announcement {
+  id: string;
+  title: string;
+  body: string;
+  by: string;
+  at: string;
+  editedAt?: string;
+  /** CC-531: pinned notices show first. */
+  pinnedAt?: string;
+  /** CC-531: archived notices move to Past. */
+  archivedAt?: string;
+  demo?: boolean;
+}
+
+/** Sprint 53, CC-519: Elder's one small goal for a week (Monday to Sunday in her time zone). */
+export interface WeeklyGoal {
+  id: string;
+  /** The Monday of the week, YYYY-MM-DD. */
+  week: string;
+  text: string;
+  at: string;
+  /** Elder hid it from the circle. */
+  hidden?: boolean;
+  /** CC-519 AC3: what Elder chose once the week ended. No score or streak, ever. */
+  outcome?: "done" | "let-go";
+  outcomeAt?: string;
+  /** CC-520: one cheer per member. */
+  cheers: GoalCheer[];
+}
+
+export interface GoalCheer {
+  by: string;
+  at: string;
 }

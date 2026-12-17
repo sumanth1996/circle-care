@@ -41,6 +41,9 @@ import { BookUser, CalendarPlus, HeartHandshake, History, Search, Trash2 } from 
 import { MotionRoot } from "./sprint51"; // Sprint 51, CC-497, CC-498
 import { s52Items } from "./s52Menu"; // Sprint 52
 import { BedDouble, DoorOpen, Footprints, Hospital, Mic, Printer, Repeat2, ShoppingBag, Syringe, Utensils } from "lucide-react"; // Sprint 52
+import { Megaphone, Target } from "lucide-react"; // Sprint 53
+import { s53Items } from "./s53Menu"; // Sprint 53
+import { HelpMenu, ShortcutsLayer } from "./s53Widgets"; // Sprint 53, CC-470, CC-435
 import { Car, Pill as PillIcon } from "lucide-react"; // Sprint 50
 import { can } from "../data/policy"; // Sprint 49
 import { recentlyDeleted } from "../data/trash"; // Sprint 49, CC-429
@@ -59,6 +62,7 @@ export default function AppShell({ persona }: { persona: Persona }) {
   const [switcher, setSwitcher] = useState(false);
   const [more, setMore] = useState(false);
   const [locked, setLocked] = useState(false);
+  const [shortcuts, setShortcuts] = useState(false); // Sprint 53, CC-435
   const me = member(state, meId(persona));
   const sos = activeSos(state);
 
@@ -205,6 +209,9 @@ export default function AppShell({ persona }: { persona: Persona }) {
           { to: "/app/guardian/errands", label: "Errand runs", icon: ShoppingBag },
           { to: "/app/guardian/second-check", label: "Second check", icon: ShieldCheck },
           { to: "/app/guardian/circle-changes", label: "Circle changes", icon: DoorOpen },
+          // Sprint 53: the announcements board (CC-530) and Elder's weekly goal (CC-520).
+          { to: "/app/guardian/notices", label: "Announcements", icon: Megaphone },
+          { to: "/app/guardian/weekly-goal", label: "Weekly goal", icon: Target },
           { to: "/app/guardian/notes", label: "Notes & documents", icon: StickyNote },
           { to: "/app/guardian/card", label: "Emergency card", icon: IdCard },
           { to: "/app/guardian/privacy", label: "Privacy Center", icon: Shield },
@@ -304,6 +311,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
       <header className="app-top">
         <Link to={persona === "elder" ? "/app/elder" : `/app/${persona}`} className="app-brand" aria-label="Circle Care home"><Logo size={26} /><span>Circle Care</span></Link>
         <div className="row" style={{ "--gap": "8px" } as CSSProperties}>
+          {/* Sprint 53, CC-470: help with What's new and keyboard shortcuts. */}
+          <HelpMenu persona={persona} openShortcuts={() => setShortcuts(true)} />
           <button className="demo-pill" onClick={() => setSwitcher(true)} aria-label={`Demo · ${me?.short}. Demo mode. Viewing as ${me?.short}. Switch person`}>
             <span className="demo-dot" /> Demo · {me?.short} <ChevronDown size={16} />
           </button>
@@ -315,6 +324,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
           )}
         </div>
       </header>
+      {/* Sprint 53, CC-435: keyboard shortcuts, off for Elder and for anyone who turned them off. */}
+      <ShortcutsLayer persona={persona} open={shortcuts} setOpen={setShortcuts} />
 
       {items.length > 0 && (
         <aside className="app-side" aria-label="Sections">
@@ -448,6 +459,8 @@ function sprint49Items(state: State, persona: "caregiver" | "family"): NavItem[]
     { to: `${base}/calendar-feed`, label: "Calendar feed", icon: CalendarPlus },
     // Sprint 52: the Christmas privacy stories.
     ...s52Items(persona),
+    // Sprint 53: announcements and Elder's weekly goal.
+    ...s53Items(persona),
     { to: `${base}/my-settings`, label: "My settings", icon: Settings },
   ];
 }

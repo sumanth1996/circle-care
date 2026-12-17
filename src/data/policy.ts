@@ -32,7 +32,9 @@ export type Resource =
   | "contacts" | "medHistory" | "wellbeingCheckin" | "calendarFeed" | "visitReport"
   // Sprint 52: CC-439 – CC-518 (vaccines, usual day, meals and sleep, voice notes, medicine chart, hospital stay, falls,
   // spare keys, errand runs).
-  | "vaccines" | "usualDay" | "mealsSleep" | "voiceNotes" | "medChart" | "hospitalStay" | "falls" | "spareKeys" | "errands";
+  | "vaccines" | "usualDay" | "mealsSleep" | "voiceNotes" | "medChart" | "hospitalStay" | "falls" | "spareKeys" | "errands"
+  // Sprint 53: CC-530, CC-531 (announcements board) and CC-519, CC-520 (Elder's weekly goal).
+  | "announcements" | "weeklyGoal";
 // Sprint 41, CC-149: "ask" is its own action, so asking the circle to cover never widens who may write help requests.
 export type Action = "read" | "write" | "propose" | "approve" | "invite" | "revoke" | "export" | "delete" | "review" | "respond" | "ask";
 
@@ -210,6 +212,11 @@ export const MATRIX: Record<Resource, Partial<Record<Action, Rule[]>>> = {
   spareKeys:       { read: ["elder", "guardian", "family", "pro"], write: ["elder"] },
   // Sprint 52, CC-515, CC-516: anyone in the circle starts an errand run or adds to one.
   errands:         { read: ["elder", "guardian", "family", "pro"], write: ["elder", "guardian", "family", "pro"] },
+  // Sprint 53, CC-530: everyone reads the board; only Guardian and Elder post. CC-531: only the author edits, pins or
+  // archives (announcements.ts).
+  announcements:   { read: ["elder", "guardian", "family", "pro"], write: ["elder", "guardian"] },
+  // Sprint 53, CC-519: only Elder sets her goal. Others read it unless she hides it; respond is a cheer (CC-520).
+  weeklyGoal:      { read: ["elder", "guardian", "family", "pro"], write: ["elder"], respond: ["guardian", "family", "pro"] },
 };
 
 /**

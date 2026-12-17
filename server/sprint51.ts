@@ -10,6 +10,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Deps } from "./auth";
 import { limit } from "./ratelimit";
+import { recordCheck } from "./sprint53"; // CC-482: each check counts toward its day
 
 export const STATUS_CACHE_MS = 30_000;
 
@@ -52,6 +53,7 @@ export function sprint51Router(d: Deps, opts: { facts?: () => BuildFacts | null;
       if (!cached || now.getTime() - cached.at >= STATUS_CACHE_MS) {
         let up = false;
         try { await d.db.query("SELECT 1"); up = true; } catch { up = false; }
+        await recordCheck(d.db, up, now);
         const f = facts();
         // Without build facts (development), the server's start is the nearest thing to a deploy time.
         const deployed = f ? new Date(f.builtAt) : startedAt;

@@ -72,8 +72,15 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       timeZone: I, updatesCadence: O,
       // Sprint 51, CC-497, CC-498: the member's own motion and glow pick, and whether they saw the one-time note.
       motion: O, motionNoteSeen: O,
+      // Sprint 53, CC-511: what they like to be called and how to say it. CC-435, CC-470, CC-464: their own settings.
+      preferredName: I, soundsLike: I, shortcutsOff: O, lastSeenSprint: O, hideDayClock: O,
     },
   },
+  // Sprint 53, CC-530, CC-531: a notice on the announcements board. House rules and plans, never health information.
+  Announcement: { resource: "announcements", fields: { id: O, title: I, body: I, by: I, at: O, editedAt: O, pinnedAt: O, archivedAt: O, demo: O } },
+  // Sprint 53, CC-519, CC-520: Elder's weekly goal. The words could mention her health, so PHI; cheers are who and when.
+  WeeklyGoal: { resource: "weeklyGoal", fields: { id: O, week: P, text: P, at: P, hidden: O, outcome: P, outcomeAt: P } },
+  GoalCheer: { resource: "weeklyGoal", fields: { by: I, at: O } },
   // Sprint 51, CC-499: how and when a member likes to be reached. Their own choice, about them, never a new number.
   ReachPref: { resource: "circle", fields: { way: I, from: I, until: I, at: O } },
   Medication: {
@@ -762,6 +769,8 @@ export const DB_CLASSIFICATION: Record<string, Record<string, DataClass>> = {
   // Sprint 51, CC-382: passkeys. Only the public key is kept; the credential id is treated as a credential.
   passkey_credentials: { public_id: O, user_id: O, credential_id: S, public_key: O, alg: O, sign_count: O, label: O, created_at: O, last_used_at: O },
   passkey_challenges: { challenge_hash: S, user_id: O, purpose: O, created_at: O, expires_at: O },
+  // Sprint 53, CC-482: daily counts of status checks for the uptime strip. Counts only.
+  health_days: { day: O, ok: O, failed: O, updated_at: O },
   // Shared rate-limit counters (CC-204): keys are hashes of an address or account id.
   rate_limits: { key: O, reset_at: O, count: O },
   elders: { ...persona },

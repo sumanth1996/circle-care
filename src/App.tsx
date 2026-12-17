@@ -109,6 +109,7 @@ const Join = appPage(() => import("./pages/account/Join"));
 const Login = appPage(() => import("./pages/account/Login"));
 // Sprint 52: one lazy chunk for the Christmas privacy pages.
 const S52Page = appPage(() => import("./components/sprint52").then((m) => ({ default: m.S52Page })));
+const S53Page = appPage(() => import("./components/sprint53").then((m) => ({ default: m.S53Page })));
 const MyAccount = appPage(() => import("./pages/account/MyAccount"));
 // Sprint 47: Thanks, Previews and a Steadier Site.
 const s47 = () => import("./components/sprint47");
@@ -250,6 +251,8 @@ export default function App() {
               <Route path="calendar-feed" element={<CalendarFeedPage />} />
               {/* Sprint 52: the Christmas privacy stories. */}
               <Route path="vaccines" element={<S52Page path="vaccines" />} />
+              <Route path="notices" element={<S53Page path="notices" />} />
+              <Route path="weekly-goal" element={<S53Page path="weekly-goal" />} />
               <Route path="usual-day" element={<S52Page path="usual-day" />} />
               <Route path="meals-sleep" element={<S52Page path="meals-sleep" />} />
               <Route path="voice-notes" element={<S52Page path="voice-notes" />} />
@@ -304,6 +307,8 @@ export default function App() {
               <Route path="my-settings" element={<MySettingsPage />} />
               {/* Sprint 52: the Christmas privacy stories. */}
               <Route path="vaccines" element={<S52Page path="vaccines" />} />
+              <Route path="notices" element={<S53Page path="notices" />} />
+              <Route path="weekly-goal" element={<S53Page path="weekly-goal" />} />
               <Route path="usual-day" element={<S52Page path="usual-day" />} />
               <Route path="meals-sleep" element={<S52Page path="meals-sleep" />} />
               <Route path="voice-notes" element={<S52Page path="voice-notes" />} />
@@ -365,6 +370,8 @@ export default function App() {
               <Route path="my-settings" element={<MySettingsPage />} />
               {/* Sprint 52: the Christmas privacy stories. */}
               <Route path="vaccines" element={<S52Page path="vaccines" />} />
+              <Route path="notices" element={<S53Page path="notices" />} />
+              <Route path="weekly-goal" element={<S53Page path="weekly-goal" />} />
               <Route path="usual-day" element={<S52Page path="usual-day" />} />
               <Route path="meals-sleep" element={<S52Page path="meals-sleep" />} />
               <Route path="voice-notes" element={<S52Page path="voice-notes" />} />
@@ -451,6 +458,8 @@ export default function App() {
               <Route path="my-week" element={<MyWeekPage />} />
               {/* Sprint 52: the Christmas privacy stories. */}
               <Route path="vaccines" element={<S52Page path="vaccines" />} />
+              <Route path="notices" element={<S53Page path="notices" />} />
+              <Route path="weekly-goal" element={<S53Page path="weekly-goal" />} />
               <Route path="usual-day" element={<S52Page path="usual-day" />} />
               <Route path="meals-sleep" element={<S52Page path="meals-sleep" />} />
               <Route path="voice-notes" element={<S52Page path="voice-notes" />} />
@@ -483,6 +492,8 @@ export default function App() {
             <Route path="/app/spare-keys" element={<SosRedirect to="spare-keys" />} />
             <Route path="/app/usual-day" element={<SosRedirect to="usual-day" />} />
             <Route path="/app/circle-changes" element={<SosRedirect to="circle-changes" />} />
+            <Route path="/app/notices" element={<SosRedirect to="notices" />} />
+            <Route path="/app/weekly-goal" element={<SosRedirect to="weekly-goal" />} />
             {/* Sprint 41, CC-326: a link that doesn't exist says so, instead of jumping to Home without a word. */}
             <Route path="/app/*" element={<NotFound />} />
             </Route>
@@ -499,8 +510,9 @@ export default function App() {
 
 import { useStore } from "./data/storeContext";
 import { S52_FOR, S52_PATHS, type S52Path as S52Link } from "./components/s52Paths";
+import { S53_FOR, S53_PATHS, type S53Path as S53Link } from "./components/s53Paths";
 /** Alert links like /app/sos, /app/chat and /app/help open the same page for whoever is signed in. */
-function SosRedirect({ to = "sos" }: { to?: "sos" | "chat" | "help" | "family-decisions" | "care-check" | "safe-word" | "call-check" | S52Link }) {
+function SosRedirect({ to = "sos" }: { to?: "sos" | "chat" | "help" | "family-decisions" | "care-check" | "safe-word" | "call-check" | S52Link | S53Link }) {
   const { state } = useStore();
   const { id } = useParams();
   const p = state.persona ?? "guardian";
@@ -511,5 +523,6 @@ function SosRedirect({ to = "sos" }: { to?: "sos" | "chat" | "help" | "family-de
   if (to === "call-check") return <Navigate to={p === "elder" || p === "caregiver" ? `/app/${p}` : `/app/${p}/call-check/${id}`} replace />;
   // Sprint 52: a page this persona doesn't have opens their home instead.
   if ((S52_PATHS as readonly string[]).includes(to) && !(S52_FOR[p as keyof typeof S52_FOR] as readonly string[] | undefined)?.includes(to)) return <Navigate to={`/app/${p}`} replace />;
+  if ((S53_PATHS as readonly string[]).includes(to) && !(S53_FOR[p as keyof typeof S53_FOR] as readonly string[] | undefined)?.includes(to)) return <Navigate to={`/app/${p}`} replace />;
   return <Navigate to={p === "family" && to === "help" ? "/app/family" : `/app/${p}/${to}`} replace />;
 }

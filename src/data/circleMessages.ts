@@ -74,8 +74,22 @@ export function takeBack(s: State, by: string, id: string) {
   m.removedBy = by;
   delete m.via; delete m.editedAt; delete m.pinnedAt; delete m.pinnedBy;
   for (const r of s.revisions ?? []) if (r.kind === "chat" && r.itemId === m.id) { r.before = {}; r.after = {}; }
+  // Sprint 53, CC-478: a notice about this message that's still waiting (held for quiet hours, kept for a summary, or
+  // not yet read by anyone) is cancelled, so nobody is woken by words that are gone.
+  cancelChatNotices(s, m.id);
   audit(s, by, "removed", "a family chat message (taken back; the text isn't kept)");
   return true;
+}
+
+/**
+ * Sprint 53, CC-478: drop the notices for a message that was taken back. A notice someone already read stays as
+ * a record that something was sent, but it no longer says anything new.
+ */
+export function cancelChatNotices(s: State, msgId: string) {
+  const keys = new Set([`chat-${msgId}`, `chat-later-${msgId}`]);
+  const before = s.alerts.length;
+  s.alerts = s.alerts.filter((a) => !(a.key && keys.has(a.key) && (a.held?.length || a.digest?.length || !a.read.length)));
+  return before - s.alerts.length;
 }
 
 /* ---------- CC-249: pinned notes ---------- */
@@ -109,6 +123,19 @@ export function pinMessage(s: State, by: string, id: string, replaceId?: string)
   audit(s, by, "created", `a pinned note in the family chat${replaceId ? " (replacing an older one)" : ""}`);
   return true;
 }
+
+/** Sprint 53, CC-476: the role of whoever pinned a note, as the circle reads it ("Guardian", "Elder"). */
+export const pinnerRole = (s: State, m: ChatMessage) => {
+  const r = member(s, m.pinnedBy)?.role;
+  return r === "elder" ? "Elder" : r === "guardian" ? "Guardian" : r === "family" ? "Family member" : r ? "Caregiver" : "Someone";
+};
+
+/** Sprint 53, CC-476: "Pinned by Guardian on Thu, Dec 17" in Pacific time. */
+export const pinnedLine = (s: State, m: ChatMessage) => {
+  if (!m.pinnedAt) return "";
+  const day = new Date(m.pinnedAt).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "America/Los_Angeles" });
+  return `Pinned by ${pinnerRole(s, m)} on ${day}`;
+};
 
 export function unpinMessage(s: State, by: string, id: string) {
   const m = find(s, id);
