@@ -193,7 +193,7 @@ function YearNoteForm() {
     <form className="panel stack" style={gap("10px")} onSubmit={save} noValidate aria-labelledby="yr-msg-h">
       <h2 id="yr-msg-h" className="notes-h" style={{ margin: 0 }}>A message from me</h2>
       <label className="field"><span>Everyone in the circle sees it at the top. You can skip this.</span>
-        <textarea id="yr-text" rows={3} maxLength={recap.MESSAGE_MAX} value={text} onChange={(e) => setText(e.target.value)} aria-describedby="yr-count" placeholder="Thank you all for a lovely year." />
+        <textarea className="input" id="yr-text" rows={3} maxLength={recap.MESSAGE_MAX} value={text} onChange={(e) => setText(e.target.value)} aria-describedby="yr-count" placeholder="Thank you all for a lovely year." />
       </label>
       <p className="tiny muted" id="yr-count">{text.trim().length} of {recap.MESSAGE_MAX}</p>
       <button type="submit" className="btn" style={{ alignSelf: "flex-start" }} disabled={!text.trim()}>Add to recap</button>
@@ -313,17 +313,17 @@ function DateForm() {
       </label>
       <div className="row wrap" style={gap("10px")}>
         <label className="field grow"><span>Month</span>
-          <select id="rd-month" value={month} onChange={(e) => setMonth(Number(e.target.value))}>
+          <select className="input" id="rd-month" value={month} onChange={(e) => setMonth(Number(e.target.value))}>
             {dates.MONTHS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
           </select>
         </label>
         <label className="field grow"><span>Day</span>
-          <select id="rd-day" value={day} onChange={(e) => setDay(Number(e.target.value))}>
+          <select className="input" id="rd-day" value={day} onChange={(e) => setDay(Number(e.target.value))}>
             {Array.from({ length: 31 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}
           </select>
         </label>
         <label className="field grow"><span>Kind</span>
-          <select id="rd-kind" value={kind} onChange={(e) => setKind(e.target.value as RememberKind)}>
+          <select className="input" id="rd-kind" value={kind} onChange={(e) => setKind(e.target.value as RememberKind)}>
             {dates.KINDS.map((k) => <option key={k.key} value={k.key}>{k.label}</option>)}
           </select>
         </label>

@@ -82,7 +82,7 @@ export function ElderVoiceSettings() {
       </div>
       <label className="field">
         <span>Voice</span>
-        <select id="s55-voice-name" value={name} onChange={(e) => save(speed, e.target.value)}>
+        <select className="input" id="s55-voice-name" value={name} onChange={(e) => save(speed, e.target.value)}>
           <option value="">This device's usual voice</option>
           {name && !voices.some((v) => v.name === name) && <option value={name}>{name}</option>}
           {voices.map((v) => <option key={v.name} value={v.name}>{v.name}</option>)}
