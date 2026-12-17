@@ -52,3 +52,45 @@ export function endQuiet(s: State, by: string) {
   pushAlert(s, { key: `quiet-back-${q.id}`, to: ["guardian"], severity: "info", title: "Update from Circle Care", detail: "Elder says she's back. Check-in reminders are on again from her next check-in.", link: "/app/guardian" });
   return true;
 }
+
+/* ---------------- Sprint 55, CC-450: a quiet day each week ---------------- */
+
+// Elder can keep a weekday quiet, like every Saturday. Planning a visit on it suggests the nearest open day, and a
+// visit saved anyway shows "Quiet day" on the plan. Nothing is ever blocked, and no reason is asked or kept.
+
+export const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const;
+
+const weekdayOf = (date: string) => new Date(`${date}T12:00:00`).getDay();
+
+/** The weekdays Elder keeps quiet, 0 (Sunday) to 6. */
+export const quietWeekdays = (s: State) => (s.quietWeekdays ?? []).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6);
+
+/** CC-450: whether a day falls on one of Elder's quiet weekdays. */
+export const isQuietWeekday = (s: State, date: string) => quietWeekdays(s).includes(weekdayOf(date));
+
+/** CC-450: only Elder sets or clears a quiet weekday. Audited without a reason, because there isn't one. */
+export function setQuietWeekday(s: State, by: string, weekday: number, on: boolean) {
+  if (by !== ELDER) { audit(s, by, "denied", "set Elder's quiet day each week"); return false; }
+  if (!allowed(s, by, "write", "quietDays") || !Number.isInteger(weekday) || weekday < 0 || weekday > 6) return false;
+  const list = quietWeekdays(s).filter((d) => d !== weekday);
+  if (on) list.push(weekday);
+  s.quietWeekdays = list.sort((a, b) => a - b);
+  audit(s, by, "updated", "Elder's quiet day each week");
+  return true;
+}
+
+/**
+ * CC-450: the nearest day to `date` that isn't quiet, looking after it first, from today up to `lastDay`.
+ * `isQuiet` says which days count as quiet (a quiet weekday, and any other quiet day the caller knows of).
+ */
+export function nearestOpenDay(s: State, date: string, lastDay: string, isQuiet: (d: string) => boolean = (d) => isQuietWeekday(s, d)): string | null {
+  const today = todayOf(s);
+  const base = new Date(`${date}T12:00:00`);
+  for (let i = 1; i <= 31; i++) {
+    for (const d of [ymd(addDays(base, i)), ymd(addDays(base, -i))]) {
+      if (d < today || d > lastDay) continue;
+      if (!isQuiet(d)) return d;
+    }
+  }
+  return null;
+}

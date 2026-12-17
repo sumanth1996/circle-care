@@ -15,6 +15,7 @@ import { Avatar, EmptyState, MotionIcon, Sheet, useToast } from "./ui";
 import "./sprint46.css";
 import { TrendCards } from "./s54Widgets"; // Sprint 54, CC-366
 import { TimeFor } from "./sprint49"; // Sprint 49, CC-442
+import { HeldVisitNotes, VisitChecks, VisitChips, VisitMessageEditor, needsAnyway } from "./s55Widgets"; // Sprint 55
 
 const names = (who: string[], nameOf: (id: string) => string) => who.map(nameOf).join(" and ");
 
@@ -97,6 +98,8 @@ export function VisitsPage() {
       <p className="muted small">The next {PLAN_WEEKS} weeks. Everyone in the family sees the same plan, so visits spread out. Elder sees who's coming this week, by name and day.</p>
       {/* Sprint 54, CC-366: something visitors noticed a few times lately. */}
       <TrendCards />
+      {/* Sprint 55, CC-523: Elder would like a quiet day: your visit is held, with Send a message and Call. */}
+      <HeldVisitNotes />
 
       {guardian && lonely.length > 0 && (
         <p className="panel flat vp-lonely" role="status"><MotionIcon icon={Gift} size={20} /> {lonely.length === 1 ? `${fmtShortDay(lonely[0].date)} is a holiday with no one with Elder yet.` : `${lonely.length} holidays have no one with Elder yet.`}</p>
@@ -138,8 +141,10 @@ function PlanRow({ d, me, guardian, nameOf, onEdit, onAsk, onUnmark }: {
       {d.visits.map((v) => (
         <div key={v.id} className="row vp-visit">
           <Avatar m={member(state, v.by)} size={30} />
-          <span className="grow"><b>{nameOf(v.by)}</b> <span className="muted"><TimeFor date={d.date} time={v.start} /> to {fmtTime(v.end)}</span></span>
+          <span className="grow"><b>{nameOf(v.by)}</b> <span className="muted"><TimeFor date={d.date} time={v.start} /> to {fmtTime(v.end)}</span> <VisitChips visit={v} /></span>
           {(v.by === me || guardian) && <button className="btn ghost sm" onClick={() => onEdit(v)}>Change</button>}
+          {/* Sprint 55, CC-472: a short message for Elder's countdown, on your own visit. */}
+          <VisitMessageEditor visit={v} />
         </div>
       ))}
       {d.holiday && hs && (
@@ -185,8 +190,10 @@ function VisitSheet({ visit, onClose }: { visit?: FamilyVisit; onClose: () => vo
         {clash.length > 0 && (
           <p className="small vp-overlap" role="status">{who} {clash.length > 1 || who.includes(" and ") ? "are" : "is"} also visiting then.{free ? ` ${fmtShortDay(free)} is free, if that suits you better.` : ""} You can still save it.</p>
         )}
+        {/* Sprint 55, CC-449, CC-450: a calm warning for a clash with Elder's appointment, and her quiet day. */}
+        <VisitChecks input={input} onPick={(date) => setInput({ ...input, date })} />
         {error && <p className="small wc-warn" role="alert">{error}</p>}
-        <button className="btn lg block">{visit ? "Save changes" : "Save visit"}</button>
+        <button className="btn lg block">{needsAnyway(state, meId(state.persona), input) ? "Save anyway" : visit ? "Save changes" : "Save visit"}</button>
         {visit && <button type="button" className="btn lg block plain" onClick={() => { actions.removeVisit(visit.id); toast("Visit removed"); onClose(); }}>Remove this visit</button>}
       </form>
     </Sheet>

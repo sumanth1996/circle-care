@@ -272,6 +272,7 @@ export function seed(now = new Date()): State {
     ...visitsSeed(now),
     ...sprint47Seed(now),
     ...sprint54Seed(now), // Sprint 54: house notes, life story, a key review that's due
+    ...sprint55Seed(now), // Sprint 55: wish list, photo of the day, dates to remember, a visit message, quiet Saturdays
     health: { heightCm: 163, birthYear: 1946, device: "Elder's watch", overrides: [] },
     audit,
     alerts: [
@@ -512,5 +513,37 @@ export function sprint54Seed(now: Date): Pick<State, "houseNotes" | "lifeStory" 
       { id: "ls-demo-2", title: "Sunday pancakes", text: "Every Sunday she made pancakes for the whole street. The secret was a pinch of nutmeg.", by: FAMILY, at: at(-2, "19:30"), sharedWith: [GUARDIAN, CAREGIVER], demo: true },
     ],
     keyReviews: [{ key: "emergencyCard", checkedAt: at(-120, "09:00"), checkedBy: GUARDIAN }],
+  };
+}
+
+/**
+ * Sprint 55: Holiday Together (dummy data). A wish list with one wish already taken and one suggestion from Guardian
+ * waiting, today's photo of the day and one kept as a favourite, three dates to remember (day and month only, never
+ * a year), a short message on Family member's visit, and Saturday as Elder's quiet day each week. Photos are stock
+ * images that ship with the app.
+ */
+export function sprint55Seed(now: Date): Pick<State, "wishList" | "dayPhotos" | "datesToRemember" | "visitMessages" | "quietWeekdays" | "notToday"> {
+  const day = (n: number) => ymd(addDays(now, n));
+  const at = (n: number, t: string) => atTime(day(n), t).toISOString();
+  const soon = addDays(now, 3);
+  return {
+    wishList: [
+      { id: "wish-demo-1", kind: "wish", text: "A warm scarf, any colour", by: ELDER, at: at(-6, "10:10"), claimedBy: FAMILY, claimedAt: at(-4, "18:40"), demo: true },
+      { id: "wish-demo-2", kind: "wish", text: "Large-print crossword books", by: ELDER, at: at(-6, "10:12"), demo: true },
+      { id: "wish-demo-3", kind: "dont", text: "Please don't buy more candles", by: ELDER, at: at(-6, "10:15"), demo: true },
+      { id: "wish-demo-4", kind: "wish", text: "A night light for the hallway", by: GUARDIAN, at: at(-1, "19:05"), suggested: true, demo: true },
+    ],
+    dayPhotos: [
+      { id: "dp-demo-1", photo: "coupleOutdoors", caption: "Our walk by the bay", day: day(-3), by: GUARDIAN, at: at(-3, "09:00"), keptAt: at(-3, "11:20"), demo: true },
+      { id: "dp-demo-2", photo: "family", caption: "Lunch in the park last Sunday", day: day(0), by: FAMILY, at: at(0, "08:05"), demo: true },
+    ],
+    datesToRemember: [
+      { id: "rd-demo-1", name: "Aunt June", day: soon.getDate(), month: soon.getMonth() + 1, kind: "birthday", by: GUARDIAN, at: at(-20, "12:00"), demo: true },
+      { id: "rd-demo-2", name: "Grandson Theo", day: 2, month: 2, kind: "birthday", by: FAMILY, at: at(-20, "12:05"), demo: true },
+      { id: "rd-demo-3", name: "Neighbours Rosa and Ben", day: 12, month: 6, kind: "anniversary", by: ELDER, at: at(-20, "12:10"), demo: true },
+    ],
+    visitMessages: [{ id: "vm-demo-1", visitId: "visit-family", text: "Bringing the photo album", by: FAMILY, at: at(-1, "20:00") }],
+    quietWeekdays: [6],
+    notToday: [],
   };
 }

@@ -1305,6 +1305,29 @@
   .sr-chips button { border: 1px solid var(--line); background: var(--paper); color: inherit; }
   .sr-chips button[aria-pressed="true"] { background: var(--care-soft); border-color: var(--care); color: var(--care); }
 
+  /* src/components/sprint55.css */
+  .s55-plain li::before { background: var(--care); }
+  .s55-wish.waiting { border-style: dashed; }
+  .s55-wish.dont { border-left: 3px solid var(--line); }
+  .s55-taken { background: var(--paper); border: 1px solid var(--line); color: var(--muted); }
+  .s55-mine { background: var(--care-soft); color: var(--care); }
+  .s55-neutral { color: var(--muted); }
+  .s55-speed, .s55-day { border: 1px solid var(--line); background: color-mix(in srgb, var(--paper) 82%, transparent); color: inherit; }
+  .s55-speed[aria-checked="true"], .s55-day[aria-pressed="true"] { background: var(--care-soft); border-color: var(--care); color: var(--care); }
+  .s55-yr-msg { background: color-mix(in srgb, var(--paper) 78%, transparent); border: 1px solid color-mix(in srgb, var(--care) 25%, var(--line)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--care) 12%, transparent), 0 10px 28px color-mix(in srgb, var(--care) 10%, transparent); }
+  .s55-num { color: var(--care); }
+  .s55-figure img { box-shadow: var(--shadow-soft); }
+  .s55-pick { border: 0; }
+  .s55-pick-item input { accent-color: var(--care); }
+  .s55-pick-item img { border: 2px solid transparent; }
+  .s55-pick-item:has(input:checked) img { border-color: var(--care); box-shadow: 0 0 0 3px var(--care-soft); }
+  .s55-held { background: var(--care-soft); }
+  .s55-held-note { border-color: color-mix(in srgb, var(--care) 30%, var(--line)); }
+  .s55-checks { background: color-mix(in srgb, var(--care-soft) 70%, transparent); }
+  .s55-chip-clash { background: var(--yellow-soft); color: var(--warn-ink); }
+  .s55-starters { border-color: color-mix(in srgb, var(--care) 25%, var(--line)); }
+  .s55-tip { background: var(--care-soft); color: var(--care); }
+
   /* src/components/calm-motion.css */
   html[data-calm="calm"] .icon-tile, html[data-calm="calm"] .empty-state-icon { box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ic, currentColor) 14%, transparent), 0 3px 8px -6px var(--ic-glow) !important; }
   html[data-calm="off"] .icon-tile, html[data-calm="off"] .empty-state-icon { box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ic, currentColor) 16%, transparent) !important; }

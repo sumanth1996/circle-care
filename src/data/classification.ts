@@ -57,6 +57,8 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       // Sprint 49, CC-388: one hash per member's calendar feed link (see CalendarFeed). CC-445: when each member's last
       // summary went out.
       calendarFeeds: O, digestSent: O,
+      // Sprint 55, CC-450: the weekdays Elder keeps quiet. Numbers 0 to 6, no reason.
+      quietWeekdays: O,
       "health.heightCm": P, "health.birthYear": I, "health.device": O,
       "health.overrides.at": P, "health.overrides.hr": P, "health.overrides.spo2": P, "health.overrides.addedAt": P,
     },
@@ -76,6 +78,8 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       preferredName: I, soundsLike: I, shortcutsOff: O, lastSeenSprint: O, hideDayClock: O,
       // Sprint 54, CC-415: whether the welcome guide still waits for them, and when they finished it.
       guideDue: O, guideDoneAt: O,
+      // Sprint 55, CC-533: their own choice to get a note before a date to remember.
+      datesNote: O,
     },
   },
   // Sprint 53, CC-530, CC-531: a notice on the announcements board. House rules and plans, never health information.
@@ -95,6 +99,22 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
   KeyReview: { resource: "keyReview", fields: { key: O, checkedAt: O, checkedBy: I, snoozedUntil: O } },
   // Sprint 54, CC-366: a check-in pattern was asked about at a visit. Which item was noticed is about Elder, so PHI.
   TrendAsk: { resource: "visitCheckins", fields: { item: P, askedAt: P, askedBy: P, apptId: O } },
+  // Sprint 55, CC-369, CC-370: a wish or a "Please don't" note. "Please don't bring sweets" can hint at her health, so
+  // the words are PHI, and so are who and when. No price, shop link or payment field.
+  WishItem: {
+    resource: "wishList",
+    fields: { id: O, kind: O, text: P, by: P, at: P, claimedBy: P, claimedAt: P, suggested: O, acceptedAt: P, declinedAt: P, removedAt: P, demo: O },
+  },
+  // Sprint 55, CC-397: Elder's own words on the year recap. They could mention her health, so PHI.
+  YearNote: { resource: "yearRecap", fields: { text: P, by: P, at: P } },
+  // Sprint 55, CC-487, CC-488: a stock photo and a short caption. Hidden and kept are Elder's own flags.
+  DayPhoto: { resource: "dayPhotos", fields: { id: O, photo: O, caption: I, day: O, by: I, at: O, hiddenAt: O, keptAt: O, demo: O } },
+  // Sprint 55, CC-532: a name with a day and month. No year is ever kept.
+  RememberDate: { resource: "datesToRemember", fields: { id: O, name: I, day: O, month: O, kind: O, by: I, at: O, demo: O } },
+  // Sprint 55, CC-522, CC-523: the days Elder said Not today, and who got the one calm note. Never a reason.
+  HeldDay: { resource: "notToday", fields: { id: O, date: O, at: O, undoneAt: O, noted: I } },
+  // Sprint 55, CC-472: a visitor's short message on their visit, like "Bringing the photo album".
+  VisitMessage: { resource: "visitMessages", fields: { id: O, visitId: O, text: I, by: I, at: O, hiddenAt: O } },
   // Sprint 51, CC-499: how and when a member likes to be reached. Their own choice, about them, never a new number.
   ReachPref: { resource: "circle", fields: { way: I, from: I, until: I, at: O } },
   Medication: {
@@ -742,6 +762,8 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       // who holds a spare key (CC-508). Lists of member ids and switches.
       vaccinesTo: O, "mealShare.on": O, "mealShare.since": O, "sleepShare.on": O, "sleepShare.since": O, secondCheck: O,
       stayDetailsTo: O, keysTo: O,
+      // Sprint 55, CC-448: Elder's Read aloud speed and the device voice's name. Nothing about her health.
+      "voice.rate": O, "voice.name": O,
     },
   },
   // Sprint 41, CC-152: a caregiver's hours. The times say when someone was with Elder, so they're PHI, like Visit's.

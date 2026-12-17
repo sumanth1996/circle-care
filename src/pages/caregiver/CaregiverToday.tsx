@@ -25,6 +25,7 @@ import { AskTaskButton, CoveredTasks, TaskAskLine } from "../../components/askCi
 import { taskHolder } from "../../data/help";
 import { planToday, shiftRingLabel, shiftLeftLine, lateWords, listWords, doneSummary, pillsSummary, type PlanItem } from "./todayPlan";
 import { StayBanner } from "../../components/sprint52"; // Sprint 52, CC-502
+import { StartersCard } from "../../components/s55Widgets"; // Sprint 55, CC-372
 
 /* Badges on a dose row that has no buttons. Late and overdue are orange: red is kept for emergencies (Sprint 42).
    An upcoming dose shows no badge; its time is on the row. */
@@ -289,6 +290,8 @@ export default function CaregiverToday() {
 
       {/* CC-418: what's new since the last visit. */}
       <CatchUpCard persona="caregiver" />
+      {/* Sprint 55, CC-372: things to talk about today, from life-story sections shared with her. */}
+      <StartersCard />
       {/* CC-148: her own Friday-evening check-in. Only she sees her answers. */}
       <WellbeingCard />
 

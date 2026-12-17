@@ -152,3 +152,16 @@ export function callCountdown(o: { seconds?: number; listen: boolean; onTick: (l
   return { stop, cancel: () => { end(); } };
 }
 
+
+/**
+ * Sprint 55, CC-448: the reading voices this device has, by name. Only the browser's own speechSynthesis voices: no
+ * outside service, and nothing is sent anywhere. English voices first. Empty while the browser is still loading them.
+ */
+export function deviceVoices(): { name: string; lang: string }[] {
+  if (typeof window === "undefined" || !("speechSynthesis" in window) || typeof window.speechSynthesis.getVoices !== "function") return [];
+  const all = window.speechSynthesis.getVoices().map((v) => ({ name: v.name, lang: v.lang }));
+  const seen = new Set<string>();
+  return all
+    .filter((v) => (seen.has(v.name) ? false : (seen.add(v.name), true)))
+    .sort((a, b) => Number(!b.lang.startsWith("en")) - Number(!a.lang.startsWith("en")) || a.name.localeCompare(b.name));
+}

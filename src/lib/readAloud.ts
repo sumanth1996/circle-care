@@ -14,12 +14,33 @@ export function stopSpeaking() {
   if (canSpeak()) window.speechSynthesis.cancel();
 }
 
+/**
+ * Sprint 55, CC-448: the speed and device voice Elder picked in Settings. Set while she is signed in (ReadPrefsSync in
+ * the app shell); everyone else hears the default. Only the browser's own speechSynthesis voices are used.
+ */
+let prefs: { rate: number; voice?: string } | null = null;
+
+export function setReadPrefs(next: { rate: number; voice?: string } | null) {
+  prefs = next;
+}
+
+export const readPrefs = () => prefs;
+
+/** The device voice with this name, if the browser has it. */
+function voiceNamed(name?: string) {
+  if (!name || !canSpeak() || typeof window.speechSynthesis.getVoices !== "function") return undefined;
+  return window.speechSynthesis.getVoices().find((v) => v.name === name);
+}
+
 /** Reads one piece of text, stopping whatever was being read first. */
-export function speak(text: string, onEnd?: () => void) {
+export function speak(text: string, onEnd?: () => void, override?: { rate: number; voice?: string }) {
   if (!canSpeak()) return;
   window.speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.rate = READ_RATE;
+  const use = override ?? prefs;
+  u.rate = use?.rate ?? READ_RATE;
+  const v = voiceNamed(use?.voice);
+  if (v) u.voice = v;
   if (onEnd) { u.onend = onEnd; u.onerror = onEnd; }
   window.speechSynthesis.speak(u);
 }

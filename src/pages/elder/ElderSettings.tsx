@@ -9,6 +9,7 @@ import { ElderAidSettings } from "../../components/confident";
 import { useElderProblem } from "../../components/elderSay";
 import { DisplaySection, ReachMePanel } from "../../components/sprint51"; // Sprint 51, CC-497, CC-499
 import { S53Settings } from "../../components/s53Widgets"; // Sprint 53, CC-511, CC-464
+import { ElderQuietWeekday, ElderVoiceSettings } from "../../components/s55Widgets"; // Sprint 55, CC-448, CC-450
 import "./elder.css";
 
 const sizes: { v: Settings["textSize"]; label: string; px: number }[] = [
@@ -51,6 +52,9 @@ export default function ElderSettings() {
       <ReachMePanel />
       {/* Sprint 53: what the circle calls her (CC-511) and her day clock (CC-464). */}
       <S53Settings large />
+      {/* Sprint 55: her reading speed and voice (CC-448), and a quiet day each week (CC-450). */}
+      <ElderVoiceSettings />
+      <ElderQuietWeekday />
       {/* CC-272: the rest of the home tiles. */}
       <Link to="/app/elder/my-home" className="btn secondary lg" style={{ alignSelf: "flex-start" }}><LayoutGrid size={22} /> Choose what's on my home</Link>
 

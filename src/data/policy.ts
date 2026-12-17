@@ -37,7 +37,10 @@ export type Resource =
   | "announcements" | "weeklyGoal"
   // Sprint 54: CC-413, CC-414 (house notes), CC-415, CC-416 (welcome guide), CC-393, CC-394 (care binder), CC-371 (life
   // story) and CC-409, CC-410 (key information reviews).
-  | "houseNotes" | "welcomeGuide" | "binder" | "lifeStory" | "keyReview";
+  | "houseNotes" | "welcomeGuide" | "binder" | "lifeStory" | "keyReview"
+  // Sprint 55: CC-369, CC-370 (wish list), CC-396, CC-397 (year recap), CC-487, CC-488 (photo of the day), CC-532,
+  // CC-533 (dates to remember), CC-522, CC-523 (Not today) and CC-472 (a visitor's message on the countdown).
+  | "wishList" | "yearRecap" | "dayPhotos" | "datesToRemember" | "notToday" | "visitMessages";
 // Sprint 41, CC-149: "ask" is its own action, so asking the circle to cover never widens who may write help requests.
 export type Action = "read" | "write" | "propose" | "approve" | "invite" | "revoke" | "export" | "delete" | "review" | "respond" | "ask";
 
@@ -231,6 +234,19 @@ export const MATRIX: Record<Resource, Partial<Record<Action, Rule[]>>> = {
   lifeStory:       { read: ["elder", "guardian", "family", "pro"], write: ["elder", "guardian", "family"] },
   // Sprint 54, CC-409, CC-410: everyone sees "Checked on"; only Guardian marks information still correct.
   keyReview:       { read: ["elder", "guardian", "family", "pro"], write: ["guardian"] },
+  // Sprint 55, CC-369: Elder writes her wishes; Guardian and family claim one (respond). CC-370: Guardian suggests one
+  // (propose) and only Elder accepts it. Who claimed is never shown to Elder or anyone else (wishList.ts).
+  wishList:        { read: ["elder", "guardian", "family"], write: ["elder"], propose: ["guardian"], respond: ["guardian", "family"] },
+  // Sprint 55, CC-396: everyone reads the counts. CC-397: only Elder writes her message.
+  yearRecap:       { read: ["elder", "guardian", "family", "pro"], write: ["elder"] },
+  // Sprint 55, CC-487: Guardian and family post a stock photo. CC-488: Elder hides or keeps it (respond).
+  dayPhotos:       { read: ["elder", "guardian", "family"], write: ["guardian", "family"], respond: ["elder"] },
+  // Sprint 55, CC-532: Elder, Guardian and family add dates; everyone reads them. CC-533's note is each person's choice.
+  datesToRemember: { read: ["elder", "guardian", "family", "pro"], write: ["elder", "guardian", "family"] },
+  // Sprint 55, CC-522: only Elder says Not today. Everyone sees that visits are held, never why.
+  notToday:        { read: ["elder", "guardian", "family", "pro"], write: ["elder"] },
+  // Sprint 55, CC-472: a visitor writes on their own visit; Elder hides it (respond).
+  visitMessages:   { read: ["elder", "guardian", "family"], write: ["guardian", "family"], respond: ["elder"] },
 };
 
 /**

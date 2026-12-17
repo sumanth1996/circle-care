@@ -49,6 +49,8 @@ import "./sprint42-elder.css";
 import { s52Pages } from "../../components/s52Menu"; // Sprint 52
 import { s53Pages } from "../../components/s53Menu"; // Sprint 53
 import { s54Pages } from "../../components/s54Menu"; // Sprint 54
+import { s55Pages } from "../../components/s55Menu"; // Sprint 55
+import { ElderNotToday, ElderPhotoOfDay } from "../../components/s55Widgets"; // Sprint 55, CC-487, CC-488, CC-522
 import { dayClockOn } from "../../data/memberPrefs"; // Sprint 53, CC-464
 import { GoalRingCard } from "../../components/s53Widgets"; // Sprint 53, CC-519
 import { StayBanner } from "../../components/sprint52"; // Sprint 52, CC-502
@@ -61,6 +63,7 @@ const ELDER_S52_LABEL: Record<string, string> = {
 /** Sprint 53: the new pages as Elder reads them. */
 const ELDER_S53_LABEL: Record<string, string> = { notices: "Family notices", "weekly-goal": "My weekly goal" };
 const ELDER_S54_LABEL: Record<string, string> = { "house-notes": "Notes about my home", "life-story": "My life story", binder: "My care binder" };
+const ELDER_S55_LABEL: Record<string, string> = { wishes: "My wish list", year: "Our year together", dates: "Dates to remember" };
 
 /** CC-68: elder home with three big actions — What's next, SOS, Call my person.
  *  CC-142: optional one-tap check-ins below them. CC-165: the family chat tile, unless Elder hides it.
@@ -229,6 +232,9 @@ export default function ElderHome() {
       {/* Sprint 50, CC-457 and CC-458: Please call me. Calm, never an SOS. */}
       <ElderCallBack />
 
+      {/* Sprint 55, CC-487, CC-488: today's photo of the day, large, and her Favourites row. */}
+      <ElderPhotoOfDay />
+
       {/* Sprint 50, CC-471: who visits next. Hidden when no visit is planned. */}
       <ElderNextVisit />
 
@@ -240,6 +246,8 @@ export default function ElderHome() {
 
       {/* Sprint 46, CC-359: who's visiting this week, and "I'd like a quiet day". */}
       <ElderVisitsCard />
+      {/* Sprint 55, CC-522: "Not today" holds visits for today or tomorrow, without cancelling them. */}
+      <ElderNotToday />
 
       {/* Sprint 47: visit notes waiting for her choice (CC-365), the weekly two-step offer (CC-379), who helps (CC-391). */}
       {/* Sprint 48, CC-159: her care plan in plain words, to say it's right or ask for a change. */}
@@ -302,6 +310,8 @@ export default function ElderHome() {
         {s53Pages("elder").map((x) => <Link key={x.path} to={`/app/elder/${x.path}`}><x.icon size={20} /> {ELDER_S53_LABEL[x.path] ?? x.label}</Link>)}
         {/* Sprint 54: notes about her home (CC-413), her life story (CC-371) and the care binder choices (CC-394). */}
         {s54Pages("elder").map((x) => <Link key={x.path} to={`/app/elder/${x.path}`}><x.icon size={20} /> {ELDER_S54_LABEL[x.path] ?? x.label}</Link>)}
+        {/* Sprint 55: her wish list (CC-369), our year together (CC-396) and dates to remember (CC-532). */}
+        {s55Pages("elder").map((x) => <Link key={x.path} to={`/app/elder/${x.path}`}><x.icon size={20} /> {ELDER_S55_LABEL[x.path] ?? x.label}</Link>)}
         <Link to="/app/elder/card"><IdCard size={20} /> Emergency card</Link>
         {/* CC-220: where her advance-care papers are. */}
         <Link to="/app/elder/advance-care"><FileText size={20} /> My advance-care papers</Link>

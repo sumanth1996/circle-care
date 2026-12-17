@@ -24,6 +24,7 @@ import { AskCircleTo, MyAskNote } from "./askCircle"; // Sprint 41, CC-149
 import { MyJobRounds } from "./standingJobs"; // Sprint 46, CC-361
 import { SayThanks } from "./sprint47"; // Sprint 47, CC-386
 import { FitList } from "./s54Widgets"; // Sprint 54, CC-392
+import { HeldVisitNotes, StartersCard } from "./s55Widgets"; // Sprint 55, CC-372, CC-523
 import { CatchUpCard } from "./sprint48"; // Sprint 48, CC-418
 
 const KIND_ICON: Record<HelpKind, typeof Car> = { ride: Car, groceries: ShoppingBasket, company: Coffee, visit: Home, phone: Smartphone, other: Sparkles };
@@ -81,6 +82,9 @@ export function HelpBoard() {
       {state.persona === "family" && <CallChecksToAnswer />}
       {/* CC-418: what's new since Family member's last visit. */}
       {state.persona === "family" && <CatchUpCard persona="family" />}
+      {/* Sprint 55: a held visit (CC-523) and things to talk about on a visit day (CC-372). */}
+      {state.persona === "family" && <HeldVisitNotes />}
+      {state.persona === "family" && <StartersCard />}
       {/* CC-218: Family member's next steps from visit notes sit at the top of his board. */}
       {state.persona === "family" && <CoverCard />}
       {state.persona === "family" && <BreakCoverCard />}

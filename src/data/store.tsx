@@ -112,9 +112,21 @@ import * as binder from "./careBinder"; // CC-393, CC-394
 import * as life from "./lifeStory"; // CC-371
 import * as keyReview from "./keyReview"; // CC-409, CC-410
 import * as trends from "./checkinTrends"; // CC-366
+import * as wishes from "./wishList"; // CC-369, CC-370
+import * as recap from "./yearRecap"; // CC-396, CC-397
+import * as voicePrefs from "./voicePrefs"; // CC-448
+import * as quietDays55 from "./quietDays"; // CC-450
+import * as visitMsgs from "./visitMessages"; // CC-472
+import * as dayPhotos from "./photoOfDay"; // CC-487, CC-488
+import * as notToday from "./notToday"; // CC-522, CC-523
+import * as rememberDates from "./datesToRemember"; // CC-532, CC-533
+import { releaseCalmNotes } from "./calmAlerts"; // CC-523, CC-533
 import { clearDrafts } from "../lib/drafts"; // CC-466
 import type { ErrandPlace, Meal, MealAmount, SleepQuality } from "./types";
 import type { BinderKey, HouseNote, HouseRoom, KeyInfo } from "./types";
+import type { ReadSpeed, WishKind } from "./types";
+import type { DateInput } from "./datesToRemember";
+import type { PhotoKey } from "./images";
 import type { MotionPick } from "./types";
 import type { ContactVisibility, FeedKind, ReportRecipient, UpdatesCadence } from "./types";
 import type { CheckinItem, CheckinItemKey, CoordKind, DisclosureKind, DisclosureRecipient, HelpSkill, CarePlanStep, EmergencyReason } from "./types";
@@ -342,6 +354,8 @@ export function evaluate(s: State) {
 
   // Sprint 52, CC-440: one calm note 14 days before a vaccine is due.
   vaccines.runVaccineNotes(s);
+  // Sprint 55, CC-533: one calm note three days before a date to remember, for members who turned them on.
+  rememberDates.runDateNotes(s);
 
   // CC-264: repeating rotas keep 8 weeks of shifts ahead.
   rota.topUp(s);
@@ -539,6 +553,8 @@ export function evaluate(s: State) {
   // After the help rules, so a request posted this turn is texted this turn.
   texting.runTexts(s);
 
+  // Sprint 55, CC-523, CC-533: calm notes held in quiet hours go out when they end (Guardian's in her summary).
+  releaseCalmNotes(s);
   // CC-208: when quiet hours end, what waited overnight goes out as one morning summary.
   releaseHeld(s);
 
@@ -1377,6 +1393,26 @@ function useStoreState(initial: State) {
       removeLifeSection: (id: string) => update((s) => { life.removeLife(s, actor(s), id); }),
       markKeyInfoCorrect: (key: KeyInfo) => update((s) => { keyReview.markStillCorrect(s, actor(s), key); }),
       snoozeKeyReview: (key: KeyInfo) => update((s) => { keyReview.snoozeReview(s, actor(s), key); }),
+      // Sprint 55: Holiday Together
+      addWish: (kind: WishKind, text: string) => update((s) => { wishes.addWish(s, actor(s), kind, text); }),
+      removeWish: (id: string) => update((s) => { wishes.removeWish(s, actor(s), id); }),
+      claimWish: (id: string) => update((s) => { wishes.claimWish(s, actor(s), id); }),
+      unclaimWish: (id: string) => update((s) => { wishes.unclaimWish(s, actor(s), id); }),
+      suggestWish: (text: string) => update((s) => { wishes.suggestWish(s, actor(s), text); }),
+      answerWishSuggestion: (id: string, accept: boolean) => update((s) => { wishes.answerSuggestion(s, actor(s), id, accept); }),
+      setYearNote: (text: string) => update((s) => { recap.setYearNote(s, actor(s), text); }),
+      setReadVoice: (speed: ReadSpeed, name?: string) => update((s) => { voicePrefs.setReadVoice(s, actor(s), speed, name); }),
+      setQuietWeekday: (weekday: number, on: boolean) => update((s) => { quietDays55.setQuietWeekday(s, actor(s), weekday, on); }),
+      setVisitMessage: (visitId: string, text: string) => update((s) => { visitMsgs.setVisitMessage(s, actor(s), visitId, text); }),
+      hideVisitMessage: (id: string) => update((s) => { visitMsgs.hideVisitMessage(s, actor(s), id); }),
+      shareDayPhoto: (photo: PhotoKey, caption: string) => update((s) => { dayPhotos.sharePhoto(s, actor(s), photo, caption); }),
+      hideDayPhoto: (id: string) => update((s) => { dayPhotos.hidePhoto(s, actor(s), id); }),
+      keepDayPhoto: (id: string) => update((s) => { dayPhotos.keepPhoto(s, actor(s), id); }),
+      setNotToday: (date: string) => update((s) => { notToday.setNotToday(s, actor(s), date); }),
+      undoNotToday: (date: string) => update((s) => { notToday.undoNotToday(s, actor(s), date); }),
+      addRememberDate: (input: DateInput) => update((s) => { rememberDates.addDate(s, actor(s), input); }),
+      removeRememberDate: (id: string) => update((s) => { rememberDates.removeDate(s, actor(s), id); }),
+      setDatesNote: (on: boolean) => update((s) => { rememberDates.setDatesNote(s, actor(s), on); }),
       askTrendAtVisit: (item: CheckinItemKey) => update((s) => { trends.askAtNextVisit(s, actor(s), item); }),
       restoreNoteVersion: (revisionId: string) => update((s) => { revisions.restoreNoteVersion(s, actor(s), revisionId); }),
       moveTasks: (ids: string[], day: string) => update((s) => { bulk.moveMany(s, actor(s), ids, day); }),

@@ -17,6 +17,7 @@ import * as glance from "../data/elderGlance";
 import * as digest from "../data/digest";
 import { fmtShortDay, fmtTime, relative } from "../lib/time";
 import { MotionIcon, Toggle, useToast } from "./ui";
+import { CountdownMessage } from "./s55Widgets"; // Sprint 55, CC-472
 // sprint50.css loads with the first page (appStyles.ts).
 
 const gap = (g: string) => ({ "--gap": g }) as CSSProperties;
@@ -65,6 +66,8 @@ export function ElderNextVisit() {
     <section className="elder-tile nv-card" aria-label="Next visit">
       <span className="nv-icon"><MotionIcon icon={Users} size={34} /></span>
       <p className="nv-text">{v.text}</p>
+      {/* Sprint 55, CC-472: the visitor's short message, with "Hide message". */}
+      <CountdownMessage visitId={v.id} />
     </section>
   );
 }

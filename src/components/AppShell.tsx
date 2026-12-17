@@ -44,6 +44,8 @@ import { BedDouble, DoorOpen, Footprints, Hospital, Mic, Printer, Repeat2, Shopp
 import { Megaphone, Target } from "lucide-react"; // Sprint 53
 import { s53Items } from "./s53Menu"; // Sprint 53
 import { s54Items } from "./s54Menu"; // Sprint 54
+import { s55Items } from "./s55Menu"; // Sprint 55
+import { ReadPrefsSync } from "./s55Widgets"; // Sprint 55, CC-448
 import { WelcomeGuideGate } from "./s54Widgets"; // Sprint 54, CC-415
 import { HelpMenu, ShortcutsLayer } from "./s53Widgets"; // Sprint 53, CC-470, CC-435
 import { Car, Pill as PillIcon } from "lucide-react"; // Sprint 50
@@ -216,6 +218,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
           { to: "/app/guardian/weekly-goal", label: "Weekly goal", icon: Target },
           // Sprint 54: house notes (CC-413), life story (CC-371), care binder (CC-393) and the welcome note (CC-416).
           ...s54Items("guardian"),
+          // Sprint 55: wish list (CC-369), our year together (CC-396), photo of the day (CC-487), dates (CC-532).
+          ...s55Items("guardian"),
           { to: "/app/guardian/notes", label: "Notes & documents", icon: StickyNote },
           { to: "/app/guardian/card", label: "Emergency card", icon: IdCard },
           { to: "/app/guardian/privacy", label: "Privacy Center", icon: Shield },
@@ -331,6 +335,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
       {/* Sprint 53, CC-435: keyboard shortcuts, off for Elder and for anyone who turned them off. */}
       <ShortcutsLayer persona={persona} open={shortcuts} setOpen={setShortcuts} />
       <WelcomeGuideGate />
+      {/* Sprint 55, CC-448: Read aloud uses Elder's speed and voice while she is signed in. */}
+      <ReadPrefsSync />
 
       {items.length > 0 && (
         <aside className="app-side" aria-label="Sections">
@@ -468,6 +474,8 @@ function sprint49Items(state: State, persona: "caregiver" | "family"): NavItem[]
     ...s53Items(persona),
     // Sprint 54: house notes and Elder's life story.
     ...s54Items(persona),
+    // Sprint 55: wish list, our year together, photo of the day and dates to remember.
+    ...s55Items(persona),
     { to: `${base}/my-settings`, label: "My settings", icon: Settings },
   ];
 }
