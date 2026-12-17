@@ -428,7 +428,7 @@ function Player({ id, seconds, onPlayed }: { id: string; seconds: number; onPlay
   const stop = () => { audio.current?.pause(); setPlaying(false); };
   return (
     <div className="s52-player">
-      <button type="button" className="btn sm" onClick={playing ? stop : play} aria-label={playing ? "Pause" : `Play, ${voice.fmtSeconds(seconds)}`}>{playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />} {voice.fmtSeconds(seconds)}</button>
+      <button type="button" className="btn sm" onClick={playing ? stop : play} aria-label={`${playing ? "Pause" : "Play"}, ${voice.fmtSeconds(seconds)}`}>{playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />} {voice.fmtSeconds(seconds)}</button>
       <div className="s52-seg" role="radiogroup" aria-label="Speed">
         {voice.SPEEDS.map((v) => <button key={v} type="button" role="radio" aria-checked={speed === v} className={`btn sm ${speed === v ? "" : "plain"}`} onClick={() => { setSpeed(v); if (audio.current) audio.current.playbackRate = v; }}>{v}x</button>)}
       </div>
