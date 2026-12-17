@@ -230,7 +230,7 @@ with sync_playwright() as p:
         toast("Date notes on")
         pg.get_by_label("Whose date").fill("Cousin Ada")
         pg.get_by_label("Month").select_option("3")
-        pg.get_by_label("Day", exact=True).select_option("9")
+        pg.locator("#rd-day").select_option("9")  # the label text also holds the 31 option names
         pg.get_by_role("button", name="Add date").click()
         toast("Date added")
         expect(pg.get_by_text("March 9")).to_be_visible()

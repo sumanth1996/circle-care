@@ -13,6 +13,7 @@
 .s55-wish.waiting { border-style: dashed; }
 .s55-wish.dont { border-left: 3px solid var(--line); }
 .s55-wish-text { margin: 0; font-size: 17px; line-height: 1.4; }
+.s55-wish > .grow { flex: 1 1 12em; } /* CC-343: the wish text keeps room; the buttons wrap below on a narrow screen */
 .s55-taken, .s55-mine { display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 999px; font-size: 14px; font-weight: 600; }
 .s55-taken { background: var(--paper); border: 1px solid var(--line); color: var(--muted); }
 .s55-mine { background: var(--care-soft); color: var(--care); }

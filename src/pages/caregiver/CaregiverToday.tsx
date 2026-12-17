@@ -290,14 +290,14 @@ export default function CaregiverToday() {
 
       {/* CC-418: what's new since the last visit. */}
       <CatchUpCard persona="caregiver" />
-      {/* Sprint 55, CC-372: things to talk about today, from life-story sections shared with her. */}
-      <StartersCard />
       {/* CC-148: her own Friday-evening check-in. Only she sees her answers. */}
       <WellbeingCard />
 
       {!onShift ? (
         <>
           <MyNextSteps />
+          {/* Sprint 55, CC-372: things to talk about today, from life-story sections shared with her. */}
+          <StartersCard />
           {/* CC-348: off shift, emergency access to the card and medicines, for 60 minutes, with Elder and Guardian told. */}
           <EmergencyAccessButton />
           <div className="panel center stack" style={{ "--gap": "8px", padding: 36 } as CSSProperties}>
@@ -384,6 +384,8 @@ export default function CaregiverToday() {
             <MyNextSteps />
             {/* CC-219: what Elder shares with Caregiver, only while she's on shift. */}
             <ShiftAboutMe />
+            {/* Sprint 55, CC-372: kept in the side column so the Now card stays in view on a phone (Sprint 42). */}
+            <StartersCard />
             {/* CC-261: Caregiver's own change notes, with Settled, during her shift. */}
             <MyChangeNotes />
             {/* CC-241, CC-242: as-needed medicines with the label limits (Caregiver can't change them). CC-245: history. */}
