@@ -289,7 +289,7 @@ export default function AppShell({ persona }: { persona: Persona }) {
       <header className="app-top">
         <Link to={persona === "elder" ? "/app/elder" : `/app/${persona}`} className="app-brand" aria-label="Circle Care home"><Logo size={26} /><span>Circle Care</span></Link>
         <div className="row" style={{ "--gap": "8px" } as CSSProperties}>
-          <button className="demo-pill" onClick={() => setSwitcher(true)} aria-label={`Demo · ${me?.short}. Viewing as ${me?.short}. Switch person`}>
+          <button className="demo-pill" onClick={() => setSwitcher(true)} aria-label={`Demo · ${me?.short}. Demo mode. Viewing as ${me?.short}. Switch person`}>
             <span className="demo-dot" /> Demo · {me?.short} <ChevronDown size={16} />
           </button>
           {persona !== "elder" && (
