@@ -113,7 +113,7 @@ export default function ElderHome() {
   // showing, the tile leads her tiles, so her medicines are always on her home (CC-272).
   const nextTile = (
     <div style={{ position: "relative" }}>
-      <Link to="/app/elder/next" className={`elder-tile next ${late ? "late" : ""}`} aria-label={`${label}: ${title}. ${sub}`}>
+      <Link to="/app/elder/next" className={`elder-tile next ${late ? "late" : ""}`}>
         {art}
         <span className="grow">
           <span className="k" style={{ display: "block", color: late ? "var(--warn-ink-2)" : undefined }}>{label}</span>
