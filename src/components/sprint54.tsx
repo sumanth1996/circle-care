@@ -63,14 +63,14 @@ function HouseNoteForm({ initial, onDone }: { initial?: HouseNote; onDone: () =>
       {!initial && (
         <label className="field">
           <span>Room</span>
-          <select id={`${id}-room`} value={room} onChange={(e) => setRoom(e.target.value as HouseRoom)}>
+          <select className="input" id={`${id}-room`} value={room} onChange={(e) => setRoom(e.target.value as HouseRoom)}>
             {house.ROOMS.map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}
           </select>
         </label>
       )}
       <label className="field">
         <span>The note</span>
-        <textarea id={`${id}-text`} rows={3} value={text} onChange={(e) => { setText(e.target.value); setErr(""); }} aria-describedby={`${id}-count`} placeholder="The spare light bulbs are in the hall cupboard, top shelf." />
+        <textarea className="input" id={`${id}-text`} rows={3} value={text} onChange={(e) => { setText(e.target.value); setErr(""); }} aria-describedby={`${id}-count`} placeholder="The spare light bulbs are in the hall cupboard, top shelf." />
       </label>
       <p className="tiny muted" id={`${id}-count`}>{text.trim().length} of {house.TEXT_MAX}. Never write a code or password here: write who to ask.</p>
       <label className="row hn-only" style={gap("8px")}>
@@ -216,8 +216,8 @@ function LifeStoryPage() {
         <section className="panel stack" style={gap("10px")} aria-labelledby="ls-add">
           <h2 id="ls-add" className="notes-h" style={{ margin: 0 }}>Add a part</h2>
           <form className="stack" style={gap("10px")} onSubmit={add} noValidate>
-            <label className="field"><span>Title</span><input id="ls-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Teaching in Sacramento" /></label>
-            <label className="field"><span>The story</span><textarea id="ls-text" rows={4} value={text} onChange={(e) => setText(e.target.value)} /></label>
+            <label className="field"><span>Title</span><input className="input" id="ls-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Teaching in Sacramento" /></label>
+            <label className="field"><span>The story</span><textarea className="input" id="ls-text" rows={4} value={text} onChange={(e) => setText(e.target.value)} /></label>
             {err && <p className="nt-err" role="alert">{err}</p>}
             <button type="submit" className="btn">{elder ? "Add to my story" : "Send to Elder"}</button>
           </form>
@@ -334,7 +334,7 @@ function WelcomeNotePage() {
       <p className="muted small">New members see this first, then who's in the circle, where they can help and what Elder shares with them. Leave it empty for the plain welcome.</p>
       {may && (
         <form className="panel stack" style={gap("10px")} onSubmit={save} noValidate>
-          <label className="field"><span>Your welcome</span><textarea id="wn-text" rows={4} value={text} onChange={(e) => setText(e.target.value)} aria-describedby="wn-count" placeholder={welcome.DEFAULT_WELCOME} /></label>
+          <label className="field"><span>Your welcome</span><textarea className="input" id="wn-text" rows={4} value={text} onChange={(e) => setText(e.target.value)} aria-describedby="wn-count" placeholder={welcome.DEFAULT_WELCOME} /></label>
           <p className="tiny muted" id="wn-count">{text.trim().length} of {welcome.NOTE_MAX}</p>
           <div className="row wrap" style={gap("8px")}>
             <button type="submit" className="btn">Save welcome note</button>
