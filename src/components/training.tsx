@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, BookOpen, ChevronRight, Clock, ExternalLink, GraduationCap, Trash2, UserCheck } from "lucide-react";
+import { ArrowLeft, BookOpen, ChevronRight, Clock, ExternalLink, GraduationCap, ListChecks, Trash2, UserCheck } from "lucide-react";
 import { useStore } from "../data/store";
 import { meId, nameOf, todayOf } from "../data/selectors";
 import { onShift } from "../data/policy";
@@ -11,7 +11,8 @@ import {
 } from "../data/training";
 import { GUARDIAN } from "../data/demo";
 import type { CareTask } from "../data/types";
-import { IconTile, Sheet, taskIcons, useToast } from "./ui";
+import { EmptyState, IconTile, Sheet, taskIcons, useToast } from "./ui";
+import { EXAMPLES } from "../data/examples"; // Sprint 57, CC-536
 import { HealthHint } from "./chat";
 import { fmtShortDay, fmtTime } from "../lib/time";
 import "./sprint32.css";
@@ -262,7 +263,10 @@ export function CareTasksPage() {
           );
         })}
       </ul>
-      {tasks.length === 0 && <p className="muted">No care tasks yet.</p>}
+      {/* Sprint 57, CC-536: Guardian's empty list shows a purpose line and examples; "Add my own" opens the routine form. */}
+      {tasks.length === 0 && (state.persona === "guardian"
+        ? <EmptyState icon={ListChecks} text="No care tasks yet." action="Add a care task" to="/app/guardian/meds?add=routine" examples={EXAMPLES.tasks} />
+        : <p className="muted">No care tasks yet.</p>)}
       <Link className="link" to={`/app/${state.persona}/checklists`}>Checklists</Link>
       <Link className="link" to={`/app/${state.persona}/recently-deleted`}>Recently deleted</Link>
     </div>

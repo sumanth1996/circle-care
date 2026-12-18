@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { Sheet, useToast } from "../components/ui";
 import { Logo } from "../components/Logo";
@@ -12,6 +12,7 @@ import { setTourProgress, useTourProgress } from "../components/demoTour/progres
 import { IDLE } from "../components/demoTour/model";
 import { RoleTour } from "../components/demoTour/RoleTour"; // Sprint 47, CC-404
 import { api, ApiError } from "../lib/api"; // Sprint 47, CC-380
+import { isDemoRole } from "../data/forMe"; // Sprint 57, CC-534
 import "./welcome.css";
 
 /**
@@ -27,7 +28,11 @@ export default function Welcome() {
   const progress = useTourProgress();
   const drive = useTourDriver();
   const toast = useToast();
-  const [roleTour, setRoleTour] = useState(false);
+  // Sprint 57, CC-534: "Is this for me?" on the homepage lands here with ?role=, and the role tour opens on that role.
+  const [params] = useSearchParams();
+  const asked = params.get("role");
+  const matched = isDemoRole(asked) ? asked : undefined;
+  const [roleTour, setRoleTour] = useState(!!matched);
   /**
    * CC-380: Start over asks the server first. Outside the demo it says no and nothing resets. A static copy with no
    * server (or no connection) is always the demo, so it goes ahead; either way only this browser's copy resets.
@@ -49,7 +54,7 @@ export default function Welcome() {
       <Link to="/" className="welcome-back"><ArrowLeft size={18} /> Circle Care website</Link>
       <Logo size={56} />
       <DemoStartView progress={progress} onStart={startOver} onContinue={() => drive.goTo(progress.step)} onPick={pick} onRoleTour={() => setRoleTour(true)} />
-      {roleTour && <RoleTour onClose={() => setRoleTour(false)} />}
+      {roleTour && <RoleTour onClose={() => setRoleTour(false)} startAt={matched} onExplore={matched ? (p) => { setRoleTour(false); pick(p); } : undefined} />}
       <div className="welcome-foot">
         {available && (
           <div className="welcome-account">

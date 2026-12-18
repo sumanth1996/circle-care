@@ -1,0 +1,44 @@
+/* Sprint 57: Know Where Things Are. Everyday aids (CC-505, CC-506), where papers are kept (CC-528, CC-529) and past
+   recaps (CC-526, CC-527). Tokens only, no literal colours, so dark mode comes from the tokens. */
+
+.s57-lead { margin: -6px 0 0; color: var(--muted); font-size: 17px; line-height: 1.45; max-width: 60ch; }
+.s57-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.s57-empty { margin: 0; color: var(--muted); }
+.s57-aid, .s57-paper { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-start; overflow-wrap: anywhere; }
+.s57-aid.hidden { border-style: dashed; }
+.s57-aid-main { flex: 1 1 16em; display: grid; gap: 4px; min-width: 0; }
+.s57-aid-name { margin: 0; font-size: 18px; font-weight: 600; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.s57-where { margin: 0; font-size: 17px; line-height: 1.4; }
+.s57-remind-line { margin: 4px 0 0; display: inline-flex; gap: 6px; align-items: center; color: var(--care); font-size: 15px; }
+.s57-actions, .s57-row, .s57-aud { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.s57-row .field { flex: 1 1 12em; }
+.s57-remind { flex: 1 1 100%; padding-top: 12px; border-top: 1px solid var(--line); }
+.s57-tag {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px;
+  font-size: 13px; font-weight: 600; background: var(--care-soft); color: var(--care);
+}
+.s57-tag.quiet { background: var(--paper); color: var(--muted); border: 1px solid var(--line); }
+.s57-warn {
+  margin: 0; padding: 10px 14px; border-radius: var(--r-sm, 12px); font-size: 15px;
+  background: color-mix(in srgb, var(--warn-ink) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--warn-ink) 40%, var(--line));
+}
+.s57-date { max-width: 18em; }
+.s57-recap { display: grid; gap: 14px; }
+.s57-recap-head { margin: 0; font-size: 19px; font-weight: 600; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.s57-facts { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5em, 1fr)); gap: 10px; }
+.s57-facts div {
+  padding: 10px 12px; border-radius: var(--r-sm, 12px); border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper) 80%, transparent);
+}
+.s57-facts dt { font-size: 13px; color: var(--muted); }
+.s57-facts dd { margin: 2px 0 0; font-size: 18px; font-weight: 600; }
+
+/* CC-536: examples on empty screens */
+.s57-examples { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; text-align: left; }
+.s57-example {
+  padding: 10px 14px; border-radius: var(--r-sm, 12px); border: 1px dashed var(--line);
+  background: color-mix(in srgb, var(--paper) 70%, transparent); display: grid; gap: 2px;
+}
+.s57-example strong { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.s57-purpose { margin: 0; color: var(--muted); }

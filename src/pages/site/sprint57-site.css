@@ -1,0 +1,28 @@
+/* Sprint 57: the homepage's "Is this for me?" (CC-534) and a week with Circle Care (CC-535). Tokens only. */
+
+.s57-forme { display: grid; gap: 16px; justify-items: start; }
+.s57-forme-q { margin: 0; font-size: clamp(22px, 3vw, 28px); font-weight: 600; line-height: 1.25; }
+.s57-forme-step { margin: 0; color: var(--muted); font-size: 15px; }
+.s57-forme-answers { display: grid; gap: 10px; width: 100%; max-width: 34em; }
+.s57-forme-answer {
+  min-height: 56px; padding: 14px 20px; border-radius: 18px; border: 1px solid var(--line); text-align: left;
+  font: inherit; font-size: 18px; color: inherit; cursor: pointer;
+  background: color-mix(in srgb, var(--paper) 82%, transparent);
+  backdrop-filter: blur(12px) saturate(1.2); -webkit-backdrop-filter: blur(12px) saturate(1.2);
+}
+.s57-forme-answer:hover { border-color: var(--care); }
+.s57-forme-answer:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.s57-weeks { display: grid; grid-template-columns: repeat(auto-fit, minmax(15em, 1fr)); gap: 16px; }
+.s57-week { display: grid; gap: 10px; align-content: start; }
+.s57-week h3 { margin: 0; font-size: 20px; }
+.s57-week ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.s57-week li { display: grid; gap: 2px; }
+.s57-week li b { font-size: 14px; color: var(--muted); font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  .s57-forme-answer { transition: none; }
+}
+.s57-week .s57-tag, .s57-forme .s57-tag {
+  justify-self: start; display: inline-flex; padding: 2px 10px; border-radius: 999px;
+  font-size: 13px; font-weight: 600; background: var(--care-soft); color: var(--care);
+}

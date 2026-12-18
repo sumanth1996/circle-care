@@ -40,7 +40,9 @@ export type Resource =
   | "houseNotes" | "welcomeGuide" | "binder" | "lifeStory" | "keyReview"
   // Sprint 55: CC-369, CC-370 (wish list), CC-396, CC-397 (year recap), CC-487, CC-488 (photo of the day), CC-532,
   // CC-533 (dates to remember), CC-522, CC-523 (Not today) and CC-472 (a visitor's message on the countdown).
-  | "wishList" | "yearRecap" | "dayPhotos" | "datesToRemember" | "notToday" | "visitMessages";
+  | "wishList" | "yearRecap" | "dayPhotos" | "datesToRemember" | "notToday" | "visitMessages"
+  // Sprint 57: CC-505, CC-506 (everyday aids), CC-528, CC-529 (where papers are kept) and CC-526 (past recaps).
+  | "dailyAids" | "papers" | "recapHistory";
 // Sprint 41, CC-149: "ask" is its own action, so asking the circle to cover never widens who may write help requests.
 export type Action = "read" | "write" | "propose" | "approve" | "invite" | "revoke" | "export" | "delete" | "review" | "respond" | "ask";
 
@@ -247,6 +249,14 @@ export const MATRIX: Record<Resource, Partial<Record<Action, Rule[]>>> = {
   notToday:        { read: ["elder", "guardian", "family", "pro"], write: ["elder"] },
   // Sprint 55, CC-472: a visitor writes on their own visit; Elder hides it (respond).
   visitMessages:   { read: ["elder", "guardian", "family"], write: ["guardian", "family"], respond: ["elder"] },
+  // Sprint 57, CC-505, CC-506: anyone in the circle adds an aid or a reminder (a caregiver while on shift). Only Elder
+  // hides an aid, and then only Elder and Guardian see it (dailyAids.ts).
+  dailyAids:       { read: ["elder", "guardian", "family", "pro@shift"], write: ["elder", "guardian", "family", "pro@shift"] },
+  // Sprint 57, CC-528, CC-529: Elder and Guardian say where papers are kept. Each entry shows to Only Guardian or the
+  // whole circle; Elder's choice wins (papers.ts).
+  papers:          { read: ["elder", "guardian", "family", "pro"], write: ["elder", "guardian"] },
+  // Sprint 57, CC-526: Guardian browses past evening recaps; Elder's wellbeing in them follows today's sharing.
+  recapHistory:    { read: ["guardian"] },
 };
 
 /**

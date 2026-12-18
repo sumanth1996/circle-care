@@ -120,6 +120,11 @@ import * as visitMsgs from "./visitMessages"; // CC-472
 import * as dayPhotos from "./photoOfDay"; // CC-487, CC-488
 import * as notToday from "./notToday"; // CC-522, CC-523
 import * as rememberDates from "./datesToRemember"; // CC-532, CC-533
+import * as daily from "./dailyAids"; // Sprint 57, CC-505, CC-506
+import * as paperPlaces from "./papers"; // Sprint 57, CC-528, CC-529
+import * as pastRecaps from "./pastRecaps"; // Sprint 57, CC-526, CC-527
+import type { AidInput as DailyAidInput } from "./dailyAids";
+import type { PaperAudience, PaperKind } from "./types";
 import { releaseCalmNotes } from "./calmAlerts"; // CC-523, CC-533
 import { clearDrafts } from "../lib/drafts"; // CC-466
 import type { ErrandPlace, Meal, MealAmount, SleepQuality } from "./types";
@@ -358,6 +363,9 @@ export function evaluate(s: State) {
   rememberDates.runDateNotes(s);
   // Sprint 56, CC-484: a dose change still waiting after 24 hours reminds the person who made it, once.
   second.runReminders(s);
+  // Sprint 57, CC-506: an everyday aid's reminder, once on its day, to the person picked. CC-526: tonight's recap is kept.
+  daily.runAidReminders(s);
+  pastRecaps.runRecapSnapshot(s);
 
   // CC-264: repeating rotas keep 8 weeks of shifts ahead.
   rota.topUp(s);
@@ -1416,6 +1424,17 @@ function useStoreState(initial: State) {
       addRememberDate: (input: DateInput) => update((s) => { rememberDates.addDate(s, actor(s), input); }),
       removeRememberDate: (id: string) => update((s) => { rememberDates.removeDate(s, actor(s), id); }),
       setDatesNote: (on: boolean) => update((s) => { rememberDates.setDatesNote(s, actor(s), on); }),
+      // Sprint 57: everyday aids (CC-505, CC-506), where papers are kept (CC-528, CC-529), past recaps (CC-527).
+      addDailyAid: (input: DailyAidInput) => update((s) => { daily.addAid(s, actor(s), input); }),
+      setDailyAidHidden: (id: string, hidden: boolean) => update((s) => { daily.setAidHidden(s, actor(s), id, hidden); }),
+      removeDailyAid: (id: string) => update((s) => { daily.removeAid(s, actor(s), id); }),
+      setDailyAidReminder: (id: string, every: number, to: string) => update((s) => { daily.setAidReminder(s, actor(s), id, every, to); }),
+      dailyAidDone: (id: string) => update((s) => { daily.aidDone(s, actor(s), id); }),
+      addPaperPlace: (kind: PaperKind, where: string) => update((s) => { paperPlaces.addPlace(s, actor(s), kind, where); }),
+      editPaperPlace: (id: string, where: string) => update((s) => { paperPlaces.editPlace(s, actor(s), id, where); }),
+      setPaperAudience: (id: string, audience: PaperAudience) => update((s) => { paperPlaces.setAudience(s, actor(s), id, audience); }),
+      removePaperPlace: (id: string) => update((s) => { paperPlaces.removePlace(s, actor(s), id); }),
+      addRecapToVisit: (date: string) => update((s) => { pastRecaps.addRecapToVisit(s, actor(s), date); }),
       askTrendAtVisit: (item: CheckinItemKey) => update((s) => { trends.askAtNextVisit(s, actor(s), item); }),
       restoreNoteVersion: (revisionId: string) => update((s) => { revisions.restoreNoteVersion(s, actor(s), revisionId); }),
       moveTasks: (ids: string[], day: string) => update((s) => { bulk.moveMany(s, actor(s), ids, day); }),

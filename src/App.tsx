@@ -112,6 +112,7 @@ const S52Page = appPage(() => import("./components/sprint52").then((m) => ({ def
 const S53Page = appPage(() => import("./components/sprint53").then((m) => ({ default: m.S53Page })));
 const S54Page = appPage(() => import("./components/sprint54").then((m) => ({ default: m.S54Page })));
 const S55Page = appPage(() => import("./components/sprint55").then((m) => ({ default: m.S55Page })));
+const S57Page = appPage(() => import("./components/sprint57").then((m) => ({ default: m.S57Page })));
 // Sprint 56, CC-368: Guardian's weekly load board.
 const LoadBoardPage = appPage(() => import("./components/sprint56").then((m) => ({ default: m.LoadBoardPage })));
 const MyAccount = appPage(() => import("./pages/account/MyAccount"));
@@ -264,6 +265,8 @@ export default function App() {
               <Route path="wishes" element={<S55Page path="wishes" />} />
               <Route path="year" element={<S55Page path="year" />} />
               <Route path="dates" element={<S55Page path="dates" />} />
+              <Route path="aids" element={<S57Page path="aids" />} />
+              <Route path="papers" element={<S57Page path="papers" />} />
               <Route path="usual-day" element={<S52Page path="usual-day" />} />
               <Route path="meals-sleep" element={<S52Page path="meals-sleep" />} />
               <Route path="voice-notes" element={<S52Page path="voice-notes" />} />
@@ -325,6 +328,8 @@ export default function App() {
               <Route path="life-story" element={<S54Page path="life-story" />} />
               <Route path="year" element={<S55Page path="year" />} />
               <Route path="dates" element={<S55Page path="dates" />} />
+              <Route path="aids" element={<S57Page path="aids" />} />
+              <Route path="papers" element={<S57Page path="papers" />} />
               <Route path="usual-day" element={<S52Page path="usual-day" />} />
               <Route path="meals-sleep" element={<S52Page path="meals-sleep" />} />
               <Route path="voice-notes" element={<S52Page path="voice-notes" />} />
@@ -395,6 +400,8 @@ export default function App() {
               <Route path="year" element={<S55Page path="year" />} />
               <Route path="photos" element={<S55Page path="photos" />} />
               <Route path="dates" element={<S55Page path="dates" />} />
+              <Route path="aids" element={<S57Page path="aids" />} />
+              <Route path="papers" element={<S57Page path="papers" />} />
               <Route path="usual-day" element={<S52Page path="usual-day" />} />
               <Route path="meals-sleep" element={<S52Page path="meals-sleep" />} />
               <Route path="voice-notes" element={<S52Page path="voice-notes" />} />
@@ -494,6 +501,9 @@ export default function App() {
               <Route path="year" element={<S55Page path="year" />} />
               <Route path="photos" element={<S55Page path="photos" />} />
               <Route path="dates" element={<S55Page path="dates" />} />
+              <Route path="aids" element={<S57Page path="aids" />} />
+              <Route path="papers" element={<S57Page path="papers" />} />
+              <Route path="recaps" element={<S57Page path="recaps" />} />
               <Route path="usual-day" element={<S52Page path="usual-day" />} />
               <Route path="meals-sleep" element={<S52Page path="meals-sleep" />} />
               <Route path="voice-notes" element={<S52Page path="voice-notes" />} />
@@ -536,6 +546,9 @@ export default function App() {
             <Route path="/app/year" element={<SosRedirect to="year" />} />
             <Route path="/app/photos" element={<SosRedirect to="photos" />} />
             <Route path="/app/dates" element={<SosRedirect to="dates" />} />
+            <Route path="/app/aids" element={<SosRedirect to="aids" />} />
+            <Route path="/app/papers" element={<SosRedirect to="papers" />} />
+            <Route path="/app/recaps" element={<SosRedirect to="recaps" />} />
             {/* Sprint 41, CC-326: a link that doesn't exist says so, instead of jumping to Home without a word. */}
             <Route path="/app/*" element={<NotFound />} />
             </Route>
@@ -555,8 +568,9 @@ import { S52_FOR, S52_PATHS, type S52Path as S52Link } from "./components/s52Pat
 import { S53_FOR, S53_PATHS, type S53Path as S53Link } from "./components/s53Paths";
 import { S54_FOR, S54_PATHS, type S54Path as S54Link } from "./components/s54Paths";
 import { S55_FOR, S55_PATHS, type S55Path as S55Link } from "./components/s55Paths";
+import { S57_FOR, S57_PATHS, type S57Path as S57Link } from "./components/s57Paths";
 /** Alert links like /app/sos, /app/chat and /app/help open the same page for whoever is signed in. */
-function SosRedirect({ to = "sos" }: { to?: "sos" | "chat" | "help" | "family-decisions" | "care-check" | "safe-word" | "call-check" | S52Link | S53Link | S54Link | S55Link }) {
+function SosRedirect({ to = "sos" }: { to?: "sos" | "chat" | "help" | "family-decisions" | "care-check" | "safe-word" | "call-check" | S52Link | S53Link | S54Link | S55Link | S57Link }) {
   const { state } = useStore();
   const { id } = useParams();
   const p = state.persona ?? "guardian";
@@ -573,5 +587,6 @@ function SosRedirect({ to = "sos" }: { to?: "sos" | "chat" | "help" | "family-de
   if ((S53_PATHS as readonly string[]).includes(to) && !(S53_FOR[p as keyof typeof S53_FOR] as readonly string[] | undefined)?.includes(to)) return <Navigate to={`/app/${p}`} replace />;
   if ((S54_PATHS as readonly string[]).includes(to) && !(S54_FOR[p as keyof typeof S54_FOR] as readonly string[] | undefined)?.includes(to)) return <Navigate to={`/app/${p}`} replace />;
   if ((S55_PATHS as readonly string[]).includes(to) && !(S55_FOR[p as keyof typeof S55_FOR] as readonly string[] | undefined)?.includes(to)) return <Navigate to={`/app/${p}`} replace />;
+  if ((S57_PATHS as readonly string[]).includes(to) && !(S57_FOR[p as keyof typeof S57_FOR] as readonly string[] | undefined)?.includes(to)) return <Navigate to={`/app/${p}`} replace />;
   return <Navigate to={p === "family" && to === "help" ? "/app/family" : `/app/${p}/${to}`} replace />;
 }

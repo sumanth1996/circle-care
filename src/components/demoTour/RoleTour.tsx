@@ -46,8 +46,9 @@ export function RoleSwitcher() {
 }
 
 /** CC-404: four cards, one per person, over the start page. Nothing changes and nobody is signed in. */
-export function RoleTour({ onClose }: { onClose: () => void }) {
-  const [i, setI] = useState(0);
+/** Sprint 57, CC-534: `startAt` opens on the role "Is this for me?" matched, and `onExplore` adds "Explore as …". */
+export function RoleTour({ onClose, startAt, onExplore }: { onClose: () => void; startAt?: Persona; onExplore?: (p: Persona) => void }) {
+  const [i, setI] = useState(() => Math.max(0, startAt ? ROLE_TOUR.findIndex((s) => s.p === startAt) : 0));
   const card = useRef<HTMLDivElement>(null);
   const back = useRef<HTMLElement | null>(null);
   const step = ROLE_TOUR[i];
@@ -93,6 +94,7 @@ export function RoleTour({ onClose }: { onClose: () => void }) {
           <button type="button" className="btn plain" onClick={onClose}><X size={16} aria-hidden="true" /> Skip</button>
           <div className="row" style={{ "--gap": "8px" } as React.CSSProperties}>
             {i > 0 && <button type="button" className="btn secondary" onClick={() => setI(i - 1)}><ArrowLeft size={16} aria-hidden="true" /> Back</button>}
+            {onExplore && <button type="button" className="btn secondary" onClick={() => onExplore(step.p)}>Explore as {step.name}</button>}
             <button type="button" className="btn" onClick={() => (last ? onClose() : setI(i + 1))}>{last ? "Done" : <>Next <ArrowRight size={16} aria-hidden="true" /></>}</button>
           </div>
         </div>

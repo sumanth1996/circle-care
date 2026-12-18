@@ -15,11 +15,13 @@ import { S52_PAGES } from "./s52Menu";
 import { S53_PAGES } from "./s53Menu";
 import { S54_PAGES } from "./s54Menu";
 import { S55_PAGES } from "./s55Menu";
+import { S57_PAGES } from "./s57Menu";
 
 const S52_HINT: Record<string, { hint: string; words: string }> = Object.fromEntries(S52_PAGES.map((x) => [x.path, x]));
 const S53_HINT: Record<string, { hint: string; words: string }> = Object.fromEntries(S53_PAGES.map((x) => [x.path, x]));
 const S54_HINT: Record<string, { hint: string; words: string }> = Object.fromEntries(S54_PAGES.map((x) => [x.path, x]));
 const S55_HINT: Record<string, { hint: string; words: string }> = Object.fromEntries(S55_PAGES.map((x) => [x.path, x]));
+const S57_HINT: Record<string, { hint: string; words: string }> = Object.fromEntries(S57_PAGES.map((x) => [x.path, x]));
 
 /** One link in an app's menu. `tab` puts it on the phone tab bar; `badge` is a count shown beside it. */
 export type NavItem = { to: string; label: string; icon: LucideIcon; badge?: number; tab?: boolean };
@@ -144,6 +146,9 @@ export const GUARDIAN_TOOLS: Readonly<Record<string, ToolInfo>> = {
   "/app/guardian/year": { group: "more", hint: S55_HINT["year"].hint, words: S55_HINT["year"].words },
   "/app/guardian/photos": { group: "more", hint: S55_HINT["photos"].hint, words: S55_HINT["photos"].words },
   "/app/guardian/dates": { group: "more", hint: S55_HINT["dates"].hint, words: S55_HINT["dates"].words },
+  "/app/guardian/aids": { group: "more", hint: S57_HINT["aids"].hint, words: S57_HINT["aids"].words },
+  "/app/guardian/papers": { group: "more", hint: S57_HINT["papers"].hint, words: S57_HINT["papers"].words },
+  "/app/guardian/recaps": { group: "more", hint: S57_HINT["recaps"].hint, words: S57_HINT["recaps"].words },
 
   "/app/guardian/privacy": { group: "bottom", hint: "Who sees what about Elder", words: "sharing consent" },
   "/app/guardian/settings": { group: "bottom", hint: "How we reach you, recaps and security", words: "notifications alerts lock" },

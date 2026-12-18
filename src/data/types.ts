@@ -808,6 +808,8 @@ export interface VisitQuestion {
   askedBy?: string[];
   /** CC-283: Elder shared it with everyone on the list. */
   shared?: boolean;
+  /** Sprint 57, CC-527: a link to the evening recap of this day (YYYY-MM-DD), not a copy of it. */
+  recapDate?: string;
 }
 
 /** CC-272: the tiles on Elder's home screen. */
@@ -1153,6 +1155,12 @@ export interface State {
   visitMessages?: VisitMessage[];
   /** Sprint 55, CC-450: weekdays Elder keeps as quiet days (0 is Sunday). Only Elder sets them. */
   quietWeekdays?: number[];
+  /** Sprint 57, CC-505, CC-506: everyday aids (glasses, hearing aids, a cane), where they're kept and their reminders. */
+  dailyAids?: DailyAid[];
+  /** Sprint 57, CC-528, CC-529: where important papers are kept. Locations only, never the papers or their numbers. */
+  papers?: PaperPlace[];
+  /** Sprint 57, CC-526: the last 30 evening recaps, as Guardian could see them that evening. */
+  recapHistory?: RecapDay[];
 }
 
 /* Sprint 50: Call-backs, Pill Looks & Kind Errors --------------------------------------------------------------- */
@@ -2603,4 +2611,60 @@ export interface VisitMessage {
   by: string;
   at: string;
   hiddenAt?: string;
+}
+
+/* Sprint 57: Everyday Aids, Papers & Past Recaps ---------------------------------------------------------------- */
+
+/** CC-505: an everyday aid and where it's kept. Separate from care supplies (nothing here is restocked). */
+export interface DailyAid {
+  id: string;
+  /** Plain text, up to 40 characters. */
+  name: string;
+  /** Where it's kept, up to 80 characters. */
+  where: string;
+  /** Optional, up to 120 characters. */
+  note?: string;
+  by: string;
+  at: string;
+  /** CC-505: Elder hid it, so only Elder and Guardian see it. */
+  hidden?: boolean;
+  /** CC-506: remind every N days (1 to 90). */
+  remindEvery?: number;
+  /** CC-506: the member who gets the reminder. */
+  remindTo?: string;
+  /** CC-506: the Pacific day the next reminder is due. */
+  nextOn?: string;
+  demo?: boolean;
+}
+
+export type PaperKind = "id" | "insurance" | "will" | "poa" | "advanceCare" | "house" | "other";
+export type PaperAudience = "guardian" | "circle";
+
+/** CC-528, CC-529: where one kind of paper is kept. Never a scan, a file or a number. */
+export interface PaperPlace {
+  id: string;
+  kind: PaperKind;
+  /** Where it's kept, up to 120 characters. Text that looks like a long number is refused. */
+  where: string;
+  /** CC-529: Only Guardian (with Elder) or the whole circle. New entries start as Only Guardian. */
+  audience: PaperAudience;
+  /** CC-529: Elder chose who sees it, so Guardian can't change it. */
+  elderSet?: boolean;
+  by: string;
+  at: string;
+  demo?: boolean;
+}
+
+/** CC-526: one evening recap as Guardian could see it that evening. Wellbeing shows again only while Elder shares. */
+export interface RecapDay {
+  date: string;
+  headline: string;
+  doses: { taken: number; total: number };
+  tasks: { done: number; total: number };
+  visits: number;
+  /** The check-in time, if Elder checked in. */
+  checkin?: string;
+  /** Elder's feeling, water and meals, only if she shared them that day. */
+  log?: { feeling?: Feeling; water: number; meals: number };
+  demo?: boolean;
 }

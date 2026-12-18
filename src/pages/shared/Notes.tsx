@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { EXAMPLES } from "../../data/examples"; // Sprint 57, CC-536
 import { Lock, Users, FileText, Upload, ShieldCheck, Clock3, XCircle, Eye, NotebookPen, CopyPlus } from "lucide-react";
 import { useCan, useStore } from "../../data/store";
 import { member, nameOf, clock } from "../../data/selectors";
@@ -80,7 +81,7 @@ export default function Notes() {
       </form>
 
       {/* CC-336: the empty list points back to the box above, where the first note is written. */}
-      {notes.length === 0 && <EmptyState icon={NotebookPen} {...emptyCopy("notes", canNote)} onAction={() => noteBox.current?.focus()} />}
+      {notes.length === 0 && <EmptyState icon={NotebookPen} {...emptyCopy("notes", canNote)} onAction={() => noteBox.current?.focus()} examples={state.persona === "guardian" && canNote ? EXAMPLES.notes : undefined} />}
       {notes.length > 0 && <div className="list">
         {notes.map((n) => (
           <div key={n.id} className="list-row" style={{ alignItems: "flex-start" }}>

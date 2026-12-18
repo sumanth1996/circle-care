@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Plus, Clock, History, AlertCircle, Pause, Play, Ban, Pill, ListChecks, X } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
 import { useStore } from "../../data/store";
 import { nameOf } from "../../data/selectors";
 import { PillArt, Sheet, Toggle, useToast, IconTile, taskIcons, Segmented, EmptyState } from "../../components/ui";
@@ -33,7 +34,10 @@ export default function Medications() {
   const [history, setHistory] = useState<Medication | null>(null);
   // CC-242: recording a dose of an as-needed medicine.
   const [record, setRecord] = useState<Medication | null>(null);
-  const [taskSheet, setTaskSheet] = useState(false);
+  // Sprint 57, CC-536: "Add my own" on the empty care tasks list opens the routine form here.
+  const [params, setParams] = useSearchParams();
+  const [taskSheet, setTaskSheet] = useState(() => params.get("add") === "routine");
+  useEffect(() => { if (params.get("add") === "routine") setParams({}, { replace: true }); }, [params, setParams]);
   // CC-246: stopping a medicine, and the "Add it again?" check for a stopped one's name.
   const [stop, setStop] = useState<Medication | null>(null);
   const [stopWhy, setStopWhy] = useState("");

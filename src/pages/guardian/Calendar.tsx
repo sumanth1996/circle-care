@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { EXAMPLES } from "../../data/examples"; // Sprint 57, CC-536
 import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Plus, Stethoscope, FlaskConical, Pill, ClipboardList, MapPin, Car, Info, CheckCircle2, XCircle, CalendarDays, ListChecks, Coffee, PhoneCall, type LucideIcon } from "lucide-react";
 import { useStore, useCan } from "../../data/store";
@@ -196,7 +197,7 @@ export default function Calendar() {
             </Link>
           ))}
           {dayAppts.length === 0 && (
-            <EmptyState className="flat" icon={CalendarDays} {...emptyCopy(anyAppts ? "day" : "appointments", canEdit)} onAction={() => setEditing({ date: selected, time: "10:00", durationMin: 30, kind: "doctor", medIds: [] })} />
+            <EmptyState className="flat" icon={CalendarDays} {...emptyCopy(anyAppts ? "day" : "appointments", canEdit)} onAction={() => setEditing({ date: selected, time: "10:00", durationMin: 30, kind: "doctor", medIds: [] })} examples={!anyAppts && canEdit ? EXAMPLES.calendar : undefined} />
           )}
           <div className="stack" style={{ "--gap": "12px" } as CSSProperties}>
             {dayAppts.map((a) => {

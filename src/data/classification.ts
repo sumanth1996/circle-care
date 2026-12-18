@@ -115,6 +115,23 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
   HeldDay: { resource: "notToday", fields: { id: O, date: O, at: O, undoneAt: O, noted: I } },
   // Sprint 55, CC-472: a visitor's short message on their visit, like "Bringing the photo album".
   VisitMessage: { resource: "visitMessages", fields: { id: O, visitId: O, text: I, by: I, at: O, hiddenAt: O } },
+  // Sprint 57, CC-505, CC-506: an everyday aid such as hearing aids or a cane says something about Elder's health, so the
+  // name, where it's kept, the note and the reminder are PHI.
+  DailyAid: {
+    resource: "dailyAids",
+    fields: { id: O, name: P, where: P, note: P, by: P, at: P, hidden: O, remindEvery: P, remindTo: P, nextOn: P, demo: O },
+  },
+  // Sprint 57, CC-528, CC-529: where a paper is kept. A will or power of attorney is a legal matter and the place is
+  // about her home, so PII; no document, scan or number is ever kept.
+  PaperPlace: { resource: "papers", fields: { id: O, kind: I, where: I, audience: O, elderSet: O, by: I, at: O, demo: O } },
+  // Sprint 57, CC-526: a past evening recap. Doses, tasks and Elder's wellbeing are PHI.
+  RecapDay: {
+    resource: "recapHistory",
+    fields: {
+      date: P, headline: P, "doses.taken": P, "doses.total": P, "tasks.done": P, "tasks.total": P, visits: P, checkin: P,
+      "log.feeling": P, "log.water": P, "log.meals": P, demo: O,
+    },
+  },
   // Sprint 51, CC-499: how and when a member likes to be reached. Their own choice, about them, never a new number.
   ReachPref: { resource: "circle", fields: { way: I, from: I, until: I, at: O } },
   Medication: {
@@ -647,7 +664,8 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
   VisitQuestion: {
     resource: "questions",
     // CC-283: a training question names a care task ("t-bath") and who asked to be shown how.
-    fields: { id: O, by: P, at: P, text: P, hidden: O, taskId: P, askedBy: P, shared: O },
+    // Sprint 57, CC-527: recapDate links to a past evening recap, which is about Elder's day.
+    fields: { id: O, by: P, at: P, text: P, hidden: O, taskId: P, askedBy: P, shared: O, recapDate: P },
   },
   Appointment: {
     resource: "appointments",

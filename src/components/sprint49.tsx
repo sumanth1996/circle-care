@@ -30,7 +30,8 @@ import { DEVICE_LABEL } from "../lib/devices";
 import { speak, stopSpeaking, useHasVoice } from "../lib/readAloud";
 import { api } from "../lib/api";
 import { fmtShortDay, fmtTime } from "../lib/time";
-import { MotionIcon, Sheet, Toggle, download, useToast } from "./ui";
+import { EmptyState, MotionIcon, Sheet, Toggle, download, useToast } from "./ui";
+import { EXAMPLES } from "../data/examples"; // Sprint 57, CC-536
 import { lookFor, lookWords } from "../data/pillLook"; // Sprint 50, CC-460
 import { PillLookChip } from "./sprint50"; // Sprint 50, CC-460
 import { DisplaySection, ReachMePanel } from "./sprint51"; // Sprint 51, CC-497, CC-499
@@ -222,7 +223,10 @@ export function ContactsPage() {
           </ul>
         </section>
       ))}
-      {!groups.length && <p className="panel flat muted">No contacts{canWrite ? " yet. Add the doctor and the pharmacy first." : " shared with you yet."}</p>}
+      {/* Sprint 57, CC-536: Guardian's empty contacts show a purpose line and examples; "Add my own" opens the add form. */}
+      {!groups.length && (state.persona === "guardian" && canWrite
+        ? <EmptyState icon={BookUser} text="No contacts yet. Add the doctor and the pharmacy first." action="Add a contact" onAction={() => { setProblem(null); setEditing({ c: { ...EMPTY } }); }} examples={EXAMPLES.contacts} />
+        : <p className="panel flat muted">No contacts{canWrite ? " yet. Add the doctor and the pharmacy first." : " shared with you yet."}</p>)}
       {canWrite && <button type="button" className="btn lg" onClick={() => { setProblem(null); setEditing({ c: { ...EMPTY } }); }}><BookUser size={20} aria-hidden="true" /> Add a contact</button>}
       {!isElder && <p className="tiny">Elder decides who sees each contact.</p>}
       {editing && (

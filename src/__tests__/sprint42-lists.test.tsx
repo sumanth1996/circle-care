@@ -159,7 +159,8 @@ describe("CC-336 every list's empty branch", () => {
     const all = empties(draw(createElement(Calendar)));
     expect(all).toHaveLength(1);
     expect(all[0].text).toBe(EMPTY.appointments.text);
-    expect(all[0].buttons).toEqual(["Add an appointment"]);
+    // Sprint 57, CC-536: Guardian's empty calendar also offers examples.
+    expect(all[0].buttons).toEqual(["Add an appointment", "See an example"]);
   });
 
   it("Calendar: a day with no appointments says so, with the same action", () => {
@@ -181,7 +182,8 @@ describe("CC-336 every list's empty branch", () => {
     storeFor("guardian", (s) => { s.notes = []; s.docs = []; });
     const all = empties(draw(createElement(Notes)));
     expect(all.map((e) => e.text)).toEqual([EMPTY.notes.text, EMPTY.docs.text]);
-    expect(all.map((e) => e.buttons)).toEqual([["Write the first note"], ["Upload a document"]]);
+    // Sprint 57, CC-536: Guardian's empty notes also offer examples.
+    expect(all.map((e) => e.buttons)).toEqual([["Write the first note", "See an example"], ["Upload a document"]]);
   });
 
   it("Notes and documents: someone who can't write notes or upload sees who does instead", () => {

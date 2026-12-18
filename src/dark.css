@@ -1339,6 +1339,27 @@
   .s56-tip { border: 1px solid color-mix(in srgb, var(--guard) 30%, transparent); }
   .s56-who { border: 0; }
 
+  /* src/components/sprint57.css */
+  .s57-lead { color: var(--muted); }
+  .s57-empty { color: var(--muted); }
+  .s57-aid.hidden { border-style: dashed; }
+  .s57-remind-line { color: var(--care); }
+  .s57-remind { border-top: 1px solid var(--line); }
+  .s57-tag { background: var(--care-soft); color: var(--care); }
+  .s57-tag.quiet { background: var(--paper); color: var(--muted); border: 1px solid var(--line); }
+  .s57-warn { background: color-mix(in srgb, var(--warn-ink) 14%, transparent); border: 1px solid color-mix(in srgb, var(--warn-ink) 40%, var(--line)); }
+  .s57-facts div { border: 1px solid var(--line); background: color-mix(in srgb, var(--paper) 80%, transparent); }
+  .s57-facts dt { color: var(--muted); }
+  .s57-example { border: 1px dashed var(--line); background: color-mix(in srgb, var(--paper) 70%, transparent); }
+  .s57-purpose { color: var(--muted); }
+
+  /* src/pages/site/sprint57-site.css */
+  .s57-forme-step { color: var(--muted); }
+  .s57-forme-answer { border: 1px solid var(--line); color: inherit; background: color-mix(in srgb, var(--paper) 82%, transparent); }
+  .s57-forme-answer:hover { border-color: var(--care); }
+  .s57-week li b { color: var(--muted); }
+  .s57-week .s57-tag, .s57-forme .s57-tag { background: var(--care-soft); color: var(--care); }
+
   /* src/components/calm-motion.css */
   html[data-calm="calm"] .icon-tile, html[data-calm="calm"] .empty-state-icon { box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ic, currentColor) 14%, transparent), 0 3px 8px -6px var(--ic-glow) !important; }
   html[data-calm="off"] .icon-tile, html[data-calm="off"] .empty-state-icon { box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ic, currentColor) 16%, transparent) !important; }
