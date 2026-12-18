@@ -90,7 +90,8 @@ export function VisitQuestions() {
               <li key={q.id} className={`panel q-item ${q.hidden ? "hidden" : ""}`} aria-label={q.text}>
                 <span className="q-n" aria-hidden="true">{i + 1}</span>
                 <div className="grow">
-                  <p className="q-text">{q.text}</p>
+                  {/* Sprint 57, CC-527: a link to a past evening recap opens that day's recap for Guardian. */}
+                  <p className="q-text">{q.recapDate && state.persona === "guardian" ? <Link to={`/app/guardian/recaps?date=${q.recapDate}`}>{q.text}</Link> : q.text}</p>
                   {q.taskId
                     // CC-283: a training question names who asked, and stays with Elder, Guardian and them unless Elder shares it.
                     ? <p className="tiny">{askedByLine(state, q)}{q.hidden ? " · Only Elder and Guardian see this" : narrowed(q) ? " · Only Elder, Guardian and who asked see this" : " · Elder shared this with everyone on the list"}</p>

@@ -46,6 +46,7 @@ import { Megaphone, Target } from "lucide-react"; // Sprint 53
 import { s53Items } from "./s53Menu"; // Sprint 53
 import { s54Items } from "./s54Menu"; // Sprint 54
 import { s55Items } from "./s55Menu"; // Sprint 55
+import { s57Items } from "./s57Menu"; // Sprint 57
 import { ReadPrefsSync } from "./s55Widgets"; // Sprint 55, CC-448
 import { WelcomeGuideGate } from "./s54Widgets"; // Sprint 54, CC-415
 import { HelpMenu, ShortcutsLayer } from "./s53Widgets"; // Sprint 53, CC-470, CC-435
@@ -223,6 +224,7 @@ export default function AppShell({ persona }: { persona: Persona }) {
           ...s54Items("guardian"),
           // Sprint 55: wish list (CC-369), our year together (CC-396), photo of the day (CC-487), dates (CC-532).
           ...s55Items("guardian"),
+          ...s57Items("guardian"),
           { to: "/app/guardian/notes", label: "Notes & documents", icon: StickyNote },
           { to: "/app/guardian/card", label: "Emergency card", icon: IdCard },
           { to: "/app/guardian/privacy", label: "Privacy Center", icon: Shield },
@@ -481,6 +483,7 @@ function sprint49Items(state: State, persona: "caregiver" | "family"): NavItem[]
     ...s54Items(persona),
     // Sprint 55: wish list, our year together, photo of the day and dates to remember.
     ...s55Items(persona),
+    ...s57Items(persona),
     { to: `${base}/my-settings`, label: "My settings", icon: Settings },
   ];
 }

@@ -6,6 +6,7 @@ import { SkipToContent, TwoDoors } from "./site/Sprint50Site";
 import { RingArcs } from "../components/ring";
 import { TrustFacts, Plans, Questions } from "./site/HomeSections";
 import { BuildFactsStrip } from "./site/Sprint51Site";
+import { ForMe, WeekStories } from "./site/Sprint57Site"; // Sprint 57, CC-534, CC-535
 import "./landing.css";
 import "./home.css";
 
@@ -110,6 +111,9 @@ export default function Landing() {
         {/* ---------- What you can count on (CC-334) ---------- */}
         <TrustFacts />
         <BuildFactsStrip />
+        {/* Sprint 57: "Is this for me?" (CC-534) and a week with Circle Care (CC-535). */}
+        <ForMe />
+        <WeekStories />
 
         {/* ---------- One circle, three views ---------- */}
         <section className="home-sec" id="views" aria-labelledby="views-title">

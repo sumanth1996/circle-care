@@ -6,6 +6,7 @@ import { RingArcs } from "./ring";
 import { AVATAR_TINT, ROLE_TONE, TILE_TINT, initialsOf, tileInk } from "./tones";
 import { Link } from "react-router-dom";
 import { motionFor } from "./iconMotion";
+import { ADD_MY_OWN, EXAMPLE_TAG, SEE_EXAMPLE, type ExampleSet } from "../data/examples";
 import "./icon-motion.css";
 import { speak as speakText } from "../lib/readAloud";
 
@@ -143,7 +144,7 @@ export function Empty({ children }: { children: ReactNode }) {
 /** CC-336 (Sprint 42): one empty state for every list. An icon, one sentence and one action.
     When the person can't add items, there is no button and the note says who can.
     The words for each list live in emptyCopy.ts: `<EmptyState icon={Pill} {...emptyCopy("meds", canAdd)} onAction={add} />`. */
-export function EmptyState({ icon: Icon, text, action, onAction, to, whoCanAdd, tone = "var(--blue)", className }: {
+export function EmptyState({ icon: Icon, text, action, onAction, to, whoCanAdd, tone = "var(--blue)", className, examples }: {
   icon: LucideIcon;
   /** One sentence: what goes here. */
   text: string;
@@ -157,17 +158,29 @@ export function EmptyState({ icon: Icon, text, action, onAction, to, whoCanAdd, 
   tone?: string;
   /** Extra classes, such as "flat" inside a panel that already has a surface. */
   className?: string;
+  /** Sprint 57, CC-536: a purpose line and examples marked "Example". Shown, never saved; "Add my own" closes them. */
+  examples?: ExampleSet;
 }) {
   const canAct = !!action && (!!onAction || !!to);
+  const [showing, setShowing] = useState(false);
   return (
     <div className={`empty-state${className ? ` ${className}` : ""}`} role="status">
       <span className="empty-state-icon" data-motion={motionFor(Icon)} style={{ color: tileInk(tone), background: `color-mix(in srgb, ${tone} ${TILE_TINT}%, var(--paper))`, ["--ic" as string]: tone } as CSSProperties} aria-hidden="true"><Icon size={26} /></span>
       <p className="empty-state-text">{text}</p>
-      {canAct ? (
+      {examples && <p className="s57-purpose">{examples.purpose}</p>}
+      {examples && showing && (
+        <ul className="s57-examples" aria-label="Examples">
+          {examples.items.map((x) => <li key={x.title} className="s57-example"><strong>{x.title}<span className="s57-tag">{EXAMPLE_TAG}</span></strong><span className="tiny muted">{x.detail}</span></li>)}
+        </ul>
+      )}
+      {examples && canAct && showing ? (
+        to ? <Link className="btn" to={to} onClick={() => setShowing(false)}>{ADD_MY_OWN}</Link> : <button type="button" className="btn" onClick={() => { setShowing(false); onAction?.(); }}>{ADD_MY_OWN}</button>
+      ) : canAct ? (
         to ? <Link className="btn" to={to}>{action}</Link> : <button type="button" className="btn" onClick={onAction}>{action}</button>
       ) : whoCanAdd ? (
         <p className="empty-state-who">{whoCanAdd}</p>
       ) : null}
+      {examples && !showing && <button type="button" className="btn ghost" onClick={() => setShowing(true)}>{SEE_EXAMPLE}</button>}
     </div>
   );
 }

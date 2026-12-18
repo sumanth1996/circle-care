@@ -273,6 +273,7 @@ export function seed(now = new Date()): State {
     ...sprint47Seed(now),
     ...sprint54Seed(now), // Sprint 54: house notes, life story, a key review that's due
     ...sprint55Seed(now), // Sprint 55: wish list, photo of the day, dates to remember, a visit message, quiet Saturdays
+    ...sprint57Seed(now), // Sprint 57: everyday aids, where papers are kept, past evening recaps
     health: { heightCm: 163, birthYear: 1946, device: "Elder's watch", overrides: [] },
     audit,
     alerts: [
@@ -545,5 +546,43 @@ export function sprint55Seed(now: Date): Pick<State, "wishList" | "dayPhotos" | 
     visitMessages: [{ id: "vm-demo-1", visitId: "visit-family", text: "Bringing the photo album", by: FAMILY, at: at(-1, "20:00") }],
     quietWeekdays: [6],
     notToday: [],
+  };
+}
+
+/**
+ * Sprint 57: Everyday Aids, Papers & Past Recaps (dummy data). Three everyday aids, one with a reminder every 7 days
+ * for Caregiver and one Elder hid; two places where papers are kept (one Only Guardian, one the whole circle Elder
+ * chose); and evening recaps for most of the last two weeks, with two days that have none.
+ */
+export function sprint57Seed(now: Date): Pick<State, "dailyAids" | "papers" | "recapHistory"> {
+  const day = (n: number) => ymd(addDays(now, n));
+  const at = (n: number, t: string) => atTime(day(n), t).toISOString();
+  const feelings: Feeling[] = ["good", "calm", "great", "okay", "good", "calm", "good", "great", "okay", "good", "calm", "good", "good", "great"];
+  const recapHistory = Array.from({ length: 14 }, (_, i) => i + 1)
+    .filter((n) => n !== 4 && n !== 9)
+    .map((n) => {
+      const quiet = n % 5 === 0;
+      return {
+        date: day(-n),
+        headline: quiet ? "1 dose needs a look." : "A calm day for Elder.",
+        doses: { taken: quiet ? 3 : 4, total: 4 },
+        tasks: { done: quiet ? 2 : 3, total: 3 },
+        visits: n % 2 === 0 ? 1 : 0,
+        checkin: at(-n, "08:05"),
+        log: { feeling: feelings[n - 1], water: 5 + (n % 3), meals: 3 },
+        demo: true,
+      };
+    });
+  return {
+    dailyAids: [
+      { id: "aid-demo-1", name: "Reading glasses", where: "Bedside table, top drawer", note: "The spare pair is in the kitchen", by: ELDER, at: at(-8, "09:30"), demo: true },
+      { id: "aid-demo-2", name: "Hearing aids", where: "Charging case on the hall shelf", note: "Charge overnight", by: GUARDIAN, at: at(-8, "09:40"), remindEvery: 7, remindTo: CAREGIVER, nextOn: day(2), demo: true },
+      { id: "aid-demo-3", name: "Walking cane", where: "By the front door", by: CAREGIVER, at: at(-6, "14:00"), hidden: true, demo: true },
+    ],
+    papers: [
+      { id: "pp-demo-1", kind: "insurance", where: "Blue folder in the desk, second drawer", audience: "circle", elderSet: true, by: ELDER, at: at(-10, "11:00"), demo: true },
+      { id: "pp-demo-2", kind: "will", where: "Copy in the hall safe, top shelf", audience: "guardian", by: GUARDIAN, at: at(-10, "11:10"), demo: true },
+    ],
+    recapHistory,
   };
 }
