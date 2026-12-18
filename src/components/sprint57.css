@@ -26,7 +26,7 @@
 .s57-date { max-width: 18em; }
 .s57-recap { display: grid; gap: 14px; }
 .s57-recap-head { margin: 0; font-size: 19px; font-weight: 600; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.s57-facts { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5em, 1fr)); gap: 10px; }
+.s57-facts { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(8.5em, 100%), 1fr)); gap: 10px; }
 .s57-facts div {
   padding: 10px 12px; border-radius: var(--r-sm, 12px); border: 1px solid var(--line);
   background: color-mix(in srgb, var(--paper) 80%, transparent);

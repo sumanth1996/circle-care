@@ -12,8 +12,8 @@
 }
 .s57-forme-answer:hover { border-color: var(--care); }
 .s57-forme-answer:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
-.s57-weeks { display: grid; grid-template-columns: repeat(auto-fit, minmax(15em, 1fr)); gap: 16px; }
-.s57-week { display: grid; gap: 10px; align-content: start; }
+.s57-weeks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15em, 100%), 1fr)); gap: 16px; }
+.s57-week { display: grid; gap: 10px; align-content: start; min-width: 0; overflow-wrap: anywhere; }
 .s57-week h3 { margin: 0; font-size: 20px; }
 .s57-week ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
 .s57-week li { display: grid; gap: 2px; }
