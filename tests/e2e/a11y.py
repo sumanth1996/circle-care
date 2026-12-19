@@ -62,6 +62,9 @@ pages = ["/", "/how-it-works", "/features", "/who-its-for", "/privacy", "/pilot"
          # Sprint 58: on-call evenings, the month recap and tasks while visiting.
          "/app/guardian/on-call", "/app/guardian/month-recap", "/app/guardian/visit-tasks",
          "/app/family/on-call", "/app/family/visit-tasks", "/app/caregiver/on-call", "/app/caregiver/visit-tasks",
+         # Sprint 59: the week ahead, corrections to a record and the next-shift preview.
+         "/app/elder/corrections", "/app/guardian/week-ahead", "/app/guardian/corrections", "/app/family/week-ahead",
+         "/app/family/corrections", "/app/caregiver/week-ahead", "/app/caregiver/corrections", "/app/caregiver/next-shift",
          "/no-such-page", "/app/guardian/no-such-screen",  # Sprint 41, CC-326: the page for a link that doesn't exist
          # Sprint 30, CC-276: every other screen in the app, so the sweep covers all of them.
          "/app/elder/sos", "/app/elder/call", "/app/elder/decisions", "/app/elder/card", "/app/elder/my-home",

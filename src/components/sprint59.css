@@ -1,0 +1,77 @@
+/* Sprint 59: Week Ahead, Quiet Members, Shift Preview & Corrections. The week ahead and the days that need someone
+   (CC-541, CC-542), "Gone quiet" and a friendly hello on the care circle (CC-545, CC-546), the next-shift preview and its
+   switch (CC-237), and corrections to a record (CC-351). Tokens only, no literal colours, so dark mode comes from the
+   tokens. Every grid caps its minimum at the full width and long words wrap, so text 40% longer or at 200% size still
+   fits a narrow screen. */
+
+.s59-lead { margin: -6px 0 0; color: var(--muted); font-size: 17px; line-height: 1.45; max-width: 60ch; overflow-wrap: anywhere; }
+.s59-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; }
+.s59-sub { margin: 0; font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+.s59-calm { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+.s59-tag {
+  display: inline-flex; align-items: center; gap: 4px; margin: 0; padding: 2px 10px; border-radius: 999px;
+  font-size: 13px; font-weight: 600; background: var(--care-soft); color: var(--care); overflow-wrap: anywhere; max-width: 100%;
+}
+.s59-tag.quiet { background: var(--paper); color: var(--muted); border: 1px solid var(--line); }
+.s59-tag.warm {
+  background: color-mix(in srgb, var(--warn-ink) 12%, var(--paper)); color: var(--warn-ink-2); /* 5:1 on the tint; --warn-ink was 4.2:1 */
+  border: 1px solid color-mix(in srgb, var(--warn-ink-2) 35%, var(--line));
+}
+
+/* CC-541, CC-542 */
+.s59-week { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; min-width: 0; }
+.s59-day { display: grid; gap: 10px; min-width: 0; overflow-wrap: anywhere; }
+.s59-day.needs { box-shadow: 0 0 22px -12px color-mix(in srgb, var(--warn-ink) 60%, transparent); }
+.s59-day-head { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; min-width: 0; }
+.s59-day-h { margin: 0; font-size: 19px; font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.s59-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; min-width: 0; }
+.s59-item { display: flex; gap: 8px; align-items: flex-start; min-width: 0; }
+.s59-item svg { flex: none; margin-top: 3px; color: var(--muted); }
+.s59-item.appointment svg { color: var(--blue); }
+.s59-item.visit svg { color: var(--care); }
+.s59-item-text { min-width: 0; overflow-wrap: anywhere; }
+.s59-time { flex: none; min-width: 6.5em; color: var(--muted); font-variant-numeric: tabular-nums; }
+.s59-needs { list-style: none; margin: 0; padding: 10px 0 0; display: grid; gap: 8px; border-top: 1px dashed var(--line); min-width: 0; }
+.s59-need { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; min-width: 0; }
+.s59-need-text { flex: 1 1 12em; display: flex; gap: 8px; align-items: flex-start; min-width: 0; overflow-wrap: anywhere; }
+.s59-need-text svg { flex: none; margin-top: 3px; color: var(--warn-ink); }
+.help-card.s59-shown { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+/* CC-545, CC-546 */
+.s59-quiet {
+  display: grid; gap: 6px; justify-items: start; margin-top: 8px; padding: 10px 12px; border-radius: var(--r-sm, 12px);
+  background: color-mix(in srgb, var(--guard) 7%, var(--paper)); border: 1px solid color-mix(in srgb, var(--guard) 25%, var(--line));
+  min-width: 0; overflow-wrap: anywhere;
+}
+.s59-quiet-line { margin: 0; min-width: 0; }
+
+/* CC-237 */
+.s59-access { margin-top: 8px; min-width: 0; overflow-wrap: anywhere; }
+.s59-access .list-row { padding-left: 0; padding-right: 0; }
+.s59-next { display: grid; gap: 4px; overflow-wrap: anywhere; box-shadow: 0 0 22px -12px color-mix(in srgb, var(--care) 60%, transparent); }
+.s59-next-h { margin: 0; font-size: 15px; font-weight: 600; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+.s59-next-line { margin: 0; font-size: 19px; font-weight: 600; }
+.s59-next .btn { justify-self: start; }
+.s59-preview { display: grid; gap: 10px; min-width: 0; overflow-wrap: anywhere; }
+
+/* CC-351 */
+.s59-check { display: flex; gap: 10px; align-items: flex-start; min-width: 0; overflow-wrap: anywhere; }
+.s59-check input { flex: none; width: 20px; height: 20px; margin-top: 2px; }
+.s59-quote {
+  margin: 0; padding: 8px 12px; border-left: 4px solid var(--line); background: var(--paper); border-radius: 6px;
+  color: var(--ink-2); overflow-wrap: anywhere;
+}
+.s59-req { display: grid; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+.s59-req.overdue { border-color: color-mix(in srgb, var(--warn-ink) 45%, var(--line)); }
+.s59-req-h { margin: 0; font-size: 17px; font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.s59-what, .s59-reason, .s59-statement, .s59-overdue { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.s59-overdue { color: var(--warn-ink); font-weight: 600; }
+.s59-records { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; min-width: 0; }
+.s59-record { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; min-width: 0; }
+.s59-record-text { flex: 1 1 12em; min-width: 0; overflow-wrap: anywhere; }
+.s59-marks { display: grid; gap: 6px; margin-top: 6px; min-width: 0; overflow-wrap: anywhere; }
+.s59-mark { display: grid; gap: 4px; min-width: 0; }
+.s59-mark-h { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.s59-original { margin: 0; color: var(--ink-2); }
+.s59-was { overflow-wrap: anywhere; }
+.s59-ask { justify-self: start; }

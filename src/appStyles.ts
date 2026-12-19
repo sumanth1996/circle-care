@@ -75,6 +75,8 @@ import "./components/sprint57.css";
 import "./pages/site/sprint57-site.css";
 // Sprint 58: calm saves, on-call evenings, the month recap, holiday invite cards, test alerts and fair shares.
 import "./components/sprint58.css";
+// Sprint 59: the week ahead, quiet members, the next-shift preview and corrections to a record.
+import "./components/sprint59.css";
 import "./components/calm-motion.css";
 // Sprint 44, CC-354 and CC-355: the logo moves and glows wherever it shows.
 import "./components/logo-motion.css";

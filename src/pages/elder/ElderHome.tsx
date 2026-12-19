@@ -51,6 +51,7 @@ import { s53Pages } from "../../components/s53Menu"; // Sprint 53
 import { s54Pages } from "../../components/s54Menu"; // Sprint 54
 import { s55Pages } from "../../components/s55Menu"; // Sprint 55
 import { s57Pages } from "../../components/s57Menu"; // Sprint 57
+import { s59Pages } from "../../components/s59Menu"; // Sprint 59
 import { ElderNotToday, ElderPhotoOfDay } from "../../components/s55Widgets"; // Sprint 55, CC-487, CC-488, CC-522
 import { dayClockOn } from "../../data/memberPrefs"; // Sprint 53, CC-464
 import { GoalRingCard } from "../../components/s53Widgets"; // Sprint 53, CC-519
@@ -67,6 +68,7 @@ const ELDER_S53_LABEL: Record<string, string> = { notices: "Family notices", "we
 const ELDER_S54_LABEL: Record<string, string> = { "house-notes": "My house notes", "life-story": "My life story", binder: "My care binder" };
 const ELDER_S55_LABEL: Record<string, string> = { wishes: "My wish list", year: "Our year together", dates: "Dates to remember" };
 const ELDER_S57_LABEL: Record<string, string> = { aids: "My everyday aids", papers: "Where my papers are" };
+const ELDER_S59_LABEL: Record<string, string> = { corrections: "Ask for a correction" };
 
 /** CC-68: elder home with three big actions — What's next, SOS, Call my person.
  *  CC-142: optional one-tap check-ins below them. CC-165: the family chat tile, unless Elder hides it.
@@ -318,6 +320,8 @@ export default function ElderHome() {
         {/* Sprint 55: her wish list (CC-369), our year together (CC-396) and dates to remember (CC-532). */}
         {s55Pages("elder").map((x) => <Link key={x.path} to={`/app/elder/${x.path}`}><x.icon size={20} /> {ELDER_S55_LABEL[x.path] ?? x.label}</Link>)}
         {s57Pages("elder").map((x) => <Link key={x.path} to={`/app/elder/${x.path}`}><x.icon size={20} /> {ELDER_S57_LABEL[x.path] ?? x.label}</Link>)}
+        {/* Sprint 59, CC-351: asking for a correction to a record, and the answers. */}
+        {s59Pages("elder").map((x) => <Link key={x.path} to={`/app/elder/${x.path}`}><x.icon size={20} /> {ELDER_S59_LABEL[x.path] ?? x.label}</Link>)}
         <Link to="/app/elder/card"><IdCard size={20} /> Emergency card</Link>
         {/* CC-220: where her advance-care papers are. */}
         <Link to="/app/elder/advance-care"><FileText size={20} /> My advance-care papers</Link>

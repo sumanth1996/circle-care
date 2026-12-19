@@ -275,6 +275,7 @@ export function seed(now = new Date()): State {
     ...sprint55Seed(now), // Sprint 55: wish list, photo of the day, dates to remember, a visit message, quiet Saturdays
     ...sprint57Seed(now), // Sprint 57: everyday aids, where papers are kept, past evening recaps
     ...sprint58Seed(now), // Sprint 58: on-call evenings and last month's circle recap
+    ...sprint59Seed(now), // Sprint 59: a correction request still waiting after 30 days
     health: { heightCm: 163, birthYear: 1946, device: "Elder's watch", overrides: [] },
     audit,
     alerts: [
@@ -612,6 +613,21 @@ export function sprint58Seed(now: Date): Pick<State, "onCall" | "monthRecaps"> {
         { role: "pro", visits: 18, tasks: 52, posts: 1 },
         { role: "elder", visits: 0, tasks: 0, posts: 2 },
       ],
+    }],
+  };
+}
+
+/**
+ * Sprint 59: Week Ahead, Quiet Members, Shift Preview & Corrections (dummy data). Elder asked Guardian 32 days ago to
+ * correct a medicine's instructions and has had no answer yet, so it shows as Overdue to both of them. Marked as a
+ * dummy profile.
+ */
+export function sprint59Seed(now: Date): Pick<State, "corrections"> {
+  const at = atTime(ymd(addDays(now, -32)), "10:00").toISOString();
+  return {
+    corrections: [{
+      id: "cr-demo-1", kind: "med", itemId: "med-lisinopril", field: "instructions", what: "I take this one with breakfast, not only with water.",
+      by: ELDER, at, to: GUARDIAN, status: "waiting", demo: true,
     }],
   };
 }

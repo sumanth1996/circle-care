@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ArrowLeft, HandHeart, Plus, Car, ShoppingBasket, Coffee, Home, Sparkles, Check, EyeOff, CalendarClock, PauseCircle, History, MapPin, Smartphone, Heart } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useStore } from "../data/store";
 import { clock, meId, member, nameOf, todayOf } from "../data/selectors";
 import { can } from "../data/policy";
@@ -48,6 +48,9 @@ export function HelpBoard() {
   const [release, setRelease] = useState<HelpRequest | null>(null);
   const claiming = useRef<string | null>(null);
   const nav = useNavigate();
+  // Sprint 59, CC-542: "I can help" on a ride in Week ahead opens the board at that ride, ready to claim.
+  const [params] = useSearchParams();
+  const shown = params.get("show");
 
   useEffect(() => { actions.logView("the Help board"); }, [actions]);
 
@@ -129,7 +132,7 @@ export function HelpBoard() {
                 </div>
               </HelpCard>
             ) : (
-              <HelpCard key={r.id} r={r}>
+              <HelpCard key={r.id} r={r} shown={r.id === shown}>
                 {r.remindedUnclaimed && isGuardian && <p className="small help-warn">No one has picked this up yet.</p>}
                 {/* Sprint 41, CC-149: the caregiver who asked sees where her ask stands, never "I'll do it" on her own ask.
                     A shift goes only to someone who works shifts, so Guardian doesn't take one herself. */}
@@ -254,14 +257,18 @@ export function HelpBoard() {
   );
 }
 
-function HelpCard({ r, children }: { r: HelpRequest; children?: React.ReactNode }) {
+function HelpCard({ r, children, shown = false }: { r: HelpRequest; children?: React.ReactNode; shown?: boolean }) {
   const { state } = useStore();
   const me = meId(state.persona);
   const v = helpView(state, me, r);
   const Icon = v.masked ? CalendarClock : KIND_ICON[r.kind];
   const audience = r.audience.map((id) => member(state, id)?.short ?? nameOf(state, id)).join(", ");
+  // Sprint 59, CC-542: the ride picked on Week ahead comes into view, marked.
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => { if (shown) ref.current?.scrollIntoView?.({ block: "center" }); }, [shown]);
   return (
-    <article className="panel help-card stack" style={{ "--gap": "10px" } as CSSProperties} aria-label={v.title}>
+    <article ref={ref} className={`panel help-card stack${shown ? " s59-shown" : ""}`} style={{ "--gap": "10px" } as CSSProperties} aria-label={v.title}>
+      {shown && <p className="s59-tag warm" style={{ alignSelf: "flex-start" }}>From your week ahead</p>}
       <div className="row" style={{ alignItems: "flex-start" }}>
         <span className="help-icon"><Icon size={20} /></span>
         <div className="grow">

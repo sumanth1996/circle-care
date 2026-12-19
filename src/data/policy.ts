@@ -44,7 +44,10 @@ export type Resource =
   // Sprint 57: CC-505, CC-506 (everyday aids), CC-528, CC-529 (where papers are kept) and CC-526 (past recaps).
   | "dailyAids" | "papers" | "recapHistory"
   // Sprint 58: CC-537, CC-538 (who is on call each evening) and CC-549, CC-550 (the monthly circle recap).
-  | "onCall" | "monthRecap";
+  | "onCall" | "monthRecap"
+  // Sprint 59: CC-545, CC-546 (quiet members and a friendly hello), CC-237 (next-shift preview) and CC-351 (asking for a
+  // correction to a record).
+  | "hellos" | "shiftPreview" | "corrections";
 // Sprint 41, CC-149: "ask" is its own action, so asking the circle to cover never widens who may write help requests.
 export type Action = "read" | "write" | "propose" | "approve" | "invite" | "revoke" | "export" | "delete" | "review" | "respond" | "ask";
 
@@ -264,6 +267,12 @@ export const MATRIX: Record<Resource, Partial<Record<Action, Rule[]>>> = {
   onCall:          { read: ["elder", "guardian", "family", "pro"], write: ["guardian"], respond: ["guardian", "family", "pro"] },
   // Sprint 58, CC-549, CC-550: Guardian alone reads and prints the month's counts by role (monthRecap.ts).
   monthRecap:      { read: ["guardian"], export: ["guardian"] },
+  // Sprint 59, CC-545, CC-546: only Guardian sees who has gone quiet and sends a friendly hello (quietMembers.ts).
+  hellos:          { read: ["guardian"], write: ["guardian"] },
+  // Sprint 59, CC-237: a caregiver reads tomorrow's task titles and times from 5 PM; Guardian turns it off for them.
+  shiftPreview:    { read: ["pro"], write: ["guardian"] },
+  // Sprint 59, CC-351: Elder (or Guardian with her) asks; the person who can change the record answers (respond).
+  corrections:     { read: ["elder", "guardian", "family", "pro"], write: ["elder", "guardian"], respond: ["guardian", "family", "pro"] },
 };
 
 /**

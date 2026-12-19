@@ -68,11 +68,15 @@ export function setAppointmentPrivate(s: State, by: string, apptId: string, on: 
 
 /** Sprint 55: access-log lines about a wish list claim carry this tag (wishList.ts GIFT_TAG). */
 export const GIFT_LINE = "[gift]";
+/** Sprint 59, CC-546: access-log lines about a friendly hello carry this, so only Guardian's list shows them. */
+export const HELLO_LINE = "[hello]";
 
 /** Whether an audit line may be shown to this viewer: lines about a private visit are Elder's alone. */
 export function auditLineVisible(s: State, viewerId: string, resource: string) {
   // Sprint 55, CC-369: who said they'd get a wish is never listed, so a gift stays a surprise, for Elder too.
   if (resource.includes(GIFT_LINE)) return false;
+  // Sprint 59, CC-545, CC-546: a friendly hello would hint that someone went quiet, so only Guardian's list shows it.
+  if (resource.includes(HELLO_LINE) && roleOf(s, viewerId) !== "guardian") return false;
   if (roleOf(s, viewerId) === "elder") return true;
   const ids = [...resource.matchAll(/\[appt:([^\]\s]+)\]/g)].map((m) => m[1]);
   return ids.every((id) => !s.appointments.find((a) => a.id === id)?.elderPrivate);

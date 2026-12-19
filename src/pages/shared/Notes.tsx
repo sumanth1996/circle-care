@@ -14,6 +14,7 @@ import { DeleteButton } from "../../components/sprint49"; // Sprint 49, CC-429
 import { EditNoteButton, HistoryButton } from "../../components/sprint51"; // Sprint 51, CC-433
 import { DraftBanner, useDraft } from "../../components/s53Widgets"; // Sprint 53, CC-466
 import { SaveError, SavedNote, useCalmSave } from "../../components/s58Widgets"; // Sprint 58, CC-551, CC-552
+import { CorrectionMarks } from "../../components/s59Widgets"; // Sprint 59, CC-351
 
 /** CC-66 care notes with visibility · CC-67 secure documents · CC-23 legal document upload. */
 export default function Notes() {
@@ -100,6 +101,8 @@ export default function Notes() {
             <div className="grow">
               <div className="row between"><b>{nameOf(state, n.by)}</b><span className="tiny">{relative(n.at, clock(state))}</span></div>
               <p style={{ marginTop: 2 }}>{n.text}</p>
+              {/* Sprint 59, CC-351: corrected words keep the original visible, with who and when. */}
+              <CorrectionMarks kind="note" itemId={n.id} ask />
               <div className="row between wrap">
                 <span className="tiny">{n.visibility === "everyone" ? <><Users size={12} style={{ verticalAlign: "-2px" }} /> Everyone</> : <><Lock size={12} style={{ verticalAlign: "-2px" }} /> Guardian only</>}</span>
                 <span className="row" style={{ gap: 6 }}>

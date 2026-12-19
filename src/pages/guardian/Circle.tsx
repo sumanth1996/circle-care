@@ -9,6 +9,7 @@ import type { Member } from "../../data/types";
 import { CredentialLine } from "../../components/credentials"; // Sprint 41, CC-171
 import { HelpProfileLine } from "../../components/sprint47"; // Sprint 47, CC-391
 import { ReachLine } from "../../components/sprint51"; // Sprint 51, CC-500
+import { PreviewSwitch, QuietMark } from "../../components/s59Widgets"; // Sprint 59, CC-545, CC-546, CC-237
 
 const roleLabel: Record<Member["role"], string> = { elder: "Elder", guardian: "Legal guardian", family: "Family caregiver", pro: "Professional caregiver" };
 
@@ -56,6 +57,10 @@ export default function Circle() {
               {m.role !== "elder" && m.status === "active" && <HelpProfileLine memberId={m.id} />}
               {/* Sprint 51, CC-500: their best way and hours, in my own time zone. */}
               <ReachLine memberId={m.id} />
+              {/* Sprint 59, CC-545, CC-546: "Gone quiet" and a friendly hello, for Guardian only. CC-237: a caregiver's
+                  access settings, with the next-shift preview. */}
+              <QuietMark memberId={m.id} />
+              <PreviewSwitch memberId={m.id} />
             </div>
             {m.status === "pending" && (
               <div className="row" style={{ "--gap": "4px" } as React.CSSProperties}>
