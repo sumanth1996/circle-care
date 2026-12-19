@@ -259,7 +259,8 @@ with sync_playwright() as p:
         expect(card).to_contain_text("Check back today")
         expect(pg.get_by_role("heading", level=2, name="Waiting on someone")).to_have_count(0)
         card.get_by_role("button", name="Back to open").click()
-        toast("Back to open")
+        # The card's history line also says "Back to open", so look for the toast itself.
+        expect(pg.locator(".toast")).to_contain_text("Back to open", timeout=4000)
         expect(card).not_to_contain_text("Waiting on Pharmacy")
         expect(card).to_contain_text("Overdue")
 
