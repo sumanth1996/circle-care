@@ -1414,6 +1414,39 @@
   .s59-overdue { color: var(--warn-ink); }
   .s59-original { color: var(--ink-2); }
 
+  /* src/components/sprint60.css */
+  .s60-tag { background: var(--care-soft); color: var(--care); }
+  .s60-tag.quiet { background: var(--paper); color: var(--ink-2); border: 1px solid var(--line); }
+  .s60-tag.warm { background: color-mix(in srgb, var(--warn-ink) 12%, var(--paper)); color: var(--warn-ink-2); border: 1px solid color-mix(in srgb, var(--warn-ink-2) 35%, var(--line)); }
+  .s60-was { color: var(--ink-2); }
+  .s60-times { border: 1px solid color-mix(in srgb, var(--care) 22%, var(--line)); background: color-mix(in srgb, var(--care) 5%, var(--paper)); box-shadow: 0 0 22px -14px color-mix(in srgb, var(--care) 60%, transparent); }
+  .s60-arrive svg { color: var(--care); }
+  .s60-late-pick .tiny { color: var(--ink-2); }
+  .s60-stay { border: 0; }
+  .s60-chip { border: 1px solid var(--line); background: var(--paper); }
+  .s60-chip.on { background: var(--care-soft); border-color: var(--care); color: var(--care); box-shadow: 0 0 12px -6px var(--care); }
+  .s60-leave-line { color: var(--ink); }
+  .s60-elder { border-color: color-mix(in srgb, var(--care) 30%, var(--line)); box-shadow: 0 0 28px -14px color-mix(in srgb, var(--care) 70%, transparent); }
+  .s60-elder-line svg { color: var(--care); }
+  .s60-left small { color: var(--ink-2); }
+  .s60-wait { background: color-mix(in srgb, var(--guard) 6%, var(--paper)); border: 1px solid color-mix(in srgb, var(--guard) 22%, var(--line)); }
+  .s60-wait .tiny, .s60-wait .muted { color: var(--ink-2); }
+  .s60-wait-on svg { color: var(--guard); }
+  .s60-qa { border: 1px solid color-mix(in srgb, var(--blue) 24%, var(--line)); background: color-mix(in srgb, var(--blue) 5%, var(--paper)); box-shadow: 0 0 22px -14px color-mix(in srgb, var(--blue) 60%, transparent); }
+  .s60-qa-label svg { color: var(--blue); }
+  .s60-qa-list { border: 1px solid var(--line); background: var(--paper); }
+  .s60-qa-list li.on { background: var(--blue-soft); color: var(--ink); }
+  .s60-qa-hint { color: var(--ink-2); }
+  .s60-hs-done svg { color: var(--care); }
+  .s60-tabs { background: var(--mist); }
+  .s60-tab { border: 0; background: transparent; color: var(--ink-2); }
+  .s60-tab.on { background: var(--paper); color: var(--ink); box-shadow: 0 1px 6px -2px color-mix(in srgb, var(--ink) 30%, transparent); }
+  .s60-hs-card { border-color: color-mix(in srgb, var(--blue) 25%, var(--line)); box-shadow: 0 0 24px -14px color-mix(in srgb, var(--blue) 60%, transparent); }
+  .s60-hs-card-h svg { color: var(--blue); }
+  .s60-hs-card-text { color: var(--ink-2); }
+  .lp-footer .foot-hs-btn { border: 0; background: none; color: var(--ink-2); text-decoration: underline; }
+  .lp-footer .foot-hs-btn:hover { color: var(--blue); }
+
   /* src/components/calm-motion.css */
   html[data-calm="calm"] .icon-tile, html[data-calm="calm"] .empty-state-icon { box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ic, currentColor) 14%, transparent), 0 3px 8px -6px var(--ic-glow) !important; }
   html[data-calm="off"] .icon-tile, html[data-calm="off"] .empty-state-icon { box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ic, currentColor) 16%, transparent) !important; }

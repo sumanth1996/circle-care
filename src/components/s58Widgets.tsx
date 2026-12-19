@@ -20,6 +20,7 @@ import { OFFLINE_HINT, OFFLINE_TEXT, SAVED_TEXT, TRY_AGAIN, attemptProblem, fail
 import { REF_LABEL } from "./screenError";
 import { fmtShortDay } from "../lib/time";
 import { MotionIcon, Sheet, Toggle, useToast } from "./ui";
+import { VisitTimes } from "./s60Widgets"; // Sprint 60, CC-557, CC-561
 
 const gap = (g: string) => ({ "--gap": g }) as CSSProperties;
 
@@ -174,6 +175,8 @@ function VisitBlock({ visit }: { visit: vt.MyVisit }) {
   return (
     <li className="panel s58-visit">
       <p className="s58-visit-h"><MotionIcon icon={CalendarHeart} size={20} /> {visit.label}</p>
+      {/* Sprint 60, CC-557, CC-561: running late, how long I can stay, and arrived and left. */}
+      <VisitTimes visit={visit} />
       <h3 className="s58-sub">{vt.WHILE_THERE}</h3>
       {vt.nothingOpen(tasks) && <p className="s58-calm" role="status">{vt.NOTHING_ELSE}</p>}
       {tasks.length > 0 && (

@@ -662,6 +662,13 @@ export interface HelpRequest {
   turnOf?: string;
   /** Sprint 58, CC-543: the visit the person who has it added it to ("fv:<visit id>" or "hr:<help id>"). */
   withVisit?: string;
+  /** Sprint 60, CC-557, CC-561: the visitor's own times, on "A visit" request they took (src/data/visitTimes.ts). `late.until` is the new arrival time, `late.was` the planned one; a null `stay.min` is "Not sure". */
+  late?: { until: string; was: string; by: string; at: string };
+  stay?: { min: number | null; by: string; at: string };
+  arrivedAt?: string;
+  leftAt?: string;
+  /** Sprint 60, CC-559, CC-560: Guardian marked this open task as waiting on someone, in a few words ("Pharmacy"). */
+  waiting?: { on: string; by: string; at: string; checkBack?: string; askedAt?: string };
 }
 
 /* ---------------- Sprint 17: Coming Home, visit questions (CC-213, CC-214, CC-217) ---------------- */
@@ -2004,6 +2011,11 @@ export interface FamilyVisit {
   removedAt?: string;
   removedBy?: string;
   demo?: boolean;
+  /** Sprint 60, CC-557, CC-561: the visitor's own times for this visit (src/data/visitTimes.ts). `late.until` is the new arrival time, `late.was` the planned one; a null `stay.min` is "Not sure". */
+  late?: { until: string; was: string; by: string; at: string };
+  stay?: { min: number | null; by: string; at: string };
+  arrivedAt?: string;
+  leftAt?: string;
 }
 
 /** CC-358: a day Guardian marked as a holiday, so a day with no one planned stands out. */

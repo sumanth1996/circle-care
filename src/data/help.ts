@@ -124,7 +124,9 @@ function note(s: State, r: HelpRequest, by: string, change: string) {
   r.history.push({ at: clock(s).toISOString(), by, change });
 }
 
-export type HelpInput = { kind: HelpKind; note: string; date: string; time: string; appointmentId?: string; audience: string[] };
+/** Sprint 60, CC-565: `title` is the task's own name, from Quick add or typed in the form (up to 80 characters). */
+export type HelpInput = { kind: HelpKind; note: string; date: string; time: string; appointmentId?: string; audience: string[]; title?: string };
+export const HELP_TITLE_MAX = 80;
 
 /** CC-209: Guardian posts a request; each person she picked gets "New help request in Circle Care". */
 export function postHelp(s: State, by: string, input: HelpInput): HelpRequest | null {
@@ -132,13 +134,14 @@ export function postHelp(s: State, by: string, input: HelpInput): HelpRequest | 
   if (!HELP_KINDS.some((k) => k.key === input.kind)) return null;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date) || !/^\d{2}:\d{2}$/.test(input.time) || Number.isNaN(atTime(input.date, input.time).getTime())) return null;
   const text = input.note.trim().slice(0, HELP_NOTE_MAX);
-  if (input.kind === "other" && !text) return null;
+  const title = (input.title ?? "").replace(/\s+/g, " ").trim().slice(0, HELP_TITLE_MAX);
+  if (input.kind === "other" && !text && !title) return null;
   const allowedIds = new Set(helpCandidates(s).map((m) => m.id));
   const audience = [...new Set(input.audience)].filter((id) => allowedIds.has(id));
   if (!audience.length) return null;
   const appointmentId = input.appointmentId && s.appointments.some((a) => a.id === input.appointmentId) ? input.appointmentId : undefined;
   const now = clock(s).toISOString();
-  const r: HelpRequest = { id: uid("help"), kind: input.kind, note: text, date: input.date, time: input.time, appointmentId, audience, by, at: now, status: "open", rev: 1, history: [] };
+  const r: HelpRequest = { id: uid("help"), kind: input.kind, note: text, date: input.date, time: input.time, appointmentId, audience, by, at: now, status: "open", rev: 1, history: [], ...(title ? { title } : {}) };
   note(s, r, by, "Posted");
   s.help = [...(s.help ?? []), r];
   audit(s, by, "created", "a help request");
