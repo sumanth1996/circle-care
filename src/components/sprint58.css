@@ -122,7 +122,7 @@
 
 /* CC-554 */
 .s58-held-line { margin: 14px auto 0; max-width: 60ch; text-align: center; color: var(--muted); font-size: 16px; overflow-wrap: anywhere; }
-.s58-held-line a { color: var(--blue); }
+.s58-held-line a { color: var(--blue); text-decoration: underline; text-underline-offset: 2px; } /* a link inside a sentence is underlined, not told apart by colour alone */
 
 @media print {
   .no-print, .app-top, .app-nav, .tabbar, .side-nav, .app-side, .s58-offline-slot { display: none !important; }

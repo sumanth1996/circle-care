@@ -1391,7 +1391,7 @@
   .s58-test-banner { border-color: color-mix(in srgb, var(--guard) 45%, var(--line)); box-shadow: 0 0 18px -8px var(--guard); }
   .s58-card { border: 1px solid color-mix(in srgb, var(--elder) 35%, var(--line)); background: color-mix(in srgb, var(--elder-soft) 60%, var(--paper)); box-shadow: 0 0 24px -12px color-mix(in srgb, var(--elder) 60%, transparent); }
   .s58-held-line { color: var(--muted); }
-  .s58-held-line a { color: var(--blue); }
+  .s58-held-line a { color: var(--blue); text-decoration: underline; }
 
   /* src/components/calm-motion.css */
   html[data-calm="calm"] .icon-tile, html[data-calm="calm"] .empty-state-icon { box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ic, currentColor) 14%, transparent), 0 3px 8px -6px var(--ic-glow) !important; }

@@ -366,7 +366,8 @@ with sync_playwright() as p:
         expect(step_li).to_contain_text("Updates once a day, with quiet hours on.")
         expect(step_li.get_by_role("button", name="Skip for now")).to_be_visible()
         axe("Setup list with how loud alerts are")
-        step_li.get_by_role("radio", name=re.compile("^Balanced")).check()
+        # The step closes once picked, so a click, not check(): check() would look for the radio again after it has gone.
+        step_li.get_by_role("radio", name=re.compile("^Balanced")).click()
         toast("Alerts: Balanced")
         expect(step_li).to_have_class(re.compile(r"\bdone\b"))
         go("/app/guardian/settings")

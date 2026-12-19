@@ -255,8 +255,6 @@ export default function CaregiverToday() {
       </div>
       {/* Sprint 52, CC-502: a calm note while Elder is in hospital. */}
       <StayBanner />
-      {/* Sprint 58, CC-537: who is on call tonight, by role. */}
-      <OnCallTonight />
 
       {/* AC1: the shift bar stays at the top while the page scrolls. */}
       <section className={`cg-bar ${onShift ? "on" : ""}`} aria-label="Your shift">
@@ -301,6 +299,8 @@ export default function CaregiverToday() {
           <MyNextSteps />
           {/* Sprint 55, CC-372: things to talk about today, from life-story sections shared with her. */}
           <StartersCard />
+          {/* Sprint 58, CC-537: who is on call tonight, by role. */}
+          <OnCallTonight />
           {/* CC-348: off shift, emergency access to the card and medicines, for 60 minutes, with Elder and Guardian told. */}
           <EmergencyAccessButton />
           <div className="panel center stack" style={{ "--gap": "8px", padding: 36 } as CSSProperties}>
@@ -389,6 +389,8 @@ export default function CaregiverToday() {
             <ShiftAboutMe />
             {/* Sprint 55, CC-372: kept in the side column so the Now card stays in view on a phone (Sprint 42). */}
             <StartersCard />
+            {/* Sprint 58, CC-537: in the side column so the Now card stays in view on a phone (Sprint 42). */}
+            <OnCallTonight />
             {/* CC-261: Caregiver's own change notes, with Settled, during her shift. */}
             <MyChangeNotes />
             {/* CC-241, CC-242: as-needed medicines with the label limits (Caregiver can't change them). CC-245: history. */}
