@@ -143,6 +143,17 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
   // Sprint 58, CC-549: a month's counts by role. No names, notes or health details.
   MonthRecap: { resource: "monthRecap", fields: { month: O, at: O, demo: O } },
   MonthRoleCount: { resource: "monthRecap", fields: { role: O, visits: O, tasks: O, posts: O } },
+  // Sprint 59, CC-546: a friendly hello from Guardian to a quiet member: who and when only, never why or any activity.
+  FriendlyHello: { resource: "hellos", fields: { id: O, to: I, by: I, at: O } },
+  // Sprint 59, CC-351: Elder's ask for a correction. What she says is wrong, the words before and after and the reason
+  // are about her care, so PHI, and so are who and when. The item id can name a medicine ("med-lisinopril").
+  CorrectionRequest: {
+    resource: "corrections",
+    fields: {
+      id: O, kind: O, itemId: P, field: O, what: P, by: P, withElder: O, at: P, to: P, status: O, answeredBy: P, answeredAt: P,
+      before: P, after: P, reason: P, "statement.text": P, "statement.by": P, "statement.at": P, demo: O,
+    },
+  },
   // Sprint 51, CC-499: how and when a member likes to be reached. Their own choice, about them, never a new number.
   ReachPref: { resource: "circle", fields: { way: I, from: I, until: I, at: O } },
   Medication: {
@@ -799,6 +810,8 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       "voice.rate": O, "voice.name": O,
       // Sprint 58, CC-553: Calm, Balanced or Every update. A setting, nothing about Elder.
       alertLevel: O,
+      // Sprint 59, CC-237: the caregivers whose next-shift preview Guardian turned off (member ids).
+      shiftPreviewOff: O,
     },
   },
   // Sprint 41, CC-152: a caregiver's hours. The times say when someone was with Elder, so they're PHI, like Visit's.

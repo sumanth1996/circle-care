@@ -48,6 +48,7 @@ import { s54Items } from "./s54Menu"; // Sprint 54
 import { s55Items } from "./s55Menu"; // Sprint 55
 import { s57Items } from "./s57Menu"; // Sprint 57
 import { s58Items } from "./s58Menu"; // Sprint 58
+import { s59Items } from "./s59Menu"; // Sprint 59
 import { OfflineBanner } from "./s58Widgets"; // Sprint 58, CC-551
 import { ReadPrefsSync } from "./s55Widgets"; // Sprint 55, CC-448
 import { WelcomeGuideGate } from "./s54Widgets"; // Sprint 54, CC-415
@@ -229,6 +230,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
           ...s57Items("guardian"),
           // Sprint 58: on-call evenings (CC-537), the month recap (CC-549) and tasks while visiting (CC-543).
           ...s58Items("guardian"),
+          // Sprint 59: the week ahead (CC-541, CC-542) and corrections to a record (CC-351).
+          ...s59Items("guardian"),
           { to: "/app/guardian/notes", label: "Notes & documents", icon: StickyNote },
           { to: "/app/guardian/card", label: "Emergency card", icon: IdCard },
           { to: "/app/guardian/privacy", label: "Privacy Center", icon: Shield },
@@ -491,6 +494,7 @@ function sprint49Items(state: State, persona: "caregiver" | "family"): NavItem[]
     ...s55Items(persona),
     ...s57Items(persona),
     ...s58Items(persona),
+    ...s59Items(persona),
     { to: `${base}/my-settings`, label: "My settings", icon: Settings },
   ];
 }

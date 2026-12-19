@@ -29,6 +29,7 @@ import { Avatar, EmptyState, IconTile, MotionIcon, Sheet, Toggle, useToast } fro
 const ROLE_LABEL: Record<Member["role"], string> = { elder: "Elder", guardian: "Guardian", family: "Family member", pro: "Caregiver" };
 import { TrendCards } from "./s54Widgets"; // Sprint 54, CC-366
 import { StopSharingButton, StoppedList } from "./sprint49"; // Sprint 49, CC-384
+import { CorrectionMarks } from "./s59Widgets"; // Sprint 59, CC-351
 
 const gap = (g: string) => ({ "--gap": g }) as CSSProperties;
 
@@ -287,6 +288,8 @@ function CheckinCard({ c }: { c: VisitCheckin }) {
           );
         })}
       </ul>
+      {/* Sprint 59, CC-351: a correction keeps the original visible, with who and when; Elder can ask for one. */}
+      <CorrectionMarks kind="checkin" itemId={c.id} ask />
       {isElder && (
         <>
           {c.decision && <p className="vc-state">{vc.sharedLabel(state, c)}</p>}

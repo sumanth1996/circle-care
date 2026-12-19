@@ -132,6 +132,9 @@ import * as alertLevels from "./alertLevels"; // Sprint 58, CC-553, CC-539, CC-5
 import * as fairShare from "./fairShare"; // Sprint 58, CC-547, CC-548
 import * as visitTasks from "./visitTasks"; // Sprint 58, CC-543, CC-544
 import type { AlertLevel, TestAlert } from "./types";
+import * as quiet59 from "./quietMembers"; // Sprint 59, CC-545, CC-546
+import * as preview59 from "./shiftPreview"; // Sprint 59, CC-237
+import * as corrections59 from "./corrections"; // Sprint 59, CC-351
 import { releaseCalmNotes } from "./calmAlerts"; // CC-523, CC-533
 import { clearDrafts } from "../lib/drafts"; // CC-466
 import type { ErrandPlace, Meal, MealAmount, SleepQuality } from "./types";
@@ -377,6 +380,8 @@ export function evaluate(s: State) {
   // counts are kept once.
   onCall.runOnCall(s);
   monthRecap.runMonthRecap(s);
+  // Sprint 59, CC-546: hellos older than 60 days leave the record.
+  quiet59.runHellos(s);
 
   // CC-264: repeating rotas keep 8 weeks of shifts ahead.
   rota.topUp(s);
@@ -1468,6 +1473,14 @@ function useStoreState(initial: State) {
       }),
       addTaskToVisit: (visitKey: string, helpId: string, seenRev: number) => update((s) => { visitTasks.addToVisit(s, actor(s), visitKey, helpId, seenRev); }),
       checkInVisitTasks: (visitKey: string, doneIds: string[]) => update((s) => { visitTasks.checkInVisit(s, actor(s), visitKey, doneIds); }),
+      // Sprint 59: a friendly hello (CC-546), the next-shift preview (CC-237) and corrections to a record (CC-351).
+      sendHello: (memberId: string) => update((s) => { quiet59.sendHello(s, actor(s), memberId); }),
+      viewShiftPreview: () => update((s) => { preview59.viewPreview(s, actor(s)); }),
+      setShiftPreview: (caregiverId: string, on: boolean) => update((s) => { preview59.setPreview(s, actor(s), caregiverId, on); }),
+      askCorrection: (input: corrections59.AskInput) => update((s) => { corrections59.askCorrection(s, actor(s), input); }),
+      acceptCorrection: (id: string, words: string) => update((s) => { corrections59.acceptCorrection(s, actor(s), id, words); }),
+      declineCorrection: (id: string, reason: string) => update((s) => { corrections59.declineCorrection(s, actor(s), id, reason); }),
+      addCorrectionStatement: (id: string, text: string) => update((s) => { corrections59.addStatement(s, actor(s), id, text); }),
       askTrendAtVisit: (item: CheckinItemKey) => update((s) => { trends.askAtNextVisit(s, actor(s), item); }),
       restoreNoteVersion: (revisionId: string) => update((s) => { revisions.restoreNoteVersion(s, actor(s), revisionId); }),
       moveTasks: (ids: string[], day: string) => update((s) => { bulk.moveMany(s, actor(s), ids, day); }),

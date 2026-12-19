@@ -81,6 +81,8 @@ const LINKS = {
   "State.dailyAids": "DailyAid", "State.papers": "PaperPlace", "State.recapHistory": "RecapDay",
   // Sprint 58.
   "State.onCall": "OnCallNight", "OnCallNight.offer": "OnCallOffer", "State.monthRecaps": "MonthRecap", "MonthRecap.rows": "MonthRoleCount", "Member.testAlert": "TestAlert",
+  // Sprint 59.
+  "State.hellos": "FriendlyHello", "State.corrections": "CorrectionRequest",
 };
 
 const stateFields = () => interfaceFields(read("src/data/types.ts"));

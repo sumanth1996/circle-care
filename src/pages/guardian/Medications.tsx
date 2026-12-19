@@ -19,6 +19,7 @@ import "../../components/sprint42-lists.css";
 import { wouldHold } from "../../data/secondCheck"; // Sprint 52, CC-483
 import { CheckedOn } from "../../components/s54Widgets"; // Sprint 54, CC-410
 import { SecondCheckTag } from "../../components/sprint52"; // Sprint 52, CC-483
+import { CorrectionMarks } from "../../components/s59Widgets"; // Sprint 59, CC-351
 
 const blank = (): Medication => ({ id: uid("med"), name: "", strength: "", dose: "1 tablet", times: ["08:00"], instructions: "", prescriber: "", purpose: "", critical: false, paused: false, pill: { color: "#FFFFFF", shape: "round" }, history: [] });
 const pillColors = ["#FFFFFF", "#F7C6A3", "#FFD966", "#D9E7FF", "#C9F0D5", "#F5C2D9"];
@@ -86,6 +87,8 @@ export default function Medications() {
             </div>
             {m.prn ? <PrnLabel med={m} /> : <div className="timechips">{m.times.map((t) => <span key={t} className="timechip"><Clock size={14} /> {fmtTime(t)}</span>)}</div>}
             <p className="small">{m.instructions}</p>
+            {/* Sprint 59, CC-351: corrected instructions keep the original visible, with who and when. */}
+            <CorrectionMarks kind="med" itemId={m.id} ask />
             <SupplyRow med={m} state={state} />
             <PharmacyLine med={m} canEdit />
             <div className="row wrap" style={{ "--gap": "8px" } as React.CSSProperties}>

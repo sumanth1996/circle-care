@@ -848,6 +848,8 @@ export interface Settings {
   setupCallRequested?: string;
   /** Sprint 58, CC-553: how loud alerts are, picked during setup or in Settings. Unset: not picked yet. */
   alertLevel?: AlertLevel;
+  /** Sprint 59, CC-237: caregivers Guardian turned the next-shift preview off for. Unset or absent: on. */
+  shiftPreviewOff?: string[];
   /** CC-335: a new account's "Set up Elder's circle" checklist. Absent on an account that never started setup. */
   setup?: { startedAt: string; hidden?: boolean };
   /** Health readings from Elder's watch (CC-84 – CC-88). */
@@ -1175,6 +1177,10 @@ export interface State {
   onCall?: OnCallNight[];
   /** Sprint 58, CC-549: each finished month's circle recap, as counts by role. */
   monthRecaps?: MonthRecap[];
+  /** Sprint 59, CC-546: friendly hellos Guardian sent to quiet members, oldest first. */
+  hellos?: FriendlyHello[];
+  /** Sprint 59, CC-351: Elder's asks for a correction to a record, oldest first. */
+  corrections?: CorrectionRequest[];
 }
 
 /* Sprint 50: Call-backs, Pill Looks & Kind Errors --------------------------------------------------------------- */
@@ -2733,5 +2739,48 @@ export interface MonthRecap {
   month: string;
   rows: MonthRoleCount[];
   at: string;
+  demo?: boolean;
+}
+
+/* Sprint 59: Week Ahead, Quiet Members, Shift Preview & Corrections ---------------------------------------------- */
+
+/** CC-546: one friendly hello from Guardian to a member who has gone quiet. Nothing leaves the app. */
+export interface FriendlyHello {
+  id: string;
+  /** The member it went to. */
+  to: string;
+  by: string;
+  at: string;
+}
+
+/** CC-351: the kinds of record Elder can ask to have corrected. */
+export type CorrectionKind = "med" | "note" | "visitNote" | "checkin";
+
+/** CC-351: Elder's ask for a correction, and its answer. */
+export interface CorrectionRequest {
+  id: string;
+  kind: CorrectionKind;
+  /** The medicine, note, appointment (for its visit notes) or visit check-in. */
+  itemId: string;
+  /** Which words: "instructions", "text", "summary", or a check-in item's key. */
+  field: string;
+  /** What Elder says is wrong, in her words. */
+  what: string;
+  by: string;
+  /** Guardian asked with Elder beside her. */
+  withElder?: boolean;
+  at: string;
+  /** The person who can change the record, who gets the request. */
+  to: string;
+  status: "waiting" | "accepted" | "declined";
+  answeredBy?: string;
+  answeredAt?: string;
+  /** Accepted: the words before and after. The original stays visible, marked Corrected. */
+  before?: string;
+  after?: string;
+  /** Declined: why, shown to Elder. */
+  reason?: string;
+  /** Declined: Elder's own statement, kept with the record. */
+  statement?: { text: string; by: string; at: string };
   demo?: boolean;
 }

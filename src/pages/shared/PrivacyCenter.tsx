@@ -24,7 +24,7 @@ import { encryptWithPassphrase, decryptWithPassphrase } from "../../lib/secureSt
 import { PrivacySprint47, RecipientField } from "../../components/sprint47"; // Sprint 47: CC-352, CC-365, CC-383
 import { EmergencyAccessLog } from "../../components/sprint48"; // Sprint 48, CC-348
 import { KIND_LABEL } from "../../data/disclosures";
-import { auditLineVisible, GIFT_LINE } from "../../data/apptPrivacy"; // Sprint 49, CC-109
+import { auditLineVisible, GIFT_LINE, HELLO_LINE } from "../../data/apptPrivacy"; // Sprint 49, CC-109; Sprint 59, CC-546
 import type { DisclosureRecipient } from "../../data/types";
 
 const access: Record<Member["role"], string> = {
@@ -70,7 +70,7 @@ export default function PrivacyCenter() {
 
   // CC-32: the export is encrypted with a passphrase the person chooses (PBKDF2 → AES-256-GCM).
   const doExport = async () => {
-    const data = { exportedAt: new Date().toISOString(), note: "Circle Care demo export (fictional data).", circle: state.members.map(({ photo: _p, ...m }) => m), medications: state.meds, doses: state.doses, tasks: state.tasks, checkins: state.checkins, dailyCheckins: isElder || dailyShared(state) ? state.dailyLogs.filter((l) => isElder || !l.private) : [], notes: state.notes, documents: state.docs, accessLog: state.audit.filter((a) => a.actorId === me || !a.resource.includes(GIFT_LINE)), // Sprint 55, CC-369: who claimed a wish stays a surprise,
+    const data = { exportedAt: new Date().toISOString(), note: "Circle Care demo export (fictional data).", circle: state.members.map(({ photo: _p, ...m }) => m), medications: state.meds, doses: state.doses, tasks: state.tasks, checkins: state.checkins, dailyCheckins: isElder || dailyShared(state) ? state.dailyLogs.filter((l) => isElder || !l.private) : [], notes: state.notes, documents: state.docs, accessLog: state.audit.filter((a) => (a.actorId === me || !a.resource.includes(GIFT_LINE)) && (state.persona === "guardian" || !a.resource.includes(HELLO_LINE))), // Sprint 55, CC-369: who claimed a wish stays a surprise,
       // CC-352: Elder's copy carries her list of copies that left Circle Care, this download included.
       ...(isElder ? { disclosures: [...(state.disclosures ?? []), { at: now.toISOString(), kind: "download", recipient, by: state.elderId, reason: KIND_LABEL.download }] } : {}) };
     const file = await encryptWithPassphrase(JSON.stringify(data, null, 2), pass);
@@ -201,7 +201,7 @@ export default function PrivacyCenter() {
           {log.slice(0, 12).map((a) => (
             <div key={a.id} className="list-row">
               {member(state, a.actorId) ? <Avatar m={member(state, a.actorId)} size={36} /> : <span className="avatar" style={{ width: 36, height: 36 }}><ShieldCheck size={18} /></span>}
-              <span className="grow"><b>{a.actorId === "system" ? "Circle Care" : a.actorId === "trust-safety" ? "Circle Care review team" : nameOf(state, a.actorId)}</b> {a.action} {readRefs(state, me, a.resource)}</span>
+              <span className="grow"><b>{a.actorId === "system" ? "Circle Care" : a.actorId === "trust-safety" ? "Circle Care review team" : nameOf(state, a.actorId)}</b> {a.action} {readRefs(state, me, a.resource.replace(` ${HELLO_LINE}`, ""))}</span>
               <span className="tiny" title={new Date(a.at).toLocaleString()}>{relative(a.at, now)}</span>
             </div>
           ))}

@@ -27,6 +27,7 @@ import { planToday, shiftRingLabel, shiftLeftLine, lateWords, listWords, doneSum
 import { StayBanner } from "../../components/sprint52"; // Sprint 52, CC-502
 import { StartersCard } from "../../components/s55Widgets"; // Sprint 55, CC-372
 import { OnCallTonight } from "../../components/s58Widgets"; // Sprint 58, CC-537
+import { NextShiftCard } from "../../components/s59Widgets"; // Sprint 59, CC-237
 
 /* Badges on a dose row that has no buttons. Late and overdue are orange: red is kept for emergencies (Sprint 42).
    An upcoming dose shows no badge; its time is on the row. */
@@ -301,6 +302,8 @@ export default function CaregiverToday() {
           <StartersCard />
           {/* Sprint 58, CC-537: who is on call tonight, by role. */}
           <OnCallTonight />
+          {/* Sprint 59, CC-237: from 5 PM the evening before a shift, tomorrow's tasks are one tap away. */}
+          <NextShiftCard />
           {/* CC-348: off shift, emergency access to the card and medicines, for 60 minutes, with Elder and Guardian told. */}
           <EmergencyAccessButton />
           <div className="panel center stack" style={{ "--gap": "8px", padding: 36 } as CSSProperties}>
@@ -391,6 +394,8 @@ export default function CaregiverToday() {
             <StartersCard />
             {/* Sprint 58, CC-537: in the side column so the Now card stays in view on a phone (Sprint 42). */}
             <OnCallTonight />
+            {/* Sprint 59, CC-237: the evening before the next shift, in the side column too (Sprint 42). */}
+            <NextShiftCard />
             {/* CC-261: Caregiver's own change notes, with Settled, during her shift. */}
             <MyChangeNotes />
             {/* CC-241, CC-242: as-needed medicines with the label limits (Caregiver can't change them). CC-245: history. */}

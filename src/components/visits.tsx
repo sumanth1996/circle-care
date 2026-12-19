@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, CalendarHeart, Gift, HandHeart, Moon, Users } from "lucide-react";
 import { useStore } from "../data/store";
 import { meId, member, todayOf } from "../data/selectors";
@@ -82,10 +82,14 @@ export function VisitsPage() {
   const toast = useToast();
   const me = meId(state.persona);
   const nameOf = (id: string) => member(state, id)?.short ?? "Someone";
-  const [editing, setEditing] = useState<FamilyVisit | "new" | null>(null);
-  const [marking, setMarking] = useState(false);
   const guardian = roleOf(state, me) === "guardian";
   const mayPlan = canPlanVisits(state, me);
+  // Sprint 59, CC-542: "I can help" on Week ahead opens the plan with that day's Plan a visit ready.
+  const [params] = useSearchParams();
+  const asked = params.get("day");
+  const day = asked && /^\d{4}-\d{2}-\d{2}$/.test(asked) && asked >= todayOf(state) && asked <= planEnd(state) ? asked : undefined;
+  const [editing, setEditing] = useState<FamilyVisit | "new" | null>(() => (day && mayPlan ? "new" : null));
+  const [marking, setMarking] = useState(false);
   const days = planDays(state, me);
   const lonely = lonelyHolidays(state);
 
@@ -128,7 +132,7 @@ export function VisitsPage() {
         </div>
       )}
 
-      {editing && <VisitSheet visit={editing === "new" ? undefined : editing} onClose={() => setEditing(null)} />}
+      {editing && <VisitSheet visit={editing === "new" ? undefined : editing} day={editing === "new" ? day : undefined} onClose={() => setEditing(null)} />}
       {marking && <HolidaySheet onClose={() => setMarking(false)} />}
     </div>
   );
@@ -170,11 +174,11 @@ function PlanRow({ d, me, guardian, nameOf, onEdit, onAsk, onUnmark }: {
 }
 
 /** Add, move or remove a visit. An overlap never stops the save; it's a gentle note with a free day near it. */
-function VisitSheet({ visit, onClose }: { visit?: FamilyVisit; onClose: () => void }) {
+function VisitSheet({ visit, day, onClose }: { visit?: FamilyVisit; day?: string; onClose: () => void }) {
   const { state, actions } = useStore();
   const toast = useToast();
   const today = todayOf(state);
-  const [input, setInput] = useState<VisitInput>({ date: visit?.date ?? ymd(addDays(new Date(`${today}T12:00:00`), 1)), start: visit?.start ?? "14:00", end: visit?.end ?? "16:00" });
+  const [input, setInput] = useState<VisitInput>({ date: visit?.date ?? day ?? ymd(addDays(new Date(`${today}T12:00:00`), 1)), start: visit?.start ?? "14:00", end: visit?.end ?? "16:00" });
   const [error, setError] = useState("");
   const clash = overlaps(state, input, visit?.id);
   const free = clash.length ? freeDayNear(state, input.date, visit?.id) : null;
