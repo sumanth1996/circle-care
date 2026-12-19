@@ -230,6 +230,8 @@ export default function Landing() {
             <div><b>And when something is wrong, SOS keeps asking until someone answers.</b><p>Alerts go down the family's list every two minutes until someone taps I'm on my way.</p></div>
             <span className="home-sos-tag">Hold to send · 10-second cancel</span>
           </div>
+          {/* Sprint 58, CC-554: what quiet hours do, in one plain line, with the alert settings in the demo. */}
+          <p className="s58-held-line">Routine updates are held during quiet hours, and urgent ones still come through. <Link to="/app/guardian/settings">See the alert settings in the demo</Link></p>
         </section>
 
         {/* ---------- Privacy ---------- */}

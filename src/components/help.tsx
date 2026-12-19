@@ -26,6 +26,8 @@ import { SayThanks } from "./sprint47"; // Sprint 47, CC-386
 import { FitList } from "./s54Widgets"; // Sprint 54, CC-392
 import { HeldVisitNotes, StartersCard } from "./s55Widgets"; // Sprint 55, CC-372, CC-523
 import { CatchUpCard } from "./sprint48"; // Sprint 48, CC-418
+import { OnCallTonight, TurnLine, TurnPicker, WhileThere } from "./s58Widgets"; // Sprint 58, CC-537, CC-543, CC-547
+import { effectiveTurn } from "../data/fairShare"; // Sprint 58, CC-547, CC-548
 
 const KIND_ICON: Record<HelpKind, typeof Car> = { ride: Car, groceries: ShoppingBasket, company: Coffee, visit: Home, phone: Smartphone, other: Sparkles };
 const STATUS_LABEL: Record<HelpRequest["status"], string> = { open: "Open", claimed: "Taken", done: "Done", cancelled: "Cancelled" };
@@ -97,6 +99,9 @@ export function HelpBoard() {
       {/* CC-304: Guardian's 3-month check asks Family member three questions. */}
       {state.persona === "family" && <FamilyCareCheckCard />}
       {state.persona === "family" && <MyChangeNotes />}
+      {/* Sprint 58, CC-537: who is on call tonight, on Family member's home. CC-543, CC-544: tasks for a visit I have. */}
+      {state.persona === "family" && <OnCallTonight />}
+      {!isElder && !paused && <WhileThere />}
 
       {paused ? (
         <section className="panel stack help-paused" style={{ "--gap": "8px" } as CSSProperties}>
@@ -268,6 +273,8 @@ function HelpCard({ r, children }: { r: HelpRequest; children?: React.ReactNode 
       {v.place && <p className="small help-place"><MapPin size={15} /> {v.place}</p>}
       {r.appointmentId && !v.masked && (me === GUARDIAN || me === ELDER) && <p className="tiny"><EyeOff size={13} style={{ verticalAlign: "-2px" }} /> Shows as an appointment only. The doctor and the reason stay hidden from the circle.</p>}
       {me === GUARDIAN && <p className="tiny">Who can see it: {audience}, and Elder</p>}
+      {/* Sprint 58, CC-547: who Guardian asked first, shown only to her and that person. */}
+      <TurnLine turnOf={r.turnOf} />
       {children}
     </article>
   );
@@ -289,6 +296,8 @@ function NewHelp({ onClose, onPosted }: { onClose: () => void; onPosted: () => v
   const [who, setWho] = useState<Who>("all");
   const [picked, setPicked] = useState<string[]>(people.map((m) => m.id));
   const [hint, setHint] = useState<string[] | null>(null);
+  // Sprint 58, CC-547, CC-548: whose turn, pre-picked from the suggestion; Guardian's own pick is what's saved.
+  const [turn, setTurn] = useState<string | null | undefined>(undefined);
 
   const audience = who === "all" ? people.map((m) => m.id) : who === "family" ? people.filter((m) => m.role === "family").map((m) => m.id) : picked;
   const ok = audience.length > 0 && !!date && !!time && (kind !== "other" || note.trim().length > 0);
@@ -299,7 +308,7 @@ function NewHelp({ onClose, onPosted }: { onClose: () => void; onPosted: () => v
     if (a) { setDate(a.date); setTime(kind === "ride" ? fromMin(Math.max(0, toMin(a.time) - 30)) : a.time); }
   };
   const input = (): HelpInput => ({ kind, note: note.trim(), date, time, appointmentId: apptId || undefined, audience });
-  const post = () => { actions.postHelp(input()); onPosted(); };
+  const post = () => { actions.postHelpWithTurn(input(), effectiveTurn(state, audience, turn) ?? undefined); onPosted(); };
   const submit = () => {
     if (!ok) return;
     const spotted = phiHint(state, note);
@@ -351,6 +360,7 @@ function NewHelp({ onClose, onPosted }: { onClose: () => void; onPosted: () => v
           )}
           <p className="tiny">{audience.length ? `${audience.map((id) => member(state, id)?.short).join(", ")} will see it, and Elder.` : "Pick at least one person."}</p>
         </div>
+        <TurnPicker audience={audience} pick={turn} onPick={setTurn} />
         <button className="btn lg block" disabled={!ok}><HandHeart size={20} /> Post</button>
         <p className="tiny center">Each person gets “New help request in Circle Care”. The lock screen never shows the details.</p>
       </form>

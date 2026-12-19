@@ -7,6 +7,7 @@ import { GuardianHomeLayout } from "../../components/homeTiles";
 import { MyTimeAndUpdates } from "../../components/sprint49"; // Sprint 49, CC-411, CC-442
 import { DisplaySection, ReachMePanel } from "../../components/sprint51"; // Sprint 51, CC-497, CC-499
 import { S53Settings } from "../../components/s53Widgets"; // Sprint 53, CC-511, CC-435
+import { AlertLevelSettings, IncludeMeToggle } from "../../components/s58Widgets"; // Sprint 58, CC-553, CC-539, CC-540, CC-548
 
 /** CC-191 evening recap · CC-63 alert channels & quiet hours (CC-208 morning summary) · CC-207 reminder repeats · CC-52 check-in window · CC-42 dose escalation timers · CC-14 session lock · CC-50 critical alerts. */
 export default function GuardianSettings() {
@@ -26,6 +27,9 @@ export default function GuardianSettings() {
       <ReachMePanel />
       {/* Sprint 53: what the circle calls her (CC-511) and keyboard shortcuts (CC-435). */}
       <S53Settings />
+      {/* Sprint 58: how loud alerts are and a test alert (CC-553, CC-539, CC-540), and taking turns (CC-548). */}
+      <AlertLevelSettings />
+      <IncludeMeToggle />
 
       <section className="stack" style={{ "--gap": "8px" } as React.CSSProperties}>
         <h2 className="section-title">How we reach you</h2>

@@ -55,6 +55,7 @@ import { ElderNotToday, ElderPhotoOfDay } from "../../components/s55Widgets"; //
 import { dayClockOn } from "../../data/memberPrefs"; // Sprint 53, CC-464
 import { GoalRingCard } from "../../components/s53Widgets"; // Sprint 53, CC-519
 import { StayBanner } from "../../components/sprint52"; // Sprint 52, CC-502
+import { OnCallTonight } from "../../components/s58Widgets"; // Sprint 58, CC-537
 /** Sprint 52: the new pages as Elder reads them. */
 const ELDER_S52_LABEL: Record<string, string> = {
   vaccines: "My vaccines", "usual-day": "My usual day", "meals-sleep": "My meals and sleep", "voice-notes": "Voice notes", "med-chart": "My medicine chart",
@@ -218,6 +219,8 @@ export default function ElderHome() {
 
       {/* Sprint 53, CC-519: her one small goal for the week, in its own ring. No score anywhere. */}
       <GoalRingCard />
+      {/* Sprint 58, CC-537: who is on call tonight, in her large text, by role. */}
+      <OnCallTonight big />
 
       {/* CC-331 AC2: what is waiting for her, one card at a time. */}
       <PromptStack ids={prompts} current={stack.current} go={stack.go} cardRef={stack.cardRef}>{stack.current && promptCard(stack.current)}</PromptStack>

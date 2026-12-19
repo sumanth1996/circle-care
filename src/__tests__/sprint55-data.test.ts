@@ -328,7 +328,9 @@ describe("CC-450: Elder's quiet day each week", () => {
     expect(hint.suggest).not.toBeNull();
     expect(quiet.isQuietWeekday(s, hint.suggest!)).toBe(false);
     expect(Math.abs(new Date(hint.suggest!).getTime() - new Date(sat).getTime())).toBe(86_400_000);
-    expect(clash.quietHint(s, day(s, 0) === sat ? day(s, 1) : day(s, 0))).toBeNull();
+    // Sprint 58: today itself can be a Saturday (a quiet weekday), so check the first day this week that isn't one.
+    const plain = [0, 1, 2].map((n) => day(s, n)).find((d) => !quiet.isQuietWeekday(s, d))!;
+    expect(clash.quietHint(s, plain)).toBeNull();
   });
 
   it("picking it anyway saves the visit and marks it Quiet day; nothing is blocked", () => {

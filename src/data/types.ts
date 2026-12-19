@@ -50,6 +50,10 @@ export interface Member {
   guideDoneAt?: string;
   /** Sprint 55, CC-533: a gentle in-app note 3 days before a date to remember. Off unless they turn it on. */
   datesNote?: boolean;
+  /** Sprint 58, CC-548: left out of "whose turn" suggestions for new tasks. Unset: included. */
+  noSuggest?: boolean;
+  /** Sprint 58, CC-539: the last test alert this person sent to their own device. */
+  testAlert?: TestAlert;
 }
 
 /** Sprint 51, CC-497. Full is the default: animated, glowing icons. */
@@ -654,6 +658,10 @@ export interface HelpRequest {
   shiftId?: string;
   /** Sprint 46, CC-358: Guardian asked the circle to visit on this holiday day (a HolidayDay id). */
   holidayId?: string;
+  /** Sprint 58, CC-547: whose turn Guardian picked when posting it (a suggestion she could change). */
+  turnOf?: string;
+  /** Sprint 58, CC-543: the visit the person who has it added it to ("fv:<visit id>" or "hr:<help id>"). */
+  withVisit?: string;
 }
 
 /* ---------------- Sprint 17: Coming Home, visit questions (CC-213, CC-214, CC-217) ---------------- */
@@ -838,6 +846,8 @@ export interface Settings {
   toured: Partial<Record<Persona, boolean>>;
   /** Pilot setup-call requests (CC-75). */
   setupCallRequested?: string;
+  /** Sprint 58, CC-553: how loud alerts are, picked during setup or in Settings. Unset: not picked yet. */
+  alertLevel?: AlertLevel;
   /** CC-335: a new account's "Set up Elder's circle" checklist. Absent on an account that never started setup. */
   setup?: { startedAt: string; hidden?: boolean };
   /** Health readings from Elder's watch (CC-84 – CC-88). */
@@ -1161,6 +1171,10 @@ export interface State {
   papers?: PaperPlace[];
   /** Sprint 57, CC-526: the last 30 evening recaps, as Guardian could see them that evening. */
   recapHistory?: RecapDay[];
+  /** Sprint 58, CC-537, CC-538: who is on call each evening, and any offer to swap a night. */
+  onCall?: OnCallNight[];
+  /** Sprint 58, CC-549: each finished month's circle recap, as counts by role. */
+  monthRecaps?: MonthRecap[];
 }
 
 /* Sprint 50: Call-backs, Pill Looks & Kind Errors --------------------------------------------------------------- */
@@ -2666,5 +2680,58 @@ export interface RecapDay {
   checkin?: string;
   /** Elder's feeling, water and meals, only if she shared them that day. */
   log?: { feeling?: Feeling; water: number; meals: number };
+  demo?: boolean;
+}
+
+/* Sprint 58: Calm Saves, On-call Evenings & Fair Shares --------------------------------------------------------- */
+
+/** CC-553: Calm, Balanced or Every update. Each sets the existing update cadence and quiet hours. */
+export type AlertLevel = "calm" | "balanced" | "every";
+
+/** CC-539: a test alert sent to one's own device. Nothing goes to anyone else. */
+export interface TestAlert {
+  at: string;
+  /** "device": the browser's notification; "banner": the in-app banner, when notifications aren't allowed. */
+  via: "device" | "banner";
+  /** The person said they saw it. */
+  seenAt?: string;
+}
+
+/** CC-538: an offer to swap an on-call evening. Checked when read: it lapses at 4 PM that day. */
+export interface OnCallOffer {
+  by: string;
+  at: string;
+  takenBy?: string;
+  takenAt?: string;
+  /** Nobody took it by 4 PM, so it stayed with the person who offered it. */
+  lapsedAt?: string;
+  withdrawnAt?: string;
+}
+
+/** CC-537: who is on call one evening. Role names only on screen. */
+export interface OnCallNight {
+  id: string;
+  /** YYYY-MM-DD, Pacific. */
+  date: string;
+  memberId: string;
+  by: string;
+  at: string;
+  offer?: OnCallOffer;
+}
+
+/** CC-549: one role's counts in a month. No names, no health details. */
+export interface MonthRoleCount {
+  role: "elder" | "guardian" | "family" | "pro";
+  visits: number;
+  tasks: number;
+  posts: number;
+}
+
+/** CC-549: a finished month's recap, kept once the month ends. */
+export interface MonthRecap {
+  /** YYYY-MM, Pacific. */
+  month: string;
+  rows: MonthRoleCount[];
+  at: string;
   demo?: boolean;
 }

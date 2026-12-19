@@ -274,6 +274,7 @@ export function seed(now = new Date()): State {
     ...sprint54Seed(now), // Sprint 54: house notes, life story, a key review that's due
     ...sprint55Seed(now), // Sprint 55: wish list, photo of the day, dates to remember, a visit message, quiet Saturdays
     ...sprint57Seed(now), // Sprint 57: everyday aids, where papers are kept, past evening recaps
+    ...sprint58Seed(now), // Sprint 58: on-call evenings and last month's circle recap
     health: { heightCm: 163, birthYear: 1946, device: "Elder's watch", overrides: [] },
     audit,
     alerts: [
@@ -584,5 +585,33 @@ export function sprint57Seed(now: Date): Pick<State, "dailyAids" | "papers" | "r
       { id: "pp-demo-2", kind: "will", where: "Copy in the hall safe, top shelf", audience: "guardian", by: GUARDIAN, at: at(-10, "11:10"), demo: true },
     ],
     recapHistory,
+  };
+}
+
+/**
+ * Sprint 58: Calm Saves, On-call Evenings & Fair Shares (dummy data). Family member is on call tonight, Caregiver
+ * tomorrow and Guardian the evening after; the rest of the week is open. Last month's circle recap is kept as counts by
+ * role, marked as a dummy profile.
+ */
+export function sprint58Seed(now: Date): Pick<State, "onCall" | "monthRecaps"> {
+  const day = (n: number) => ymd(addDays(now, n));
+  const at = atTime(day(-1), "18:00").toISOString();
+  const m = now.getMonth();
+  const last = m === 0 ? `${now.getFullYear() - 1}-12` : `${now.getFullYear()}-${String(m).padStart(2, "0")}`;
+  return {
+    onCall: [
+      { id: "oc-demo-1", date: day(0), memberId: FAMILY, by: GUARDIAN, at },
+      { id: "oc-demo-2", date: day(1), memberId: CAREGIVER, by: GUARDIAN, at },
+      { id: "oc-demo-3", date: day(2), memberId: GUARDIAN, by: GUARDIAN, at },
+    ],
+    monthRecaps: [{
+      month: last, at: atTime(`${last}-28`, "09:00").toISOString(), demo: true,
+      rows: [
+        { role: "guardian", visits: 4, tasks: 7, posts: 6 },
+        { role: "family", visits: 6, tasks: 5, posts: 0 },
+        { role: "pro", visits: 18, tasks: 52, posts: 1 },
+        { role: "elder", visits: 0, tasks: 0, posts: 2 },
+      ],
+    }],
   };
 }

@@ -59,6 +59,9 @@ pages = ["/", "/how-it-works", "/features", "/who-its-for", "/privacy", "/pilot"
          # Sprint 57: everyday aids, where papers are kept and past recaps.
          "/app/elder/aids", "/app/elder/papers", "/app/guardian/aids", "/app/guardian/papers", "/app/guardian/recaps",
          "/app/family/aids", "/app/family/papers", "/app/caregiver/aids", "/app/caregiver/papers",
+         # Sprint 58: on-call evenings, the month recap and tasks while visiting.
+         "/app/guardian/on-call", "/app/guardian/month-recap", "/app/guardian/visit-tasks",
+         "/app/family/on-call", "/app/family/visit-tasks", "/app/caregiver/on-call", "/app/caregiver/visit-tasks",
          "/no-such-page", "/app/guardian/no-such-screen",  # Sprint 41, CC-326: the page for a link that doesn't exist
          # Sprint 30, CC-276: every other screen in the app, so the sweep covers all of them.
          "/app/elder/sos", "/app/elder/call", "/app/elder/decisions", "/app/elder/card", "/app/elder/my-home",

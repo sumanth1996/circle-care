@@ -1,0 +1,133 @@
+/* Sprint 58: Calm Saves, On-call Evenings & Fair Shares. The offline banner and save-error block (CC-551, CC-552), on
+   call tonight and the rota (CC-537, CC-538), the month recap and its print layout (CC-549, CC-550), tasks while
+   visiting (CC-543, CC-544), whose turn (CC-547, CC-548), how loud alerts are and the test alert (CC-553, CC-539,
+   CC-540), the holiday invite card (CC-555, CC-556) and the homepage line about quiet hours (CC-554). Tokens only, no
+   literal colours, so dark mode comes from the tokens. Every grid caps its minimum at the full width and long words
+   wrap, so text 40% longer or at 200% size still fits a narrow screen. */
+
+.s58-lead { margin: -6px 0 0; color: var(--muted); font-size: 17px; line-height: 1.45; max-width: 60ch; }
+.s58-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; min-width: 0; }
+.s58-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; }
+.s58-sub { margin: 0; font-size: 17px; font-weight: 600; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.s58-calm { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+.s58-tag {
+  display: inline-flex; align-items: center; gap: 4px; margin: 0; padding: 2px 10px; border-radius: 999px;
+  font-size: 13px; font-weight: 600; background: var(--care-soft); color: var(--care); overflow-wrap: anywhere;
+}
+.s58-tag.quiet { background: var(--paper); color: var(--muted); border: 1px solid var(--line); }
+
+/* CC-551, CC-552 */
+.s58-offline-slot:empty { display: none; }
+.s58-offline {
+  margin: 12px auto 0; max-width: 760px; padding: 12px 16px; border-radius: var(--r-sm, 12px);
+  display: flex; gap: 10px; align-items: flex-start; overflow-wrap: anywhere; min-width: 0;
+  background: color-mix(in srgb, var(--blue) 10%, var(--paper)); border: 1px solid color-mix(in srgb, var(--blue) 35%, var(--line));
+  box-shadow: 0 0 18px -8px color-mix(in srgb, var(--blue) 55%, transparent);
+}
+.s58-offline span { min-width: 0; }
+.s58-save-err {
+  display: grid; gap: 8px; justify-items: start; padding: 10px 14px; border-radius: var(--r-sm, 12px); overflow-wrap: anywhere;
+  background: color-mix(in srgb, var(--warn-ink) 10%, transparent); border: 1px solid color-mix(in srgb, var(--warn-ink) 35%, var(--line));
+}
+.s58-save-why, .s58-ref { margin: 0; min-width: 0; }
+.s58-ref-code { letter-spacing: 0.06em; }
+.s58-saved { margin: 0; min-height: 1.4em; display: flex; gap: 6px; align-items: center; color: var(--green); font-weight: 600; }
+
+/* CC-537, CC-538 */
+.s58-tonight { display: grid; gap: 4px; overflow-wrap: anywhere; box-shadow: 0 0 22px -12px color-mix(in srgb, var(--guard) 60%, transparent); }
+.s58-tonight-h { margin: 0; font-size: 15px; font-weight: 600; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+.s58-tonight-who { margin: 0; font-size: 22px; font-weight: 700; }
+/* On Elder's home the card follows her text size, as her other cards do (sprint46.css). */
+.s58-tonight.big .s58-tonight-h { font-size: max(22px, calc(var(--text-base) * 1.2)); color: var(--ink-2); }
+.s58-tonight.big .s58-tonight-who { font-size: calc(var(--text-base) * 1.6); }
+.s58-tonight.big .s58-not-emergency { font-size: max(20px, var(--text-base)); }
+.s58-tonight .btn { justify-self: start; }
+.s58-not-emergency { margin: 0; font-size: 15px; color: var(--ink-2); overflow-wrap: anywhere; }
+.s58-not-emergency.strong { font-weight: 600; border-left: 4px solid var(--guard); }
+.s58-night { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; overflow-wrap: anywhere; }
+.s58-night.nobody { border-style: dashed; }
+.s58-night-main { flex: 1 1 12em; display: grid; gap: 2px; justify-items: start; min-width: 0; }
+.s58-night-day { margin: 0; font-size: 15px; color: var(--muted); }
+.s58-night-who { margin: 0; font-size: 19px; font-weight: 600; }
+.s58-pick { flex: 1 1 12em; min-width: 0; }
+
+/* CC-549, CC-550 */
+.s58-date { max-width: 18em; min-width: 0; }
+.s58-recap { display: grid; gap: 12px; min-width: 0; }
+.s58-recap-h { margin: 0; font-size: 20px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.s58-table-wrap { overflow-x: auto; min-width: 0; }
+.s58-table { width: 100%; border-collapse: collapse; font-size: 16px; }
+.s58-table th, .s58-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.s58-table thead th { font-size: 14px; color: var(--muted); font-weight: 600; }
+.s58-table td { font-weight: 600; }
+.s58-print-only { display: none; }
+
+/* CC-543, CC-544 */
+.s58-visit { display: grid; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+.s58-visit-h { margin: 0; font-weight: 600; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.s58-tasks, .s58-ticks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.s58-task {
+  display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; padding: 8px 12px;
+  border-radius: var(--r-sm, 12px); border: 1px solid var(--line); background: color-mix(in srgb, var(--paper) 80%, transparent);
+}
+.s58-task.mine { border-color: color-mix(in srgb, var(--care) 45%, var(--line)); }
+.s58-task-title { flex: 1 1 10em; min-width: 0; }
+.s58-checkin { padding-top: 10px; border-top: 1px solid var(--line); }
+.s58-tick { display: flex; gap: 10px; align-items: center; min-height: 44px; }
+.s58-tick input { width: 22px; height: 22px; flex: none; }
+
+/* CC-547, CC-548 */
+.s58-turn { border: 0; margin: 0; padding: 0; display: grid; gap: 6px; min-width: 0; }
+.s58-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.s58-chip {
+  display: inline-flex; gap: 6px; align-items: center; min-height: 44px; padding: 6px 14px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--paper); cursor: pointer; overflow-wrap: anywhere;
+}
+.s58-chip.on { background: var(--care-soft); border-color: var(--care); color: var(--care); font-weight: 600; box-shadow: 0 0 12px -6px var(--care); }
+.s58-chip input { margin: 0; }
+.s58-turn-line { margin: 0; color: var(--care); }
+
+/* CC-553, CC-539, CC-540 */
+.s58-levels { display: grid; gap: 8px; min-width: 0; }
+.s58-level {
+  display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: var(--r-sm, 12px);
+  border: 1px solid var(--line); background: var(--paper); cursor: pointer; overflow-wrap: anywhere;
+}
+.s58-level span { min-width: 0; }
+.s58-level.on { border-color: var(--guard); box-shadow: 0 0 14px -6px var(--guard); }
+.s58-level input { margin-top: 4px; flex: none; }
+.s58-level-line { display: block; font-size: 14px; color: var(--muted); }
+.s58-level-step { padding-top: 8px; }
+.s58-test-banner, .s58-quiet-note, .s58-checklist {
+  display: grid; gap: 8px; justify-items: start; padding: 10px 14px; border-radius: var(--r-sm, 12px); overflow-wrap: anywhere;
+  border: 1px solid var(--line); background: color-mix(in srgb, var(--paper) 85%, transparent);
+}
+.s58-test-banner { border-color: color-mix(in srgb, var(--guard) 45%, var(--line)); box-shadow: 0 0 18px -8px var(--guard); }
+.s58-test-banner p, .s58-quiet-note p, .s58-checklist p { margin: 0; }
+.s58-checklist ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+
+/* CC-555, CC-556 */
+.s58-card {
+  display: grid; gap: 10px; padding: 16px; border-radius: var(--r-md, 18px); overflow-wrap: anywhere; min-width: 0;
+  border: 1px solid color-mix(in srgb, var(--elder) 35%, var(--line));
+  background: color-mix(in srgb, var(--elder-soft) 60%, var(--paper));
+  box-shadow: 0 0 24px -12px color-mix(in srgb, var(--elder) 60%, transparent);
+}
+.s58-card-h { margin: 0; font-size: 19px; font-weight: 700; display: flex; gap: 8px; align-items: center; }
+.s58-card-days { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.s58-card-days li { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; min-width: 0; }
+.s58-link { margin: 0; display: grid; gap: 2px; min-width: 0; }
+.s58-link-text { overflow-wrap: anywhere; font-size: 14px; }
+.s58-holiday { display: grid; gap: 8px; overflow-wrap: anywhere; }
+
+/* CC-554 */
+.s58-held-line { margin: 14px auto 0; max-width: 60ch; text-align: center; color: var(--muted); font-size: 16px; overflow-wrap: anywhere; }
+.s58-held-line a { color: var(--blue); }
+
+@media print {
+  .no-print, .app-top, .app-nav, .tabbar, .side-nav, .app-side, .s58-offline-slot { display: none !important; }
+  .s58-print-only { display: block; }
+  .s58-print-head { margin: 0; font-size: 14px; font-weight: 600; }
+  .s58-recap { border: 0; box-shadow: none; padding: 0; }
+  .s58-table th, .s58-table td { border-bottom: 1px solid var(--line); }
+}

@@ -79,6 +79,8 @@ const LINKS = {
   "State.notToday": "HeldDay", "State.visitMessages": "VisitMessage",
   // Sprint 57.
   "State.dailyAids": "DailyAid", "State.papers": "PaperPlace", "State.recapHistory": "RecapDay",
+  // Sprint 58.
+  "State.onCall": "OnCallNight", "OnCallNight.offer": "OnCallOffer", "State.monthRecaps": "MonthRecap", "MonthRecap.rows": "MonthRoleCount", "Member.testAlert": "TestAlert",
 };
 
 const stateFields = () => interfaceFields(read("src/data/types.ts"));

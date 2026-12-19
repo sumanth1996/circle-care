@@ -6,7 +6,7 @@ import { clock } from "./selectors";
    on the list, a Caregiver invited, Elder's agreement), so the ring moves as Guardian works, and the list goes away
    once every step is done or Guardian hides it. Only an account that starts setup carries `settings.setup`. */
 
-export type SetupStepId = "account" | "profile" | "caregiver" | "meds" | "sharing";
+export type SetupStepId = "account" | "profile" | "caregiver" | "meds" | "sharing" | "alerts";
 
 export type SetupStep = { id: SetupStepId; title: string; sub: string; action: string; to: string; done: boolean };
 
@@ -18,6 +18,8 @@ export function setupSteps(s: State): SetupStep[] {
     { id: "caregiver", title: "Invite a Caregiver", sub: "They see Elder's care details only during their shifts.", action: "Invite", to: "/app/guardian/circle", done: caregiver },
     { id: "meds", title: "Add medicines", sub: "Elder gets a reminder at each time you set.", action: "Add medicines", to: "/app/guardian/meds", done: s.meds.length > 0 },
     { id: "sharing", title: "Elder chooses who sees what", sub: "She agrees on her own phone the first time she opens Circle Care.", action: "See how", to: "/app/guardian/privacy", done: !!s.settings.consent },
+    // Sprint 58, CC-553: picked right here on the list, with Calm, Balanced or Every update. Skipping picks Calm.
+    { id: "alerts", title: "How loud should alerts be?", sub: "You can change this later in Settings.", action: "", to: "", done: !!s.settings.alertLevel },
   ];
 }
 
@@ -41,6 +43,7 @@ export function loadNewAccountDemo(s: State) {
   const now = clock(s).toISOString();
   s.settings.setup = { startedAt: now };
   s.settings.consent = undefined;
+  delete s.settings.alertLevel; // Sprint 58, CC-553
   s.meds = [];
   s.doses = [];
   s.approvals = [];

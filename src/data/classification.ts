@@ -78,6 +78,8 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       preferredName: I, soundsLike: I, shortcutsOff: O, lastSeenSprint: O, hideDayClock: O,
       // Sprint 54, CC-415: whether the welcome guide still waits for them, and when they finished it.
       guideDue: O, guideDoneAt: O,
+      // Sprint 58, CC-548: left out of "whose turn" suggestions.
+      noSuggest: O,
       // Sprint 55, CC-533: their own choice to get a note before a date to remember.
       datesNote: O,
     },
@@ -132,6 +134,15 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       "log.feeling": P, "log.water": P, "log.meals": P, demo: O,
     },
   },
+  // Sprint 58, CC-537, CC-538: who is on call one evening, and an offer to swap it. Who is with Elder when, so PII like a
+  // visit plan; role names only on screen, never a health detail.
+  OnCallNight: { resource: "onCall", fields: { id: O, date: O, memberId: I, by: I, at: O } },
+  OnCallOffer: { resource: "onCall", fields: { by: I, at: O, takenBy: I, takenAt: O, lapsedAt: O, withdrawnAt: O } },
+  // Sprint 58, CC-539: a member's own test alert: when, how it showed and whether they saw it. Nothing about Elder.
+  TestAlert: { resource: "circle", fields: { at: O, via: O, seenAt: O } },
+  // Sprint 58, CC-549: a month's counts by role. No names, notes or health details.
+  MonthRecap: { resource: "monthRecap", fields: { month: O, at: O, demo: O } },
+  MonthRoleCount: { resource: "monthRecap", fields: { role: O, visits: O, tasks: O, posts: O } },
   // Sprint 51, CC-499: how and when a member likes to be reached. Their own choice, about them, never a new number.
   ReachPref: { resource: "circle", fields: { way: I, from: I, until: I, at: O } },
   Medication: {
@@ -336,6 +347,8 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       anyTime: O, planItemId: P, title: P, breakWeekId: O, until: P,
       // CC-323: the care supply a pick-up request was made from (an opaque id).
       supplyId: O,
+      // Sprint 58, CC-547: whose turn Guardian picked. CC-543: the visit it was added to (an opaque key).
+      turnOf: P, withVisit: O,
       // Sprint 41, CC-149: the care task ("t-bath", a readable id) or the rota shift (an opaque id) a caregiver asked
       // the circle to cover.
       taskId: P, shiftId: O, holidayId: O,
@@ -784,6 +797,8 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       secondCheckBy: P,
       // Sprint 55, CC-448: Elder's Read aloud speed and the device voice's name. Nothing about her health.
       "voice.rate": O, "voice.name": O,
+      // Sprint 58, CC-553: Calm, Balanced or Every update. A setting, nothing about Elder.
+      alertLevel: O,
     },
   },
   // Sprint 41, CC-152: a caregiver's hours. The times say when someone was with Elder, so they're PHI, like Visit's.

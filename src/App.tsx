@@ -113,6 +113,7 @@ const S53Page = appPage(() => import("./components/sprint53").then((m) => ({ def
 const S54Page = appPage(() => import("./components/sprint54").then((m) => ({ default: m.S54Page })));
 const S55Page = appPage(() => import("./components/sprint55").then((m) => ({ default: m.S55Page })));
 const S57Page = appPage(() => import("./components/sprint57").then((m) => ({ default: m.S57Page })));
+const S58Page = appPage(() => import("./components/sprint58").then((m) => ({ default: m.S58Page })));
 // Sprint 56, CC-368: Guardian's weekly load board.
 const LoadBoardPage = appPage(() => import("./components/sprint56").then((m) => ({ default: m.LoadBoardPage })));
 const MyAccount = appPage(() => import("./pages/account/MyAccount"));
@@ -330,6 +331,8 @@ export default function App() {
               <Route path="dates" element={<S55Page path="dates" />} />
               <Route path="aids" element={<S57Page path="aids" />} />
               <Route path="papers" element={<S57Page path="papers" />} />
+              <Route path="on-call" element={<S58Page path="on-call" />} />
+              <Route path="visit-tasks" element={<S58Page path="visit-tasks" />} />
               <Route path="usual-day" element={<S52Page path="usual-day" />} />
               <Route path="meals-sleep" element={<S52Page path="meals-sleep" />} />
               <Route path="voice-notes" element={<S52Page path="voice-notes" />} />
@@ -402,6 +405,8 @@ export default function App() {
               <Route path="dates" element={<S55Page path="dates" />} />
               <Route path="aids" element={<S57Page path="aids" />} />
               <Route path="papers" element={<S57Page path="papers" />} />
+              <Route path="on-call" element={<S58Page path="on-call" />} />
+              <Route path="visit-tasks" element={<S58Page path="visit-tasks" />} />
               <Route path="usual-day" element={<S52Page path="usual-day" />} />
               <Route path="meals-sleep" element={<S52Page path="meals-sleep" />} />
               <Route path="voice-notes" element={<S52Page path="voice-notes" />} />
@@ -504,6 +509,9 @@ export default function App() {
               <Route path="aids" element={<S57Page path="aids" />} />
               <Route path="papers" element={<S57Page path="papers" />} />
               <Route path="recaps" element={<S57Page path="recaps" />} />
+              <Route path="on-call" element={<S58Page path="on-call" />} />
+              <Route path="month-recap" element={<S58Page path="month-recap" />} />
+              <Route path="visit-tasks" element={<S58Page path="visit-tasks" />} />
               <Route path="usual-day" element={<S52Page path="usual-day" />} />
               <Route path="meals-sleep" element={<S52Page path="meals-sleep" />} />
               <Route path="voice-notes" element={<S52Page path="voice-notes" />} />
@@ -549,6 +557,9 @@ export default function App() {
             <Route path="/app/aids" element={<SosRedirect to="aids" />} />
             <Route path="/app/papers" element={<SosRedirect to="papers" />} />
             <Route path="/app/recaps" element={<SosRedirect to="recaps" />} />
+            <Route path="/app/on-call" element={<SosRedirect to="on-call" />} />
+            <Route path="/app/month-recap" element={<SosRedirect to="month-recap" />} />
+            <Route path="/app/visit-tasks" element={<SosRedirect to="visit-tasks" />} />
             {/* Sprint 41, CC-326: a link that doesn't exist says so, instead of jumping to Home without a word. */}
             <Route path="/app/*" element={<NotFound />} />
             </Route>
@@ -569,8 +580,9 @@ import { S53_FOR, S53_PATHS, type S53Path as S53Link } from "./components/s53Pat
 import { S54_FOR, S54_PATHS, type S54Path as S54Link } from "./components/s54Paths";
 import { S55_FOR, S55_PATHS, type S55Path as S55Link } from "./components/s55Paths";
 import { S57_FOR, S57_PATHS, type S57Path as S57Link } from "./components/s57Paths";
+import { S58_FOR, S58_PATHS, type S58Path as S58Link } from "./components/s58Paths";
 /** Alert links like /app/sos, /app/chat and /app/help open the same page for whoever is signed in. */
-function SosRedirect({ to = "sos" }: { to?: "sos" | "chat" | "help" | "family-decisions" | "care-check" | "safe-word" | "call-check" | S52Link | S53Link | S54Link | S55Link | S57Link }) {
+function SosRedirect({ to = "sos" }: { to?: "sos" | "chat" | "help" | "family-decisions" | "care-check" | "safe-word" | "call-check" | S52Link | S53Link | S54Link | S55Link | S57Link | S58Link }) {
   const { state } = useStore();
   const { id } = useParams();
   const p = state.persona ?? "guardian";
@@ -588,5 +600,6 @@ function SosRedirect({ to = "sos" }: { to?: "sos" | "chat" | "help" | "family-de
   if ((S54_PATHS as readonly string[]).includes(to) && !(S54_FOR[p as keyof typeof S54_FOR] as readonly string[] | undefined)?.includes(to)) return <Navigate to={`/app/${p}`} replace />;
   if ((S55_PATHS as readonly string[]).includes(to) && !(S55_FOR[p as keyof typeof S55_FOR] as readonly string[] | undefined)?.includes(to)) return <Navigate to={`/app/${p}`} replace />;
   if ((S57_PATHS as readonly string[]).includes(to) && !(S57_FOR[p as keyof typeof S57_FOR] as readonly string[] | undefined)?.includes(to)) return <Navigate to={`/app/${p}`} replace />;
+  if ((S58_PATHS as readonly string[]).includes(to) && !(S58_FOR[p as keyof typeof S58_FOR] as readonly string[] | undefined)?.includes(to)) return <Navigate to={`/app/${p}`} replace />;
   return <Navigate to={p === "family" && to === "help" ? "/app/family" : `/app/${p}/${to}`} replace />;
 }

@@ -132,16 +132,17 @@ describe("CC-335: a new account sets up Elder's circle with no tour in the way",
     expect(SRC("components/setupChecklist.tsx")).toContain("I'd like a free setup call");
   });
 
-  it("shows on a new account only, with five steps and the account already ticked", () => {
+  // Sprint 58, CC-553: a sixth step, "How loud should alerts be?", is answered on the list itself, so it has no link.
+  it("shows on a new account only, with six steps and the account already ticked", () => {
     const s = at(10, 0);
     expect(setupShows(s)).toBe(false);
     loadNewAccountDemo(s);
     expect(setupShows(s)).toBe(true);
     const steps = setupSteps(s);
-    expect(steps.map((x) => x.title)).toEqual(["Create your account", "Add Elder's profile", "Invite a Caregiver", "Add medicines", "Elder chooses who sees what"]);
+    expect(steps.map((x) => x.title)).toEqual(["Create your account", "Add Elder's profile", "Invite a Caregiver", "Add medicines", "Elder chooses who sees what", "How loud should alerts be?"]);
     expect(steps.filter((x) => x.done).map((x) => x.id)).toEqual(["account"]);
-    for (const x of steps.filter((x) => !x.done)) expect(x.action && x.to).toBeTruthy();
-    expect(setupLabel(1, 5)).toBe("1 of 5 setup steps done");
+    for (const x of steps.filter((x) => !x.done && x.id !== "alerts")) expect(x.action && x.to).toBeTruthy();
+    expect(setupLabel(1, 6)).toBe("1 of 6 setup steps done");
   });
 
   it("ticks steps from what is really there, and goes once all are done or it is hidden", () => {
@@ -154,6 +155,8 @@ describe("CC-335: a new account sets up Elder's circle with no tour in the way",
     s.aboutMe.sections.push({ key: "likes", text: "Morning walks", by: GUARDIAN, at: "2026-10-21T14:00:00.000Z", sharedWith: [] } as never);
     expect(setupShows(s)).toBe(true);
     s.settings.consent = { version: "1.0", at: "2026-10-21T14:00:00.000Z", by: ELDER };
+    expect(setupShows(s)).toBe(true);
+    s.settings.alertLevel = "calm"; // Sprint 58, CC-553
     expect(setupSteps(s).every((x) => x.done)).toBe(true);
     expect(setupShows(s)).toBe(false);
     const t = at(10, 0);
@@ -165,7 +168,7 @@ describe("CC-335: a new account sets up Elder's circle with no tour in the way",
   it("draws the checklist with its ring on Home", () => {
     const html = home(at(10, 0, loadNewAccountDemo));
     expect(html).toContain("Set up Elder&#x27;s circle");
-    expect(html).toContain('aria-label="1 of 5 setup steps done"');
+    expect(html).toContain('aria-label="1 of 6 setup steps done"');
     expect(html).toContain('aria-label="Add medicines: Add medicines"');
     expect(html).toContain("Hide this list");
   });
