@@ -28,6 +28,7 @@ import { StayBanner } from "../../components/sprint52"; // Sprint 52, CC-502
 import { StartersCard } from "../../components/s55Widgets"; // Sprint 55, CC-372
 import { OnCallTonight } from "../../components/s58Widgets"; // Sprint 58, CC-537
 import { NextShiftCard } from "../../components/s59Widgets"; // Sprint 59, CC-237
+import { HomeScreenCard } from "../../components/s60Widgets"; // Sprint 60, CC-570
 
 /* Badges on a dose row that has no buttons. Late and overdue are orange: red is kept for emergencies (Sprint 42).
    An upcoming dose shows no badge; its time is on the row. */
@@ -312,6 +313,8 @@ export default function CaregiverToday() {
             <p className="muted small balance" style={{ maxWidth: 420, margin: "0 auto" }}>To protect Elder's privacy, caregivers see medicines and tasks only during their shifts.</p>
             <Link to="/app/caregiver/schedule" className="link" style={{ marginTop: 6 }}>See your schedule</Link>
           </div>
+          {/* Sprint 60, CC-570: after the first sign-in on a phone, at the end of her page. */}
+          <HomeScreenCard />
         </>
       ) : (
         <div className="cg-layout">
@@ -396,6 +399,8 @@ export default function CaregiverToday() {
             <OnCallTonight />
             {/* Sprint 59, CC-237: the evening before the next shift, in the side column too (Sprint 42). */}
             <NextShiftCard />
+            {/* Sprint 60, CC-570: in the side column, so the Now card stays in view on a phone (Sprint 42). */}
+            <HomeScreenCard />
             {/* CC-261: Caregiver's own change notes, with Settled, during her shift. */}
             <MyChangeNotes />
             {/* CC-241, CC-242: as-needed medicines with the label limits (Caregiver can't change them). CC-245: history. */}

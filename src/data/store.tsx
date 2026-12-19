@@ -135,6 +135,8 @@ import type { AlertLevel, TestAlert } from "./types";
 import * as quiet59 from "./quietMembers"; // Sprint 59, CC-545, CC-546
 import * as preview59 from "./shiftPreview"; // Sprint 59, CC-237
 import * as corrections59 from "./corrections"; // Sprint 59, CC-351
+import * as visitTimes60 from "./visitTimes"; // Sprint 60, CC-557, CC-558, CC-561, CC-562
+import * as waiting60 from "./helpWaiting"; // Sprint 60, CC-559, CC-560
 import { releaseCalmNotes } from "./calmAlerts"; // CC-523, CC-533
 import { clearDrafts } from "../lib/drafts"; // CC-466
 import type { ErrandPlace, Meal, MealAmount, SleepQuality } from "./types";
@@ -1481,6 +1483,15 @@ function useStoreState(initial: State) {
       acceptCorrection: (id: string, words: string) => update((s) => { corrections59.acceptCorrection(s, actor(s), id, words); }),
       declineCorrection: (id: string, reason: string) => update((s) => { corrections59.declineCorrection(s, actor(s), id, reason); }),
       addCorrectionStatement: (id: string, text: string) => update((s) => { corrections59.addStatement(s, actor(s), id, text); }),
+      // Sprint 60: running late (CC-557), how long I can stay (CC-561), arriving and leaving, and waiting on someone
+      // (CC-559, CC-560). Quick add (CC-565) fills the form in the browser and saves through postHelpWithTurn.
+      setVisitLate: (visitKey: string, min: number) => update((s) => { visitTimes60.setLate(s, actor(s), visitKey, min); }),
+      setVisitStay: (visitKey: string, min: number | null) => update((s) => { visitTimes60.setStay(s, actor(s), visitKey, min); }),
+      visitArrived: (visitKey: string) => update((s) => { visitTimes60.markArrived(s, actor(s), visitKey); }),
+      visitLeft: (visitKey: string) => update((s) => { visitTimes60.markLeft(s, actor(s), visitKey); }),
+      setHelpWaiting: (id: string, on: string, checkBack?: string) => update((s) => { waiting60.setWaiting(s, actor(s), id, on, checkBack); }),
+      helpBackToOpen: (id: string) => update((s) => { waiting60.backToOpen(s, actor(s), id); }),
+      keepHelpWaiting: (id: string) => update((s) => { waiting60.keepWaiting(s, actor(s), id); }),
       askTrendAtVisit: (item: CheckinItemKey) => update((s) => { trends.askAtNextVisit(s, actor(s), item); }),
       restoreNoteVersion: (revisionId: string) => update((s) => { revisions.restoreNoteVersion(s, actor(s), revisionId); }),
       moveTasks: (ids: string[], day: string) => update((s) => { bulk.moveMany(s, actor(s), ids, day); }),

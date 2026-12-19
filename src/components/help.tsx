@@ -5,7 +5,7 @@ import { useStore } from "../data/store";
 import { clock, meId, member, nameOf, todayOf } from "../data/selectors";
 import { can } from "../data/policy";
 import { phiHint } from "../data/everyday";
-import { HELP_KINDS, HELP_NOTE_MAX, askingDone, helpBoard, helpCandidates, helpHistory, helpView, helpWeek, whoDidWhat, whoDidLine, type HelpInput } from "../data/help";
+import { HELP_KINDS, HELP_NOTE_MAX, HELP_TITLE_MAX, askingDone, helpBoard, helpCandidates, helpHistory, helpView, helpWeek, whoDidWhat, whoDidLine, type HelpInput } from "../data/help";
 import { ELDER, GUARDIAN } from "../data/demo";
 import type { HelpKind, HelpRequest } from "../data/types";
 import { Avatar, Segmented, Sheet, useToast } from "./ui";
@@ -27,7 +27,9 @@ import { FitList } from "./s54Widgets"; // Sprint 54, CC-392
 import { HeldVisitNotes, StartersCard } from "./s55Widgets"; // Sprint 55, CC-372, CC-523
 import { CatchUpCard } from "./sprint48"; // Sprint 48, CC-418
 import { OnCallTonight, TurnLine, TurnPicker, WhileThere } from "./s58Widgets"; // Sprint 58, CC-537, CC-543, CC-547
-import { effectiveTurn } from "../data/fairShare"; // Sprint 58, CC-547, CC-548
+import { effectiveTurn, turnPeopleFor } from "../data/fairShare"; // Sprint 58, CC-547, CC-548
+import { HomeScreenCard, QuickAdd, WaitingInfo, WaitingSheet, quickPeople } from "./s60Widgets"; // Sprint 60
+import { backOnMyList, isOverdue, isWaiting, waitingHelp } from "../data/helpWaiting"; // Sprint 60, CC-559, CC-560
 
 const KIND_ICON: Record<HelpKind, typeof Car> = { ride: Car, groceries: ShoppingBasket, company: Coffee, visit: Home, phone: Smartphone, other: Sparkles };
 const STATUS_LABEL: Record<HelpRequest["status"], string> = { open: "Open", claimed: "Taken", done: "Done", cancelled: "Cancelled" };
@@ -46,6 +48,7 @@ export function HelpBoard() {
   const [compose, setCompose] = useState(false);
   const [cancel, setCancel] = useState<HelpRequest | null>(null);
   const [release, setRelease] = useState<HelpRequest | null>(null);
+  const [waitOn, setWaitOn] = useState<HelpRequest | null>(null); // Sprint 60, CC-559
   const claiming = useRef<string | null>(null);
   const nav = useNavigate();
   // Sprint 59, CC-542: "I can help" on a ride in Week ahead opens the board at that ride, ready to claim.
@@ -55,7 +58,10 @@ export function HelpBoard() {
   useEffect(() => { actions.logView("the Help board"); }, [actions]);
 
   const board = helpBoard(state, me);
-  const open = board.filter((r) => r.status === "open");
+  // Sprint 60, CC-559, CC-560: a task waiting on someone leaves Open, until its check-back day puts it back on the
+  // list of the person who set it.
+  const open = board.filter((r) => r.status === "open" && (!isWaiting(r) || backOnMyList(state, me, r)));
+  const waiting = waitingHelp(state, me);
   const taken = board.filter((r) => r.status === "claimed");
   const done = board.filter((r) => r.status === "done").sort((a, b) => (b.closedAt ?? "").localeCompare(a.closedAt ?? ""));
   const week = helpWeek(state, me);
@@ -133,6 +139,9 @@ export function HelpBoard() {
               </HelpCard>
             ) : (
               <HelpCard key={r.id} r={r} shown={r.id === shown}>
+                {/* Sprint 60, CC-559: past its time and not waiting on anyone. CC-560: back today, from waiting. */}
+                {isGuardian && isOverdue(state, r) && <p className="s60-tag warm" style={{ alignSelf: "flex-start" }}>Overdue</p>}
+                <WaitingInfo r={r} />
                 {r.remindedUnclaimed && isGuardian && <p className="small help-warn">No one has picked this up yet.</p>}
                 {/* Sprint 41, CC-149: the caregiver who asked sees where her ask stands, never "I'll do it" on her own ask.
                     A shift goes only to someone who works shifts, so Guardian doesn't take one herself. */}
@@ -143,11 +152,20 @@ export function HelpBoard() {
                   {canRespond && !isGuardian && r.by !== me && <button className="btn" onClick={() => claim(r)}>I'll do it</button>}
                   {isGuardian && !r.shiftId && <button className="btn" onClick={() => claim(r)}>I'll do it myself</button>}
                   {isGuardian && r.remindedUnclaimed && <button className="btn secondary" onClick={() => { actions.repostHelp(r.id); toast("Sent again to the same people"); }}>Post again</button>}
+                  {isGuardian && !isWaiting(r) && <button className="btn secondary" onClick={() => setWaitOn(r)}>Waiting on</button>}
                   {isGuardian && <button className="btn plain" onClick={() => setCancel(r)}>Cancel request</button>}
                 </div>
               </HelpCard>
             ))}
           </section>
+
+          {/* Sprint 60, CC-559, CC-560: tasks waiting on someone, out of Open and off the overdue list. */}
+          {waiting.length > 0 && (
+            <section className="stack" style={{ "--gap": "10px" } as CSSProperties} aria-labelledby="help-waiting">
+              <h2 id="help-waiting" className="help-h">Waiting on someone</h2>
+              {waiting.map((r) => <HelpCard key={r.id} r={r}><WaitingInfo r={r} /></HelpCard>)}
+            </section>
+          )}
 
           <section className="stack" style={{ "--gap": "10px" } as CSSProperties} aria-labelledby="help-taken">
             <h2 id="help-taken" className="help-h">Taken</h2>
@@ -234,6 +252,9 @@ export function HelpBoard() {
         </>
       )}
 
+      {/* Sprint 60, CC-570: Family member's home is the Help board; the card sits at its end. */}
+      {state.persona === "family" && <HomeScreenCard />}
+      {waitOn && <WaitingSheet r={waitOn} onClose={() => setWaitOn(null)} />}
       {compose && <NewHelp onClose={() => setCompose(false)} onPosted={() => { setCompose(false); toast("Request posted"); }} />}
       {cancel && (
         <Sheet title="Cancel this request?" onClose={() => setCancel(null)}>
@@ -305,27 +326,38 @@ function NewHelp({ onClose, onPosted }: { onClose: () => void; onPosted: () => v
   const [hint, setHint] = useState<string[] | null>(null);
   // Sprint 58, CC-547, CC-548: whose turn, pre-picked from the suggestion; Guardian's own pick is what's saved.
   const [turn, setTurn] = useState<string | null | undefined>(undefined);
+  // Sprint 60, CC-565: the task's own name, filled by Quick add or typed.
+  const [title, setTitle] = useState("");
 
   const audience = who === "all" ? people.map((m) => m.id) : who === "family" ? people.filter((m) => m.role === "family").map((m) => m.id) : picked;
-  const ok = audience.length > 0 && !!date && !!time && (kind !== "other" || note.trim().length > 0);
+  const ok = audience.length > 0 && !!date && !!time && (kind !== "other" || note.trim().length > 0 || title.trim().length > 0);
+  // Sprint 60, CC-565, CC-566: Quick add fills the form for a look before posting. People are this circle's, by role.
+  const quick = quickPeople(state, turnPeopleFor(state, audience).map((m) => m.id));
+  const fill = (p: { title: string; date?: string; time?: string; who?: string; kind?: HelpKind }) => {
+    setTitle(p.title);
+    if (p.kind && !apptId) setKind(p.kind);
+    if (p.date) setDate(p.date);
+    if (p.time) setTime(p.time);
+    if (p.who) setTurn(p.who);
+  };
 
   const pickAppt = (id: string) => {
     setApptId(id);
     const a = state.appointments.find((x) => x.id === id);
     if (a) { setDate(a.date); setTime(kind === "ride" ? fromMin(Math.max(0, toMin(a.time) - 30)) : a.time); }
   };
-  const input = (): HelpInput => ({ kind, note: note.trim(), date, time, appointmentId: apptId || undefined, audience });
+  const input = (): HelpInput => ({ kind, note: note.trim(), date, time, appointmentId: apptId || undefined, audience, ...(title.trim() ? { title: title.trim() } : {}) });
   const post = () => { actions.postHelpWithTurn(input(), effectiveTurn(state, audience, turn) ?? undefined); onPosted(); };
   const submit = () => {
     if (!ok) return;
-    const spotted = phiHint(state, note);
+    const spotted = phiHint(state, `${title} ${note}`);
     if (spotted.length) setHint(spotted);
     else post();
   };
 
   if (hint) {
     return (
-      <HealthHint text={note.trim()} spotted={hint} canNote={false} onNote={() => undefined} onSend={post} onEdit={() => setHint(null)}
+      <HealthHint text={[title.trim(), note.trim()].filter(Boolean).join(". ")} spotted={hint} canNote={false} onNote={() => undefined} onSend={post} onEdit={() => setHint(null)}
         sendLabel="Post anyway" intro="Help requests go to the people you pick. Health details are safer on Elder's record, where her sharing choices decide who sees them."
         noNoteText="Edit the request to leave the health detail out, or post it anyway." />
     );
@@ -334,6 +366,10 @@ function NewHelp({ onClose, onPosted }: { onClose: () => void; onPosted: () => v
   return (
     <Sheet title="New request" onClose={onClose}>
       <form className="stack" style={{ "--gap": "14px" } as CSSProperties} onSubmit={(e) => { e.preventDefault(); submit(); }}>
+        <QuickAdd people={quick} today={todayOf(state)} onFill={fill} />
+        <label className="field"><span>Title (optional)</span>
+          <input className="input" type="text" maxLength={HELP_TITLE_MAX} value={title} onChange={(e) => setTitle(e.target.value)} />
+        </label>
         <fieldset className="help-kinds">
           <legend className="help-legend">What</legend>
           {HELP_KINDS.map((k) => {

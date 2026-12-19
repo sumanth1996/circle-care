@@ -47,7 +47,9 @@ export type Resource =
   | "onCall" | "monthRecap"
   // Sprint 59: CC-545, CC-546 (quiet members and a friendly hello), CC-237 (next-shift preview) and CC-351 (asking for a
   // correction to a record).
-  | "hellos" | "shiftPreview" | "corrections";
+  | "hellos" | "shiftPreview" | "corrections"
+  // Sprint 60: CC-557, CC-558, CC-561, CC-562 (running late and how long a visitor can stay).
+  | "visitTimes";
 // Sprint 41, CC-149: "ask" is its own action, so asking the circle to cover never widens who may write help requests.
 export type Action = "read" | "write" | "propose" | "approve" | "invite" | "revoke" | "export" | "delete" | "review" | "respond" | "ask";
 
@@ -273,6 +275,9 @@ export const MATRIX: Record<Resource, Partial<Record<Action, Rule[]>>> = {
   shiftPreview:    { read: ["pro"], write: ["guardian"] },
   // Sprint 59, CC-351: Elder (or Guardian with her) asks; the person who can change the record answers (respond).
   corrections:     { read: ["elder", "guardian", "family", "pro"], write: ["elder", "guardian"], respond: ["guardian", "family", "pro"] },
+  // Sprint 60, CC-557, CC-561: only the person who has the visit sets its new time and how long they can stay
+  // (visitTimes.ts checks it's theirs). Elder reads them on her home (CC-558, CC-562); the circle gets one calm note.
+  visitTimes:      { read: ["elder", "guardian", "family", "pro"], write: ["guardian", "family", "pro"] },
 };
 
 /**

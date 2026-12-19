@@ -27,6 +27,7 @@ import { KeyReviewCard } from "../../components/s54Widgets"; // Sprint 54, CC-40
 import { HeldVisitNotes, StartersCard } from "../../components/s55Widgets"; // Sprint 55, CC-372, CC-523
 import { StayBanner } from "../../components/sprint52"; // Sprint 52, CC-502
 import { OnCallTonight } from "../../components/s58Widgets"; // Sprint 58, CC-537
+import { HomeScreenCard } from "../../components/s60Widgets"; // Sprint 60, CC-570
 
 /** CC-61 "today at a glance" dashboard. Sprint 12: low supply (CC-121). Sprint 42 (CC-329): the day ring and one list of asks come first. */
 export default function GuardianHome() {
@@ -186,6 +187,9 @@ export default function GuardianHome() {
           ))}
         </div>
       </section>
+
+      {/* Sprint 60, CC-570: after the first sign-in on a phone, at the end of her home. */}
+      <HomeScreenCard />
     </div>
   );
 }

@@ -77,6 +77,8 @@ import "./pages/site/sprint57-site.css";
 import "./components/sprint58.css";
 // Sprint 59: the week ahead, quiet members, the next-shift preview and corrections to a record.
 import "./components/sprint59.css";
+// Sprint 60: running late, waiting on someone, quick add and adding Circle Care to a phone's home screen.
+import "./components/sprint60.css";
 import "./components/calm-motion.css";
 // Sprint 44, CC-354 and CC-355: the logo moves and glows wherever it shows.
 import "./components/logo-motion.css";

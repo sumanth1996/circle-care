@@ -52,6 +52,7 @@ import { s54Pages } from "../../components/s54Menu"; // Sprint 54
 import { s55Pages } from "../../components/s55Menu"; // Sprint 55
 import { s57Pages } from "../../components/s57Menu"; // Sprint 57
 import { s59Pages } from "../../components/s59Menu"; // Sprint 59
+import { ElderVisitTimes, HomeScreenCard } from "../../components/s60Widgets"; // Sprint 60, CC-558, CC-562, CC-570
 import { ElderNotToday, ElderPhotoOfDay } from "../../components/s55Widgets"; // Sprint 55, CC-487, CC-488, CC-522
 import { dayClockOn } from "../../data/memberPrefs"; // Sprint 53, CC-464
 import { GoalRingCard } from "../../components/s53Widgets"; // Sprint 53, CC-519
@@ -242,6 +243,9 @@ export default function ElderHome() {
       {/* Sprint 55, CC-487, CC-488: today's photo of the day, large, and her Favourites row. */}
       <ElderPhotoOfDay />
 
+      {/* Sprint 60, CC-558, CC-562: a visitor's new arrival time, and when they leave, in the last 15 minutes. */}
+      <ElderVisitTimes />
+
       {/* Sprint 50, CC-471: who visits next. Hidden when no visit is planned. */}
       <ElderNextVisit />
 
@@ -291,6 +295,9 @@ export default function ElderHome() {
 
       {/* CC-129. While Elder is resting or away, "I'm back" stays even if she hid the tile. */}
       {(show("quiet") || currentQuiet(state)) && <ElderQuietDays />}
+
+      {/* Sprint 60, CC-570: after her first sign-in on a phone, low on the page; SOS and Call stay in their bar. */}
+      <HomeScreenCard big />
 
       <nav className="elder-links" aria-label="More">
         <Link to="/app/elder/chat"><MessageCircleHeart size={20} /> Family</Link>

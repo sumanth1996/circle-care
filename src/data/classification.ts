@@ -363,6 +363,12 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       // Sprint 41, CC-149: the care task ("t-bath", a readable id) or the rota shift (an opaque id) a caregiver asked
       // the circle to cover.
       taskId: P, shiftId: O, holidayId: O,
+      // Sprint 60, CC-557, CC-561: a visit request's own times, set by the person who took it. When someone is with
+      // Elder, so PHI like the request's own date and time.
+      "late.until": P, "late.was": P, "late.by": P, "late.at": P, "stay.min": P, "stay.by": P, "stay.at": P, arrivedAt: P, leftAt: P,
+      // Sprint 60, CC-559, CC-560: who or what the task waits on is free text ("Pharmacy"), so it can say what care
+      // Elder gets. Who set it and when go with it.
+      "waiting.on": P, "waiting.by": P, "waiting.at": P, "waiting.checkBack": P, "waiting.askedAt": P,
     },
   },
   HelpChange: {
@@ -574,7 +580,12 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
   // Sprint 46, CC-357: who visits Elder and when. Names and times only, never why, so not health information.
   FamilyVisit: {
     resource: "visits",
-    fields: { id: O, by: I, date: O, start: O, end: O, at: O, updatedAt: O, removedAt: O, removedBy: I, demo: O },
+    fields: {
+      id: O, by: I, date: O, start: O, end: O, at: O, updatedAt: O, removedAt: O, removedBy: I, demo: O,
+      // Sprint 60, CC-557, CC-561: the visitor's new arrival time, how long they can stay, and when they arrived and
+      // left. Times of a family visit, like its start and end: no reason, place or health detail is kept.
+      "late.until": O, "late.was": O, "late.by": I, "late.at": O, "stay.min": O, "stay.by": I, "stay.at": O, arrivedAt: O, leftAt: O,
+    },
   },
   // Sprint 46, CC-358: holidays Guardian marks on the plan, with a short name like "Christmas Day".
   HolidayDay: { resource: "visits", fields: { id: O, date: O, label: O, by: I, at: O, helpId: O, removedAt: O } },

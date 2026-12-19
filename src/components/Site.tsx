@@ -4,6 +4,7 @@ import { Menu, X } from "lucide-react";
 import { Logo } from "./Logo";
 import { useAccount } from "../data/account";
 import { photos } from "../data/images";
+import { HomeScreenFooterButton } from "./homeScreenSheet"; // Sprint 60, CC-569
 import "../pages/landing.css";
 import "../pages/site/sprint42-website.css";
 
@@ -69,6 +70,8 @@ export function SiteFooter() {
             ))}
           </nav>
         </div>
+        {/* Sprint 60, CC-569: how to add Circle Care to a phone's home screen, step by step. */}
+        <HomeScreenFooterButton />
         {/* CC-334: the only place on each website page that says so (the homepage hero's copy of it moved here). */}
         <p className="fine-print foot-demo-note">Everyone shown is a fictional demo profile.</p>
         {/* CC-315: the disclaimer and photo credits are fine print (12px, grey), as on apple.com and Google. */}

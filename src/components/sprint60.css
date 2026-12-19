@@ -1,0 +1,131 @@
+/* Sprint 60: Running Late, Waiting On & Quick Add. A visitor's own times on a visit (CC-557, CC-561) and Elder's notes
+   about them (CC-558, CC-562), Waiting on someone on the Help board (CC-559, CC-560), Quick add with its hints and
+   suggestions (CC-565, CC-566), and adding Circle Care to a phone's home screen (CC-569, CC-570). Tokens only, no literal
+   colours, so dark mode comes from the tokens. Every grid caps its minimum at the full width and long words wrap, so
+   text 40% longer or at 200% size still fits a narrow screen. Tinted text uses --warn-ink-2 or --ink-2, never --muted. */
+
+.s60-sub { margin: 0; font-size: 16px; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.s60-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; }
+.s60-tag {
+  display: inline-flex; align-items: center; gap: 4px; margin: 0; padding: 2px 10px; border-radius: 999px; max-width: 100%;
+  font-size: 13px; font-weight: 600; background: var(--care-soft); color: var(--care); overflow-wrap: anywhere; justify-self: start;
+}
+.s60-tag.quiet { background: var(--paper); color: var(--ink-2); border: 1px solid var(--line); }
+.s60-tag.warm {
+  background: color-mix(in srgb, var(--warn-ink) 12%, var(--paper)); color: var(--warn-ink-2);
+  border: 1px solid color-mix(in srgb, var(--warn-ink-2) 35%, var(--line));
+}
+.s60-was { color: var(--ink-2); font-weight: 400; overflow-wrap: anywhere; }
+
+/* CC-557, CC-561: the visitor's own times */
+.s60-times {
+  display: grid; gap: 10px; margin: 4px 0 10px; padding: 12px; min-width: 0; overflow-wrap: anywhere;
+  border-radius: var(--r-sm, 12px); border: 1px solid color-mix(in srgb, var(--care) 22%, var(--line));
+  background: color-mix(in srgb, var(--care) 5%, var(--paper));
+  box-shadow: 0 0 22px -14px color-mix(in srgb, var(--care) 60%, transparent);
+}
+.s60-arrive { margin: 0; display: flex; gap: 8px; align-items: flex-start; min-width: 0; font-size: 17px; }
+.s60-arrive svg { flex: none; margin-top: 3px; color: var(--care); }
+.s60-arrive span { min-width: 0; overflow-wrap: anywhere; }
+.s60-late-pick { display: grid; gap: 8px; min-width: 0; }
+.s60-late-pick .tiny { color: var(--ink-2); }
+.s60-stay { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; min-width: 0; }
+.s60-stay legend { padding: 0; margin-bottom: 8px; }
+.s60-chip {
+  display: inline-flex; gap: 6px; align-items: center; min-height: 44px; padding: 6px 14px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--paper); cursor: pointer; overflow-wrap: anywhere; max-width: 100%;
+}
+.s60-chip.on { background: var(--care-soft); border-color: var(--care); color: var(--care); font-weight: 600; box-shadow: 0 0 12px -6px var(--care); }
+.s60-chip input { margin: 0; flex: none; }
+.s60-chip:has(input:focus-visible) { outline: 2px solid var(--blue); outline-offset: 2px; }
+.s60-leave-line { margin: 0; font-weight: 600; color: var(--ink); min-width: 0; overflow-wrap: anywhere; }
+.s60-leave-line:empty { display: none; }
+
+/* CC-558, CC-562: on Elder's home, large and calm */
+.s60-elder {
+  display: grid; gap: 14px; min-width: 0; overflow-wrap: anywhere;
+  border-color: color-mix(in srgb, var(--care) 30%, var(--line));
+  box-shadow: 0 0 28px -14px color-mix(in srgb, var(--care) 70%, transparent);
+}
+.s60-elder-line { margin: 0; display: flex; gap: 12px; align-items: center; min-width: 0; font-size: 26px; line-height: 1.3; font-weight: 600; }
+.s60-elder-line svg { flex: none; color: var(--care); }
+.s60-elder-line span { min-width: 0; overflow-wrap: anywhere; }
+.s60-elder-line .s60-was { font-size: 22px; }
+.s60-leave { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; min-width: 0; }
+.s60-leave .s60-elder-line { flex: 1 1 10em; }
+.s60-leave-ring { flex: none; }
+.s60-left { display: grid; justify-items: center; line-height: 1; }
+.s60-left b { font-size: 26px; }
+.s60-left small { font-size: 14px; color: var(--ink-2); }
+@media (prefers-reduced-motion: reduce) {
+  .s60-leave-ring, .s60-leave-ring * { animation: none !important; transition: none !important; }
+}
+
+/* CC-559, CC-560: waiting on someone */
+.s60-wait {
+  display: grid; gap: 6px; padding: 10px 12px; border-radius: var(--r-sm, 12px); min-width: 0; overflow-wrap: anywhere;
+  background: color-mix(in srgb, var(--guard) 6%, var(--paper)); border: 1px solid color-mix(in srgb, var(--guard) 22%, var(--line));
+}
+.s60-wait .tiny, .s60-wait .muted { color: var(--ink-2); }
+.s60-wait-on { margin: 0; display: flex; gap: 8px; align-items: flex-start; min-width: 0; }
+.s60-wait-on svg { flex: none; margin-top: 3px; color: var(--guard); }
+.s60-ask { display: grid; gap: 6px; min-width: 0; }
+.s60-back { justify-self: start; }
+.s60-wait-form { --gap: 12px; }
+
+/* CC-565, CC-566: quick add */
+.s60-qa {
+  display: grid; gap: 6px; position: relative; padding: 12px; min-width: 0; border-radius: var(--r-sm, 12px);
+  border: 1px solid color-mix(in srgb, var(--blue) 24%, var(--line)); background: color-mix(in srgb, var(--blue) 5%, var(--paper));
+  box-shadow: 0 0 22px -14px color-mix(in srgb, var(--blue) 60%, transparent);
+}
+.s60-qa-label { display: inline-flex; gap: 6px; align-items: center; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.s60-qa-label svg { color: var(--blue); }
+.s60-qa-list {
+  list-style: none; margin: 0; padding: 4px; display: grid; gap: 2px; min-width: 0;
+  border: 1px solid var(--line); border-radius: var(--r-sm, 12px); background: var(--paper);
+}
+.s60-qa-list[hidden] { display: none; }
+.s60-qa-list li { padding: 10px 12px; min-height: 44px; border-radius: 8px; cursor: pointer; overflow-wrap: anywhere; display: flex; align-items: center; }
+.s60-qa-list li.on { background: var(--blue-soft); color: var(--ink); font-weight: 600; outline: 2px solid var(--blue); outline-offset: -2px; }
+.s60-qa-hint { margin: 0; color: var(--ink-2); overflow-wrap: anywhere; }
+
+/* CC-569: the step-by-step sheet */
+.s60-hs { --gap: 14px; min-width: 0; overflow-wrap: anywhere; }
+.s60-hs-lead, .s60-hs-done { margin: 0; font-size: 17px; line-height: 1.45; }
+.s60-hs-done { display: flex; gap: 10px; align-items: flex-start; }
+.s60-hs-done svg { flex: none; margin-top: 2px; color: var(--care); }
+.s60-tabs {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(10em, 100%), 1fr)); gap: 4px; padding: 4px;
+  border-radius: 14px; background: var(--mist); min-width: 0;
+}
+.s60-tab {
+  min-height: 44px; padding: 8px 12px; border: 0; border-radius: 10px; background: transparent; color: var(--ink-2);
+  font: inherit; font-weight: 600; cursor: pointer; min-width: 0; overflow-wrap: anywhere;
+}
+.s60-tab.on { background: var(--paper); color: var(--ink); box-shadow: 0 1px 6px -2px color-mix(in srgb, var(--ink) 30%, transparent); }
+.s60-tab:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.s60-panel[hidden] { display: none; }
+.s60-steps { margin: 0; padding-left: 1.6em; display: grid; gap: 10px; font-size: 17px; line-height: 1.45; min-width: 0; }
+.s60-steps li { min-width: 0; overflow-wrap: anywhere; padding-left: 4px; }
+
+/* CC-570: the gentle card on each home */
+.s60-hs-card {
+  display: grid; gap: 8px; min-width: 0; overflow-wrap: anywhere;
+  border-color: color-mix(in srgb, var(--blue) 25%, var(--line));
+  box-shadow: 0 0 24px -14px color-mix(in srgb, var(--blue) 60%, transparent);
+}
+.s60-hs-card-h { margin: 0; display: flex; gap: 8px; align-items: center; font-size: 17px; font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.s60-hs-card-h svg { flex: none; color: var(--blue); }
+.s60-hs-card-text { margin: 0; color: var(--ink-2); }
+.s60-hs-card.big .s60-hs-card-h { font-size: 24px; }
+.s60-hs-card.big .s60-hs-card-text { font-size: 20px; }
+
+/* CC-569: the website footer's button reads like the footer's links */
+.lp-footer .foot-home-screen { margin: 0; }
+.lp-footer .foot-hs-btn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: none;
+  font: inherit; font-size: 15px; color: var(--ink-2); text-decoration: underline; cursor: pointer; overflow-wrap: anywhere;
+}
+.lp-footer .foot-hs-btn:hover { color: var(--blue); }
+.lp-footer .foot-hs-btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }

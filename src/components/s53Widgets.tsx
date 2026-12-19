@@ -6,7 +6,7 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { CircleHelp, Keyboard, Sparkles, Target, X } from "lucide-react";
+import { CircleHelp, Keyboard, Smartphone, Sparkles, Target, X } from "lucide-react";
 import { useStore } from "../data/store";
 import { meId } from "../data/selectors";
 import * as prefs from "../data/memberPrefs";
@@ -14,6 +14,7 @@ import * as goals from "../data/weeklyGoal";
 import type { Persona } from "../data/types";
 import { clearDrafts, draftKey, draftStore } from "../lib/drafts";
 import { MotionIcon, Toggle, useToast } from "./ui";
+import { HomeScreenSheet } from "./homeScreenSheet"; // Sprint 60, CC-569
 
 const gap = (g: string) => ({ "--gap": g }) as CSSProperties;
 
@@ -254,6 +255,7 @@ export function HelpMenu({ persona, openShortcuts }: { persona: Persona; openSho
   const nav = useNavigate();
   const loc = useLocation();
   const [open, setOpen] = useState(false);
+  const [sheet, setSheet] = useState(false); // Sprint 60, CC-569
   const btn = useRef<HTMLButtonElement>(null);
   const isNew = prefs.hasNew(state, meId(persona));
   const keys = prefs.shortcutsOn(state, meId(persona)) && shortcutsFor(persona).length > 0;
@@ -281,8 +283,13 @@ export function HelpMenu({ persona, openShortcuts }: { persona: Persona; openSho
               <MotionIcon icon={Keyboard} size={18} /> <span className="grow">Keyboard shortcuts</span><kbd>?</kbd>
             </button>
           )}
+          {/* Sprint 60, CC-569: step by step, for the phone in hand. */}
+          <button type="button" role="menuitem" className="help-item" onClick={() => { setOpen(false); setSheet(true); }}>
+            <MotionIcon icon={Smartphone} size={18} /> <span className="grow">Add to home screen</span>
+          </button>
         </div>
       )}
+      {sheet && <HomeScreenSheet onClose={() => { setSheet(false); btn.current?.focus(); }} />}
     </div>
   );
 }
