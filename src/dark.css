@@ -1398,7 +1398,7 @@
   .s59-calm { color: var(--muted); }
   .s59-tag { background: var(--care-soft); color: var(--care); }
   .s59-tag.quiet { background: var(--paper); color: var(--muted); border: 1px solid var(--line); }
-  .s59-tag.warm { background: color-mix(in srgb, var(--warn-ink) 12%, var(--paper)); color: var(--warn-ink); border: 1px solid color-mix(in srgb, var(--warn-ink) 35%, var(--line)); }
+  .s59-tag.warm { background: color-mix(in srgb, var(--warn-ink) 12%, var(--paper)); color: var(--warn-ink-2); border: 1px solid color-mix(in srgb, var(--warn-ink-2) 35%, var(--line)); }
   .s59-day.needs { box-shadow: 0 0 22px -12px color-mix(in srgb, var(--warn-ink) 60%, transparent); }
   .s59-item svg { color: var(--muted); }
   .s59-item.appointment svg { color: var(--blue); }

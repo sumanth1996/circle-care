@@ -14,8 +14,8 @@
 }
 .s59-tag.quiet { background: var(--paper); color: var(--muted); border: 1px solid var(--line); }
 .s59-tag.warm {
-  background: color-mix(in srgb, var(--warn-ink) 12%, var(--paper)); color: var(--warn-ink);
-  border: 1px solid color-mix(in srgb, var(--warn-ink) 35%, var(--line));
+  background: color-mix(in srgb, var(--warn-ink) 12%, var(--paper)); color: var(--warn-ink-2); /* 5:1 on the tint; --warn-ink was 4.2:1 */
+  border: 1px solid color-mix(in srgb, var(--warn-ink-2) 35%, var(--line));
 }
 
 /* CC-541, CC-542 */
