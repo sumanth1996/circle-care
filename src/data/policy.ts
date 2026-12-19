@@ -42,7 +42,9 @@ export type Resource =
   // CC-533 (dates to remember), CC-522, CC-523 (Not today) and CC-472 (a visitor's message on the countdown).
   | "wishList" | "yearRecap" | "dayPhotos" | "datesToRemember" | "notToday" | "visitMessages"
   // Sprint 57: CC-505, CC-506 (everyday aids), CC-528, CC-529 (where papers are kept) and CC-526 (past recaps).
-  | "dailyAids" | "papers" | "recapHistory";
+  | "dailyAids" | "papers" | "recapHistory"
+  // Sprint 58: CC-537, CC-538 (who is on call each evening) and CC-549, CC-550 (the monthly circle recap).
+  | "onCall" | "monthRecap";
 // Sprint 41, CC-149: "ask" is its own action, so asking the circle to cover never widens who may write help requests.
 export type Action = "read" | "write" | "propose" | "approve" | "invite" | "revoke" | "export" | "delete" | "review" | "respond" | "ask";
 
@@ -257,6 +259,11 @@ export const MATRIX: Record<Resource, Partial<Record<Action, Rule[]>>> = {
   papers:          { read: ["elder", "guardian", "family", "pro"], write: ["elder", "guardian"] },
   // Sprint 57, CC-526: Guardian browses past evening recaps; Elder's wellbeing in them follows today's sharing.
   recapHistory:    { read: ["guardian"] },
+  // Sprint 58, CC-537, CC-538: the whole circle sees who is on call; only Guardian sets the rota; the person on call
+  // offers a night and anyone else who can be on call takes it (respond). Role names only (onCall.ts).
+  onCall:          { read: ["elder", "guardian", "family", "pro"], write: ["guardian"], respond: ["guardian", "family", "pro"] },
+  // Sprint 58, CC-549, CC-550: Guardian alone reads and prints the month's counts by role (monthRecap.ts).
+  monthRecap:      { read: ["guardian"], export: ["guardian"] },
 };
 
 /**

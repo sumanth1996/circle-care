@@ -125,6 +125,13 @@ import * as paperPlaces from "./papers"; // Sprint 57, CC-528, CC-529
 import * as pastRecaps from "./pastRecaps"; // Sprint 57, CC-526, CC-527
 import type { AidInput as DailyAidInput } from "./dailyAids";
 import type { PaperAudience, PaperKind } from "./types";
+import * as onCall from "./onCall"; // Sprint 58, CC-537, CC-538
+import * as monthRecap from "./monthRecap"; // Sprint 58, CC-549, CC-550
+import * as holidayInvite from "./holidayInvite"; // Sprint 58, CC-555
+import * as alertLevels from "./alertLevels"; // Sprint 58, CC-553, CC-539, CC-540
+import * as fairShare from "./fairShare"; // Sprint 58, CC-547, CC-548
+import * as visitTasks from "./visitTasks"; // Sprint 58, CC-543, CC-544
+import type { AlertLevel, TestAlert } from "./types";
 import { releaseCalmNotes } from "./calmAlerts"; // CC-523, CC-533
 import { clearDrafts } from "../lib/drafts"; // CC-466
 import type { ErrandPlace, Meal, MealAmount, SleepQuality } from "./types";
@@ -366,6 +373,10 @@ export function evaluate(s: State) {
   // Sprint 57, CC-506: an everyday aid's reminder, once on its day, to the person picked. CC-526: tonight's recap is kept.
   daily.runAidReminders(s);
   pastRecaps.runRecapSnapshot(s);
+  // Sprint 58, CC-538: an untaken on-call offer lapses at 4 PM and Guardian is told once. CC-549: a finished month's
+  // counts are kept once.
+  onCall.runOnCall(s);
+  monthRecap.runMonthRecap(s);
 
   // CC-264: repeating rotas keep 8 weeks of shifts ahead.
   rota.topUp(s);
@@ -1435,6 +1446,28 @@ function useStoreState(initial: State) {
       setPaperAudience: (id: string, audience: PaperAudience) => update((s) => { paperPlaces.setAudience(s, actor(s), id, audience); }),
       removePaperPlace: (id: string) => update((s) => { paperPlaces.removePlace(s, actor(s), id); }),
       addRecapToVisit: (date: string) => update((s) => { pastRecaps.addRecapToVisit(s, actor(s), date); }),
+      // Sprint 58: on-call evenings (CC-537, CC-538), the month recap (CC-549, CC-550), the holiday invite link (CC-555),
+      // how loud alerts are and a test alert (CC-553, CC-539, CC-540), whose turn (CC-547, CC-548) and visit tasks
+      // (CC-543, CC-544).
+      setOnCall: (date: string, memberId: string) => update((s) => { onCall.setOnCall(s, actor(s), date, memberId); }),
+      offerOnCall: (date: string) => update((s) => { onCall.offerNight(s, actor(s), date); }),
+      withdrawOnCallOffer: (date: string) => update((s) => { onCall.withdrawOffer(s, actor(s), date); }),
+      takeOnCall: (date: string) => update((s) => { onCall.takeNight(s, actor(s), date); }),
+      viewMonthRecap: (month: string) => update((s) => { monthRecap.viewRecap(s, actor(s), month); }),
+      printMonthRecap: (month: string) => update((s) => { monthRecap.printRecap(s, actor(s), month); }),
+      copyHolidayLink: (memberId: string) => update((s) => { holidayInvite.copyHolidayLink(s, actor(s), memberId); }),
+      setAlertLevel: (level: AlertLevel) => update((s) => { alertLevels.setAlertLevel(s, actor(s), level); }),
+      skipAlertLevel: () => update((s) => { alertLevels.skipAlertLevel(s, actor(s)); }),
+      sendTestAlert: (via: TestAlert["via"]) => update((s) => { alertLevels.sendTest(s, actor(s), via); }),
+      sawTestAlert: () => update((s) => { alertLevels.sawTest(s, actor(s)); }),
+      clearTestAlert: () => update((s) => { alertLevels.clearTest(s, actor(s)); }),
+      setIncludeInSuggestions: (on: boolean) => update((s) => { fairShare.setIncluded(s, actor(s), on); }),
+      postHelpWithTurn: (input: help.HelpInput, pick?: string) => update((s) => {
+        const r = help.postHelp(s, actor(s), input);
+        if (r && pick) fairShare.setTurn(s, actor(s), r.id, pick);
+      }),
+      addTaskToVisit: (visitKey: string, helpId: string, seenRev: number) => update((s) => { visitTasks.addToVisit(s, actor(s), visitKey, helpId, seenRev); }),
+      checkInVisitTasks: (visitKey: string, doneIds: string[]) => update((s) => { visitTasks.checkInVisit(s, actor(s), visitKey, doneIds); }),
       askTrendAtVisit: (item: CheckinItemKey) => update((s) => { trends.askAtNextVisit(s, actor(s), item); }),
       restoreNoteVersion: (revisionId: string) => update((s) => { revisions.restoreNoteVersion(s, actor(s), revisionId); }),
       moveTasks: (ids: string[], day: string) => update((s) => { bulk.moveMany(s, actor(s), ids, day); }),

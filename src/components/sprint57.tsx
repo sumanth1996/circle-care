@@ -3,7 +3,7 @@
 // rule lives in the data modules; these screens show what the rules allow and call the actions.
 
 import { useState, type CSSProperties, type FormEvent } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Bell, Check, EyeOff, FolderLock, Glasses, History, Trash2 } from "lucide-react";
 import { useStore } from "../data/store";
 import { meId, nameOf, todayOf } from "../data/selectors";
@@ -287,6 +287,8 @@ function RecapsPage() {
     <section className="stack" style={gap("16px")}>
       <Back />
       <Head kicker="Evening recaps" title="Past recaps" icon={History} lead="Look back at any evening in the last 30 days." />
+      {/* Sprint 58, CC-549: the month's counts by role, from Recaps. */}
+      <Link className="btn secondary" style={{ alignSelf: "flex-start" }} to="/app/guardian/month-recap">Month recap</Link>
       <label className="field s57-date"><span>Which day?</span>
         <select className="input" value={date} onChange={(e) => setParams({ date: e.target.value }, { replace: true })}>
           {dates.map((d, i) => <option key={d} value={d}>{i === 0 ? "Today" : i === 1 ? "Yesterday" : fmtShortDay(d)}</option>)}

@@ -180,10 +180,11 @@ with sync_playwright() as p:
         go("/app/guardian")
         assert not tour_shows(), "a tour blocked the new account"
         expect(card()).to_be_visible()
-        expect(card().locator(".cr")).to_have_attribute("aria-label", "1 of 5 setup steps done")
-        steps = card().locator("li")
-        expect(steps).to_have_count(5)
-        expect(steps.locator(".setup-step-title")).to_have_text([re.compile(t) for t in ["^Create your account", "^Add Elder's profile", "^Invite a Caregiver", "^Add medicines", "^Elder chooses who sees what"]])
+        # Sprint 58, CC-553: a sixth step, "How loud should alerts be?", is answered on the list with no link.
+        expect(card().locator(".cr")).to_have_attribute("aria-label", "1 of 6 setup steps done")
+        steps = card().locator("li.setup-step")
+        expect(steps).to_have_count(6)
+        expect(steps.locator(".setup-step-title")).to_have_text([re.compile(t) for t in ["^Create your account", "^Add Elder's profile", "^Invite a Caregiver", "^Add medicines", "^Elder chooses who sees what", "^How loud should alerts be"]])
         expect(steps.nth(0)).to_have_class(re.compile(r"\bdone\b"))
         for i in range(1, 5):
             expect(steps.nth(i).get_by_role("link")).to_have_count(1)
@@ -192,7 +193,7 @@ with sync_playwright() as p:
         axe("Guardian's home with the setup checklist")
         card().get_by_role("link", name="Add medicines: Add medicines").click()
         pg.wait_for_url("**/app/guardian/meds", timeout=5000)
-    step("CC-335 a new account sees Set up Elder's circle with a ring, five steps and one action each, and no tour", new_account_checklist)
+    step("CC-335 a new account sees Set up Elder's circle with a ring, six steps and one action each, and no tour", new_account_checklist)
 
     def ring_moves():
         signin("elder")
@@ -200,9 +201,9 @@ with sync_playwright() as p:
         pg.wait_for_url("**/app/elder", timeout=8000)
         signin("guardian")
         pg.wait_for_url("**/app/guardian", timeout=8000)
-        expect(card().locator(".cr")).to_have_attribute("aria-label", "2 of 5 setup steps done")
+        expect(card().locator(".cr")).to_have_attribute("aria-label", "2 of 6 setup steps done")
         expect(card().locator("li", has_text="Elder chooses who sees what")).to_have_class(re.compile(r"\bdone\b"))
-    step("CC-335 once Elder agrees on her phone, her step is ticked and the ring moves to 2 of 5", ring_moves)
+    step("CC-335 once Elder agrees on her phone, her step is ticked and the ring moves to 2 of 6", ring_moves)
 
     def setup_call_and_hide():
         card().get_by_role("button", name="I'd like a free setup call").click()

@@ -26,6 +26,7 @@ import { TimeFor, WellbeingCard } from "../../components/sprint49"; // Sprint 49
 import { KeyReviewCard } from "../../components/s54Widgets"; // Sprint 54, CC-409
 import { HeldVisitNotes, StartersCard } from "../../components/s55Widgets"; // Sprint 55, CC-372, CC-523
 import { StayBanner } from "../../components/sprint52"; // Sprint 52, CC-502
+import { OnCallTonight } from "../../components/s58Widgets"; // Sprint 58, CC-537
 
 /** CC-61 "today at a glance" dashboard. Sprint 12: low supply (CC-121). Sprint 42 (CC-329): the day ring and one list of asks come first. */
 export default function GuardianHome() {
@@ -115,6 +116,8 @@ export default function GuardianHome() {
       {/* Sprint 55: a held visit (CC-523) and things to talk about on a visit day (CC-372). */}
       <HeldVisitNotes />
       <StartersCard />
+      {/* Sprint 58, CC-537: who is on call tonight, by role. */}
+      <OnCallTonight />
 
       {/* CC-132, CC-133: scam checks. CC-129: resting or away. */}
       <GuardianScams />

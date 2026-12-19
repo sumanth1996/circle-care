@@ -13,6 +13,7 @@ import { DocRenewals } from "../../components/docRenewals"; // Sprint 41, CC-157
 import { DeleteButton } from "../../components/sprint49"; // Sprint 49, CC-429
 import { EditNoteButton, HistoryButton } from "../../components/sprint51"; // Sprint 51, CC-433
 import { DraftBanner, useDraft } from "../../components/s53Widgets"; // Sprint 53, CC-466
+import { SaveError, SavedNote, useCalmSave } from "../../components/s58Widgets"; // Sprint 58, CC-551, CC-552
 
 /** CC-66 care notes with visibility · CC-67 secure documents · CC-23 legal document upload. */
 export default function Notes() {
@@ -22,6 +23,9 @@ export default function Notes() {
   // Sprint 53, CC-466: what was typed stays in this tab if the app locks or signs out, and is offered back.
   const draft = useDraft("note", text);
   const [vis, setVis] = useState<"everyone" | "guardian">("everyone");
+  // Sprint 58, CC-551, CC-552: a save that can't go through (offline, or the connection dropped) keeps the text in the
+  // box and offers Try again, which sends the same note again.
+  const calm = useCalmSave();
   const [kind, setKind] = useState<CareDoc["kind"]>("Care plan");
   const file = useRef<HTMLInputElement>(null);
   const noteBox = useRef<HTMLTextAreaElement>(null);
@@ -61,7 +65,12 @@ export default function Notes() {
     <div className="page narrow stack">
       <div className="page-head"><div><p className="page-kicker">Shared with the circle</p><h1>Notes & documents</h1></div></div>
 
-      <form className="panel stack" style={{ "--gap": "12px" } as React.CSSProperties} onSubmit={(e) => { e.preventDefault(); if (!text.trim()) return; actions.addNote(text.trim(), vis); draft.saved(); setText(""); setCopiedFrom(null); toast("Note posted"); }}>
+      <form className="panel stack" style={{ "--gap": "12px" } as React.CSSProperties} onSubmit={(e) => {
+        e.preventDefault();
+        if (!text.trim()) return;
+        const t = text.trim(), v = vis;
+        calm.save(() => { actions.addNote(t, v); draft.saved(); setText(""); setCopiedFrom(null); toast("Note posted"); });
+      }}>
         {copiedFrom && (
           <p className="log-again-banner" role="status">
             New entry for today, {fmtShortDay(clock(state))} at {fmtTime(clock(state))}, copied from an earlier note. Nothing is saved until you tap Save.
@@ -77,6 +86,8 @@ export default function Notes() {
             <button className="btn" disabled={!text.trim()}>{copiedFrom ? "Save" : "Post note"}</button>
           </span>
         </div>
+        <SaveError what="note" fail={calm.fail} onRetry={calm.retry} />
+        <SavedNote show={calm.saved} />
         <p className="hint">{vis === "everyone" ? "Elder and everyone in her circle will see this." : "Only Guardian will see this. Elder can see notes about her unless Guardian restricts them for a documented reason."}</p>
       </form>
 

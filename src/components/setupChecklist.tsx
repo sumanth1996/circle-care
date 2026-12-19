@@ -5,6 +5,7 @@ import { setupLabel, setupShows, setupSteps } from "../data/setup";
 import { ClosingRing } from "./ring";
 import { useToast } from "./ui";
 import { fmtShortDay } from "../lib/time";
+import { AlertLevelStep } from "./s58Widgets"; // Sprint 58, CC-553
 
 /** CC-335 (Sprint 42): "Set up Elder's circle" on a new Guardian account's Home, in place of the welcome tour.
  *  Five steps, each with one action. Done steps are ticked and the ring closes as they are. */
@@ -34,6 +35,8 @@ export function SetupChecklist() {
             <span className="grow">
               <span className="setup-step-title">{x.title}<span className="sr-only">{x.done ? ", done" : ", not done yet"}</span></span>
               {!x.done && <span className="setup-step-sub">{x.sub}</span>}
+              {/* Sprint 58, CC-553: picked right on the list. Skipping picks Calm. */}
+              {!x.done && x.id === "alerts" && <AlertLevelStep />}
             </span>
             {!x.done && x.action && <Link to={x.to} className={`btn sm ${x === next ? "" : "secondary"}`} aria-label={`${x.action}: ${x.title}`}>{x.action}</Link>}
           </li>

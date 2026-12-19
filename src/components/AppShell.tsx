@@ -47,6 +47,8 @@ import { s53Items } from "./s53Menu"; // Sprint 53
 import { s54Items } from "./s54Menu"; // Sprint 54
 import { s55Items } from "./s55Menu"; // Sprint 55
 import { s57Items } from "./s57Menu"; // Sprint 57
+import { s58Items } from "./s58Menu"; // Sprint 58
+import { OfflineBanner } from "./s58Widgets"; // Sprint 58, CC-551
 import { ReadPrefsSync } from "./s55Widgets"; // Sprint 55, CC-448
 import { WelcomeGuideGate } from "./s54Widgets"; // Sprint 54, CC-415
 import { HelpMenu, ShortcutsLayer } from "./s53Widgets"; // Sprint 53, CC-470, CC-435
@@ -225,6 +227,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
           // Sprint 55: wish list (CC-369), our year together (CC-396), photo of the day (CC-487), dates (CC-532).
           ...s55Items("guardian"),
           ...s57Items("guardian"),
+          // Sprint 58: on-call evenings (CC-537), the month recap (CC-549) and tasks while visiting (CC-543).
+          ...s58Items("guardian"),
           { to: "/app/guardian/notes", label: "Notes & documents", icon: StickyNote },
           { to: "/app/guardian/card", label: "Emergency card", icon: IdCard },
           { to: "/app/guardian/privacy", label: "Privacy Center", icon: Shield },
@@ -369,6 +373,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
         {state.settings.sharingPaused && persona === "guardian" && (
           <div className="info-bar"><PauseCircle size={20} /> Elder has paused sharing. You still have access as her legal guardian; other members only receive emergency alerts.</div>
         )}
+        {/* Sprint 58, CC-551: a calm note on every screen while the browser is offline; it closes on its own. */}
+        <OfflineBanner />
         {!paused && (npsNow || loc.pathname === `/app/${persona}`) && <div className="page narrow" style={{ paddingBottom: 0 }}><NpsCard persona={persona} force={npsNow} onDone={() => setNpsNow(false)} /></div>}
         {state.demoScenario && <div className="page narrow" style={{ paddingBottom: 0 }}><DemoBanner /></div>}
         {/* Sprint 51, CC-497, CC-498: the member's motion and glow pick on the page, and the one-time Calm note. */}
@@ -484,6 +490,7 @@ function sprint49Items(state: State, persona: "caregiver" | "family"): NavItem[]
     // Sprint 55: wish list, our year together, photo of the day and dates to remember.
     ...s55Items(persona),
     ...s57Items(persona),
+    ...s58Items(persona),
     { to: `${base}/my-settings`, label: "My settings", icon: Settings },
   ];
 }

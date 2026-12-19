@@ -16,6 +16,7 @@ import "./sprint46.css";
 import { TrendCards } from "./s54Widgets"; // Sprint 54, CC-366
 import { TimeFor } from "./sprint49"; // Sprint 49, CC-442
 import { HeldVisitNotes, VisitChecks, VisitChips, VisitMessageEditor, needsAnyway } from "./s55Widgets"; // Sprint 55
+import { HolidayInviteCard, HolidayPlanHead } from "./s58Widgets"; // Sprint 58, CC-555, CC-556
 
 const names = (who: string[], nameOf: (id: string) => string) => who.map(nameOf).join(" and ");
 
@@ -96,6 +97,8 @@ export function VisitsPage() {
         {mayPlan && <button className="btn" onClick={() => setEditing("new")}>Plan a visit</button>}
       </div>
       <p className="muted small">The next {PLAN_WEEKS} weeks. Everyone in the family sees the same plan, so visits spread out. Elder sees who's coming this week, by name and day.</p>
+      {/* Sprint 58, CC-556: opened from a holiday invite link, the open holiday days come first, marked Open. */}
+      <HolidayPlanHead />
       {/* Sprint 54, CC-366: something visitors noticed a few times lately. */}
       <TrendCards />
       {/* Sprint 55, CC-523: Elder would like a quiet day: your visit is held, with Send a message and Call. */}
@@ -117,7 +120,13 @@ export function VisitsPage() {
         </ol>
       )}
 
-      {guardian && <button className="btn secondary" onClick={() => setMarking(true)}><Gift size={18} aria-hidden="true" /> Mark a holiday</button>}
+      {guardian && (
+        <div className="row wrap" style={{ "--gap": "8px" } as CSSProperties}>
+          <button className="btn secondary" onClick={() => setMarking(true)}><Gift size={18} aria-hidden="true" /> Mark a holiday</button>
+          {/* Sprint 58, CC-555: a card with the open holiday days and a link Guardian copies and shares herself. */}
+          <HolidayInviteCard />
+        </div>
+      )}
 
       {editing && <VisitSheet visit={editing === "new" ? undefined : editing} onClose={() => setEditing(null)} />}
       {marking && <HolidaySheet onClose={() => setMarking(false)} />}
