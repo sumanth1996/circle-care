@@ -4,6 +4,7 @@ import { can, roleOf } from "./policy";
 import { clock, member, nameOf, personaOf } from "./selectors";
 import { currentRound, liveJobs } from "./standingJobs";
 import { endFeedFor } from "./calendarFeed";
+import { dropNotesOf } from "./privateNotes"; // Sprint 61, CC-567
 import { uid } from "../lib/time";
 
 // Sprint 52: Leaving the circle (CC-437) and removing someone from it (CC-438).
@@ -60,6 +61,8 @@ function endAccess(s: State, id: string, by: string, how: CircleExit["how"]): Ci
   s.settings.escalation = s.settings.escalation.filter((x) => x !== id);
   leaveChat(s, id);
   endFeedFor(s, id, by);
+  // Sprint 61, CC-567 AC2: their private notes go with them.
+  dropNotesOf(s, id);
   // Lists Elder made of who may see something no longer name them.
   const drop = (list?: string[]) => list?.filter((x) => x !== id);
   s.settings.vaccinesTo = drop(s.settings.vaccinesTo);

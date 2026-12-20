@@ -6,7 +6,7 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { CircleHelp, Keyboard, Smartphone, Sparkles, Target, X } from "lucide-react";
+import { BookOpen, CircleHelp, Keyboard, Smartphone, Sparkles, Target, X } from "lucide-react";
 import { useStore } from "../data/store";
 import { meId } from "../data/selectors";
 import * as prefs from "../data/memberPrefs";
@@ -283,6 +283,10 @@ export function HelpMenu({ persona, openShortcuts }: { persona: Persona; openSho
               <MotionIcon icon={Keyboard} size={18} /> <span className="grow">Keyboard shortcuts</span><kbd>?</kbd>
             </button>
           )}
+          {/* Sprint 61, CC-490: plain meanings of care words, A to Z. */}
+          <button type="button" role="menuitem" className="help-item" onClick={() => { setOpen(false); nav(`/app/${persona}/care-words`); }}>
+            <MotionIcon icon={BookOpen} size={18} /> <span className="grow">Care words</span>
+          </button>
           {/* Sprint 60, CC-569: step by step, for the phone in hand. */}
           <button type="button" role="menuitem" className="help-item" onClick={() => { setOpen(false); setSheet(true); }}>
             <MotionIcon icon={Smartphone} size={18} /> <span className="grow">Add to home screen</span>

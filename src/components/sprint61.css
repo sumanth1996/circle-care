@@ -1,0 +1,109 @@
+/* Sprint 61: Care Words, Item Links & Private Notes. The care words glossary (CC-490) and the underlined words in notes
+   with their small popover (CC-489), Copy link and the small card a pasted link shows in the chat (CC-563), an item opened
+   from a link (CC-564), and My notes with sharing a copy (CC-567, CC-568). Tokens only, no literal colours, so dark mode
+   comes from the tokens. Every grid caps its minimum at the full width and long words wrap, so text 40% longer or at
+   200% size still fits a narrow screen. Tinted text uses --ink-2 or --warn-ink-2, never --muted. */
+
+.s61-page { min-width: 0; overflow-wrap: anywhere; }
+.s61-head-text { min-width: 0; overflow-wrap: anywhere; }
+.s61-lead { margin: -6px 0 0; color: var(--muted); font-size: 17px; line-height: 1.45; max-width: 60ch; overflow-wrap: anywhere; }
+.s61-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; }
+.s61-calm { margin: 0; color: var(--ink-2); overflow-wrap: anywhere; }
+.s61-tag {
+  display: inline-flex; align-items: center; gap: 4px; margin: 0; padding: 2px 10px; border-radius: 999px; max-width: 100%;
+  font-size: 13px; font-weight: 600; background: var(--care-soft); color: var(--care); overflow-wrap: anywhere; justify-self: start;
+}
+
+/* CC-490: the glossary */
+.s61-search {
+  display: grid; gap: 8px; min-width: 0;
+  background: color-mix(in srgb, var(--blue) 4%, var(--paper));
+  border-color: color-mix(in srgb, var(--blue) 18%, var(--line));
+}
+.s61-search .field { min-width: 0; }
+.s61-count { margin: 0; font-size: 15px; font-weight: 600; color: var(--ink-2); min-width: 0; overflow-wrap: anywhere; }
+.s61-count.none { color: var(--warn-ink-2); }
+.s61-words {
+  margin: 0; display: grid; gap: 10px; min-width: 0;
+  grid-template-columns: repeat(auto-fill, minmax(min(16em, 100%), 1fr));
+}
+.s61-word {
+  display: grid; gap: 4px; align-content: start; min-width: 0; overflow-wrap: anywhere;
+  box-shadow: 0 0 22px -16px color-mix(in srgb, var(--blue) 70%, transparent);
+}
+.s61-term { margin: 0; font-size: 18px; font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.s61-full { font-weight: 400; color: var(--ink-2); }
+.s61-meaning { margin: 0; min-width: 0; overflow-wrap: anywhere; line-height: 1.45; }
+.s61-ask {
+  display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 12px 14px; border-radius: var(--r-sm, 12px);
+  border: 1px solid color-mix(in srgb, var(--care) 25%, var(--line)); background: color-mix(in srgb, var(--care) 6%, var(--paper));
+  font-weight: 600; min-width: 0; overflow-wrap: anywhere;
+}
+.s61-ask svg { flex: none; margin-top: 3px; color: var(--care); }
+.s61-ask span { min-width: 0; }
+
+/* CC-489: a care word in a note, and its meaning */
+.cw-text { min-width: 0; }
+.cw-wrap { position: relative; display: inline; }
+.cw-word {
+  display: inline; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer;
+  text-decoration: underline; text-decoration-style: dotted; text-decoration-thickness: 2px; text-underline-offset: 3px;
+  text-decoration-color: var(--blue); border-radius: 4px; overflow-wrap: anywhere;
+}
+.cw-word:hover, .cw-word[aria-expanded="true"] { text-decoration-style: solid; color: var(--blue); }
+.cw-word:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.cw-pop {
+  position: absolute; left: 0; top: calc(100% + 6px); z-index: 40; display: block;
+  width: max-content; max-width: min(20em, calc(100vw - 32px)); padding: 10px 12px; border-radius: var(--r-sm, 12px);
+  background: var(--paper); color: var(--ink); border: 1px solid color-mix(in srgb, var(--blue) 30%, var(--line));
+  box-shadow: 0 10px 30px -12px color-mix(in srgb, var(--ink) 35%, transparent), 0 0 22px -12px color-mix(in srgb, var(--blue) 60%, transparent);
+  font-size: 15px; font-weight: 400; line-height: 1.45; text-align: left; overflow-wrap: anywhere; white-space: normal;
+  transform: translateX(var(--cw-shift, 0px));
+}
+.cw-term { display: block; font-weight: 700; }
+.cw-ask { display: block; margin-top: 4px; color: var(--ink-2); font-weight: 600; }
+
+/* CC-563: Copy link and the chat card */
+.s61-copy { display: grid; gap: 6px; min-width: 0; justify-items: start; }
+.s61-copy-fail { margin: 0; font-size: 14px; color: var(--ink-2); min-width: 0; overflow-wrap: anywhere; }
+.s61-link-text { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; user-select: all; color: var(--ink); overflow-wrap: anywhere; }
+.s61-cards { display: grid; gap: 6px; margin-top: 6px; min-width: 0; }
+.s61-card {
+  display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: var(--r-sm, 12px); min-width: 0;
+  background: color-mix(in srgb, var(--paper) 88%, transparent); border: 1px solid color-mix(in srgb, var(--blue) 25%, var(--line));
+  color: var(--ink); text-decoration: none; overflow-wrap: anywhere;
+  box-shadow: 0 0 18px -12px color-mix(in srgb, var(--blue) 60%, transparent);
+}
+.s61-card:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.s61-card svg { flex: none; margin-top: 2px; color: var(--blue); }
+.s61-card-text { display: grid; min-width: 0; }
+.s61-card-kind { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.s61-card-title { font-weight: 600; min-width: 0; overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 3px; }
+
+/* CC-564: an item opened from a link */
+.s61-item { display: grid; gap: 8px; justify-items: start; min-width: 0; overflow-wrap: anywhere; }
+.s61-when { margin: 0; font-size: 17px; font-weight: 600; min-width: 0; }
+
+/* CC-567, CC-568: My notes */
+.s61-add {
+  display: grid; gap: 10px; min-width: 0;
+  border-color: color-mix(in srgb, var(--guard) 22%, var(--line));
+  box-shadow: 0 0 24px -16px color-mix(in srgb, var(--guard) 70%, transparent);
+}
+.s61-lock { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; font-weight: 600; color: var(--ink-2); min-width: 0; overflow-wrap: anywhere; }
+.s61-lock svg { flex: none; color: var(--guard); }
+.s61-notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; min-width: 0; }
+.s61-note { display: grid; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+.s61-note-text { margin: 0; font-size: 17px; line-height: 1.45; min-width: 0; overflow-wrap: anywhere; }
+.s61-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin: 0; min-width: 0; }
+.s61-when-sm { font-size: 14px; color: var(--ink-2); }
+.s61-empty { text-align: center; padding: 22px 16px; }
+.s61-quote {
+  margin: 0; padding: 8px 12px; border-left: 4px solid var(--line); background: var(--paper); border-radius: 6px;
+  color: var(--ink-2); overflow-wrap: anywhere;
+}
+.s61-why { margin: 0; color: var(--warn-ink-2); font-weight: 600; overflow-wrap: anywhere; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cw-pop { transition: none; }
+}

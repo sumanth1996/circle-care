@@ -30,6 +30,7 @@ import { OnCallTonight, TurnLine, TurnPicker, WhileThere } from "./s58Widgets"; 
 import { effectiveTurn, turnPeopleFor } from "../data/fairShare"; // Sprint 58, CC-547, CC-548
 import { HomeScreenCard, QuickAdd, WaitingInfo, WaitingSheet, quickPeople } from "./s60Widgets"; // Sprint 60
 import { backOnMyList, isOverdue, isWaiting, waitingHelp } from "../data/helpWaiting"; // Sprint 60, CC-559, CC-560
+import { CareText, CopyItemLink } from "./s61Widgets"; // Sprint 61, CC-489, CC-563
 
 const KIND_ICON: Record<HelpKind, typeof Car> = { ride: Car, groceries: ShoppingBasket, company: Coffee, visit: Home, phone: Smartphone, other: Sparkles };
 const STATUS_LABEL: Record<HelpRequest["status"], string> = { open: "Open", claimed: "Taken", done: "Done", cancelled: "Cancelled" };
@@ -54,6 +55,8 @@ export function HelpBoard() {
   // Sprint 59, CC-542: "I can help" on a ride in Week ahead opens the board at that ride, ready to claim.
   const [params] = useSearchParams();
   const shown = params.get("show");
+  // Sprint 61, CC-564: "Open on the Help board" from a shared link marks that task the same way.
+  const linked = params.get("link");
 
   useEffect(() => { actions.logView("the Help board"); }, [actions]);
 
@@ -138,7 +141,7 @@ export function HelpBoard() {
                 </div>
               </HelpCard>
             ) : (
-              <HelpCard key={r.id} r={r} shown={r.id === shown}>
+              <HelpCard key={r.id} r={r} shown={r.id === shown || r.id === linked} from={r.id === linked ? "link" : "week"}>
                 {/* Sprint 60, CC-559: past its time and not waiting on anyone. CC-560: back today, from waiting. */}
                 {isGuardian && isOverdue(state, r) && <p className="s60-tag warm" style={{ alignSelf: "flex-start" }}>Overdue</p>}
                 <WaitingInfo r={r} />
@@ -278,7 +281,7 @@ export function HelpBoard() {
   );
 }
 
-function HelpCard({ r, children, shown = false }: { r: HelpRequest; children?: React.ReactNode; shown?: boolean }) {
+function HelpCard({ r, children, shown = false, from = "week" }: { r: HelpRequest; children?: React.ReactNode; shown?: boolean; from?: "week" | "link" }) {
   const { state } = useStore();
   const me = meId(state.persona);
   const v = helpView(state, me, r);
@@ -289,7 +292,7 @@ function HelpCard({ r, children, shown = false }: { r: HelpRequest; children?: R
   useEffect(() => { if (shown) ref.current?.scrollIntoView?.({ block: "center" }); }, [shown]);
   return (
     <article ref={ref} className={`panel help-card stack${shown ? " s59-shown" : ""}`} style={{ "--gap": "10px" } as CSSProperties} aria-label={v.title}>
-      {shown && <p className="s59-tag warm" style={{ alignSelf: "flex-start" }}>From your week ahead</p>}
+      {shown && <p className="s59-tag warm" style={{ alignSelf: "flex-start" }}>{from === "link" ? "From a shared link" : "From your week ahead"}</p>}
       <div className="row" style={{ alignItems: "flex-start" }}>
         <span className="help-icon"><Icon size={20} /></span>
         <div className="grow">
@@ -297,13 +300,16 @@ function HelpCard({ r, children, shown = false }: { r: HelpRequest; children?: R
           <p className="muted small">{v.when} · asked by {nameOf(state, r.by)}</p>
         </div>
       </div>
-      {v.note && <p className="help-note">{v.note}</p>}
+      {/* Sprint 61, CC-489: listed care words in the note can be tapped for a plain meaning; the words don't change. */}
+      {v.note && <p className="help-note"><CareText text={v.note} /></p>}
       {v.place && <p className="small help-place"><MapPin size={15} /> {v.place}</p>}
       {r.appointmentId && !v.masked && (me === GUARDIAN || me === ELDER) && <p className="tiny"><EyeOff size={13} style={{ verticalAlign: "-2px" }} /> Shows as an appointment only. The doctor and the reason stay hidden from the circle.</p>}
       {me === GUARDIAN && <p className="tiny">Who can see it: {audience}, and Elder</p>}
       {/* Sprint 58, CC-547: who Guardian asked first, shown only to her and that person. */}
       <TurnLine turnOf={r.turnOf} />
       {children}
+      {/* Sprint 61, CC-563: a link with only this task's id, for anyone in the circle who can see it. Elder's board stays simple. */}
+      {state.persona !== "elder" && <CopyItemLink kind="task" id={r.id} />}
     </article>
   );
 }

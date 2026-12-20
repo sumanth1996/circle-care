@@ -23,6 +23,7 @@ import { BothTimes, TimeFor } from "../../components/sprint49"; // Sprint 49, CC
 import "../../components/sprint41-guardian.css";
 import "../../components/sprint41.css";
 import { PasteAppointment } from "../../components/sprint52"; // Sprint 52, CC-509, CC-510
+import { CopyItemLink } from "../../components/s61Widgets"; // Sprint 61, CC-563
 
 // Categorical colors in fixed order (dataviz validator: all checks pass on light; contrast WARN
 // is relieved by an icon + text label on every chip and in the legend).
@@ -225,6 +226,8 @@ export default function Calendar() {
                   {/* CC-118: a one-page summary to print for a doctor visit. */}
                   {a.kind === "doctor" && a.status === "scheduled" && state.persona === "guardian" && <Link className="btn sm secondary appt-q" to={`/app/guardian/report/${a.id}`}><FileText size={16} aria-hidden="true" /> Prepare report</Link>}
                   {hasPassed(state, a) && <Link className="btn sm secondary appt-q" to={`/app/guardian/visit-notes/${a.id}`}><ClipboardList size={16} /> {a.notes ? "Visit notes" : "Add visit notes"}</Link>}
+                  {/* Sprint 61, CC-563: a link with only this appointment's id. */}
+                  <CopyItemLink kind="appt" id={a.id} />
                   {canEdit && a.status === "scheduled" && (
                     <div className="row wrap" style={{ "--gap": "8px" } as CSSProperties}>
                       <button className="btn sm plain" onClick={() => setEditing(a)}>Edit</button>

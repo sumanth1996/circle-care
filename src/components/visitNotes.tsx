@@ -12,6 +12,7 @@ import { HealthHint } from "./chat";
 import { fmtDay, fmtShortDay, fmtTime } from "../lib/time";
 import "./sprint18.css";
 import { CorrectionMarks } from "./s59Widgets"; // Sprint 59, CC-351
+import { CareText } from "./s61Widgets"; // Sprint 61, CC-489
 
 /**
  * CC-218: after-visit notes. Whoever went (or Elder, or Guardian) writes the answer under each question, anything
@@ -91,7 +92,8 @@ export function VisitNotesPage() {
               </li>
             ))}
           </ol>
-          {view.summary && <div className="panel"><b>Anything else the doctor said</b><p>{view.summary}</p></div>}
+          {/* Sprint 61, CC-489: listed care words can be tapped for a plain meaning; the notes read exactly as written. */}
+          {view.summary && <div className="panel"><b>Anything else the doctor said</b><p><CareText text={view.summary} /></p></div>}
           {/* Sprint 59, CC-351: corrected notes keep the original visible, with who and when; Elder can ask for one. */}
           <CorrectionMarks kind="visitNote" itemId={appt.id} ask />
           <p className="tiny">Written by {notes.by === me ? "you" : nameOf(state, notes.by)}{notes.updatedBy ? `, last changed by ${notes.updatedBy === me ? "you" : nameOf(state, notes.updatedBy)}` : ""}</p>

@@ -272,7 +272,9 @@ describe("CC-327 AC1: the website's first download has none of the /app screens"
       // Sprint 50, CC-455, CC-469, CC-454: three small website pages.
       "Accessibility", "WhatsNew", "Invited",
       // Sprint 51, CC-481: the public status page.
-      "Status"];
+      "Status",
+      // Sprint 61, CC-564: a shared link's redirect, small like SosRedirect.
+      "ItemLinkGate"];
     expect([...drawn].filter((n) => !lazy.has(n) && !eager.includes(n))).toEqual([]);
   });
 

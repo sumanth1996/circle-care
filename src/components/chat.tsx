@@ -19,6 +19,7 @@ import "./chat.css";
 import "./sprint42-lists.css";
 import { speak as speakText } from "../lib/readAloud";
 import { ReadAloudButton } from "./sprint49";
+import { ItemLinkCards } from "./s61Widgets"; // Sprint 61, CC-563
 
 // CC-164 – CC-165: the circle's private family chat, as designed in Figma
 // ("Circle Care · Sprint 12 · Family chat"). Guardian's and Caregiver's view is a regular chat;
@@ -328,6 +329,8 @@ export function ChatView({ large = false }: { large?: boolean }) {
                 <div className={`bubble ${mine ? "mine" : "glass"} ${elderMsg ? "elder" : ""} ${m.removedAt ? "removed" : ""} ${m.important && !m.removedAt ? "imp" : ""}`}>
                   {!mine && <b className="who">{nameOf(state, m.by)}</b>}
                   <MessageBody state={state} m={m} />
+                  {/* Sprint 61, CC-563: a pasted link to a task or appointment shows a small card, only for a reader who can see it. */}
+                  {!m.removedAt && <ItemLinkCards text={m.text} />}
                   <span className="when">
                     {fmtTime(m.at)}
                     {m.via === "voice" && <> · <Mic size={12} aria-hidden /> By voice</>}
