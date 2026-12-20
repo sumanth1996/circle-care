@@ -135,7 +135,10 @@ with sync_playwright() as p:
         pg.get_by_label("New note", exact=True).fill(NOTE)
         pg.get_by_role("button", name="Post note").click()
         toast("Note posted")
-        para = pg.locator(".list-row").filter(has_text=NOTE).first.locator("p").first
+        # Find the row by its Edit button: while a meaning is open its text sits inside the note's line, so the note's
+        # own words are no longer one run of text that has_text could match.
+        row = pg.locator(".list-row").filter(has=pg.get_by_role("button", name=re.compile(r"^Edit note: Dummy profile note: the PRN"))).first
+        para = row.locator("p").first
         expect(para).to_have_text(NOTE)
         expect(para.get_by_role("button")).to_have_count(1)
         word = para.get_by_role("button", name="PRN", exact=True)
