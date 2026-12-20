@@ -21,6 +21,7 @@ import { GuardianScams, QuietNotice } from "../../components/confident";
 import { CallChecksToAnswer } from "../../components/safeWord";
 import { GuardianPowerCard } from "../../components/powerOut";
 import { SetupChecklist } from "../../components/setupChecklist";
+import { SeeSetup } from "../../components/s62Widgets"; // Sprint 62, CC-574
 import { CarePlanCard, CatchUpCard } from "../../components/sprint48";
 import { TimeFor, WellbeingCard } from "../../components/sprint49"; // Sprint 49, CC-442, CC-148
 import { KeyReviewCard } from "../../components/s54Widgets"; // Sprint 54, CC-409
@@ -102,6 +103,8 @@ export default function GuardianHome() {
 
       {/* CC-335: a new account sets up Elder's circle here, with no tour in the way. */}
       <SetupChecklist />
+      {/* Sprint 62, CC-574: opened from "See it" on the homepage's Start a circle card. Draws nothing. */}
+      <SeeSetup />
       {/* CC-158: the guided care-plan setup, and whether Elder has agreed to it. */}
       <CarePlanCard />
       {/* CC-148: her own Friday check-in. */}

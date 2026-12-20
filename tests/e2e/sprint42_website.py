@@ -102,7 +102,8 @@ with sync_playwright() as p:
             expect(hero.get_by_role("link", name="See how it works")).to_have_attribute("href", "#/how-it-works")
             for t in ["Designed to HIPAA standards", "Elder-controlled sharing", "Every view logged"]:
                 expect(hero.get_by_role("listitem").filter(has_text=t)).to_be_visible()
-            expect(hero.locator("figure.home-ringfig")).to_have_attribute("aria-label", re.compile(r"Three of four are closed\.$"))
+            # Sprint 62, CC-576: every homepage picture's description ends with "(demo data)".
+            expect(hero.locator("figure.home-ringfig")).to_have_attribute("aria-label", re.compile(r"Three of four are closed\. \(demo data\)$"))
             expect(hero.locator(".home-big")).to_have_text("3 of 4")
             expect(hero.locator(".home-ring svg.dr").first).to_have_attribute("width", "520")
             expect(hero.get_by_text("fictional demo profile")).to_have_count(0)

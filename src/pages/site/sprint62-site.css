@@ -1,0 +1,87 @@
+/* Sprint 62: the homepage's front door. Light liquid glass like the rest of the homepage. Text sizes follow --hs (the
+   Larger text switch). Long words wrap and grids collapse to one column, so nothing is cut off at 200% text. */
+
+/* ---------- CC-575: the promise, right under the headline ---------- */
+.s62-promise { margin: -8px 0 0; max-width: 34em; font-size: calc(20px * var(--hs, 1)); line-height: 1.35; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); overflow-wrap: anywhere; min-width: 0; }
+
+/* ---------- CC-571, CC-572: Try the demo ---------- */
+.s62-demo-row { margin-top: 32px; }
+.s62-head-demo { display: inline-flex; flex: none; }
+.s62-demo-sm { min-height: 40px; padding: 0 16px; font-size: 14px; box-shadow: none; }
+.s62-head-demo:not(.is-still) { animation: s62-slide-in 0.32s var(--ease, ease-out) both; }
+@keyframes s62-slide-in { from { transform: translateY(-10px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .s62-head-demo { animation: none !important; } }
+@media (max-width: 860px) {
+  /* On a phone the small Try the demo takes the place of Open the app, which is still in the menu. */
+  .lp-nav-inner:has(.s62-head-demo) .lp-open { display: none; }
+  .s62-head-demo { margin-left: auto; }
+}
+
+/* ---------- CC-584: Language, beside Larger text at the top of the homepage ---------- */
+.home-textbar { gap: 8px; flex-wrap: wrap; align-items: flex-start; }
+.s62-lang { margin-top: 10px; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; max-width: 100%; min-height: 44px; padding: 4px 6px 4px 14px; border-radius: 22px; border: 1px solid rgba(0, 0, 0, 0.08); background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 6px 18px rgba(26, 31, 56, 0.08); font-size: 15px; color: var(--ink); }
+.s62-lang-k { font-weight: 600; }
+.s62-lang-pick { min-height: 36px; min-width: 0; max-width: 100%; padding: 0 10px; border-radius: 999px; border: 1px solid rgba(0, 0, 0, 0.14); background: #fff; color: var(--ink); font: inherit; font-weight: 600; }
+.s62-lang-note { flex-basis: 100%; padding-bottom: 2px; font-size: 12px; line-height: 1.3; color: var(--ink-2); overflow-wrap: anywhere; }
+
+/* ---------- CC-576: the Demo data tag ---------- */
+.s62-demo-img { position: relative; }
+/* Dark ink on near-white: well above 4.5:1 on any of the light glass pictures behind it. */
+.s62-demo-img > .s62-demo-tag { position: absolute; top: 10px; right: 10px; z-index: 4; padding: 3px 10px; border-radius: 999px; font-size: 12px; line-height: 1.4; font-weight: 700; letter-spacing: 0.01em; color: #1d1d1f; background: rgba(255, 255, 255, 0.95); border: 1px solid rgba(0, 0, 0, 0.14); box-shadow: 0 2px 8px rgba(26, 31, 56, 0.12); pointer-events: none; white-space: nowrap; }
+
+/* ---------- CC-573, CC-574: How it works ---------- */
+.s62-how-list { list-style: none; margin: 32px auto 0; padding: 0; width: min(1080px, 100%); display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(15em, 100%), 1fr)); }
+.s62-how-card { position: relative; display: grid; align-content: start; gap: 10px; min-width: 0; padding: 26px 24px 22px; border-radius: 26px; }
+.s62-how-card > * { min-width: 0; overflow-wrap: anywhere; }
+.s62-how-n { position: absolute; top: 18px; right: 20px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: calc(16px * var(--hs, 1)); color: var(--ink); background: rgba(255, 255, 255, 0.92); border: 1px solid rgba(0, 0, 0, 0.1); }
+.s62-how-icon { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: color-mix(in srgb, var(--ic) 12%, #fff); }
+.s62-how-icon svg { filter: drop-shadow(0 0 6px color-mix(in srgb, currentColor 45%, transparent)); }
+.s62-how-h { margin: 6px 0 0; font-size: calc(21px * var(--hs, 1)); line-height: 1.25; letter-spacing: -0.01em; padding-right: 40px; }
+.s62-how-p { margin: 0; font-size: calc(17px * var(--hs, 1)); line-height: 1.45; color: var(--ink-2); }
+.s62-how-as { margin: 0; font-size: calc(14px * var(--hs, 1)); line-height: 1.4; color: var(--ink-2); }
+.s62-see { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; font-weight: 600; font-size: calc(17px * var(--hs, 1)); color: var(--blue-ink, #1d5bbf); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- CC-581, CC-582: Watch 60 seconds, or the still ---------- */
+.s62-watch { cursor: pointer; border: 1px solid rgba(0, 0, 0, 0.08); font: inherit; font-size: calc(17px * var(--hs, 1)); font-weight: 600; }
+.s62-still { display: grid; gap: 10px; width: min(100%, 520px); min-width: 0; }
+.s62-still-pic { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 18px; border-radius: 22px; min-width: 0; }
+.s62-still-lines { display: grid; gap: 4px; min-width: 0; font-size: calc(15px * var(--hs, 1)); overflow-wrap: anywhere; padding-right: 84px; }
+.s62-still-caps { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; font-size: calc(16px * var(--hs, 1)); line-height: 1.4; color: var(--ink); overflow-wrap: anywhere; }
+
+.s62-wt-back { position: fixed; inset: 0; z-index: 1500; display: grid; place-items: center; padding: 16px; background: rgba(20, 24, 40, 0.38); overflow-y: auto; }
+.s62-wt { width: min(560px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; display: grid; gap: 12px; padding: 20px; border-radius: 26px; background: rgba(255, 255, 255, 0.96); color: var(--ink); min-width: 0; }
+.s62-wt * { overflow-wrap: anywhere; }
+.s62-wt-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.s62-wt-h { margin: 0; font-size: 20px; line-height: 1.25; min-width: 0; flex: 1 1 12em; }
+.s62-wt-close { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(0, 0, 0, 0.14); background: #fff; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+.s62-wt-note { margin: 0; font-size: 14px; color: var(--ink-2); }
+.s62-wt-stage { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 18px; min-height: 200px; padding: 22px 18px; border-radius: 20px; background: linear-gradient(135deg, #f3f6ff, #fff6ef); }
+.s62-wt-card { display: inline-flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 18px; min-width: 0; max-width: 100%; animation: s62-scene-in 0.4s var(--ease, ease-out) both; }
+.s62-wt-card b { display: block; }
+.s62-wt-card small { color: var(--ink-2); }
+.s62-wt-icon { flex: none; }
+@keyframes s62-scene-in { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .s62-wt-card { animation: none; } }
+.s62-wt-cap { margin: 0; min-height: 3em; font-size: 17px; line-height: 1.4; font-weight: 500; }
+.s62-wt-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.s62-wt-play { min-height: 48px; padding: 0 22px; border: 0; cursor: pointer; font: inherit; font-weight: 600; }
+.s62-wt-step { font-size: 15px; color: var(--ink-2); }
+.s62-wt-dots { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.s62-wt-dots li { flex: 1; height: 4px; border-radius: 2px; background: rgba(0, 0, 0, 0.12); }
+.s62-wt-dots li.seen { background: rgba(0, 0, 0, 0.35); }
+.s62-wt-dots li.on { background: var(--ink); }
+
+/* ---------- CC-583: Why I built this ---------- */
+.s62-why-card { width: min(720px, 100%); margin: 0 auto; display: grid; gap: 12px; padding: 30px 28px; border-radius: 28px; min-width: 0; }
+.s62-why-card > * { min-width: 0; overflow-wrap: anywhere; }
+.s62-why-h { margin: 0 0 4px; text-align: left; }
+.s62-why-p { margin: 0; font-size: calc(18px * var(--hs, 1)); line-height: 1.5; color: var(--ink); }
+.s62-why-sign { margin: 4px 0 0; font-weight: 600; font-size: calc(17px * var(--hs, 1)); color: var(--ink); }
+.s62-why-link { justify-self: start; font-weight: 600; font-size: calc(17px * var(--hs, 1)); color: var(--blue-ink, #1d5bbf); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; }
+
+@media (max-width: 760px) {
+  .s62-watch { width: 100%; justify-content: center; }
+}
+
+/* ---------- CC-571: the footer's Try the demo ---------- */
+.foot-demo { display: flex; flex-wrap: wrap; justify-content: flex-start; }

@@ -6,6 +6,7 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import { Smartphone } from "lucide-react";
 import { MotionIcon, Sheet } from "./ui";
+import { useT } from "../pages/site/homeLang";
 import * as hs from "../data/homeScreen";
 
 const ua = () => (typeof navigator === "undefined" ? "" : navigator.userAgent);
@@ -60,10 +61,11 @@ export function HomeScreenSheet({ onClose, kind, standalone }: { onClose: () => 
 export function HomeScreenFooterButton() {
   const [open, setOpen] = useState(false);
   const btn = useRef<HTMLButtonElement>(null);
+  const t = useT(); // Sprint 62, CC-585: Spanish on the homepage only; the sheet itself stays English
   return (
     <div className="foot-home-screen">
       <button ref={btn} type="button" className="foot-hs-btn" onClick={() => setOpen(true)}>
-        <MotionIcon icon={Smartphone} size={16} /> Add to home screen
+        <MotionIcon icon={Smartphone} size={16} /> {t("Add to home screen")}
       </button>
       {open && <HomeScreenSheet onClose={() => { setOpen(false); btn.current?.focus(); }} />}
     </div>

@@ -21,6 +21,7 @@ import * as lists from "../data/checklists";
 import { canEditNote, canEditTask } from "../data/trash";
 import { phiHint } from "../data/everyday";
 import { fmtShortDay, fmtTime, relative, uid } from "../lib/time";
+import { rememberMotion } from "../lib/motionPref"; // Sprint 62, CC-582
 import { MotionIcon, Ring, Sheet, useToast } from "./ui";
 // sprint51.css and calm-motion.css load with the first page (appStyles.ts).
 
@@ -57,7 +58,8 @@ export function MotionRoot() {
   const me = state.members.find((m) => m.id === meId(state.persona));
   const reduces = useDeviceReducesMotion();
   const { motion } = calm.effectiveMotion(me, reduces);
-  useEffect(() => { document.documentElement.dataset.calm = motion; }, [motion]);
+  // Sprint 62, CC-582: the homepage reads the pick too, so its walkthrough follows the in-app switch.
+  useEffect(() => { document.documentElement.dataset.calm = motion; rememberMotion(motion); }, [motion]);
   if (!calm.showMotionNote(me, reduces)) return null;
   return (
     <div className="cm-note" role="status" data-testid="motion-note">

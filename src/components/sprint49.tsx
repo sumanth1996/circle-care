@@ -39,6 +39,7 @@ import { S53Settings } from "./s53Widgets"; // Sprint 53, CC-511, CC-435
 import { LeaveCircleSection } from "./sprint52"; // Sprint 52, CC-438
 import { CheckedOn } from "./s54Widgets"; // Sprint 54, CC-410
 import type { PillLook } from "../data/types";
+import { AskRemindersToggle } from "./s62Widgets"; // Sprint 62, CC-578
 import { IncludeMeToggle } from "./s58Widgets"; // Sprint 58, CC-548
 // sprint49.css loads with the first page (appStyles.ts).
 
@@ -797,6 +798,8 @@ export function MySettingsPage() {
       <S53Settings />
       {/* Sprint 58, CC-548: whether they may be suggested when Guardian adds a task. */}
       <IncludeMeToggle />
+      {/* Sprint 62, CC-578: whether to ask about a reminder after adding something. */}
+      <AskRemindersToggle />
       <LeaveCircleSection />
     </div>
   );

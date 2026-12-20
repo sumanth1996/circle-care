@@ -94,13 +94,15 @@ describe("CC-315 every disclaimer and photo credit uses it", () => {
     const site = read("src/components/Site.tsx");
     const footer = site.slice(site.indexOf("export function SiteFooter"), site.indexOf("export function SitePage"));
     expect(footer).toMatch(/<p className="fine-print foot-disclaimer"><b>Circle Care<\/b> is a product concept\./);
-    expect(footer).toMatch(/<p className="fine-print foot-credits">\s*Photos from Unsplash/);
+    // Sprint 62, CC-585: the line goes through t(), so the homepage can show it in Spanish.
+    expect(footer).toMatch(/<p className="fine-print foot-credits">\s*\{t\("Photos from Unsplash/);
     expect(footer).not.toMatch(/className="(small|tiny)"/);
   });
 
   it("the website footer's demo note, the pilot form and the app's welcome screen", () => {
     // CC-334: the demo note moved from the homepage hero into the footer, so every website page says it once.
-    expect(read("src/components/Site.tsx")).toContain('<p className="fine-print foot-demo-note">Everyone shown is a fictional demo profile.</p>');
+    // Sprint 62, CC-585: through t(), so the homepage can show it in Spanish; every other page stays English.
+    expect(read("src/components/Site.tsx")).toContain('<p className="fine-print foot-demo-note">{t("Everyone shown is a fictional demo profile.")}</p>');
     expect(read("src/pages/Landing.tsx")).not.toContain("home-demo-note");
     expect(read("src/pages/site/Pilot.tsx")).toMatch(/<p className="fine-print">Demo: your answers stay in this browser\./);
     expect(read("src/pages/Welcome.tsx")).toMatch(/<p className="fine-print welcome-demo-note">.*Fictional demo data, stored only in this browser\.<\/p>/);

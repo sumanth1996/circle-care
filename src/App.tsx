@@ -116,6 +116,8 @@ const S57Page = appPage(() => import("./components/sprint57").then((m) => ({ def
 const S58Page = appPage(() => import("./components/sprint58").then((m) => ({ default: m.S58Page })));
 const S59Page = appPage(() => import("./components/sprint59").then((m) => ({ default: m.S59Page })));
 const S61Page = appPage(() => import("./components/sprint61").then((m) => ({ default: m.S61Page })));
+// Sprint 62, CC-579, CC-580: today's hand-off, ready to print.
+const HandoffPrintPage = appPage(() => import("./components/sprint62").then((m) => ({ default: m.HandoffPrintPage })));
 // Sprint 56, CC-368: Guardian's weekly load board.
 const LoadBoardPage = appPage(() => import("./components/sprint56").then((m) => ({ default: m.LoadBoardPage })));
 const MyAccount = appPage(() => import("./pages/account/MyAccount"));
@@ -340,6 +342,8 @@ export default function App() {
               <Route path="care-words" element={<S61Page path="care-words" />} />
               <Route path="my-notes" element={<S61Page path="my-notes" />} />
               <Route path="item/:kind/:id" element={<S61Page path="item" />} />
+              {/* Sprint 62, CC-579, CC-580: today's hand-off, ready to print. */}
+              <Route path="handoff-print" element={<HandoffPrintPage />} />
               <Route path="next-shift" element={<S59Page path="next-shift" />} />
               <Route path="aids" element={<S57Page path="aids" />} />
               <Route path="papers" element={<S57Page path="papers" />} />
@@ -420,6 +424,8 @@ export default function App() {
               <Route path="care-words" element={<S61Page path="care-words" />} />
               <Route path="my-notes" element={<S61Page path="my-notes" />} />
               <Route path="item/:kind/:id" element={<S61Page path="item" />} />
+              {/* Sprint 62, CC-579, CC-580: today's hand-off, ready to print. */}
+              <Route path="handoff-print" element={<HandoffPrintPage />} />
               <Route path="aids" element={<S57Page path="aids" />} />
               <Route path="papers" element={<S57Page path="papers" />} />
               <Route path="on-call" element={<S58Page path="on-call" />} />
@@ -528,6 +534,8 @@ export default function App() {
               <Route path="care-words" element={<S61Page path="care-words" />} />
               <Route path="my-notes" element={<S61Page path="my-notes" />} />
               <Route path="item/:kind/:id" element={<S61Page path="item" />} />
+              {/* Sprint 62, CC-579, CC-580: today's hand-off, ready to print. */}
+              <Route path="handoff-print" element={<HandoffPrintPage />} />
               <Route path="aids" element={<S57Page path="aids" />} />
               <Route path="papers" element={<S57Page path="papers" />} />
               <Route path="recaps" element={<S57Page path="recaps" />} />
@@ -589,6 +597,8 @@ export default function App() {
             <Route path="/app/my-notes" element={<SosRedirect to="my-notes" />} />
             {/* Sprint 61, CC-563, CC-564: a copied link to a task or appointment. Signed out, sign in first. */}
             <Route path="/app/open/:kind/:id" element={<ItemLinkGate />} />
+            {/* Sprint 62, CC-574: "See it" on the homepage's How it works cards. */}
+            <Route path="/app/see/:screen" element={<SeeGate />} />
             {/* Sprint 41, CC-326: a link that doesn't exist says so, instead of jumping to Home without a word. */}
             <Route path="/app/*" element={<NotFound />} />
             </Route>
@@ -612,7 +622,7 @@ import { S57_FOR, S57_PATHS, type S57Path as S57Link } from "./components/s57Pat
 import { S58_FOR, S58_PATHS, type S58Path as S58Link } from "./components/s58Paths";
 import { S59_FOR, S59_PATHS, type S59Path as S59Link } from "./components/s59Paths";
 import { S61_FOR, S61_PATHS, type S61Path as S61Link } from "./components/s61Paths";
-import { parseItemPath, rememberOpen } from "./lib/itemLink";
+import { isSeeKey, parseItemPath, rememberOpen, rememberSee, SEE_TARGETS } from "./lib/itemLink";
 /** Alert links like /app/sos, /app/chat and /app/help open the same page for whoever is signed in. */
 function SosRedirect({ to = "sos" }: { to?: "sos" | "chat" | "help" | "family-decisions" | "care-check" | "safe-word" | "call-check" | S52Link | S53Link | S54Link | S55Link | S57Link | S58Link | S59Link | S61Link }) {
   const { state } = useStore();
@@ -655,4 +665,21 @@ function ItemLinkGate() {
     return <Navigate to={p ? `/app/sign-in/${p}` : "/app"} replace />;
   }
   return <Navigate to={`/app/${p}/item/${item.kind}/${item.id}`} replace />;
+}
+
+/**
+ * Sprint 62, CC-574: "See it" on a How it works card opens one demo screen as one labelled dummy person: the setup
+ * checklist as Guardian, Elder's sharing settings as Elder, or Guardian's day ring. Signed out as that person, it goes
+ * to their demo sign-in first and on to the screen after. Any other key is the page for a link that doesn't exist.
+ */
+function SeeGate() {
+  const { state } = useStore();
+  const { screen } = useParams();
+  if (!isSeeKey(screen)) return <NotFound />;
+  const t = SEE_TARGETS[screen];
+  if (!state.signedIn[t.persona]) {
+    rememberSee(screen);
+    return <Navigate to={`/app/sign-in/${t.persona}`} replace />;
+  }
+  return <Navigate to={t.path} replace />;
 }

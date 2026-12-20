@@ -51,7 +51,9 @@ export type Resource =
   // Sprint 60: CC-557, CC-558, CC-561, CC-562 (running late and how long a visitor can stay).
   | "visitTimes"
   // Sprint 61: CC-567, CC-568 (a member's own private notes, and sharing a copy with the circle).
-  | "privateNotes";
+  | "privateNotes"
+  // Sprint 62: CC-577, CC-578 (a reminder for a medicine, task or visit a person just added).
+  | "itemReminders";
 // Sprint 41, CC-149: "ask" is its own action, so asking the circle to cover never widens who may write help requests.
 export type Action = "read" | "write" | "propose" | "approve" | "invite" | "revoke" | "export" | "delete" | "review" | "respond" | "ask";
 
@@ -283,6 +285,10 @@ export const MATRIX: Record<Resource, Partial<Record<Action, Rule[]>>> = {
   // Sprint 61, CC-567, CC-568: every member keeps their own private notes. privateNotes.ts lets only the author read,
   // change, delete or share one; a copy shared with the circle goes through the family chat's own rules.
   privateNotes:    { read: ["elder", "guardian", "family", "pro"], write: ["elder", "guardian", "family", "pro"] },
+  // Sprint 62, CC-577, CC-578: a person's own reminders for an item they added (itemReminders.ts also checks they may
+  // add that kind of item). Elder has her own reminders read aloud, so she isn't asked. Printing today's hand-off
+  // (CC-579, CC-580) reads "handoffs" and each part by its own resource.
+  itemReminders:   { read: ["guardian", "family", "pro"], write: ["guardian", "family", "pro"] },
 };
 
 /**

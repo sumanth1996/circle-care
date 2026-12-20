@@ -25,6 +25,8 @@ import { seed } from "../data/demo";
 const ROOT = resolve(__dirname, "../..");
 const read = (p: string) => readFileSync(resolve(ROOT, p), "utf8").replace(/\r\n/g, "\n");
 const NOTICE = "Everyone shown is a fictional demo profile.";
+/** The hero's source as Sprint 62 left it (see "has the same source as before Sprint 42"). */
+const SPRINT62_HERO = "c676a99c1db2b97de855785b62c8d5349d91807204273c5a0ead055131e50555";
 
 /** Draws a page the way the app does: inside the router and the account provider (which does nothing until mounted). */
 const render = (el: ReactElement, path = "/") =>
@@ -277,7 +279,8 @@ describe("CC-334 AC5: the Full Circle hero is unchanged", () => {
     expect(hero).toContain('<h1 id="home-title" class="home-h1">Care that comes<br/> full circle.</h1>');
     expect(hero).toMatch(/<a class="hbtn dark" href="\/app"[^>]*>Try the demo<\/a>/);
     expect(hero).toMatch(/<a class="hbtn glass" href="\/how-it-works"[^>]*>See how it works/);
-    expect(hero).toContain('aria-label="Elder&#x27;s day as a ring of four moments: morning check-in, medication, caregiver visit and evening recap. Three of four are closed."');
+    // Sprint 62, CC-576: every homepage picture's description ends with "(demo data)".
+    expect(hero).toContain('aria-label="Elder&#x27;s day as a ring of four moments: morning check-in, medication, caregiver visit and evening recap. Three of four are closed. (demo data)"');
     expect(hero).toMatch(/<svg class="dr"[^>]*width="520" height="520"/);
     expect(hero).toContain('stroke-width="30"');
   });
@@ -295,7 +298,11 @@ describe("CC-334 AC5: the Full Circle hero is unchanged", () => {
     expect(full).toContain(doors);
     const hero = full.replace(doors, "");
     expect(hero).not.toContain("fictional demo profile");
-    expect(createHash("sha256").update(hero).digest("hex")).toBe("628c7e262d17b2de5748564a0e0d61ead3beaa3e98cbb6a9eae2dc3be870bf92");
+    // Sprint 62 changes the hero by story, and only so: the shared Try the demo button (CC-571), the promise under the
+    // headline (CC-575), the Demo data wrapper on the ring picture (CC-576), Watch 60 seconds or its still (CC-581,
+    // CC-582), and every line through t() for the Spanish homepage (CC-585). Every English word, link and ring is
+    // unchanged (the test above). This hash pins the hero as Sprint 62 left it; any other change still fails here.
+    expect(createHash("sha256").update(hero).digest("hex")).toBe(SPRINT62_HERO);
   });
 });
 

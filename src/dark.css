@@ -1475,6 +1475,42 @@
   .s61-quote { border-left: 4px solid var(--line); background: var(--paper); color: var(--ink-2); }
   .s61-why { color: var(--warn-ink-2); }
 
+  /* src/components/sprint62.css */
+  .s62-rem { border: 1px solid color-mix(in srgb, var(--guard) 22%, var(--line)); }
+  .s62-rem-icon { background: color-mix(in srgb, var(--guard) 12%, var(--paper)); --ic: var(--guard); }
+  .s62-rem-line { color: var(--ink-2); }
+  .s62-sheet { background: color-mix(in srgb, var(--paper) 88%, transparent); border: 1px solid var(--line); box-shadow: 0 10px 30px -18px rgba(26, 31, 56, 0.417); }
+  .s62-sheet-tag { color: var(--ink); background: color-mix(in srgb, var(--guard) 10%, var(--paper)); border: 1px solid color-mix(in srgb, var(--guard) 30%, var(--line)); }
+
+  /* src/pages/site/sprint62-site.css */
+  .s62-promise { color: var(--ink); }
+  .s62-demo-sm { box-shadow: none; }
+  .s62-lang { border: 1px solid rgba(255, 255, 255, 0.08); background: rgba(28, 28, 30, 0.9); box-shadow: 0 6px 18px rgba(26, 31, 56, 0.134); color: var(--ink); }
+  .s62-lang-pick { border: 1px solid rgba(255, 255, 255, 0.14); background: #1c1c1e; color: var(--ink); }
+  .s62-lang-note { color: var(--ink-2); }
+  .s62-demo-img > .s62-demo-tag { color: #f5f5f7; background: rgba(28, 28, 30, 0.95); border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 2px 8px rgba(26, 31, 56, 0.2); }
+  .s62-how-n { color: var(--ink); background: rgba(28, 28, 30, 0.92); border: 1px solid rgba(255, 255, 255, 0.1); }
+  .s62-how-icon { background: color-mix(in srgb, var(--ic) 12%, #1c1c1e); }
+  .s62-how-p { color: var(--ink-2); }
+  .s62-how-as { color: var(--ink-2); }
+  .s62-see { color: var(--blue-ink, #639cfb); text-decoration: underline; }
+  .s62-watch { border: 1px solid rgba(255, 255, 255, 0.08); }
+  .s62-still-caps { color: var(--ink); }
+  .s62-wt-back { background: rgba(242, 245, 254, 0.38); }
+  .s62-wt { background: rgba(28, 28, 30, 0.96); color: var(--ink); }
+  .s62-wt-close { border: 1px solid rgba(255, 255, 255, 0.14); background: #1c1c1e; color: var(--ink); }
+  .s62-wt-note { color: var(--ink-2); }
+  .s62-wt-stage { background: linear-gradient(135deg, #181a20, #1d1713); }
+  .s62-wt-card small { color: var(--ink-2); }
+  .s62-wt-play { border: 0; }
+  .s62-wt-step { color: var(--ink-2); }
+  .s62-wt-dots li { background: rgba(255, 255, 255, 0.12); }
+  .s62-wt-dots li.seen { background: rgba(255, 255, 255, 0.35); }
+  .s62-wt-dots li.on { background: var(--ink); }
+  .s62-why-p { color: var(--ink); }
+  .s62-why-sign { color: var(--ink); }
+  .s62-why-link { color: var(--blue-ink, #639cfb); text-decoration: underline; }
+
   /* src/components/calm-motion.css */
   html[data-calm="calm"] .icon-tile, html[data-calm="calm"] .empty-state-icon { box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ic, currentColor) 14%, transparent), 0 3px 8px -6px var(--ic-glow) !important; }
   html[data-calm="off"] .icon-tile, html[data-calm="off"] .empty-state-icon { box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ic, currentColor) 16%, transparent) !important; }
