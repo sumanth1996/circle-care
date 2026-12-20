@@ -15,6 +15,7 @@ import { EditNoteButton, HistoryButton } from "../../components/sprint51"; // Sp
 import { DraftBanner, useDraft } from "../../components/s53Widgets"; // Sprint 53, CC-466
 import { SaveError, SavedNote, useCalmSave } from "../../components/s58Widgets"; // Sprint 58, CC-551, CC-552
 import { CorrectionMarks } from "../../components/s59Widgets"; // Sprint 59, CC-351
+import { CareText } from "../../components/s61Widgets"; // Sprint 61, CC-489
 
 /** CC-66 care notes with visibility · CC-67 secure documents · CC-23 legal document upload. */
 export default function Notes() {
@@ -100,7 +101,8 @@ export default function Notes() {
             <Avatar m={member(state, n.by)} size={40} />
             <div className="grow">
               <div className="row between"><b>{nameOf(state, n.by)}</b><span className="tiny">{relative(n.at, clock(state))}</span></div>
-              <p style={{ marginTop: 2 }}>{n.text}</p>
+              {/* Sprint 61, CC-489: listed care words can be tapped for a plain meaning; the note reads exactly as written. */}
+              <p style={{ marginTop: 2 }}><CareText text={n.text} /></p>
               {/* Sprint 59, CC-351: corrected words keep the original visible, with who and when. */}
               <CorrectionMarks kind="note" itemId={n.id} ask />
               <div className="row between wrap">

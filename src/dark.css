@@ -1447,6 +1447,34 @@
   .lp-footer .foot-hs-btn { border: 0; background: none; color: var(--ink-2); text-decoration: underline; }
   .lp-footer .foot-hs-btn:hover { color: var(--blue); }
 
+  /* src/components/sprint61.css */
+  .s61-lead { color: var(--muted); }
+  .s61-calm { color: var(--ink-2); }
+  .s61-tag { background: var(--care-soft); color: var(--care); }
+  .s61-search { background: color-mix(in srgb, var(--blue) 4%, var(--paper)); border-color: color-mix(in srgb, var(--blue) 18%, var(--line)); }
+  .s61-count { color: var(--ink-2); }
+  .s61-count.none { color: var(--warn-ink-2); }
+  .s61-word { box-shadow: 0 0 22px -16px color-mix(in srgb, var(--blue) 70%, transparent); }
+  .s61-full { color: var(--ink-2); }
+  .s61-ask { border: 1px solid color-mix(in srgb, var(--care) 25%, var(--line)); background: color-mix(in srgb, var(--care) 6%, var(--paper)); }
+  .s61-ask svg { color: var(--care); }
+  .cw-word { border: 0; background: none; color: inherit; text-decoration: underline; text-decoration-style: dotted; text-decoration-thickness: 2px; text-decoration-color: var(--blue); }
+  .cw-word:hover, .cw-word[aria-expanded="true"] { text-decoration-style: solid; color: var(--blue); }
+  .cw-pop { background: var(--paper); color: var(--ink); border: 1px solid color-mix(in srgb, var(--blue) 30%, var(--line)); box-shadow: 0 10px 30px -12px color-mix(in srgb, var(--ink) 35%, transparent), 0 0 22px -12px color-mix(in srgb, var(--blue) 60%, transparent); }
+  .cw-ask { color: var(--ink-2); }
+  .s61-copy-fail { color: var(--ink-2); }
+  .s61-link-text { color: var(--ink); }
+  .s61-card { background: color-mix(in srgb, var(--paper) 88%, transparent); border: 1px solid color-mix(in srgb, var(--blue) 25%, var(--line)); color: var(--ink); text-decoration: none; box-shadow: 0 0 18px -12px color-mix(in srgb, var(--blue) 60%, transparent); }
+  .s61-card svg { color: var(--blue); }
+  .s61-card-kind { color: var(--ink-2); }
+  .s61-card-title { text-decoration: underline; }
+  .s61-add { border-color: color-mix(in srgb, var(--guard) 22%, var(--line)); box-shadow: 0 0 24px -16px color-mix(in srgb, var(--guard) 70%, transparent); }
+  .s61-lock { color: var(--ink-2); }
+  .s61-lock svg { color: var(--guard); }
+  .s61-when-sm { color: var(--ink-2); }
+  .s61-quote { border-left: 4px solid var(--line); background: var(--paper); color: var(--ink-2); }
+  .s61-why { color: var(--warn-ink-2); }
+
   /* src/components/calm-motion.css */
   html[data-calm="calm"] .icon-tile, html[data-calm="calm"] .empty-state-icon { box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ic, currentColor) 14%, transparent), 0 3px 8px -6px var(--ic-glow) !important; }
   html[data-calm="off"] .icon-tile, html[data-calm="off"] .empty-state-icon { box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ic, currentColor) 16%, transparent) !important; }

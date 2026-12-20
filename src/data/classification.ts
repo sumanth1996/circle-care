@@ -154,6 +154,9 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       before: P, after: P, reason: P, "statement.text": P, "statement.by": P, "statement.at": P, demo: O,
     },
   },
+  // Sprint 61, CC-567, CC-568: a member's own private note. The words can be about Elder's care, so PHI, like a care
+  // note's; who wrote it and when go with it. Only the author reads it.
+  PrivateNote: { resource: "privateNotes", fields: { id: O, by: P, text: P, at: P, updatedAt: P, sharedAt: P } },
   // Sprint 51, CC-499: how and when a member likes to be reached. Their own choice, about them, never a new number.
   ReachPref: { resource: "circle", fields: { way: I, from: I, until: I, at: O } },
   Medication: {

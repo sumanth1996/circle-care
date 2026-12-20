@@ -83,6 +83,8 @@ const LINKS = {
   "State.onCall": "OnCallNight", "OnCallNight.offer": "OnCallOffer", "State.monthRecaps": "MonthRecap", "MonthRecap.rows": "MonthRoleCount", "Member.testAlert": "TestAlert",
   // Sprint 59.
   "State.hellos": "FriendlyHello", "State.corrections": "CorrectionRequest",
+  // Sprint 61.
+  "State.privateNotes": "PrivateNote",
 };
 
 const stateFields = () => interfaceFields(read("src/data/types.ts"));

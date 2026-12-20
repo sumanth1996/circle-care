@@ -6,6 +6,7 @@ import { member, meId } from "../data/selectors";
 import { Avatar } from "../components/ui";
 import type { Persona } from "../data/types";
 import Consent from "./elder/Consent";
+import { takeOpen } from "../lib/itemLink"; // Sprint 61, CC-564
 import "./welcome.css";
 
 /** Each person gets a fresh sign-in screen (no state carried over between people). */
@@ -29,10 +30,11 @@ function SignIn({ p }: { p: Persona }) {
   const finish = () => {
     if (p === "elder" && !state.settings.consent) { actions.setPersona("elder"); setStage("consent"); return; }
     actions.signIn(p);
-    nav(`/app/${p}`);
+    // Sprint 61, CC-564 AC2: a link opened while signed out goes on to its item now.
+    nav(takeOpen(p) ?? `/app/${p}`);
   };
 
-  if (stage === "consent") return <Consent onDone={() => { actions.signIn("elder"); nav("/app/elder"); }} />;
+  if (stage === "consent") return <Consent onDone={() => { actions.signIn("elder"); nav(takeOpen("elder") ?? "/app/elder"); }} />;
 
   return (
     <main className="auth">

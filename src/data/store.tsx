@@ -137,6 +137,8 @@ import * as preview59 from "./shiftPreview"; // Sprint 59, CC-237
 import * as corrections59 from "./corrections"; // Sprint 59, CC-351
 import * as visitTimes60 from "./visitTimes"; // Sprint 60, CC-557, CC-558, CC-561, CC-562
 import * as waiting60 from "./helpWaiting"; // Sprint 60, CC-559, CC-560
+import * as links61 from "./itemLinks"; // Sprint 61, CC-563, CC-564
+import * as notes61 from "./privateNotes"; // Sprint 61, CC-567, CC-568
 import { releaseCalmNotes } from "./calmAlerts"; // CC-523, CC-533
 import { clearDrafts } from "../lib/drafts"; // CC-466
 import type { ErrandPlace, Meal, MealAmount, SleepQuality } from "./types";
@@ -551,6 +553,8 @@ export function evaluate(s: State) {
       m.status = "revoked";
       leaveChat(s, m.id);
       audit(s, "system", "removed", `${m.name}'s access (time limit ended)`);
+      // Sprint 61, CC-567: private notes don't outlive the account's access.
+      notes61.dropNotesOf(s, m.id);
     }
   }
 
@@ -1492,6 +1496,13 @@ function useStoreState(initial: State) {
       setHelpWaiting: (id: string, on: string, checkBack?: string) => update((s) => { waiting60.setWaiting(s, actor(s), id, on, checkBack); }),
       helpBackToOpen: (id: string) => update((s) => { waiting60.backToOpen(s, actor(s), id); }),
       keepHelpWaiting: (id: string) => update((s) => { waiting60.keepWaiting(s, actor(s), id); }),
+      // Sprint 61: links to a task or appointment (CC-563, CC-564) and My notes (CC-567, CC-568).
+      openItemLink: (kind: string, id: string) => update((s) => { links61.openItem(s, actor(s), kind, id); }),
+      copyItemLink: (kind: string, id: string) => update((s) => { links61.copyItem(s, actor(s), kind, id); }),
+      addPrivateNote: (text: string) => update((s) => { notes61.addNote(s, actor(s), text); }),
+      editPrivateNote: (id: string, text: string) => update((s) => { notes61.editNote(s, actor(s), id, text); }),
+      deletePrivateNote: (id: string) => update((s) => { notes61.deleteNote(s, actor(s), id); }),
+      sharePrivateNote: (id: string) => update((s) => { notes61.shareNote(s, actor(s), id); }),
       askTrendAtVisit: (item: CheckinItemKey) => update((s) => { trends.askAtNextVisit(s, actor(s), item); }),
       restoreNoteVersion: (revisionId: string) => update((s) => { revisions.restoreNoteVersion(s, actor(s), revisionId); }),
       moveTasks: (ids: string[], day: string) => update((s) => { bulk.moveMany(s, actor(s), ids, day); }),

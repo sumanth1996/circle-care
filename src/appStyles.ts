@@ -79,6 +79,8 @@ import "./components/sprint58.css";
 import "./components/sprint59.css";
 // Sprint 60: running late, waiting on someone, quick add and adding Circle Care to a phone's home screen.
 import "./components/sprint60.css";
+// Sprint 61: care words, Copy link and the chat's link cards, an item opened from a link, and My notes.
+import "./components/sprint61.css";
 import "./components/calm-motion.css";
 // Sprint 44, CC-354 and CC-355: the logo moves and glows wherever it shows.
 import "./components/logo-motion.css";

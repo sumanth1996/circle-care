@@ -1188,6 +1188,8 @@ export interface State {
   hellos?: FriendlyHello[];
   /** Sprint 59, CC-351: Elder's asks for a correction to a record, oldest first. */
   corrections?: CorrectionRequest[];
+  /** Sprint 61, CC-567, CC-568: each member's own private notes ("My notes"). Only the author ever reads one. */
+  privateNotes?: PrivateNote[];
 }
 
 /* Sprint 50: Call-backs, Pill Looks & Kind Errors --------------------------------------------------------------- */
@@ -2795,4 +2797,17 @@ export interface CorrectionRequest {
   /** Declined: Elder's own statement, kept with the record. */
   statement?: { text: string; by: string; at: string };
   demo?: boolean;
+}
+
+/* Sprint 61: Care Words, Item Links & Private Notes ---------------------------------------------------------------- */
+
+/** CC-567: a note only its author can see. CC-568: `sharedAt` is the last time a copy went to the family chat. */
+export interface PrivateNote {
+  id: string;
+  /** The author, and the only person who can open, change or delete it. */
+  by: string;
+  text: string;
+  at: string;
+  updatedAt?: string;
+  sharedAt?: string;
 }

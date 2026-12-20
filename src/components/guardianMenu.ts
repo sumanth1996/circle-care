@@ -18,6 +18,7 @@ import { S55_PAGES } from "./s55Menu";
 import { S57_PAGES } from "./s57Menu";
 import { S58_PAGES } from "./s58Menu";
 import { S59_PAGES } from "./s59Menu";
+import { S61_PAGES } from "./s61Menu";
 
 const S52_HINT: Record<string, { hint: string; words: string }> = Object.fromEntries(S52_PAGES.map((x) => [x.path, x]));
 const S53_HINT: Record<string, { hint: string; words: string }> = Object.fromEntries(S53_PAGES.map((x) => [x.path, x]));
@@ -26,6 +27,7 @@ const S55_HINT: Record<string, { hint: string; words: string }> = Object.fromEnt
 const S57_HINT: Record<string, { hint: string; words: string }> = Object.fromEntries(S57_PAGES.map((x) => [x.path, x]));
 const S58_HINT: Record<string, { hint: string; words: string }> = Object.fromEntries(S58_PAGES.map((x) => [x.path, x]));
 const S59_HINT: Record<string, { hint: string; words: string }> = Object.fromEntries(S59_PAGES.map((x) => [x.path, x]));
+const S61_HINT: Record<string, { hint: string; words: string }> = Object.fromEntries(S61_PAGES.map((x) => [x.path, x]));
 
 /** One link in an app's menu. `tab` puts it on the phone tab bar; `badge` is a count shown beside it. */
 export type NavItem = { to: string; label: string; icon: LucideIcon; badge?: number; tab?: boolean };
@@ -158,6 +160,8 @@ export const GUARDIAN_TOOLS: Readonly<Record<string, ToolInfo>> = {
   "/app/guardian/visit-tasks": { group: "more", hint: S58_HINT["visit-tasks"].hint, words: S58_HINT["visit-tasks"].words },
   "/app/guardian/week-ahead": { group: "more", hint: S59_HINT["week-ahead"].hint, words: S59_HINT["week-ahead"].words },
   "/app/guardian/corrections": { group: "more", hint: S59_HINT["corrections"].hint, words: S59_HINT["corrections"].words },
+  "/app/guardian/care-words": { group: "more", hint: S61_HINT["care-words"].hint, words: S61_HINT["care-words"].words },
+  "/app/guardian/my-notes": { group: "more", hint: S61_HINT["my-notes"].hint, words: S61_HINT["my-notes"].words },
 
   "/app/guardian/privacy": { group: "bottom", hint: "Who sees what about Elder", words: "sharing consent" },
   "/app/guardian/settings": { group: "bottom", hint: "How we reach you, recaps and security", words: "notifications alerts lock" },

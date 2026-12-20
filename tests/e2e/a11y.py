@@ -65,6 +65,11 @@ pages = ["/", "/how-it-works", "/features", "/who-its-for", "/privacy", "/pilot"
          # Sprint 59: the week ahead, corrections to a record and the next-shift preview.
          "/app/elder/corrections", "/app/guardian/week-ahead", "/app/guardian/corrections", "/app/family/week-ahead",
          "/app/family/corrections", "/app/caregiver/week-ahead", "/app/caregiver/corrections", "/app/caregiver/next-shift",
+         # Sprint 61: care words, My notes, and an item opened from a shared link (seen, and refused).
+         "/app/elder/care-words", "/app/guardian/care-words", "/app/family/care-words", "/app/caregiver/care-words",
+         "/app/elder/my-notes", "/app/guardian/my-notes", "/app/family/my-notes", "/app/caregiver/my-notes",
+         "/app/elder/item/task/help-ride", "/app/guardian/item/task/help-company", "/app/family/item/task/help-company",
+         "/app/caregiver/item/task/help-company", "/app/open/task/help-ride",
          "/no-such-page", "/app/guardian/no-such-screen",  # Sprint 41, CC-326: the page for a link that doesn't exist
          # Sprint 30, CC-276: every other screen in the app, so the sweep covers all of them.
          "/app/elder/sos", "/app/elder/call", "/app/elder/decisions", "/app/elder/card", "/app/elder/my-home",
