@@ -272,7 +272,8 @@ describe("CC-568: sharing a private note with the circle", () => {
     expect(pn.shareNote(s, GUARDIAN, n.id)).toBe(true);
     expect(s.chat.messages).toHaveLength(before + 1);
     expect(s.chat.messages[s.chat.messages.length - 1]).toMatchObject({ by: GUARDIAN, text: n.text });
-    expect(pn.myNotes(s, GUARDIAN)[0].sharedAt).toBe(clock(s).toISOString());
+    // The demo clock follows the real one, so allow the millisecond or two that passed since the share.
+    expect(Math.abs(Date.parse(pn.myNotes(s, GUARDIAN)[0].sharedAt ?? "") - clock(s).getTime())).toBeLessThan(1000);
     expect(pn.sharedLine(pn.myNotes(s, GUARDIAN)[0])).toMatch(/^Shared on [A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2}$/);
     expect(lastAudit(s)).toMatchObject({ action: "created", resource: "a copy of a private note in the family chat" });
     for (const other of [ELDER, FAMILY]) expect(pn.myNotes(s, other)).toEqual([]);
