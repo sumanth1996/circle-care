@@ -154,7 +154,8 @@ describe("CC-579, CC-580: today's hand-off, printed", () => {
     const lines = hp.sheetLines(sh);
     expect(lines.slice(0, 4)).toEqual([hp.PRINT_TITLE, sh.dateLabel, hp.DEMO_DATA, "Who is next"]);
     expect(lines.indexOf("Open tasks")).toBeLessThan(lines.indexOf("What to know"));
-    expect(sh.next).toMatch(/^Caregiver, (today|tomorrow|\w+day, \w+ \d+) from /);
+    // On some days of the demo week the next shift has nobody yet, and the sheet says so.
+    expect(sh.next).toMatch(/^(Caregiver|Not covered yet), (today|tomorrow|\w+day, \w+ \d+) from /);
   });
 
   it("follows Elder's sharing: a member she hides appointments from sees only Appointment and the time", () => {

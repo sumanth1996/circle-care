@@ -279,6 +279,8 @@ describe("CC-449: a new plan that clashes with Elder's appointment", () => {
   const withAppt = (priv = false) => {
     const s = noon();
     const date = day(s, 3);
+    // The demo's own appointments move with the real calendar; clear that day so only the test's appointment can clash.
+    s.appointments = s.appointments.filter((a) => a.date !== date);
     s.appointments.push({ id: "appt-test", date, time: "10:00", durationMin: 30, kind: "doctor", title: "Eye check", provider: "Eye doctor", location: "Clinic", medIds: [], status: "scheduled", createdBy: GUARDIAN, ...(priv ? { elderPrivate: true } : {}) });
     return { s, date };
   };
