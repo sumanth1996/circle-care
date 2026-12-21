@@ -9,6 +9,7 @@ import type { Shift } from "../../data/types";
 import "./guardian.css";
 import { shiftBlock } from "../../data/credentials"; // Sprint 41, CC-171
 import "../../components/sprint41-guardian.css";
+import { PrintHandoffLink } from "../../components/s62Widgets"; // Sprint 62, CC-579
 
 /** CC-54 recurring shifts · CC-57 late check-in · CC-60 coverage gaps. */
 export default function Schedule() {
@@ -34,6 +35,9 @@ export default function Schedule() {
       <Link to="/app/guardian/rota" className="panel row" style={{ textDecoration: "none" }}><CalendarRange color="var(--blue)" aria-hidden="true" /><span className="grow"><b>Rota &amp; coverage</b><span className="muted small" style={{ display: "block" }}>Repeating rotas, the next 4 weeks of coverage and shift task lists</span></span></Link>
       {/* CC-282 – CC-284: each care task's steps and who was shown how. */}
       <Link to="/app/guardian/tasks" className="panel row" style={{ textDecoration: "none" }}><ClipboardCheck color="var(--blue)" aria-hidden="true" /><span className="grow"><b>Care tasks</b><span className="muted small" style={{ display: "block" }}>Steps for each task, who was shown how, and requests for training</span></span></Link>
+
+      {/* Sprint 62, CC-579: today's hand-off on one printed page. */}
+      <PrintHandoffLink />
 
       {late.map((s) => (
         <div key={s.id} className="panel row" style={{ background: "var(--elder-soft)", boxShadow: "none" }}>

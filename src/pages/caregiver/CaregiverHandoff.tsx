@@ -8,6 +8,7 @@ import { ChangeStep, emptyDraft, toInput, useChangeHint, type ChangeDraft } from
 import { changeProblem } from "../../data/changeNotes";
 import { can } from "../../data/policy";
 import { fmtTime } from "../../lib/time";
+import { PrintHandoffLink } from "../../components/s62Widgets"; // Sprint 62, CC-579
 import "./caregiver.css";
 
 const moods = ["Cheerful", "Calm", "Tired", "Upset"] as const;
@@ -57,13 +58,15 @@ export default function CaregiverHandoff() {
   const noting = can(state, me, "write", "changes");
 
   if (!visit?.checkIn || visit.checkOut) {
-    return <div className="page narrow stack"><p className="muted">You're not on shift right now.</p><button className="btn" style={{ alignSelf: "flex-start" }} onClick={() => nav("/app/caregiver")}>Back to today</button></div>;
+    return <div className="page narrow stack"><p className="muted">You're not on shift right now.</p><button className="btn" style={{ alignSelf: "flex-start" }} onClick={() => nav("/app/caregiver")}>Back to today</button><PrintHandoffLink /></div>;
   }
 
   return (
     <div className="page narrow stack">
       <button className="btn ghost" style={{ alignSelf: "flex-start", paddingLeft: 0 }} onClick={() => nav("/app/caregiver")}><ArrowLeft size={20} /> Today</button>
       <div className="page-head"><div><p className="page-kicker">End of shift</p><h1>Hand-off</h1></div></div>
+      {/* Sprint 62, CC-579: today's hand-off on one printed page. */}
+      <PrintHandoffLink />
 
       <section className="draft stack" style={{ "--gap": "10px" } as React.CSSProperties}>
         <div className="row"><Sparkles size={20} color="var(--guard)" /><b className="grow">Drafted from your shift</b><button className="link small" onClick={() => setSummary(draft)}>Redo draft</button></div>

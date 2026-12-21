@@ -222,7 +222,8 @@ describe("CC-455: accessibility", () => {
 
   it("the home page's first Tab stop is Skip to content", () => {
     expect(text(draw(null, createElement(SkipToContent)))).toBe("Skip to content");
-    expect(read("src/pages/Landing.tsx")).toMatch(/<div className=\{`lp home[^\n]*\n[^\n]*\n\s*<SkipToContent \/>\n\s*<SiteNav \/>/);
+    // Sprint 62, CC-572: the header now carries the small Try the demo (after a comment line), still after the skip link.
+    expect(read("src/pages/Landing.tsx")).toMatch(/<div className=\{`lp home[^\n]*\n[^\n]*\n\s*<SkipToContent \/>\n(\s*\{\/\*[^\n]*\*\/\}\n)?\s*<SiteNav( extra=\{<HeaderDemoButton \/>\})? \/>/);
   });
 });
 

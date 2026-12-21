@@ -82,6 +82,8 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       noSuggest: O,
       // Sprint 55, CC-533: their own choice to get a note before a date to remember.
       datesNote: O,
+      // Sprint 62, CC-578: their own "Ask about reminders" switch.
+      askReminders: O,
     },
   },
   // Sprint 53, CC-530, CC-531: a notice on the announcements board. House rules and plans, never health information.
@@ -157,6 +159,9 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
   // Sprint 61, CC-567, CC-568: a member's own private note. The words can be about Elder's care, so PHI, like a care
   // note's; who wrote it and when go with it. Only the author reads it.
   PrivateNote: { resource: "privateNotes", fields: { id: O, by: P, text: P, at: P, updatedAt: P, sharedAt: P } },
+  // Sprint 62, CC-577: a reminder someone set on a medicine, Help board task or visit they added. The item id can be a
+  // readable medicine id ("med-lisinopril"), so PHI, with who and when; the alert style and quiet hours are settings.
+  ItemReminder: { resource: "itemReminders", fields: { id: O, kind: O, itemId: P, by: P, style: O, "quiet.on": O, "quiet.start": O, "quiet.end": O, at: P } },
   // Sprint 51, CC-499: how and when a member likes to be reached. Their own choice, about them, never a new number.
   ReachPref: { resource: "circle", fields: { way: I, from: I, until: I, at: O } },
   Medication: {
@@ -170,6 +175,8 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       "prn.minHours": P, "prn.max24h": P, "prn.by": P, "prn.at": P, "prn.demo": O,
       // Sprint 45, CC-215: changed when the hospital medicine list was confirmed, by whom and when.
       "afterHospital.at": P, "afterHospital.by": P, "afterHospital.change": P,
+      // Sprint 62, CC-577: whether the person who added it answered "Want a reminder for this?" (Not now or Yes).
+      reminderAsk: O,
     },
   },
   // CC-242: one dose of an as-needed medicine, with any label warning. Who gave Elder a medicine, and when.
@@ -369,6 +376,8 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       // Sprint 60, CC-557, CC-561: a visit request's own times, set by the person who took it. When someone is with
       // Elder, so PHI like the request's own date and time.
       "late.until": P, "late.was": P, "late.by": P, "late.at": P, "stay.min": P, "stay.by": P, "stay.at": P, arrivedAt: P, leftAt: P,
+      // Sprint 62, CC-577: whether the person who posted it answered "Want a reminder for this?".
+      reminderAsk: O,
       // Sprint 60, CC-559, CC-560: who or what the task waits on is free text ("Pharmacy"), so it can say what care
       // Elder gets. Who set it and when go with it.
       "waiting.on": P, "waiting.by": P, "waiting.at": P, "waiting.checkBack": P, "waiting.askedAt": P,
@@ -588,6 +597,8 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       // Sprint 60, CC-557, CC-561: the visitor's new arrival time, how long they can stay, and when they arrived and
       // left. Times of a family visit, like its start and end: no reason, place or health detail is kept.
       "late.until": O, "late.was": O, "late.by": I, "late.at": O, "stay.min": O, "stay.by": I, "stay.at": O, arrivedAt: O, leftAt: O,
+      // Sprint 62, CC-577: whether the person who planned it answered "Want a reminder for this?".
+      reminderAsk: O,
     },
   },
   // Sprint 46, CC-358: holidays Guardian marks on the plan, with a short name like "Christmas Day".

@@ -139,9 +139,12 @@ import * as visitTimes60 from "./visitTimes"; // Sprint 60, CC-557, CC-558, CC-5
 import * as waiting60 from "./helpWaiting"; // Sprint 60, CC-559, CC-560
 import * as links61 from "./itemLinks"; // Sprint 61, CC-563, CC-564
 import * as notes61 from "./privateNotes"; // Sprint 61, CC-567, CC-568
+import * as reminders62 from "./itemReminders"; // Sprint 62, CC-577, CC-578
+import * as print62 from "./handoffPrint"; // Sprint 62, CC-579, CC-580
 import { releaseCalmNotes } from "./calmAlerts"; // CC-523, CC-533
 import { clearDrafts } from "../lib/drafts"; // CC-466
 import type { ErrandPlace, Meal, MealAmount, SleepQuality } from "./types";
+import type { ReminderItemKind } from "./types"; // Sprint 62
 import type { BinderKey, HouseNote, HouseRoom, KeyInfo } from "./types";
 import type { ReadSpeed, WishKind } from "./types";
 import type { DateInput } from "./datesToRemember";
@@ -566,6 +569,9 @@ export function evaluate(s: State) {
 
   // CC-218: one reminder to whoever went, two days after a visit with no notes.
   visitNotes.runVisitNotes(s);
+
+  // Sprint 62, CC-577: a reminder someone asked for after adding a medicine, task or visit, as an ordinary alert.
+  reminders62.runItemReminders(s);
 
   // CC-227: a call's follow-up: a reminder the day before, then Guardian hears if it's past its day.
   callLog.runCalls(s);
@@ -1503,6 +1509,11 @@ function useStoreState(initial: State) {
       editPrivateNote: (id: string, text: string) => update((s) => { notes61.editNote(s, actor(s), id, text); }),
       deletePrivateNote: (id: string) => update((s) => { notes61.deleteNote(s, actor(s), id); }),
       sharePrivateNote: (id: string) => update((s) => { notes61.shareNote(s, actor(s), id); }),
+      // Sprint 62: "Want a reminder for this?" (CC-577), the switch for it (CC-578) and printing the hand-off (CC-580).
+      setItemReminder: (kind: ReminderItemKind, id: string) => update((s) => { reminders62.setItemReminder(s, actor(s), kind, id); }),
+      declineItemReminder: (kind: ReminderItemKind, id: string) => update((s) => { reminders62.declineReminder(s, actor(s), kind, id); }),
+      setAskReminders: (on: boolean) => update((s) => { reminders62.setAskReminders(s, actor(s), on); }),
+      printedHandoff: () => update((s) => { print62.recordPrint(s, actor(s)); }),
       askTrendAtVisit: (item: CheckinItemKey) => update((s) => { trends.askAtNextVisit(s, actor(s), item); }),
       restoreNoteVersion: (revisionId: string) => update((s) => { revisions.restoreNoteVersion(s, actor(s), revisionId); }),
       moveTasks: (ids: string[], day: string) => update((s) => { bulk.moveMany(s, actor(s), ids, day); }),

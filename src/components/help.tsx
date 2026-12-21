@@ -30,6 +30,7 @@ import { OnCallTonight, TurnLine, TurnPicker, WhileThere } from "./s58Widgets"; 
 import { effectiveTurn, turnPeopleFor } from "../data/fairShare"; // Sprint 58, CC-547, CC-548
 import { HomeScreenCard, QuickAdd, WaitingInfo, WaitingSheet, quickPeople } from "./s60Widgets"; // Sprint 60
 import { backOnMyList, isOverdue, isWaiting, waitingHelp } from "../data/helpWaiting"; // Sprint 60, CC-559, CC-560
+import { ReminderAsk, useNewItem } from "./s62Widgets"; // Sprint 62, CC-577
 import { CareText, CopyItemLink } from "./s61Widgets"; // Sprint 61, CC-489, CC-563
 
 const KIND_ICON: Record<HelpKind, typeof Car> = { ride: Car, groceries: ShoppingBasket, company: Coffee, visit: Home, phone: Smartphone, other: Sparkles };
@@ -68,6 +69,8 @@ export function HelpBoard() {
   const taken = board.filter((r) => r.status === "claimed");
   const done = board.filter((r) => r.status === "done").sort((a, b) => (b.closedAt ?? "").localeCompare(a.closedAt ?? ""));
   const week = helpWeek(state, me);
+  // Sprint 62, CC-577: "Want a reminder for this?" for a task just posted here.
+  const fresh = useNewItem("help", (state.help ?? []).map((r) => r.id));
   const history = helpHistory(state, me);
   const paused = state.settings.sharingPaused && !isElder && !isGuardian;
 
@@ -91,6 +94,7 @@ export function HelpBoard() {
         <div><p className="page-kicker">Elder's circle</p><h1>Help board</h1></div>
         {isGuardian && <button className="btn" onClick={() => setCompose(true)}><Plus size={18} /> New request</button>}
       </div>
+      <ReminderAsk kind="help" itemId={fresh.itemId} onDone={fresh.done} />
 
       {/* CC-317: "Did you just call Elder?" comes first, because Elder is waiting on the answer. */}
       {state.persona === "family" && <CallChecksToAnswer />}

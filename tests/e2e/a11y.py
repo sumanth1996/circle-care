@@ -70,6 +70,8 @@ pages = ["/", "/how-it-works", "/features", "/who-its-for", "/privacy", "/pilot"
          "/app/elder/my-notes", "/app/guardian/my-notes", "/app/family/my-notes", "/app/caregiver/my-notes",
          "/app/elder/item/task/help-ride", "/app/guardian/item/task/help-company", "/app/family/item/task/help-company",
          "/app/caregiver/item/task/help-company", "/app/open/task/help-ride",
+         # Sprint 62: today's hand-off, ready to print, and a homepage "See it" link (it opens Guardian's day ring).
+         "/app/guardian/handoff-print", "/app/family/handoff-print", "/app/caregiver/handoff-print", "/app/see/ring",
          "/no-such-page", "/app/guardian/no-such-screen",  # Sprint 41, CC-326: the page for a link that doesn't exist
          # Sprint 30, CC-276: every other screen in the app, so the sweep covers all of them.
          "/app/elder/sos", "/app/elder/call", "/app/elder/decisions", "/app/elder/card", "/app/elder/my-home",

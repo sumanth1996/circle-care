@@ -19,6 +19,7 @@ import "../../components/sprint42-lists.css";
 import { wouldHold } from "../../data/secondCheck"; // Sprint 52, CC-483
 import { CheckedOn } from "../../components/s54Widgets"; // Sprint 54, CC-410
 import { SecondCheckTag } from "../../components/sprint52"; // Sprint 52, CC-483
+import { ReminderAsk, useNewItem } from "../../components/s62Widgets"; // Sprint 62, CC-577
 import { CorrectionMarks } from "../../components/s59Widgets"; // Sprint 59, CC-351
 
 const blank = (): Medication => ({ id: uid("med"), name: "", strength: "", dose: "1 tablet", times: ["08:00"], instructions: "", prescriber: "", purpose: "", critical: false, paused: false, pill: { color: "#FFFFFF", shape: "round" }, history: [] });
@@ -50,6 +51,8 @@ export default function Medications() {
   const active = state.meds.filter((m) => !m.stopped);
   const routines = state.tasks.filter((t) => t.recurrence !== "once");
   const addMed = () => setEdit({ med: blank(), isNew: true });
+  // Sprint 62, CC-577: "Want a reminder for this?" for a medicine just added here.
+  const fresh = useNewItem("med", state.meds.map((m) => m.id));
 
   return (
     <div className="page">
@@ -57,6 +60,7 @@ export default function Medications() {
         <div><p className="page-kicker">Elder's plan</p><h1>Medicines & routines</h1></div>
         <button className="btn" onClick={addMed}><Plus size={18} /> Add medicine</button>
       </div>
+      <ReminderAsk kind="med" itemId={fresh.itemId} onDone={fresh.done} />
       {/* Sprint 54, CC-410: when the list was last confirmed. */}
       <CheckedOn k="medicines" />
 

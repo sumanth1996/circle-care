@@ -255,6 +255,8 @@ describe("CC-449: a clash with Elder's appointment on screen", () => {
   const scene = (priv: boolean) => {
     const s = noon("family");
     const date = day(s, 3);
+    // The demo's own appointments move with the real calendar; clear that day so only the test's appointment can clash.
+    s.appointments = s.appointments.filter((a) => a.date !== date);
     s.appointments.push({ id: "appt-ui", date, time: "10:00", durationMin: 30, kind: "doctor", title: "Eye check", provider: "Eye doctor", location: "Clinic", medIds: [], status: "scheduled", createdBy: GUARDIAN, ...(priv ? { elderPrivate: true } : {}) });
     return { s, date };
   };

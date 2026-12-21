@@ -85,6 +85,8 @@ const LINKS = {
   "State.hellos": "FriendlyHello", "State.corrections": "CorrectionRequest",
   // Sprint 61.
   "State.privateNotes": "PrivateNote",
+  // Sprint 62.
+  "State.itemReminders": "ItemReminder",
 };
 
 const stateFields = () => interfaceFields(read("src/data/types.ts"));

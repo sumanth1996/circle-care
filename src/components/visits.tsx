@@ -16,6 +16,7 @@ import "./sprint46.css";
 import { TrendCards } from "./s54Widgets"; // Sprint 54, CC-366
 import { TimeFor } from "./sprint49"; // Sprint 49, CC-442
 import { HeldVisitNotes, VisitChecks, VisitChips, VisitMessageEditor, needsAnyway } from "./s55Widgets"; // Sprint 55
+import { ReminderAsk, useNewItem } from "./s62Widgets"; // Sprint 62, CC-577
 import { HolidayInviteCard, HolidayPlanHead } from "./s58Widgets"; // Sprint 58, CC-555, CC-556
 
 const names = (who: string[], nameOf: (id: string) => string) => who.map(nameOf).join(" and ");
@@ -92,6 +93,8 @@ export function VisitsPage() {
   const [marking, setMarking] = useState(false);
   const days = planDays(state, me);
   const lonely = lonelyHolidays(state);
+  // Sprint 62, CC-577: "Want a reminder for this?" for a visit just planned here.
+  const fresh = useNewItem("visit", (state.familyVisits ?? []).map((v) => v.id));
 
   return (
     <div className="page narrow stack vp-page" style={{ "--gap": "18px" } as CSSProperties}>
@@ -100,6 +103,7 @@ export function VisitsPage() {
         <div><p className="page-kicker">Visits</p><h1>Who's visiting Elder</h1></div>
         {mayPlan && <button className="btn" onClick={() => setEditing("new")}>Plan a visit</button>}
       </div>
+      <ReminderAsk kind="visit" itemId={fresh.itemId} onDone={fresh.done} />
       <p className="muted small">The next {PLAN_WEEKS} weeks. Everyone in the family sees the same plan, so visits spread out. Elder sees who's coming this week, by name and day.</p>
       {/* Sprint 58, CC-556: opened from a holiday invite link, the open holiday days come first, marked Open. */}
       <HolidayPlanHead />

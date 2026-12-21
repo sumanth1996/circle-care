@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Keyboard, ZoomIn, Eye, MessageSquareText, UserRound, HeartHandshake, ShieldCheck, Users, Sparkles, CirclePlus, MailOpen } from "lucide-react";
 import { SitePage, PageHero } from "../../components/Site";
 import { MotionIcon } from "../../components/ui";
+import { useT } from "./homeLang"; // Sprint 62, CC-585
 import whatsNew from "../../data/whats-new.json";
 
 /* Sprint 50: three public pages (Accessibility, What's new, I was invited) and the two doors into the app.
@@ -21,15 +22,16 @@ function useTitle(title: string) {
 
 /** The two ways into Circle Care: starting a new circle, or joining one someone else started. */
 export function TwoDoors({ className = "" }: { className?: string }) {
+  const t = useT(); // Sprint 62, CC-585
   return (
-    <div className={`two-doors ${className}`.trim()} role="group" aria-label="How do you want to start?">
+    <div className={`two-doors ${className}`.trim()} role="group" aria-label={t("How do you want to start?")}>
       <Link to="/app/join" className="door" data-testid="door-start">
         <span className="door-icon" aria-hidden="true"><MotionIcon icon={CirclePlus} size={24} /></span>
-        <span className="door-text"><b>Start a circle</b><span>Set one up for yourself or someone you help.</span></span>
+        <span className="door-text"><b>{t("Start a circle")}</b><span>{t("Set one up for yourself or someone you help.")}</span></span>
       </Link>
       <Link to="/invited" className="door" data-testid="door-invited">
         <span className="door-icon" aria-hidden="true"><MotionIcon icon={MailOpen} size={24} /></span>
-        <span className="door-text"><b>I was invited</b><span>Someone asked you to join their circle.</span></span>
+        <span className="door-text"><b>{t("I was invited")}</b><span>{t("Someone asked you to join their circle.")}</span></span>
       </Link>
     </div>
   );
@@ -139,12 +141,13 @@ export function WhatsNew() {
 /** CC-455: the home page's first Tab stop. It moves focus to the page's main content. HashRouter owns the address's
     #, so this is a button that focuses main rather than a #main link. */
 export function SkipToContent() {
+  const t = useT(); // Sprint 62, CC-585
   const go = () => {
     const main = document.querySelector("main");
     if (!main) return;
     if (!main.hasAttribute("tabindex")) main.setAttribute("tabindex", "-1");
     (main as HTMLElement).focus();
   };
-  return <button type="button" className="skip-link" data-testid="skip-to-content" onClick={go}>Skip to content</button>;
+  return <button type="button" className="skip-link" data-testid="skip-to-content" onClick={go}>{t("Skip to content")}</button>;
 }
 

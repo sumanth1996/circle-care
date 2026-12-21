@@ -50,6 +50,7 @@ import { s57Items } from "./s57Menu"; // Sprint 57
 import { s58Items } from "./s58Menu"; // Sprint 58
 import { s59Items } from "./s59Menu"; // Sprint 59
 import { s61Items } from "./s61Menu"; // Sprint 61
+import { s62Items } from "./s62Menu"; // Sprint 62
 import { OfflineBanner } from "./s58Widgets"; // Sprint 58, CC-551
 import { ReadPrefsSync } from "./s55Widgets"; // Sprint 55, CC-448
 import { WelcomeGuideGate } from "./s54Widgets"; // Sprint 54, CC-415
@@ -235,6 +236,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
           ...s59Items("guardian"),
           // Sprint 61: care words (CC-490) and My notes (CC-567).
           ...s61Items("guardian"),
+          // Sprint 62: today's hand-off, ready to print (CC-579).
+          ...s62Items("guardian"),
           { to: "/app/guardian/notes", label: "Notes & documents", icon: StickyNote },
           { to: "/app/guardian/card", label: "Emergency card", icon: IdCard },
           { to: "/app/guardian/privacy", label: "Privacy Center", icon: Shield },
@@ -499,6 +502,7 @@ function sprint49Items(state: State, persona: "caregiver" | "family"): NavItem[]
     ...s58Items(persona),
     ...s59Items(persona),
     ...s61Items(persona),
+    ...s62Items(persona),
     { to: `${base}/my-settings`, label: "My settings", icon: Settings },
   ];
 }

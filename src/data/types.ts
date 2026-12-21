@@ -54,6 +54,8 @@ export interface Member {
   noSuggest?: boolean;
   /** Sprint 58, CC-539: the last test alert this person sent to their own device. */
   testAlert?: TestAlert;
+  /** Sprint 62, CC-578: false when this person turned "Ask about reminders" off. Unset: on. */
+  askReminders?: boolean;
 }
 
 /** Sprint 51, CC-497. Full is the default: animated, glowing icons. */
@@ -99,6 +101,8 @@ export interface Medication {
   afterHospital?: { at: string; by: string; change: "new" | "dose" };
   /** Sprint 50, CC-459: what the pill looks like, for recognition only. Unset until someone records it. */
   look?: PillLook;
+  /** Sprint 62, CC-577: the answer to "Want a reminder for this?" after it was added. Unset: not asked yet. */
+  reminderAsk?: ReminderAnswer;
 }
 
 /** CC-120 – CC-121: how much of a medicine is left. */
@@ -658,6 +662,8 @@ export interface HelpRequest {
   shiftId?: string;
   /** Sprint 46, CC-358: Guardian asked the circle to visit on this holiday day (a HolidayDay id). */
   holidayId?: string;
+  /** Sprint 62, CC-577: the answer to "Want a reminder for this?" after it was posted. Unset: not asked yet. */
+  reminderAsk?: ReminderAnswer;
   /** Sprint 58, CC-547: whose turn Guardian picked when posting it (a suggestion she could change). */
   turnOf?: string;
   /** Sprint 58, CC-543: the visit the person who has it added it to ("fv:<visit id>" or "hr:<help id>"). */
@@ -1190,6 +1196,8 @@ export interface State {
   corrections?: CorrectionRequest[];
   /** Sprint 61, CC-567, CC-568: each member's own private notes ("My notes"). Only the author ever reads one. */
   privateNotes?: PrivateNote[];
+  /** Sprint 62, CC-577: reminders people set on a medicine, Help board task or visit they had just added. */
+  itemReminders?: ItemReminder[];
 }
 
 /* Sprint 50: Call-backs, Pill Looks & Kind Errors --------------------------------------------------------------- */
@@ -2018,6 +2026,8 @@ export interface FamilyVisit {
   stay?: { min: number | null; by: string; at: string };
   arrivedAt?: string;
   leftAt?: string;
+  /** Sprint 62, CC-577: the answer to "Want a reminder for this?" after it was planned. Unset: not asked yet. */
+  reminderAsk?: ReminderAnswer;
 }
 
 /** CC-358: a day Guardian marked as a holiday, so a day with no one planned stands out. */
@@ -2810,4 +2820,24 @@ export interface PrivateNote {
   at: string;
   updatedAt?: string;
   sharedAt?: string;
+}
+
+/* Sprint 62: Front Door, Reminders, Spanish & Printed Hand-off ----------------------------------------------------- */
+
+/** CC-577: "Not now" (never asked again for that item) or "Yes" (a reminder was set). */
+export type ReminderAnswer = "declined" | "set";
+export type ReminderItemKind = "med" | "help" | "visit";
+
+/** CC-577: one reminder, set with the person's usual alert style and quiet hours at the time they said yes. */
+export interface ItemReminder {
+  id: string;
+  kind: ReminderItemKind;
+  itemId: string;
+  /** Who it's for, and who set it (always the same person). */
+  by: string;
+  /** The alert style it uses (Calm, Balanced or Every update). */
+  style: AlertLevel;
+  /** Quiet hours it follows, copied from the settings when it was set. */
+  quiet: { on: boolean; start: string; end: string };
+  at: string;
 }

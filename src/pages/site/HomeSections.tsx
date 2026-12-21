@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ShieldCheck, Eye, Smartphone, Glasses, Check, ChevronDown, ChevronRight, type LucideIcon } from "lucide-react";
 import { careTeamsPrice, FAMILY_PRICE, FAMILY_PRICE_TERM } from "./pricing";
+import { useT } from "./homeLang"; // Sprint 62, CC-585
 import "./sprint42-website.css";
 
 /* Sprint 42, CC-334: the homepage sections under the Full Circle hero that help a family decide without contacting
@@ -38,18 +39,19 @@ export const TRUST_FACTS: TrustFact[] = [
 
 /** Right after the hero: the four facts as one quiet row. */
 export function TrustFacts() {
+  const t = useT();
   return (
     <section className="home-facts" aria-labelledby="facts-title">
       {/* The heading sits one level down: `.home section > *` would make a direct child position: relative,
           and the screen-reader-only heading needs to stay absolutely positioned to stay out of sight. */}
       <div className="home-facts-in">
-        <h2 id="facts-title" className="sr-only">What you can count on</h2>
+        <h2 id="facts-title" className="sr-only">{t("What you can count on")}</h2>
         <ul className="home-facts-list">
           {TRUST_FACTS.map((f) => (
             <li key={f.title} className="home-fact">
               <f.icon size={26} style={{ color: f.color }} aria-hidden="true" />
-              <h3 className="home-fact-title">{f.title}</h3>
-              <p className="home-fact-body">{f.body}</p>
+              <h3 className="home-fact-title">{t(f.title)}</h3>
+              <p className="home-fact-body">{t(f.body)}</p>
             </li>
           ))}
         </ul>
@@ -78,27 +80,29 @@ export function plans(careTeams?: string | null): Plan[] {
 }
 
 export function Plans({ carePrice }: { carePrice?: string | null }) {
+  // Sprint 62, CC-585: the Spanish draft leaves money lines out, so prices and plan words stay as the English page says.
+  const t = useT();
   return (
     <section className="home-sec home-plans" id="plans" aria-labelledby="plans-title">
       <span className="aur aur-plans" aria-hidden="true" />
       <div className="home-head">
-        <span className="home-eyebrow home-plans-eyebrow">Plans</span>
-        <h2 id="plans-title" className="home-h2">Free while we're in pilot.</h2>
-        <p className="home-sub">Families pay nothing while the pilot runs. Agencies can ask about Care teams.</p>
+        <span className="home-eyebrow home-plans-eyebrow">{t("Plans")}</span>
+        <h2 id="plans-title" className="home-h2">{t("Free while we're in pilot.")}</h2>
+        <p className="home-sub">{t("Families pay nothing while the pilot runs. Agencies can ask about Care teams.")}</p>
       </div>
       <div className="home-plan-row">
         {plans(carePrice).map((p) => (
           <article key={p.id} className={`home-plan${p.featured ? " glass is-featured" : ""}`} aria-labelledby={`plan-${p.id}`}>
-            <h3 id={`plan-${p.id}`} className="home-plan-name">{p.name}</h3>
-            <p className="home-plan-who">{p.who}</p>
+            <h3 id={`plan-${p.id}`} className="home-plan-name">{t(p.name)}</h3>
+            <p className="home-plan-who">{t(p.who)}</p>
             <p className="home-plan-price" data-plan-price={p.id}>
               <span className={`home-plan-amount${p.pending ? " is-pending" : ""}`}>{p.price}</span>
               {p.term && <> <span className="home-plan-term">{p.term}</span></>}
             </p>
             <ul className="home-plan-features">
-              {p.features.map((f) => <li key={f}><Check size={18} aria-hidden="true" />{f}</li>)}
+              {p.features.map((f) => <li key={f}><Check size={18} aria-hidden="true" />{t(f)}</li>)}
             </ul>
-            <Link to="/pilot" className={`hbtn home-plan-cta ${p.featured ? "is-primary" : "is-quiet"}`}>{p.cta}</Link>
+            <Link to="/pilot" className={`hbtn home-plan-cta ${p.featured ? "is-primary" : "is-quiet"}`}>{t(p.cta)}</Link>
           </article>
         ))}
       </div>
@@ -151,6 +155,7 @@ export function questions(careTeams?: string | null): Question[] {
 /** An accordion: each question is a button that opens and closes its answer (Enter or Space from the keyboard). */
 export function Questions({ carePrice }: { carePrice?: string | null }) {
   const list = questions(carePrice);
+  const t = useT();
   const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set([list[0].id]));
   const toggle = (id: string) => setOpen((now) => {
     const next = new Set(now);
@@ -160,9 +165,9 @@ export function Questions({ carePrice }: { carePrice?: string | null }) {
   return (
     <section className="home-sec home-qa" id="questions" aria-labelledby="qa-title">
       <div className="home-qa-head">
-        <span className="home-eyebrow home-qa-eyebrow">Questions</span>
-        <h2 id="qa-title" className="home-h2">Questions families ask first.</h2>
-        <Link to="/privacy" className="home-more">More answers about privacy <ChevronRight size={18} aria-hidden="true" /></Link>
+        <span className="home-eyebrow home-qa-eyebrow">{t("Questions")}</span>
+        <h2 id="qa-title" className="home-h2">{t("Questions families ask first.")}</h2>
+        <Link to="/privacy" className="home-more">{t("More answers about privacy")} <ChevronRight size={18} aria-hidden="true" /></Link>
       </div>
       <div className="home-qa-list">
         {list.map((item) => {
@@ -171,12 +176,12 @@ export function Questions({ carePrice }: { carePrice?: string | null }) {
             <div key={item.id} className="home-qa-item">
               <h3 className="home-qa-q">
                 <button type="button" id={`qa-${item.id}-q`} aria-expanded={isOpen} aria-controls={`qa-${item.id}`} onClick={() => toggle(item.id)}>
-                  <span>{item.q}</span>
+                  <span>{t(item.q)}</span>
                   <ChevronDown size={22} className="home-qa-chev" aria-hidden="true" />
                 </button>
               </h3>
               <div id={`qa-${item.id}`} className="home-qa-a" hidden={!isOpen}>
-                {item.a.map((line) => <p key={line}>{line}</p>)}
+                {item.a.map((line) => <p key={line}>{t(line)}</p>)}
               </div>
             </div>
           );

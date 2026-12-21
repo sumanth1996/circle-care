@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Activity, CalendarRange, ShieldCheck, MonitorCheck, Rocket } from "lucide-react";
 import { SitePage, PageHero } from "../../components/Site";
+import { fill, useT, type Vars } from "./homeLang"; // Sprint 62, CC-585
 import { MotionIcon } from "../../components/ui";
 
 /* Sprint 51: the public status page (CC-481) and the homepage strip that shows how each release is checked (CC-453).
@@ -167,19 +168,26 @@ const DAY = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", 
 
 /** The three facts as sentences. They count what was checked; they promise nothing about laws or standards. */
 export function factLines(f: BuildFacts) {
+  return factTemplates(f).map((l) => ({ ...l, text: fill(l.line, l.vars) }));
+}
+
+/** Sprint 62, CC-585: the same three lines as templates, so the homepage can show them in Spanish. */
+export function factTemplates(f: BuildFacts) {
+  const day = DAY.format(new Date(f.builtAt));
   return [
-    { id: "checks", icon: ShieldCheck, text: `${f.checks.toLocaleString("en-US")} automated checks run before each release` },
-    { id: "screens", icon: MonitorCheck, text: `${f.screens.toLocaleString("en-US")} screens checked for accessibility on every release` },
-    { id: "built", icon: Rocket, text: `Last release ${DAY.format(new Date(f.builtAt))}${f.sprint ? `, Sprint ${f.sprint}` : ""}` },
+    { id: "checks", icon: ShieldCheck, line: "{n} automated checks run before each release", vars: { n: f.checks.toLocaleString("en-US") } as Vars },
+    { id: "screens", icon: MonitorCheck, line: "{n} screens checked for accessibility on every release", vars: { n: f.screens.toLocaleString("en-US") } as Vars },
+    { id: "built", icon: Rocket, line: f.sprint ? "Last release {day}, Sprint {sprint}" : "Last release {day}", vars: { day, sprint: f.sprint ?? "" } as Vars },
   ];
 }
 
 export function BuildFactsView({ facts }: { facts: BuildFacts }) {
+  const t = useT(); // Sprint 62, CC-585
   return (
-    <section className="bf-strip lp-wrap" aria-label="How each release is checked" data-testid="build-facts">
+    <section className="bf-strip lp-wrap" aria-label={t("How each release is checked")} data-testid="build-facts">
       <ul>
-        {factLines(facts).map((l) => (
-          <li key={l.id} data-testid={`bf-${l.id}`}><span className="bf-icon" aria-hidden="true"><MotionIcon icon={l.icon} size={18} /></span>{l.text}</li>
+        {factTemplates(facts).map((l) => (
+          <li key={l.id} data-testid={`bf-${l.id}`}><span className="bf-icon" aria-hidden="true"><MotionIcon icon={l.icon} size={18} /></span>{t(l.line, l.vars)}</li>
         ))}
       </ul>
     </section>

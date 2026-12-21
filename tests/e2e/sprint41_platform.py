@@ -80,6 +80,9 @@ STATIC_IMPORT = re.compile(r"""(?:^|[^\w$.])(?:import|export)\s*(?:[\w$*{},\s]*?
 CHUNK_NAME = re.compile(r"""["'`]((?:\.{1,2}/|/)?(?:[\w.-]+/)*[\w.-]+\.js)["'`]""")
 
 
+HOME_EXTRAS = ("Walkthrough-", "homeEs-")  # homepage-only chunks loaded on demand (Sprint 62)
+
+
 def fetch(base, path):
     with urllib.request.urlopen(f"{base}/{path.lstrip('/')}", timeout=20) as r:
         return r.read().decode("utf-8", "replace")
@@ -370,10 +373,13 @@ with sync_playwright() as p:
             scripts = {path_of(u) for u in seen if path_of(u).endswith(".js")}
             assert scripts - first, "an app screen opened without downloading its own code (check App.tsx uses appPage)"
             # The rest of the app downloads in the background, so screens open quickly, and offline later.
-            missing = later
+            # Sprint 62: the walkthrough player and the Spanish homepage copy are homepage extras that load only when a
+            # visitor taps Watch or picks Espanol. They are not app screens, so the app doesn't fetch them ahead.
+            screens = {p for p in later if not os.path.basename(p).startswith(HOME_EXTRAS)}
+            missing = screens
             for _ in range(48):
                 q.wait_for_timeout(250)
-                missing = later - {path_of(u) for u in seen}
+                missing = screens - {path_of(u) for u in seen}
                 if not missing:
                     break
             assert not missing, f"{len(missing)} app screen(s) weren't fetched in the background: {sorted(missing)[:6]}"
