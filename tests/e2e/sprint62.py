@@ -57,6 +57,8 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH") or None)
     opts = dict(timezone_id="America/Los_Angeles", locale="en-US", bypass_csp=True)  # bypass_csp only so axe can be injected
     ctx = b.new_context(viewport={"width": 390, "height": 844}, reduced_motion="no-preference", **opts)
+    # window.print opens a dialog in a real browser; here it only counts, as in sprint58.py, so the test can see it.
+    ctx.add_init_script("window.print = () => { window.__printed = (window.__printed || 0) + 1; };")
     pg = ctx.new_page()
     pg.clock.set_system_time(MONDAY)
     page_errors(pg)
@@ -147,7 +149,7 @@ with sync_playwright() as p:
         for _ in range(16):
             pg.keyboard.press("Tab")
             seen.append(pg.evaluate("""() => { const e = document.activeElement; const s = getComputedStyle(e);
-              return [(e.tagName === 'SELECT' ? e.id : (e.getAttribute('aria-label') || e.innerText || e.id || '')).trim().split('\\n')[0], s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2]; }"""))
+              return [(e.tagName === 'SELECT' ? e.id : (e.getAttribute('aria-label') || e.innerText || e.id || '')).replace(/\\s+/g, ' ').trim(), s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2]; }"""))
         names = [n for n, _ in seen]
         assert names[0] == "Skip to content", names
         for want in ["home-lang", "Larger text", "Try the demo", "See how it works", "Watch 60 seconds"]:
@@ -286,9 +288,9 @@ with sync_playwright() as p:
         expect(sheet.locator(".s62-sheet-tag")).to_have_text("Demo data")
         expect(sheet.get_by_role("heading", level=2)).to_have_text(["Who is next", "Open tasks", "What to know"])
         axe("Today's hand-off")
-        pg.evaluate("window.__printed = 0; window.print = () => { window.__printed++; }")
+        pg.evaluate("window.__printed = 0")
         pg.get_by_role("button", name="Print", exact=True).click()
-        assert pg.evaluate("window.__printed") == 1
+        pg.wait_for_function("window.__printed === 1", timeout=4000)
         pg.set_viewport_size({"width": 816, "height": 1056})  # a letter page at 96 dpi
         pg.emulate_media(media="print")
         expect(pg.get_by_role("button", name="Print", exact=True)).to_be_hidden()
