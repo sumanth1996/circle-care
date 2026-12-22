@@ -11,7 +11,7 @@ import { evaluate } from "../data/store";
 import { StoreCtx } from "../data/storeContext";
 import { AccountProvider } from "../data/account";
 import { ToastProvider } from "../components/ui";
-import { clock } from "../data/selectors";
+import { clock, todayOf } from "../data/selectors";
 import { minutesOfDay, toMin } from "../lib/time";
 import { grade as readingGrade, check as readingCheck } from "../lib/readingLevel";
 import type { Medication, Persona, State } from "../data/types";
@@ -44,6 +44,8 @@ const at = (persona: Persona, prep?: (s: State) => void) => {
   s.signedIn[persona] = true;
   return s;
 };
+/** Caregiver hasn't checked in today, whatever the real time and day of the run (Sprint 63; see sprint62-data.test.ts). */
+const offShift = (s: State) => { for (const v of s.visits) if (v.caregiverId === CAREGIVER && v.date === todayOf(s)) delete v.checkIn; };
 const idOf = (p: Persona) => ({ elder: ELDER, guardian: GUARDIAN, caregiver: CAREGIVER, family: FAMILY })[p];
 
 function draw(s: State, el: ReactElement, path = "/app") {
@@ -423,7 +425,7 @@ describe("CC-579, CC-580: printing today's hand-off", () => {
         }
       }
     }
-    expect(text(draw(at("caregiver"), createElement(HandoffPrintPage)))).toContain(NOT_SHARED_TASKS);
+    expect(text(draw(at("caregiver", offShift), createElement(HandoffPrintPage)))).toContain(NOT_SHARED_TASKS);
     expect(text(draw(at("elder"), createElement(HandoffPrintPage)))).toContain("The hand-off isn't shared with you.");
   });
 
