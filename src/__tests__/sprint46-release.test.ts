@@ -8,7 +8,7 @@ const workflow = read(".github/workflows/browser-tests.yml");
 
 describe("CC-377 flaky-suite naming", () => {
   it("runs every browser suite in Browser tests through retry.py", () => {
-    const suites = workflow.split("\n").filter((l) => /python tests\/e2e\/\w+\.py/.test(l) && !/smoke\.py|retry\.py --self-test/.test(l));
+    const suites = workflow.split("\n").filter((l) => /python tests\/e2e\/\w+\.py/.test(l) && !/smoke\.py|retry\.py --self-test|shards\.py --self-test/.test(l));
     expect(suites.length).toBeGreaterThan(40);
     for (const line of suites) expect(line, line.trim()).toMatch(/python tests\/e2e\/retry\.py tests\/e2e\/\w+\.py/);
   });
