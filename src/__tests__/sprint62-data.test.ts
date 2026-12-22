@@ -26,6 +26,9 @@ const newMed = (s: State, id = "med-new-demo"): Medication => {
   return m;
 };
 const lastAudit = (s: State) => s.audit[s.audit.length - 1];
+/** Caregiver hasn't checked in today. The demo checks her in when it is built after her shift starts, by the real
+ * clock, so a test that needs her off shift says so instead of depending on the time and day it runs (Sprint 63). */
+const offShift = (s: State) => { for (const v of s.visits) if (v.caregiverId === CAREGIVER && v.date === todayOf(s)) delete v.checkIn; };
 
 describe("CC-577: who is asked, once per new item", () => {
   it("asks only the roles that can add each kind, and never Elder", () => {
@@ -170,7 +173,7 @@ describe("CC-579, CC-580: today's hand-off, printed", () => {
   });
 
   it("leaves out Elder's private visits for everyone, and today's tasks for a caregiver who isn't on shift", () => {
-    const s = at("08:00");
+    const s = at("08:00", offShift);
     const appt = s.appointments.find((a) => a.date === todayOf(s) && a.status === "scheduled")!;
     appt.elderPrivate = true;
     for (const id of [GUARDIAN, FAMILY, CAREGIVER]) {
