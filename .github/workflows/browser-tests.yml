@@ -21,9 +21,19 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  browser-tests:
+  # Sprint 63, CC-620: the suites took about 79 of the job's 85 minutes in one job, so the run is split into four
+  # jobs side by side. Each builds and serves its own copy of the app and runs every step below, and retry.py skips
+  # a suite that belongs to another shard (tests/e2e/shards.py), so each suite still runs exactly once per run.
+  shard:
+    name: Browser tests, shard ${{ matrix.shard }} of 4
     runs-on: ubuntu-24.04
     timeout-minutes: 85
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      E2E_SHARD: ${{ matrix.shard }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -60,6 +70,9 @@ jobs:
       # suite that then passes as flaky (with its first log kept), so flakiness is fixed and not hidden.
       - name: Flaky-suite naming self-test (retry.py)
         run: python tests/e2e/retry.py --self-test
+
+      - name: Shard split self-test (shards.py)
+        run: python tests/e2e/shards.py --self-test
 
       - name: Install Playwright and Chromium
         run: |
@@ -376,7 +389,25 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: browser-test-screenshots
+          name: browser-test-screenshots-shard-${{ matrix.shard }}
           path: tests/e2e/out/
           retention-days: 7
           if-no-files-found: ignore
+
+  # One check for the whole run, named browser-tests as before, so the branch rule on main can require just this one.
+  # It passes only when all four shards passed, and names any shard that failed or was cancelled.
+  browser-tests:
+    needs: shard
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: All four shards passed
+        env:
+          RESULT: ${{ needs.shard.result }}
+        run: |
+          echo "Browser tests shards: $RESULT"
+          if [ "$RESULT" != "success" ]; then
+            echo "::error title=Browser tests::At least one shard did not pass ($RESULT). Open the shard jobs above to see which."
+            exit 1
+          fi

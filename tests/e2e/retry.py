@@ -3,6 +3,8 @@
     python tests/e2e/retry.py tests/e2e/sprint45.py        (in browser-tests.yml, in place of python tests/e2e/X.py)
     python tests/e2e/retry.py --self-test                  (checks this file's own logic, no browser)
 
+With E2E_SHARD set (Sprint 63, CC-620), a suite that belongs to another parallel shard is skipped; see shards.py.
+
   - Pass on the first run: nothing changes.
   - Fail, then pass: the step passes, but the suite is named FLAKY in a ::warning and in the run's summary, with
     both results, and the first run's whole output is kept in tests/e2e/out/flaky/<suite>-first-run.log (uploaded
@@ -59,6 +61,11 @@ def main(argv: list) -> int:
         return self_test()
     cmd = [sys.executable] + argv[1:]
     suite = os.path.basename(argv[1])
+    # Sprint 63, CC-620: Browser tests runs in parallel shards; a suite runs only in its own (see shards.py).
+    from shards import runs_here, shard_of
+    if not runs_here(suite):
+        print(f"{suite} runs in shard {shard_of(suite)} of this run, not in shard {os.environ.get('E2E_SHARD')}. Skipped here.")
+        return 0
     first, out1, t1 = run_once(cmd)
     if first == 0:
         return 0
