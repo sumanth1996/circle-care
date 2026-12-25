@@ -312,7 +312,7 @@ def check_page(page, path, width, label):
         problems.append(f"{where}: {KINDS[f['kind']]}: \"{f['text']}\" ({f['desc']}){how}")
         note(f["kind"], f["desc"], f["text"], label, width)
         marked += [f["id"]] + ([f["other"]] if f.get("other") else [])
-    if changed < 3:
+    if changed < SHORT_PAGES.get(label, 3):
         problems.append(f"{where}: only {changed} piece(s) of text were made longer; the page may not have drawn")
 
     if problems and not DISCOVER:
@@ -333,6 +333,9 @@ def check_page(page, path, width, label):
 
 # CC-671: the saved demo with exactly `n` unread alerts for Guardian. Every other alert is kept as read, so the alert
 # rules know they've already gone out and add nothing. Alerts here are made up and say nothing about anyone's health.
+# Pages that say only this much on purpose: a sitter link that has ended is a heading and one line (CC-604).
+SHORT_PAGES = {"/sitter/not-a-real-code": 2}
+
 SET_ALERTS = r"""(n) => {
   const s = JSON.parse(localStorage.getItem('circle-care-demo'));
   for (const a of s.alerts) a.read = [...a.to];
@@ -358,7 +361,7 @@ def alert_counts(b, opts, t0):
     d = page.get_by_role("dialog", name="Getting started")
     if d.count(): d.get_by_role("button", name="Skip").click()
     page.wait_for_timeout(600)
-    for n, want in [(10, "10"), (100, "99+")]:
+    for n in (10, 100):
         page.goto(B[:-2] + "/manifest.webmanifest")  # the same address with no app running, so nothing saves over the change
         page.evaluate(SET_ALERTS, n)
         page.goto(B + "/app/guardian"); settle(page)
@@ -369,7 +372,10 @@ def alert_counts(b, opts, t0):
                 page.add_style_tag(content=".dot-count { font-size: 24px !important; }")
                 page.evaluate(FRAMES)
             m = page.evaluate(BADGE)
-            ok = m and m["shown"] == want and f", {n} unread" in m["name"] and m["text"] <= m["width"] + 0.5 and m["line"] <= m["height"] + 1 \
+            # The demo can raise an alert of its own while this runs (a dose falls due), so the badge is held to the count
+            # the button reads out, which has to be the alerts put in, or a few more.
+            count = int(re.search(r", (\d+) unread", m["name"]).group(1)) if m and re.search(r", (\d+) unread", m["name"]) else -1
+            ok = n <= count <= n + 5 and m["shown"] == ("99+" if count > 99 else str(count)) and m["text"] <= m["width"] + 0.5 and m["line"] <= m["height"] + 1 \
                 and m["left"] >= -1 and m["right"] <= m["vw"] + 1
             results.append(f"{'OK  ' if ok else 'FAIL'}  {label}, {size} text")
             if not ok:
