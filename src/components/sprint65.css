@@ -7,6 +7,8 @@
 
 .s65-page { min-width: 0; overflow-wrap: anywhere; }
 .s65-head-text { min-width: 0; overflow-wrap: anywhere; }
+/* Small print also sits on tinted cards here, where --faint is a touch too pale, so it uses --ink-2. */
+.s65-page .tiny, .s65-visit .tiny, .s65-run .tiny, .s65-am .tiny, .s65-rest .tiny { color: var(--ink-2); }
 .s65-lead { margin: -6px 0 0; color: var(--ink-2); font-size: 17px; line-height: 1.45; max-width: 60ch; }
 .s65-line { margin: 0; color: var(--ink-2); min-width: 0; overflow-wrap: anywhere; }
 .s65-calm { margin: 0; color: var(--ink-2); padding: 22px 18px; }
@@ -94,7 +96,7 @@
 .s65-food-text { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
 .s65-kind { padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--care-soft); color: var(--care); max-width: 100%; }
 .s65-kind.allergy { background: var(--red); color: var(--paper); }
-.s65-kind.texture { background: var(--guard-soft); color: var(--guard); }
+.s65-kind.texture { background: var(--guard-soft); color: color-mix(in srgb, var(--guard) 78%, var(--ink)); }
 .s65-kind.dislike { background: var(--elder-soft); color: var(--warn-ink-2); }
 .s65-notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; min-width: 0; }
 .s65-note { display: grid; gap: 10px; min-width: 0; }

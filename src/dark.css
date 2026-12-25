@@ -1512,6 +1512,7 @@
   .s62-why-link { color: var(--blue-ink, #639cfb); text-decoration: underline; }
 
   /* src/components/sprint65.css */
+  .s65-page .tiny, .s65-visit .tiny, .s65-run .tiny, .s65-am .tiny, .s65-rest .tiny { color: var(--ink-2); }
   .s65-lead { color: var(--ink-2); }
   .s65-line { color: var(--ink-2); }
   .s65-calm { color: var(--ink-2); }
@@ -1540,7 +1541,7 @@
   .s65-kind-pick.allergy:has(input:checked) { border-color: var(--red); background: var(--red-soft); }
   .s65-kind { background: var(--care-soft); color: var(--care); }
   .s65-kind.allergy { background: var(--red); color: var(--paper); }
-  .s65-kind.texture { background: var(--guard-soft); color: var(--guard); }
+  .s65-kind.texture { background: var(--guard-soft); color: color-mix(in srgb, var(--guard) 78%, var(--ink)); }
   .s65-kind.dislike { background: var(--elder-soft); color: var(--warn-ink-2); }
   .s65-note.allergy { border-color: color-mix(in srgb, var(--red) 35%, var(--line)); }
   .s65-shared { color: var(--ink-2); }
