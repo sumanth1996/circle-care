@@ -35,7 +35,7 @@ This builds the site and pushes it to the `gh-pages` branch. There is no automat
 | Path | Contents |
 |---|---|
 | `mkdocs.yml` | Site settings and **navigation** — add every new page here |
-| `docs/index.md` | Wiki home |
+| `docs/index.md`, `overrides/moved.html` | The wiki's front address, which sends visitors to the case study on Circle Care's own site |
 | `docs/wiki/product/` | Personas, demo guide, glossary, release notes, FAQ |
 | `docs/wiki/features/` | One page per feature area |
 | `docs/wiki/architecture/` | System overview, data model, security, testing |
