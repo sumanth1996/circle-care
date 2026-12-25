@@ -16,7 +16,6 @@ import HowItWorks from "../pages/site/HowItWorks";
 import WhoItsFor from "../pages/site/WhoItsFor";
 import Privacy from "../pages/site/Privacy";
 import Pilot from "../pages/site/Pilot";
-import CaseStudy from "../pages/site/CaseStudy";
 import { AccountProvider } from "../data/account";
 import { SiteFooter, FOOTER_COLUMNS } from "../components/Site";
 import { TrustFacts, Plans, Questions, TRUST_FACTS, plans, questions } from "../pages/site/HomeSections";
@@ -52,7 +51,6 @@ const SITE: { path: string; page: () => ReactElement }[] = [
   { path: "/who-its-for", page: () => createElement(WhoItsFor) },
   { path: "/privacy", page: () => createElement(Privacy) },
   { path: "/pilot", page: () => createElement(Pilot) },
-  { path: "/case-study", page: () => createElement(CaseStudy) }, // Sprint 66, CC-673
 ];
 
 /** Things the website must never say: no compliance claims, certifications, invented prices, trials or discounts. */

@@ -25,6 +25,12 @@ describe("Sprint 66: the case study page", () => {
     expect(MAIN).toContain("Every person, phone number, address, medicine and health reading in the prototype and on this page is <b>fictional</b>.");
   });
 
+  it("ends with the website's full footer, which says once that everyone shown is a fictional demo profile", () => {
+    expect(HTML.split('<footer class="lp-footer">')).toHaveLength(2);
+    expect(HTML.split("Everyone shown is a fictional demo profile.")).toHaveLength(2);
+    expect(HTML.trimEnd().endsWith("</footer></div>")).toBe(true);
+  });
+
   it("is where the homepage's link goes, and the app has the route", () => {
     expect(WHY_NOTE.link.to).toBe(CASE_STUDY_PATH);
     expect(read("src/App.tsx")).toContain(`<Route path="${CASE_STUDY_PATH}" element={<CaseStudy />} />`);
