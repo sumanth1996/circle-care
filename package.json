@@ -11,6 +11,7 @@
     "test": "vitest run",
     "dark:css": "node scripts/build-dark-css.mjs",
     "whats-new": "node scripts/whats-new.mjs",
+    "release-notes:check": "node scripts/check-release-notes.mjs",
     "test:coverage": "vitest run --coverage",
     "lint": "oxlint --deny-warnings src server scripts",
     "audit:deps": "npm audit --audit-level=high",

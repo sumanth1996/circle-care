@@ -111,7 +111,6 @@ export const ES: Readonly<Record<string, string>> = {
   "{n} automated checks run before each release": "{n} revisiones automáticas antes de cada versión",
   "{n} screens checked for accessibility on every release": "{n} pantallas revisadas para accesibilidad en cada versión",
   "Last release {day}, Sprint {sprint}": "Última versión: {day}, Sprint {sprint}",
-  "Last release {day}": "Última versión: {day}",
 
   /* ---------- Is this for me? and A week with Circle Care ---------- */
   "Is this for me?": "¿Es para mí?",
