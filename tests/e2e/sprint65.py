@@ -326,7 +326,9 @@ with sync_playwright() as p:
     # ---------------- CC-606, CC-607: who looked ----------------
 
     def who_looked():
-        go("/app/family/contacts"); pg.wait_for_timeout(500)
+        go("/app/family/contacts")
+        heading("Contacts")  # the view is logged once the page has drawn
+        pg.wait_for_timeout(600)
         signin("elder")
         go("/app/elder/who-looked")
         heading("Who looked this week")
@@ -336,7 +338,8 @@ with sync_playwright() as p:
         line.get_by_role("button", name=re.compile("^Ask about this")).click()
         expect(line).to_contain_text("Asked")
         flip(line.get_by_role("switch", name="Family member can see your contacts"), False)
-        toast("Family member can't see your contacts now")
+        # Elder's screens confirm in their own large card, not the small toast.
+        expect(pg.locator(".elder-say")).to_contain_text("Family member can't see your contacts now", timeout=4000)
 
     step("CC-606 CC-607 Elder sees who looked, asks about a line once, and can stop that person there", who_looked)
 
