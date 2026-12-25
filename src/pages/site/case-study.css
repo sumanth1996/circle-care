@@ -22,6 +22,7 @@
 .case-grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
 .case-hub { justify-self: center; position: relative; display: grid; place-items: center; width: 196px; min-height: 196px; }
 .case-hub-ring { position: absolute; inset: 0; display: grid; place-items: center; }
+.case-hub-ring .dr { overflow: visible; } /* the glow fades out instead of stopping at a square edge */
 .case-hub-text { position: relative; width: 132px; display: grid; gap: 2px; text-align: center; font-size: 14px; line-height: 1.3; color: var(--ink-2); }
 .case-hub-text b { font-size: 22px; color: var(--ink); }
 .case-people, .case-status { margin: 0; padding: 0; list-style: none; display: grid; gap: 16px; }
