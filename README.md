@@ -6,7 +6,7 @@
 
 📄 **Case study:** https://circlecare.sumanthbalijepalli.com/case-study
 
-📘 **Product wiki:** https://sumanth1996.github.io/circle-care/ — what Circle Care is, every feature with screenshots, architecture, security, and the Release 2–5 roadmap. Source pages live in [`docs/`](docs/); rebuild with `pip install -r docs/requirements-docs.txt && mkdocs gh-deploy`.
+📘 **Product wiki:** https://sumanth1996.github.io/circle-care/wiki/features/ — every feature with screenshots, architecture, security, and the Release 2–5 roadmap. Source pages live in [`docs/`](docs/); rebuild with `pip install -r docs/requirements-docs.txt && mkdocs gh-deploy`.
 
 This repository is a working product prototype built from the Circle Care roadmap and backlog in Notion. It includes:
 

@@ -49,3 +49,22 @@ describe("Sprint 66: the case study page", () => {
     expect(alt).toContain("Care that comes full circle.");
   });
 });
+
+describe("Sprint 66: the wiki's old front address", () => {
+  const MOVED = read("overrides/moved.html");
+  const NEW = "https://circlecare.sumanthbalijepalli.com/case-study";
+
+  it("sends visitors to the case study, with a plain link for a browser that doesn't follow", () => {
+    expect(MOVED).toContain(`<meta http-equiv="refresh" content="0; url=${NEW}">`);
+    expect(MOVED).toContain(`<link rel="canonical" href="${NEW}">`);
+    expect(MOVED).toContain(`<a href="${NEW}">`);
+    // Published as it is, so nothing in it may wait for the wiki's builder to fill in.
+    expect(MOVED).not.toMatch(/\{[{%#]/);
+  });
+
+  it("is what the wiki builds from its front page, and the README links to a page that still opens", () => {
+    const front = read("docs/index.md");
+    expect(front.slice(0, front.indexOf("\n---\n", 4))).toMatch(/^template: moved\.html$/m);
+    expect(read("README.md")).not.toMatch(/github\.io\/circle-care\/(\s|\))/);
+  });
+});
