@@ -1,4 +1,4 @@
-"""Sprint 66: the case study on Circle Care's own site.
+"""Sprint 66, CC-673: the case study on Circle Care's own site.
 
 From the homepage's "Read the case study" to the page, by link and by the address without a #; its links and picture;
 no sideways scrolling at 390 and 1280 px; and axe on both. Every person is a dummy profile. Exits with 1 if any

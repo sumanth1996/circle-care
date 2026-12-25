@@ -1,4 +1,4 @@
-/* Sprint 66: the case study page. Light glass cards on the site's canvas, in the shared type sizes. Every colour is a
+/* Sprint 66, CC-673: the case study page. Light glass cards on the site's canvas, in the shared type sizes. Every colour is a
    token, so dark mode (src/dark.css) follows. Grids fold to one column on a phone, and long words wrap. */
 .case { padding-bottom: 96px; display: grid; gap: clamp(56px, 8vw, 88px); }
 .case > *, .case-sec > * { min-width: 0; }

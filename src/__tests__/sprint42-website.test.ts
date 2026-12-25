@@ -16,6 +16,7 @@ import HowItWorks from "../pages/site/HowItWorks";
 import WhoItsFor from "../pages/site/WhoItsFor";
 import Privacy from "../pages/site/Privacy";
 import Pilot from "../pages/site/Pilot";
+import CaseStudy from "../pages/site/CaseStudy";
 import { AccountProvider } from "../data/account";
 import { SiteFooter, FOOTER_COLUMNS } from "../components/Site";
 import { TrustFacts, Plans, Questions, TRUST_FACTS, plans, questions } from "../pages/site/HomeSections";
@@ -51,6 +52,7 @@ const SITE: { path: string; page: () => ReactElement }[] = [
   { path: "/who-its-for", page: () => createElement(WhoItsFor) },
   { path: "/privacy", page: () => createElement(Privacy) },
   { path: "/pilot", page: () => createElement(Pilot) },
+  { path: "/case-study", page: () => createElement(CaseStudy) }, // Sprint 66, CC-673
 ];
 
 /** Things the website must never say: no compliance claims, certifications, invented prices, trials or discounts. */
@@ -260,7 +262,7 @@ describe("CC-334 AC4: every website page ends with the full footer", () => {
     const users = files("src/pages").filter((f) => f.endsWith(".tsx") && /<(SitePage|SiteFooter)\b/.test(read(f)));
     // Sprint 41, CC-326: the page for a link that doesn't exist uses the website's layout too. Its footer is checked
     // in sprint41-platform.test.tsx, which draws it with the store it reads.
-    expect(users.sort()).toEqual(["src/pages/Landing.tsx", "src/pages/site/Features.tsx", "src/pages/site/HowItWorks.tsx", "src/pages/site/NotFound.tsx", "src/pages/site/Pilot.tsx", "src/pages/site/Privacy.tsx", "src/pages/site/Sprint50Site.tsx", "src/pages/site/Sprint51Site.tsx", "src/pages/site/WhoItsFor.tsx"]);
+    expect(users.sort()).toEqual(["src/pages/Landing.tsx", "src/pages/site/CaseStudy.tsx", "src/pages/site/Features.tsx", "src/pages/site/HowItWorks.tsx", "src/pages/site/NotFound.tsx", "src/pages/site/Pilot.tsx", "src/pages/site/Privacy.tsx", "src/pages/site/Sprint50Site.tsx", "src/pages/site/Sprint51Site.tsx", "src/pages/site/WhoItsFor.tsx"]);
   });
 });
 

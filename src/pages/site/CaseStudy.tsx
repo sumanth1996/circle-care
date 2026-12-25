@@ -6,7 +6,7 @@ import { MotionIcon } from "../../components/ui";
 import { RingArcs } from "../../components/ring";
 import { useTitle } from "./Sprint50Site";
 
-/* Sprint 66: the case study, on Circle Care's own site. The words are the product wiki's front page (docs/index.md),
+/* Sprint 66, CC-673: the case study, on Circle Care's own site. The words are the product wiki's front page (docs/index.md),
    which the homepage's "Read the case study" link used to open on another site. They are carried over as they were.
    What changed: "this wiki" reads "this page", links to wiki pages are left out because those pages aren't published
    here, and the wiki's own housekeeping (how to navigate it, how to edit it) stays in the wiki. Add no legal, price or

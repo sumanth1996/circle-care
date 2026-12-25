@@ -1,4 +1,4 @@
-// Sprint 66: the case study opens on Circle Care's own site. These checks draw the real page and fail if a section goes
+// Sprint 66, CC-673: the case study opens on Circle Care's own site. These checks draw the real page and fail if a section goes
 // missing, or if a link to the wiki or to a hosting address comes back. tests/e2e/sprint66.py opens it in a browser.
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
