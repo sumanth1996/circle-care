@@ -10,6 +10,7 @@ import { scheduleCleanup } from "./cleanup";
 import { ConfigError, loadConfig } from "./config";
 import { openDb } from "./db";
 import { migrate } from "./migrate";
+import type { OneAddress } from "./oneAddress";
 import { isKnownPage } from "./sprint50";
 import { scheduleSelfCheck } from "./sprint53";
 
@@ -40,7 +41,11 @@ async function main() {
     // Sprint 50, CC-467: a page the site doesn't have still gets the app (which says so kindly), with status 404.
     app.get(/^\/(?!api|vault).*/, (req, res) => res.status(isKnownPage(req.path) ? 200 : 404).sendFile(join(dist, "index.html")));
   }
-  app.listen(cfg.port, "0.0.0.0", () => console.log(`[circle-care] ${cfg.env} server on :${cfg.port} (database: ${db.kind}${cfg.testData ? ", test data only" : ""})`));
+  app.listen(cfg.port, "0.0.0.0", () => {
+    console.log(`[circle-care] ${cfg.env} server on :${cfg.port} (database: ${db.kind}${cfg.testData ? ", test data only" : ""})`);
+    // Sprint 65, CC-672: visitors move to the domain once this server has recognised a request that came through it.
+    void (app.locals.address as OneAddress).watch().then((on) => { if (on) console.log("[circle-care] visitors to the host's address now go to the domain"); });
+  });
 }
 
 main().catch((e) => { console.error("[circle-care] failed to start:", e instanceof Error ? e.message : e); process.exit(1); });

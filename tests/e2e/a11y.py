@@ -70,6 +70,11 @@ pages = ["/", "/how-it-works", "/features", "/who-its-for", "/privacy", "/pilot"
          "/app/elder/my-notes", "/app/guardian/my-notes", "/app/family/my-notes", "/app/caregiver/my-notes",
          "/app/elder/item/task/help-ride", "/app/guardian/item/task/help-company", "/app/family/item/task/help-company",
          "/app/caregiver/item/task/help-company", "/app/open/task/help-ride",
+         # Sprint 65: food and moving notes, the rest check, circle starters, the sitter link and who looked.
+         "/app/elder/food-notes", "/app/elder/moving-notes", "/app/elder/sitter-link", "/app/elder/who-looked",
+         "/app/guardian/food-notes", "/app/guardian/moving-notes", "/app/guardian/rest-check", "/app/guardian/circle-starters",
+         "/app/guardian/sitter-link", "/app/family/food-notes", "/app/family/moving-notes", "/app/family/rest-check",
+         "/app/caregiver/food-notes", "/app/caregiver/moving-notes", "/app/caregiver/rest-check", "/sitter/not-a-real-code",
          # Sprint 62: today's hand-off, ready to print, and a homepage "See it" link (it opens Guardian's day ring).
          "/app/guardian/handoff-print", "/app/family/handoff-print", "/app/caregiver/handoff-print", "/app/see/ring",
          "/no-such-page", "/app/guardian/no-such-screen",  # Sprint 41, CC-326: the page for a link that doesn't exist

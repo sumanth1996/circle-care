@@ -139,6 +139,15 @@ import * as visitTimes60 from "./visitTimes"; // Sprint 60, CC-557, CC-558, CC-5
 import * as waiting60 from "./helpWaiting"; // Sprint 60, CC-559, CC-560
 import * as links61 from "./itemLinks"; // Sprint 61, CC-563, CC-564
 import * as notes61 from "./privateNotes"; // Sprint 61, CC-567, CC-568
+import * as leave65 from "./leaveBy"; // Sprint 65, CC-589, CC-590
+import * as morning from "./morningCard"; // Sprint 65, CC-591, CC-592
+import * as rest from "./restCheck"; // Sprint 65, CC-593, CC-594
+import * as twin from "./sameName"; // Sprint 65, CC-595, CC-596
+import * as food from "./foodNotes"; // Sprint 65, CC-587, CC-588
+import * as moves from "./moveNotes"; // Sprint 65, CC-597, CC-598
+import * as starters65 from "./circleStarters"; // Sprint 65, CC-602, CC-603
+import * as sitter from "./sitterLink"; // Sprint 65, CC-604, CC-605
+import * as looked from "./whoLooked"; // Sprint 65, CC-606, CC-607
 import * as reminders62 from "./itemReminders"; // Sprint 62, CC-577, CC-578
 import * as print62 from "./handoffPrint"; // Sprint 62, CC-579, CC-580
 import { releaseCalmNotes } from "./calmAlerts"; // CC-523, CC-533
@@ -156,6 +165,7 @@ import type { ChangeInput } from "./changeNotes";
 import type { PatternInput, ShiftChange } from "./rota";
 import type { ShiftType } from "./types";
 import type { HoursReason } from "./types"; // Sprint 41, CC-152
+import type { FoodKind, MoveKey, RestLevel, ViewArea } from "./types"; // Sprint 65
 
 export const STATE_KEY = "circle-care-demo";
 
@@ -173,8 +183,10 @@ export function pushAlert(s: State, input: Omit<Alert, "id" | "at" | "read">, at
   // CC-208: in Guardian's quiet hours a non-urgent alert waits for the morning summary instead of a push.
   // Sprint 49, CC-445: a non-urgent update waits for the summary each person chose. A summary already waits for
   // Guardian's quiet hours to end, so it isn't held twice.
-  const waits = digest.digestFor(s, a);
-  const held = heldFor(s, a).filter((p) => !waits.includes(p));
+  // Sprint 65, CC-590: a reminder tied to a time says so with `silent`. It would be no use later, so it never waits.
+  const timed = a.silent !== undefined;
+  const waits = timed ? [] : digest.digestFor(s, a);
+  const held = timed ? [] : heldFor(s, a).filter((p) => !waits.includes(p));
   s.alerts.push({ ...a, ...(held.length ? { held } : {}), ...(waits.length ? { digest: waits } : {}), id: uid("al"), at: at ?? clock(s).toISOString(), read: [] });
 }
 
@@ -373,6 +385,8 @@ export function evaluate(s: State) {
   trash.runPurge(s);
   // Sprint 50, CC-462: two days ahead, Guardian hears once about a ride no one has said they'll give.
   rides.runRideChecks(s);
+  // Sprint 65, CC-590: 15 minutes before Leave by, one quiet reminder to the driver.
+  leave65.runLeaveBy(s);
 
   // Sprint 52, CC-440: one calm note 14 days before a vaccine is due.
   vaccines.runVaccineNotes(s);
@@ -558,6 +572,10 @@ export function evaluate(s: State) {
       audit(s, "system", "removed", `${m.name}'s access (time limit ended)`);
       // Sprint 61, CC-567: private notes don't outlive the account's access.
       notes61.dropNotesOf(s, m.id);
+      // Sprint 65: nor does their rest check, and Elder's food and moving notes stop naming them.
+      rest.dropRestOf(s, m.id);
+      food.dropFromFood(s, m.id);
+      moves.dropFromMoves(s, m.id);
     }
   }
 
@@ -1509,6 +1527,36 @@ function useStoreState(initial: State) {
       editPrivateNote: (id: string, text: string) => update((s) => { notes61.editNote(s, actor(s), id, text); }),
       deletePrivateNote: (id: string) => update((s) => { notes61.deleteNote(s, actor(s), id); }),
       sharePrivateNote: (id: string) => update((s) => { notes61.shareNote(s, actor(s), id); }),
+      /** CC-591: hide the morning card until this person's next morning. */
+      hideMorning: () => update((s) => { morning.hideMorning(s, actor(s)); }),
+      /** CC-593: a member's own weekly rest check. Nothing here is written to the access log. */
+      setRestCheck: (on: boolean, day?: number) => update((s) => { rest.setCheck(s, actor(s), on, day); }),
+      answerRestCheck: (level?: RestLevel) => update((s) => { rest.answer(s, actor(s), level); }),
+      deleteRestAnswers: () => update((s) => { rest.deleteAnswers(s, actor(s)); }),
+      /** CC-596: add a second medicine with the same name, with a short reason on both. */
+      keepBothMeds: (med: Medication, reason: string) => update((s) => { twin.keepBoth(s, actor(s), med, reason); }),
+      /** CC-587: Elder's food notes. */
+      addFood: (kind: FoodKind, text: string) => update((s) => { food.addFood(s, actor(s), kind, text); }),
+      editFood: (id: string, kind: FoodKind, text: string) => update((s) => { food.editFood(s, actor(s), id, kind, text); }),
+      removeFood: (id: string) => update((s) => { food.removeFood(s, actor(s), id); }),
+      shareFood: (id: string, ids: string[]) => update((s) => { food.shareFood(s, actor(s), id, ids); }),
+      seenFood: () => update((s) => { food.seenFood(s, actor(s)); }),
+      /** CC-597: How to help me move. Guardian's words wait for Elder's yes. */
+      saveMove: (key: MoveKey, text: string) => update((s) => { moves.saveMove(s, actor(s), key, text); }),
+      answerMove: (key: MoveKey, ok: boolean) => update((s) => { moves.answerDraft(s, actor(s), key, ok); }),
+      shareMove: (key: MoveKey, ids: string[]) => update((s) => { moves.shareMove(s, actor(s), key, ids); }),
+      /** CC-602: add the ticked tasks and standing jobs of one starter. */
+      addStarter: (key: starters65.StarterKey, ids: string[]) => update((s) => { starters65.addStarter(s, actor(s), key, ids); }),
+      /** CC-604, CC-605: a sitter's read-only week. Opening it needs no sign-in, so it isn't tied to a persona. */
+      askSitterLink: (days: number) => update((s) => { sitter.askLink(s, actor(s), days); }),
+      answerSitterLink: (id: string, ok: boolean, extra?: { meds?: boolean; notes?: boolean }) => update((s) => { sitter.answerLink(s, actor(s), id, ok, extra); }),
+      setSitterExtra: (id: string, extra: { meds?: boolean; notes?: boolean }) => update((s) => { sitter.setExtra(s, actor(s), id, extra); }),
+      endSitterLink: (id: string) => update((s) => { sitter.endLink(s, actor(s), id); }),
+      openSitterLink: (code: string) => update((s) => { sitter.openedLink(s, code); }),
+      /** CC-607: Elder asks Guardian about one line of Who looked this week. */
+      askAboutView: (memberId: string, day: string, area: ViewArea) => update((s) => { looked.askAboutView(s, actor(s), memberId, day, area); }),
+      /** CC-609: the reviewed rows of a pasted hospital list, added together. */
+      addDischargeMeds: (planId: string, meds: medChanges.DischargeInput[]) => update((s) => { for (const m of meds) medChanges.addDischargeMed(s, actor(s), planId, m); }),
       // Sprint 62: "Want a reminder for this?" (CC-577), the switch for it (CC-578) and printing the hand-off (CC-580).
       setItemReminder: (kind: ReminderItemKind, id: string) => update((s) => { reminders62.setItemReminder(s, actor(s), kind, id); }),
       declineItemReminder: (kind: ReminderItemKind, id: string) => update((s) => { reminders62.declineReminder(s, actor(s), kind, id); }),

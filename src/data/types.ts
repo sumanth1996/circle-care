@@ -56,6 +56,8 @@ export interface Member {
   testAlert?: TestAlert;
   /** Sprint 62, CC-578: false when this person turned "Ask about reminders" off. Unset: on. */
   askReminders?: boolean;
+  /** Sprint 65, CC-591: the day (in their time zone) this person hid the morning card. */
+  morningHiddenOn?: string;
 }
 
 /** Sprint 51, CC-497. Full is the default: animated, glowing icons. */
@@ -103,6 +105,8 @@ export interface Medication {
   look?: PillLook;
   /** Sprint 62, CC-577: the answer to "Want a reminder for this?" after it was added. Unset: not asked yet. */
   reminderAsk?: ReminderAnswer;
+  /** Sprint 65, CC-596: why another entry has the same name, in the words of whoever kept both. */
+  sameName?: { reason: string; by: string; at: string };
 }
 
 /** CC-120 – CC-121: how much of a medicine is left. */
@@ -525,6 +529,9 @@ export interface Alert {
   apptId?: string;
   /** Sprint 49, CC-445: waiting for these people's next summary, as they chose. Not listed until the summary goes. */
   digest?: Persona[];
+  /** Sprint 65, CC-590: tied to a time, so it's listed at once and never waits. True: no banner either (quiet hours or
+   *  the Calm style). */
+  silent?: boolean;
 }
 
 /** CC-229 – CC-231: Guardian's away dates and who covers. */
@@ -601,6 +608,10 @@ export interface Appointment {
   createdBy: string;
   /** Sprint 50, CC-461: someone needs to drive Elder there, and who said they would. */
   ride?: RideState;
+  /** Sprint 65, CC-589: how long the drive takes, in minutes (0 to 240), typed by hand. Unset: nothing extra shows. */
+  travelMin?: number;
+  /** Sprint 65, CC-590: the Leave by time and driver the one quiet reminder went out for. */
+  leaveBySent?: string;
 }
 
 /* ---------------- Sprint 16: Help board (CC-209, CC-210) ---------------- */
@@ -1198,6 +1209,16 @@ export interface State {
   privateNotes?: PrivateNote[];
   /** Sprint 62, CC-577: reminders people set on a medicine, Help board task or visit they had just added. */
   itemReminders?: ItemReminder[];
+  /** Sprint 65, CC-587, CC-588: Elder's food likes, dislikes, textures and allergies, each with who sees it. */
+  foodNotes?: FoodNote[];
+  /** Sprint 65, CC-597, CC-598: how Elder likes to be helped to move, in her words. */
+  moveNotes?: MoveNote[];
+  /** Sprint 65, CC-593: each member's own weekly rest check. Only that member ever reads it. */
+  restChecks?: RestCheck[];
+  /** Sprint 65, CC-604, CC-605: read-only week links for a sitter, asked for by Guardian and agreed by Elder. */
+  sitterLinks?: SitterLink[];
+  /** Sprint 65, CC-607: views of her information Elder asked Guardian about. */
+  viewAsks?: ViewAsk[];
 }
 
 /* Sprint 50: Call-backs, Pill Looks & Kind Errors --------------------------------------------------------------- */
@@ -2839,5 +2860,78 @@ export interface ItemReminder {
   style: AlertLevel;
   /** Quiet hours it follows, copied from the settings when it was set. */
   quiet: { on: boolean; start: string; end: string };
+  at: string;
+}
+
+/* Sprint 65: Morning Card, Food & Moving Notes, Sitter Link ------------------------------------------------------- */
+
+export type FoodKind = "allergy" | "texture" | "like" | "dislike";
+/** CC-587: one food note on What matters to me. Private to Elder (and whoever wrote it) until she picks who sees it. */
+export interface FoodNote {
+  id: string;
+  kind: FoodKind;
+  /** Up to 60 characters, in her words. */
+  text: string;
+  by: string;
+  at: string;
+  sharedWith: string[];
+  /** AC4: Guardian changed it since Elder last looked; `before` is what it said. */
+  changedBy?: string;
+  changedAt?: string;
+  before?: string;
+  demo?: boolean;
+}
+
+export type MoveKey = "standing" | "walking" | "steps" | "car";
+/** CC-597: how Elder likes to be helped to stand, walk, use steps or get in a car. Not care instructions. */
+export interface MoveNote {
+  key: MoveKey;
+  text: string;
+  by: string;
+  at: string;
+  sharedWith: string[];
+  /** Guardian's words wait here until Elder says they look right; helpers never see them before that. */
+  draft?: { text: string; by: string; at: string };
+  demo?: boolean;
+}
+
+export type RestLevel = "rested" | "okay" | "worn";
+/** CC-593: one member's own rest check. */
+export interface RestCheck {
+  by: string;
+  on: boolean;
+  /** The day it asks, 0 Sunday to 6 Saturday, in their time zone. */
+  day: number;
+  /** The latest 8 weeks, oldest first. No level: skipped that week. */
+  answers: { date: string; level?: RestLevel }[];
+}
+
+/** CC-604, CC-605: a read-only week for a sitter, with no account. The code is in the link and nowhere else. */
+export interface SitterLink {
+  id: string;
+  code: string;
+  days: number;
+  askedBy: string;
+  askedAt: string;
+  status: "asked" | "active" | "declined" | "ended";
+  agreedAt?: string;
+  /** The moment it stops working. */
+  endsAt?: string;
+  endedAt?: string;
+  endedBy?: string;
+  /** Only Elder turns these on. Off unless she does. */
+  meds: boolean;
+  notes: boolean;
+  /** When it was opened, oldest first (the latest 50). */
+  opens: string[];
+}
+
+export type ViewArea = "medicines" | "notes" | "contacts";
+/** CC-607: Elder asked Guardian about one line of Who looked this week. */
+export interface ViewAsk {
+  id: string;
+  memberId: string;
+  day: string;
+  area: ViewArea;
   at: string;
 }

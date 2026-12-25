@@ -181,6 +181,8 @@ export function ContactsPage() {
   const me = meId(state.persona);
   const [editing, setEditing] = useState<{ id?: string; c: cb.ContactInput } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  // Sprint 65, CC-606: opening the contacts is in the access log, like medicines and notes.
+  useEffect(() => { actions.logView("contacts"); }, [actions]);
   if (!state.persona) return null;
   if (!can(state, me, "read", "contacts")) return <Navigate to={baseOf(state.persona)} replace />;
   const groups = cb.contactsFor(state, me);
@@ -289,6 +291,7 @@ export function MedHistoryPage() {
   const [medId, setMedId] = useState(state.meds[0]?.id ?? "");
   const [form, setForm] = useState<mh.ChangeInput | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  useEffect(() => { actions.logView("medicine history"); }, [actions]); // Sprint 65, CC-606
   if (!state.persona) return null;
   if (!can(state, me, "read", "medHistory")) {
     return <div className="page narrow stack" style={gap("18px")}><Back /><Head kicker="Medicines" title="Medicine history" /><p className="panel flat muted">Elder hasn't shared her medicine history with you right now.</p></div>;

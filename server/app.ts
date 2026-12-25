@@ -20,6 +20,7 @@ import { sprint49Router } from "./sprint49";
 import { sprint50Router } from "./sprint50"; // Sprint 50, CC-465
 import { sprint51Router } from "./sprint51"; // Sprint 51, CC-481
 import { sprint53Router } from "./sprint53"; // Sprint 53, CC-482
+import { oneAddress } from "./oneAddress"; // Sprint 65, CC-672
 import { passkeyAccountRouter, passkeyConfig, passkeySigninRouter } from "./passkeys"; // Sprint 51, CC-382
 import { lastResetAt } from "../src/lib/demoReset";
 
@@ -73,6 +74,11 @@ export function createApp(opts: { cfg: Config; db: Db; now?: () => Date; dev?: b
     if (req.path.startsWith("/api") || req.path.startsWith("/vault")) res.setHeader("Cache-Control", "no-store");
     next();
   });
+
+  // Sprint 65, CC-672: a page opened at the host's own address moves to the same page on the domain.
+  const address = oneAddress(d.cfg);
+  app.locals.address = address;
+  app.use(address.handler);
 
   // CSRF: browsers can't add custom headers cross-site without a CORS preflight,
   // which this API never grants. Together with SameSite=Strict cookies this

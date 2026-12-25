@@ -8,7 +8,7 @@ Each sprint merges into `main` through its own pull request after one full round
 
 ## 2. Publish
 
-Sumanth pulls `main` and republishes the copy he hosts (Replit today). Nothing in this repository publishes on its own.
+Every merge to `main` deploys to <https://circlecare.sumanthbalijepalli.com>, the one public address (Railway hosts it behind that domain). Nothing is published to any other site.
 
 ## 3. Smoke check the live address
 

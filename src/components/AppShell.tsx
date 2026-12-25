@@ -51,6 +51,7 @@ import { s58Items } from "./s58Menu"; // Sprint 58
 import { s59Items } from "./s59Menu"; // Sprint 59
 import { s61Items } from "./s61Menu"; // Sprint 61
 import { s62Items } from "./s62Menu"; // Sprint 62
+import { s65Items } from "./s65Menu"; // Sprint 65
 import { OfflineBanner } from "./s58Widgets"; // Sprint 58, CC-551
 import { ReadPrefsSync } from "./s55Widgets"; // Sprint 55, CC-448
 import { WelcomeGuideGate } from "./s54Widgets"; // Sprint 54, CC-415
@@ -62,7 +63,7 @@ import { isAsked } from "../data/wellbeingCheckin"; // Sprint 49, CC-148
 import { DemoBanner, DoseConflictToasts } from "./saferDoses";
 import { ElderSayProvider } from "./elderSay";
 import { ScreenArea } from "./screenError"; // Sprint 47, CC-381
-import { guardianMenu, badgeName, moreTab, isAt, TOOLS_ROUTE, type NavItem, type ShellContext } from "./guardianMenu";
+import { guardianMenu, badgeCount, badgeName, moreTab, isAt, TOOLS_ROUTE, type NavItem, type ShellContext } from "./guardianMenu";
 import { SideLink, GuardianSideNav, GuardianMoreMenu } from "./guardianNav";
 import "./shell.css";
 
@@ -124,7 +125,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
     const mine = alertsFor(state, persona);
     const fresh = mine.find((a) => !seen.current.has(a.id) && new Date(a.at).getTime() >= openedAt.current - 1000);
     mine.forEach((a) => seen.current.add(a.id));
-    if (fresh) setBanner(fresh);
+    // Sprint 65, CC-590: a silent one is on the list and the bell, with no banner.
+    if (fresh && !fresh.silent) setBanner(fresh);
   }, [state, persona]);
   useEffect(() => {
     if (!banner) return;
@@ -238,6 +240,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
           ...s61Items("guardian"),
           // Sprint 62: today's hand-off, ready to print (CC-579).
           ...s62Items("guardian"),
+          // Sprint 65: food and moving notes, My rest check, circle starters and the sitter link.
+          ...s65Items("guardian"),
           { to: "/app/guardian/notes", label: "Notes & documents", icon: StickyNote },
           { to: "/app/guardian/card", label: "Emergency card", icon: IdCard },
           { to: "/app/guardian/privacy", label: "Privacy Center", icon: Shield },
@@ -347,7 +351,8 @@ export default function AppShell({ persona }: { persona: Persona }) {
           {persona !== "elder" && (
             <NavLink to={`/app/${persona}/alerts`} className="icon-btn" aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}>
               <Bell size={22} />
-              {unread > 0 && <span className="dot-count">{unread}</span>}
+              {/* CC-671: drawn like the tab counts, 99+ at 100 or more. The link's name carries the full number. */}
+              {unread > 0 && <span className="dot-count" aria-hidden="true" data-count={badgeCount(unread)} />}
             </NavLink>
           )}
         </div>
@@ -397,14 +402,14 @@ export default function AppShell({ persona }: { persona: Persona }) {
         <nav className="tabbar" aria-label="Tabs">
           {tabs.map((i) => (
             <NavLink key={i.to} to={i.to} end className="tab" aria-label={badgeName(tabText(i), i)}>
-              <span className="tab-icon"><i.icon size={24} />{!!i.badge && <span className="dot-count sm" aria-hidden="true" data-count={i.badge} />}</span>
+              <span className="tab-icon"><i.icon size={24} />{!!i.badge && <span className="dot-count sm" aria-hidden="true" data-count={badgeCount(i.badge)} />}</span>
               <span className="tab-label">{tabText(i)}</span>
             </NavLink>
           ))}
           {extra.length > 0 && (
             <button ref={moreTabRef} type="button" className={`tab${inMore ? " active" : ""}`} onClick={() => setMore(true)}
               aria-haspopup="dialog" aria-expanded={more} aria-label={moreInfo.count ? moreInfo.name : undefined}>
-              <span className="tab-icon"><MoreHorizontal size={24} />{moreInfo.count > 0 && <span className="dot-count sm" aria-hidden="true" data-count={moreInfo.count} />}</span>
+              <span className="tab-icon"><MoreHorizontal size={24} />{moreInfo.count > 0 && <span className="dot-count sm" aria-hidden="true" data-count={badgeCount(moreInfo.count)} />}</span>
               <span className="tab-label">More</span>
             </button>
           )}
@@ -503,6 +508,7 @@ function sprint49Items(state: State, persona: "caregiver" | "family"): NavItem[]
     ...s59Items(persona),
     ...s61Items(persona),
     ...s62Items(persona),
+    ...s65Items(persona),
     { to: `${base}/my-settings`, label: "My settings", icon: Settings },
   ];
 }

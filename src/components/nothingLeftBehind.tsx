@@ -19,6 +19,7 @@ import {
 import type { AdvanceCare, ComingHome, Medication, Member, State } from "../data/types";
 import { fmtShortDay, fmtTime } from "../lib/time";
 import { IconTile, MotionIcon, Segmented, Sheet, Toggle, useToast } from "./ui";
+import { PasteMedList } from "./s65Widgets"; // Sprint 65, CC-609
 import "./sprint45.css";
 
 /* Sprint 45, "Nothing Left Behind" (CC-215, CC-216, CC-220, CC-223 – CC-225). The screens for the hospital
@@ -56,7 +57,7 @@ export function DischargeSection({ plan }: { plan: ComingHome }) {
         <IconTile icon={ClipboardList} color="var(--blue)" size={40} />
         <div className="grow">
           <h2 id="nlb-discharge" className="help-h" style={{ margin: 0 }}>Hospital medicine list</h2>
-          <p className="small muted" style={{ margin: 0 }}>Type the list from the hospital papers. You'll see it next to Elder's medicines before anything changes.</p>
+          <p className="small muted" style={{ margin: 0 }}>Type or paste the list from the hospital papers. You'll see it next to Elder's medicines before anything changes.</p>
         </div>
       </div>
 
@@ -90,6 +91,8 @@ export function DischargeSection({ plan }: { plan: ComingHome }) {
       ) : (
         <div className="row wrap" style={{ "--gap": "10px" } as CSSProperties}>
           {(list?.meds.length ?? 0) < DISCHARGE_MAX && <button className="btn secondary" onClick={() => setAdding(true)}><Plus size={18} /> Add a medicine</button>}
+          {/* Sprint 65, CC-609, CC-610: paste the whole list, then check it line by line. */}
+          <PasteMedList plan={plan} />
           {toConfirm.length > 0 && (
             <button className="btn" disabled={!picked.size} onClick={() => { actions.applyDischarge(plan.id, [...picked]); toast(`${picked.size} ${picked.size === 1 ? "change" : "changes"} confirmed`); }}>
               <CheckCircle2 size={18} /> Confirm these changes

@@ -2,6 +2,8 @@
 
 **Care, in one circle.** Circle Care keeps an older adult, their caregivers and their legal guardian on the same page, with the elder in charge of who sees what.
 
+🔗 **Live demo:** https://circlecare.sumanthbalijepalli.com (dummy profiles and test data only)
+
 📘 **Product wiki:** https://sumanth1996.github.io/circle-care/ — what Circle Care is, every feature with screenshots, architecture, security, and the Release 2–5 roadmap. Source pages live in [`docs/`](docs/); rebuild with `pip install -r docs/requirements-docs.txt && mkdocs gh-deploy`.
 
 This repository is a working product prototype built from the Circle Care roadmap and backlog in Notion. It includes:
@@ -60,7 +62,7 @@ The free way to run the whole app (website, demo, sign-up and sign-in) with depl
    - `APP_ENV` = `staging`
    - `DATABASE_URL` = the Neon connection string
    - `DATA_ENCRYPTION_KEY` and `DATA_HMAC_KEY` = two *different* values, each from `openssl rand -base64 32`
-4. **Public address:** under the service's **Networking**, generate a Railway domain, then add `PUBLIC_URL` = that address with `https://` and no path (used in password-reset links).
+4. **Public address:** under the service's **Networking**, generate a Railway domain, then add `PUBLIC_URL` = the address visitors should use, with `https://` and no path. It's used in password-reset links and passkeys. With a domain of your own in front, set it to that domain: once the server recognises a request that came through the domain, anyone who opens the Railway address goes to the same page there (`server/oneAddress.ts`). The API and the health check answer on both.
 5. Optional: set the health check path to `/api/health`.
 
 Tables are created on first start. Every push to `main` redeploys. On the free plan the service sleeps after a few minutes with no traffic and wakes on the next visit, so the first page load after a quiet spell is slower and can briefly show an error; reload once.

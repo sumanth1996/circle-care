@@ -4,6 +4,7 @@ import { ELDER, GUARDIAN } from "./demo";
 import { clock, nameOf, personaOf } from "./selectors";
 import { can, roleOf } from "./policy";
 import { canSeeAppointment } from "./apptPrivacy";
+import { driverOf, leaveByText } from "./leaveBy"; // Sprint 65, CC-589
 
 // Sprint 50, CC-461 and CC-462: rides to appointments.
 // Guardian (or Elder) marks an appointment "Ride needed". Anyone in the circle who may see it taps "I'll drive" and it
@@ -44,18 +45,22 @@ export type RideView = {
   /** The driver's role name, such as "Family member". */
   driver?: string;
   mine: boolean;
+  /** Sprint 65, CC-589: when to set off, for the driver, and for Elder and Guardian. */
+  leaveBy?: string;
 };
 
 /** CC-461 AC3: what one person sees of each upcoming ride. Others get only the time and place. */
 export function ridesFor(s: State, viewerId: string, all = false): RideView[] {
   return upcoming(s, viewerId)
-    .filter((a) => all || a.ride?.needed)
+    // Sprint 65, CC-589: someone Guardian picked to take Elder sees that ride too, once it has a travel time.
+    .filter((a) => all || a.ride?.needed || (driverOf(s, a) === viewerId && !!leaveByText(a)))
     .map((a) => ({
       id: a.id, date: a.date, time: a.time, location: a.location,
       ...(seesTitle(s, viewerId) ? { title: a.title } : {}),
       needed: !!a.ride?.needed, covered: !!a.ride?.by,
       ...(a.ride?.by ? { driver: nameOf(s, a.ride.by) } : {}),
       mine: a.ride?.by === viewerId,
+      ...(leaveByText(a) && (seesTitle(s, viewerId) || driverOf(s, a) === viewerId) ? { leaveBy: leaveByText(a)! } : {}),
     }));
 }
 

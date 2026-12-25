@@ -9,6 +9,13 @@ the check on its pull request knows it wasn't forgotten.
 
 No visitor change: Sprint 63, Sprint 64
 
+## Sprint 65 · December 25, 2026
+- A morning card with today's doses, tasks and visits, and a time to leave by for appointments.
+- Food notes and how Elder likes to be helped to move, shown only to the people she picks.
+- Ready lists to start a circle, and a pasted medicine list you check line by line.
+- A read-only week for a sitter, and a plain list of who looked, both in Elder's hands.
+- A code to scan for two-step sign-in, and new recovery codes when you need them.
+
 ## Sprint 62 · December 20, 2026
 - The same Try the demo button wherever you stop reading.
 - Three how-it-works cards, each opening that part of the demo.

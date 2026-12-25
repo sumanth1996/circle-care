@@ -263,7 +263,7 @@ with sync_playwright() as p:
         assert m, f"the More tab is named {label!r}, without the Approvals count first"
         n = m.group(1)
         total = sum(int(x) for x in re.findall(r"(\d+) [a-z ]+ in ", label))
-        expect(more.locator(".dot-count")).to_have_attribute("data-count", str(total))
+        expect(more.locator(".dot-count")).to_have_attribute("data-count", str(total) if total < 100 else "99+")  # CC-671
         more.click()
         sheet = pg.get_by_role("dialog", name="More")
         approvals = sheet.get_by_role("link", name=f"Approvals, {n} waiting", exact=True)

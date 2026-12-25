@@ -4,6 +4,8 @@
 //   POST /api/auth/mfa/enrol/start    signed in, not yet enrolled → { secret, otpauthUri } (shown once)
 //   POST /api/auth/mfa/enrol/confirm  { code } → turns it on, returns 10 recovery codes (shown once)
 //   POST /api/auth/mfa/verify         { challenge, code | recoveryCode } → starts the session
+//   GET  /api/auth/mfa/codes          signed in, enrolled → { left, total } (Sprint 65, CC-614)
+//   POST /api/auth/mfa/codes          { code } from the app → 10 new recovery codes (shown once); every old one stops working
 //
 // Guardians and caregivers must enrol before any /api/me, payment or vault
 // route works (requireMfaReady). Elders may enrol; once they do, sign-in asks
@@ -140,6 +142,41 @@ export function mfaRouter(d: Deps): Router {
     await clearHits(d.db, failBucket(u.id));
     // The only time the recovery codes leave the server.
     res.json({ ok: true, recoveryCodes: codes });
+  }));
+
+  /* ---------- Recovery codes in My account (Sprint 65, CC-614) ---------- */
+
+  r.get("/codes", requireUser, route(async (req, res) => {
+    const u = req.user!;
+    if (!u.mfaEnrolled) throw new HttpError(409, "Two-step sign-in is off for this account.", undefined, undefined, "mfa_not_enrolled");
+    const { rows } = await d.db.query<{ n: number; free: number }>("SELECT count(*)::int AS n, (count(*) FILTER (WHERE used_at IS NULL))::int AS free FROM mfa_recovery_codes WHERE user_id = $1", [u.id]);
+    res.json({ left: rows[0].free, total: rows[0].n });
+  }));
+
+  r.post("/codes", requireUser, limit(d, { name: "mfa-codes", by: "user", windowMs: 3600_000, max: 20 }), route(async (req, res) => {
+    const u = req.user!;
+    const now = d.now();
+    const row = u.mfaEnrolled ? (await d.db.query<{ mfa_secret_enc: string | null }>("SELECT mfa_secret_enc FROM users WHERE id = $1", [u.id])).rows[0] : undefined;
+    if (!row?.mfa_secret_enc) throw new HttpError(409, "Two-step sign-in is off for this account.", undefined, undefined, "mfa_not_enrolled");
+    const code = str(req.body?.code);
+    if (!code) throw new HttpError(400, "Enter the 6-digit code from your authenticator app.", "code");
+    // The same count as sign-in: 5 wrong codes stop codes for 15 minutes, wherever they were typed.
+    const attempt = await reserveAttempt(res, u.id, now);
+    const counter = verifyTotp(base32Decode(decrypt(d.cfg, row.mfa_secret_enc).toString("utf8")), code, now.getTime());
+    if (counter === null) await wrongCode(res, u.id, u.email, attempt, now, "wrong");
+    const codes = newRecoveryCodes();
+    const ok = await d.db.tx(async (q) => {
+      const fresh = await q.query("UPDATE users SET totp_last_counter = $2 WHERE id = $1 AND mfa_secret_enc = $3 AND (totp_last_counter IS NULL OR totp_last_counter < $2) RETURNING id", [u.id, counter, row.mfa_secret_enc]);
+      if (!fresh.rows.length) return false;
+      await q.query("DELETE FROM mfa_recovery_codes WHERE user_id = $1", [u.id]);
+      for (const c of codes) await q.query("INSERT INTO mfa_recovery_codes (user_id, code_hash, created_at) VALUES ($1, $2, $3)", [u.id, hashRecoveryCode(d.cfg.hmacKey, c), now]);
+      await audit(q, { action: "mfa.codes_replaced", actor: u.id, detail: { recoveryCodes: codes.length }, at: now });
+      return true;
+    });
+    if (!ok) await wrongCode(res, u.id, u.email, attempt, now, "replayed");
+    await clearHits(d.db, failBucket(u.id));
+    // The only time these codes leave the server.
+    res.json({ recoveryCodes: codes });
   }));
 
   /* ---------- The second step at sign-in ---------- */

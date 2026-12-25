@@ -30,6 +30,9 @@ tests/e2e/out/, and suggests an entry for longtext-exceptions.json. Anything all
 reason, the same pattern as text-size-exceptions.json. LONGTEXT_DISCOVER=1 reports without failing, to tune the list.
 LONGTEXT_WIDTHS=390 checks one width only.
 
+CC-671: Guardian's home also opens with exactly 10 and exactly 100 unread alerts, whatever the demo raises that day. The
+number on the bell must sit inside its badge on one line, at normal and at 200% text, and 100 or more must read 99+.
+
 The account screens need the real server and aren't opened here; nor are the screens a11y.py reaches by a link
 (visit notes, printed questions, scam reports, call checks).
 
@@ -328,6 +331,54 @@ def check_page(page, path, width, label):
     return len(problems)
 
 
+# CC-671: the saved demo with exactly `n` unread alerts for Guardian. Every other alert is kept as read, so the alert
+# rules know they've already gone out and add nothing. Alerts here are made up and say nothing about anyone's health.
+SET_ALERTS = r"""(n) => {
+  const s = JSON.parse(localStorage.getItem('circle-care-demo'));
+  for (const a of s.alerts) a.read = [...a.to];
+  const at = s.alerts.length ? s.alerts[0].at : new Date().toISOString();
+  for (let i = 0; i < n; i++) s.alerts.push({ id: 'badge-' + i, key: 'badge-' + i, at, to: ['guardian'], severity: 'info', title: 'Dummy alert ' + (i + 1), detail: 'A dummy alert for this check.', read: [] });
+  localStorage.setItem('circle-care-demo', JSON.stringify(s));
+}"""
+BADGE = r"""() => { const e = document.querySelector('.icon-btn .dot-count'); if (!e) return null; const r = e.getBoundingClientRect(), s = getComputedStyle(e, '::after');
+  const c = document.createElement('canvas').getContext('2d'); c.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+  return { shown: e.dataset.count, name: e.closest('a').getAttribute('aria-label'), left: r.left, right: r.right, width: e.clientWidth, height: r.height,
+           text: c.measureText(e.dataset.count).width, line: parseFloat(s.fontSize), vw: document.documentElement.clientWidth }; }"""
+
+
+def alert_counts(b, opts, t0):
+    """CC-671: the alert count with 10 and with 100 alerts, at 390px."""
+    ctx = b.new_context(viewport={"width": TEXT_200_WIDTH, "height": 844}, **opts)
+    # Without Web Crypto the demo saves itself as plain JSON, so this check can set the alerts exactly.
+    ctx.add_init_script("Object.defineProperty(Crypto.prototype, 'subtle', { get: () => undefined })")
+    page = ctx.new_page(); page.clock.set_system_time(t0)
+    page.goto(B + "/app/sign-in/guardian"); page.get_by_role("button", name="Continue").click()
+    page.get_by_label("6-digit code").fill("482913"); page.get_by_role("button", name="Sign in").click()
+    page.wait_for_url("**/app/guardian", timeout=8000); page.wait_for_timeout(600)
+    d = page.get_by_role("dialog", name="Getting started")
+    if d.count(): d.get_by_role("button", name="Skip").click()
+    page.wait_for_timeout(600)
+    for n, want in [(10, "10"), (100, "99+")]:
+        page.goto(B[:-2] + "/manifest.webmanifest")  # the same address with no app running, so nothing saves over the change
+        page.evaluate(SET_ALERTS, n)
+        page.goto(B + "/app/guardian"); settle(page)
+        label = f"/app/guardian with {n} alerts"
+        for size in ("normal", "200%"):
+            if size == "200%":
+                page.evaluate(TEXT200, True)
+                page.add_style_tag(content=".dot-count { font-size: 24px !important; }")
+                page.evaluate(FRAMES)
+            m = page.evaluate(BADGE)
+            ok = m and m["shown"] == want and f", {n} unread" in m["name"] and m["text"] <= m["width"] + 0.5 and m["line"] <= m["height"] + 1 \
+                and m["left"] >= -1 and m["right"] <= m["vw"] + 1
+            results.append(f"{'OK  ' if ok else 'FAIL'}  {label}, {size} text")
+            if not ok:
+                fails.append(f"{label}, {size} text: the count on the bell is wrong or doesn't fit its badge: {m}")
+        page.goto("about:blank"); page.goto(B + "/app/guardian"); settle(page)
+        check_page(page, "/app/guardian", TEXT_200_WIDTH, label)
+    ctx.close()
+
+
 def run():
     pages, signed_out = sweep_pages()
     T0 = datetime.datetime(2026, 10, 21, 16, 30, tzinfo=datetime.timezone(datetime.timedelta(hours=-4)))
@@ -380,6 +431,10 @@ def run():
                     fails.append(f"{path} at {w}px: ERR {str(e).splitlines()[0][:160]}"); results.append(f"ERR   {path} at {w}px")
             page.close()
         so.close()
+        try:
+            alert_counts(b, opts, T0)
+        except Exception as e:
+            fails.append(f"alert counts: ERR {str(e).splitlines()[0][:200]}"); results.append("ERR   alert counts")
         b.close()
 
 

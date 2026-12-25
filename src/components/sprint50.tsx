@@ -284,6 +284,8 @@ export function RidesPage() {
                 <p className="rd-when"><b>{fmtShortDay(r.date)}, {fmtTime(r.time)}</b></p>
                 {r.title && <p className="rd-what">{r.title}</p>}
                 <p className="tiny">{r.location}</p>
+                {/* Sprint 65, CC-589: when to set off. */}
+                {r.leaveBy && <p className="s65-leave"><MotionIcon icon={Car} size={16} /> {r.leaveBy}</p>}
                 {r.needed && (
                   <p className={`badge ${r.covered ? "green" : "orange"} rd-badge`}>
                     {r.covered ? `${rides.RIDE_COVERED}: ${r.driver}` : rides.RIDE_NEEDED}

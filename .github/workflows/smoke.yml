@@ -1,5 +1,5 @@
 # Sprint 46, CC-378: a read-only smoke check of a deployed copy of Circle Care, run by hand after a release.
-# Actions > Smoke check > Run workflow, give the address (such as the Replit or Railway address), and in under
+# Actions > Smoke check > Run workflow, give the address (https://circlecare.sumanthbalijepalli.com), and in under
 # 3 minutes it checks the homepage, the guided demo, dummy sign-in and the Elder, Caregiver and Guardian homes.
 # It changes nothing on the site. On a failure the run names the step and the address, and keeps a screenshot.
 name: Smoke check
@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       address:
-        description: "Address of the copy to check, such as https://circle-care.example.com"
+        description: "Address of the copy to check, such as https://circlecare.sumanthbalijepalli.com"
         required: true
         type: string
 

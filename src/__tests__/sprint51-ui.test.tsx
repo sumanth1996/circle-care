@@ -225,11 +225,11 @@ describe("CC-382: passkeys", () => {
   });
 
   it("is offered only on the address passkeys belong to, in a browser that has them", () => {
-    const config = { passkeys: { rpId: "circle-care-production.up.railway.app" } } as never;
-    expect(passkeysUsable(config, "circle-care-production.up.railway.app", true)).toBe(true);
+    const config = { passkeys: { rpId: "circlecare.sumanthbalijepalli.com" } } as never;
+    expect(passkeysUsable(config, "circlecare.sumanthbalijepalli.com", true)).toBe(true);
     expect(passkeysUsable(config, "circlecare.example.com", true)).toBe(false);
-    expect(passkeysUsable(config, "circle-care-production.up.railway.app", false)).toBe(false);
-    expect(passkeysUsable(null, "circle-care-production.up.railway.app", true)).toBe(false);
+    expect(passkeysUsable(config, "circlecare.sumanthbalijepalli.com", false)).toBe(false);
+    expect(passkeysUsable(null, "circlecare.sumanthbalijepalli.com", true)).toBe(false);
   });
 
   it("says kindly when the prompt was closed", () => {
