@@ -3,7 +3,8 @@
 # Every outside action is pinned to a full commit SHA, as in browser-tests.yml (CC-198), and checkout keeps no token.
 #
 # The gates:
-#   1. Lint and types: oxlint's correctness rules (rules of hooks included) with no warnings allowed, then TypeScript.
+#   1. Lint and types: oxlint's correctness rules (rules of hooks included) with no warnings allowed, then TypeScript,
+#      then the release notes check (scripts/check-release-notes.mjs), which only sprint-N branches can fail.
 #   2. Unit tests with a coverage floor: the thresholds live in vitest.config.ts. Raise them, never lower them.
 #   3. Dependency audit: no known high or critical advisory in any npm package.
 # The last job, "Quality gates", passes only when all three pass, so main's branch protection can require one name.
@@ -43,6 +44,9 @@ jobs:
         run: npm run lint
       - name: Type check (app and server)
         run: npm run typecheck
+      # Sprint 64, CC-658: a sprint-N branch needs notes for Sprint N, or its place on the No visitor change line.
+      - name: Release notes name this sprint
+        run: npm run release-notes:check
 
   unit-coverage:
     name: Unit tests and coverage floor

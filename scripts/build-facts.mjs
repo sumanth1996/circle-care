@@ -2,7 +2,8 @@
 // Sprint 51, CC-453: the facts on the homepage strip, counted by the build. No number is typed by hand.
 //
 // Writes public/build-facts.json (not committed; vite copies it into dist/), with:
-// - sprint: the latest sprint in docs/wiki/whats-new.md, the release this build is.
+// - sprint: the latest sprint in docs/wiki/whats-new.md, the newest release visitors can see.
+// - released: that same entry's date (YYYY-MM-DD), so the strip's date and sprint always belong together (CC-658).
 // - checks: how many automated checks (unit, API and browser tests) are in the repository. main's branch rule and the
 //   release steps let a change merge only when every one of them passes.
 // - screens: how many screens the accessibility suite (tests/e2e/a11y.py) checks on every release.
@@ -11,7 +12,7 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { parse } from "./whats-new.mjs";
+import { isoDay, parse } from "./whats-new.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const OUT = join(root, "public", "build-facts.json");
@@ -53,7 +54,7 @@ export function countScreens(base = root) {
 
 export function facts(base = root, now = new Date()) {
   const entries = parse(readFileSync(join(base, "docs", "wiki", "whats-new.md"), "utf8"));
-  return { sprint: entries[0]?.sprint ?? null, checks: countChecks(base), screens: countScreens(base), builtAt: now.toISOString() };
+  return { sprint: entries[0]?.sprint ?? null, released: isoDay(entries[0]?.date), checks: countChecks(base), screens: countScreens(base), builtAt: now.toISOString() };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

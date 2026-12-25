@@ -4,6 +4,54 @@ Each build adds a short, plain note here. The website's What's new page is made 
 (scripts/whats-new.mjs). Keep each sprint to 3 to 5 lines. No people's names, no prices and no promises about laws or
 certifications: the build stops if it finds any.
 
+A sprint that changed nothing visitors see (tests or release notes only) gets no entry. Add it to this line instead, so
+the check on its pull request knows it wasn't forgotten.
+
+No visitor change: Sprint 63, Sprint 64
+
+## Sprint 62 · December 20, 2026
+- The same Try the demo button wherever you stop reading.
+- Three how-it-works cards, each opening that part of the demo.
+- A captioned 60-second walkthrough, with a still version for reduced motion.
+- The homepage in English or Spanish.
+- Today's hand-off prints on one page and follows Elder's sharing rules.
+
+## Sprint 61 · December 19, 2026
+- Plain meanings for 31 care words, on one page or by tapping a word.
+- Links to a task or appointment that open only for people who can see it.
+- Private notes you can share with the circle later.
+
+## Sprint 60 · December 19, 2026
+- Tell the circle you're running late, and Elder sees the new time.
+- Say how long you can stay, with a gentle leaving-soon note.
+- Mark a task as waiting on someone, with a date to check back.
+- Add a task in one line.
+- Step-by-step help to add Circle Care to your home screen.
+
+## Sprint 59 · December 19, 2026
+- The week ahead by day, showing the days that need someone.
+- A kind mark when a member has gone quiet, and a friendly hello.
+- A preview of the next shift the evening before.
+- Ask for a correction to a record.
+
+## Sprint 58 · December 18, 2026
+- Notes keep what you typed when a save fails or you go offline.
+- Pick how loud alerts are during setup, with a test alert.
+- On-call evenings, with swaps.
+- A monthly circle recap to print or save.
+- Fair, private suggestions for whose turn it is.
+
+## Sprint 57 · December 17, 2026
+- A list of everyday aids, where each is kept and when to check it.
+- Evening recaps from the past 30 days.
+- Where important papers are kept, and who can see each place.
+- Three questions that open the demo in the right role.
+
+## Sprint 56 · December 17, 2026
+- A weekly load board, so Guardian sees who is carrying the most.
+- A suggestion for handing over a regular job.
+- Pick who can confirm a dose change, with one reminder after 24 hours.
+
 ## Sprint 55 · December 17, 2026
 - Elder can keep a wish list, and the circle can quietly say they'll get a wish.
 - A December recap shows the year together, with a message from Elder on top.

@@ -199,13 +199,16 @@ describe("CC-481: the status page", () => {
 
 describe("CC-453: release facts on the homepage", () => {
   it("reads only numbers and a date, and hides itself without them", () => {
-    expect(readBuildFacts({ checks: 2003, screens: 208, sprint: 51, builtAt: "2026-12-16T00:00:00.000Z" })).toEqual({ checks: 2003, screens: 208, sprint: 51, builtAt: "2026-12-16T00:00:00.000Z" });
+    expect(readBuildFacts({ checks: 2003, screens: 208, sprint: 51, released: "2026-12-15" })).toEqual({ checks: 2003, screens: 208, sprint: 51, released: "2026-12-15" });
     expect(readBuildFacts(null)).toBeNull();
-    expect(readBuildFacts({ checks: "all", screens: 3, builtAt: "x" })).toBeNull();
+    expect(readBuildFacts({ checks: "all", screens: 3, sprint: 51, released: "2026-12-15" })).toBeNull();
+    // Sprint 64, CC-658: no release date or no sprint, no strip.
+    expect(readBuildFacts({ checks: 3, screens: 3, sprint: 51, released: "x" })).toBeNull();
+    expect(readBuildFacts({ checks: 3, screens: 3, sprint: null, released: null, builtAt: "2026-12-16T00:00:00.000Z" })).toBeNull();
   });
 
   it("says what was counted, with no promise about laws or standards", () => {
-    const f = { checks: 2003, screens: 208, sprint: 51, builtAt: "2026-12-16T00:00:00.000Z" };
+    const f = { checks: 2003, screens: 208, sprint: 51, released: "2026-12-15" };
     const t = text(renderToStaticMarkup(createElement(BuildFactsView, { facts: f })));
     expect(t).toBe("2,003 automated checks run before each release 208 screens checked for accessibility on every release Last release Dec 15, 2026, Sprint 51");
     for (const l of factLines(f)) expect(l.text).not.toMatch(/hipaa|wcag|ada\b|complian|certif|guarantee|secure/i);

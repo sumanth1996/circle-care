@@ -220,6 +220,14 @@ with sync_playwright() as p:
         if strip.count():
             expect(strip).to_contain_text("automated checks run before each release")
             expect(strip).not_to_contain_text(re.compile("hipaa|wcag|complian|certif", re.I))
+            # Sprint 64, CC-658: the strip names the newest What's new entry, by date and sprint.
+            line = pg.get_by_test_id("bf-built").inner_text().strip()
+            go("/whats-new")
+            entry = pg.locator("li.wn-entry").first
+            sprint = entry.get_attribute("data-testid").removeprefix("wn-")
+            month, rest = re.search(r"([A-Z][a-z]+) (\d{1,2}, \d{4})", entry.inner_text()).groups()
+            assert line == f"Last release {month[:3]} {rest}, Sprint {sprint}", f"strip says {line!r}, What's new starts with Sprint {sprint}"
+            go("/")
         footer = pg.get_by_role("navigation", name="Footer")
         expect(footer.get_by_role("link", name="Status")).to_be_visible()
 

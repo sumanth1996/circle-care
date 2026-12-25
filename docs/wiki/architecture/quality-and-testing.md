@@ -125,7 +125,7 @@ By Dec 21, 2026 the browser suites took about 79 minutes in one job, and the run
 
 | Job | What it runs | Fails when |
 |---|---|---|
-| Lint and types | `npm run lint` (oxlint, warnings count as errors) and `npm run typecheck` (app and server) | a correctness rule fires, rules of hooks included, or a type error |
+| Lint and types | `npm run lint` (oxlint, warnings count as errors), `npm run typecheck` (app and server) and `npm run release-notes:check` | a correctness rule fires, rules of hooks included, a type error, or a `sprint-N` branch whose sprint is missing from [What's new](../whats-new.md): it needs an entry there, or a place on its No visitor change line |
 | Unit tests and coverage floor | `npm run test:coverage` (Vitest with V8 coverage of `src/` and `server/`) | a unit test fails, or coverage drops under the floor in `vitest.config.ts` |
 | Dependency audit | `npm run audit:deps` (`npm audit --audit-level=high`) | any high or critical advisory in the installed packages |
 

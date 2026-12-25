@@ -48,7 +48,7 @@ describe("Quality gates workflow", () => {
   });
 
   it("runs every gate, with nothing skipped or allowed to fail", () => {
-    for (const step of ["run: npm run lint", "run: npm run typecheck", "run: npm run test:coverage", "run: npm run audit:deps"]) expect(CODE).toContain(step);
+    for (const step of ["run: npm run lint", "run: npm run typecheck", "run: npm run release-notes:check", "run: npm run test:coverage", "run: npm run audit:deps"]) expect(CODE).toContain(step);
     expect(CODE).not.toMatch(/continue-on-error|if:\s*false|if:\s*\$\{\{\s*false/);
   });
 

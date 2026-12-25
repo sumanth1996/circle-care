@@ -153,18 +153,20 @@ export function Status() {
 
 /* ---------- CC-453: build facts strip ---------- */
 
-export interface BuildFacts { sprint: number | null; checks: number; screens: number; builtAt: string }
+/** Sprint 64, CC-658: `sprint` and `released` come from one entry, the newest in docs/wiki/whats-new.md. */
+export interface BuildFacts { sprint: number; released: string; checks: number; screens: number }
 
 export function readBuildFacts(body: unknown): BuildFacts | null {
   if (!body || typeof body !== "object") return null;
   const b = body as Record<string, unknown>;
   const n = (v: unknown) => (typeof v === "number" && Number.isInteger(v) && v > 0 ? v : null);
-  const checks = n(b.checks), screens = n(b.screens);
-  if (!checks || !screens || typeof b.builtAt !== "string" || Number.isNaN(Date.parse(b.builtAt))) return null;
-  return { sprint: n(b.sprint), checks, screens, builtAt: b.builtAt };
+  const sprint = n(b.sprint), checks = n(b.checks), screens = n(b.screens);
+  if (!sprint || !checks || !screens || typeof b.released !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(b.released) || Number.isNaN(Date.parse(b.released))) return null;
+  return { sprint, released: b.released, checks, screens };
 }
 
-const DAY = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", month: "short", day: "numeric", year: "numeric" });
+/** The release day has no time, so it is read and written in UTC and never slips to the day before. */
+const DAY = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "short", day: "numeric", year: "numeric" });
 
 /** The three facts as sentences. They count what was checked; they promise nothing about laws or standards. */
 export function factLines(f: BuildFacts) {
@@ -173,11 +175,11 @@ export function factLines(f: BuildFacts) {
 
 /** Sprint 62, CC-585: the same three lines as templates, so the homepage can show them in Spanish. */
 export function factTemplates(f: BuildFacts) {
-  const day = DAY.format(new Date(f.builtAt));
+  const day = DAY.format(new Date(f.released));
   return [
     { id: "checks", icon: ShieldCheck, line: "{n} automated checks run before each release", vars: { n: f.checks.toLocaleString("en-US") } as Vars },
     { id: "screens", icon: MonitorCheck, line: "{n} screens checked for accessibility on every release", vars: { n: f.screens.toLocaleString("en-US") } as Vars },
-    { id: "built", icon: Rocket, line: f.sprint ? "Last release {day}, Sprint {sprint}" : "Last release {day}", vars: { day, sprint: f.sprint ?? "" } as Vars },
+    { id: "built", icon: Rocket, line: "Last release {day}, Sprint {sprint}", vars: { day, sprint: f.sprint } as Vars },
   ];
 }
 
