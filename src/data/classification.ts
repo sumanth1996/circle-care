@@ -84,6 +84,8 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       datesNote: O,
       // Sprint 62, CC-578: their own "Ask about reminders" switch.
       askReminders: O,
+      // Sprint 65, CC-591: the day they hid the morning card.
+      morningHiddenOn: O,
     },
   },
   // Sprint 53, CC-530, CC-531: a notice on the announcements board. House rules and plans, never health information.
@@ -158,6 +160,15 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
   },
   // Sprint 61, CC-567, CC-568: a member's own private note. The words can be about Elder's care, so PHI, like a care
   // note's; who wrote it and when go with it. Only the author reads it.
+  // Sprint 65, CC-587, CC-597: Elder's food notes (an allergy is health information) and how she likes to be helped to move.
+  FoodNote: { resource: "aboutMe", fields: { id: O, kind: P, text: P, by: P, at: P, sharedWith: P, changedBy: P, changedAt: P, before: P, demo: O } },
+  MoveNote: { resource: "aboutMe", fields: { key: P, text: P, by: P, at: P, sharedWith: P, "draft.text": P, "draft.by": P, "draft.at": P, demo: O } },
+  // Sprint 65, CC-593: about the member, not Elder. How rested they feel is theirs alone.
+  RestCheck: { resource: "restCheck", fields: { by: P, on: P, day: P, "answers.date": P, "answers.level": P } },
+  // Sprint 65, CC-604, CC-605: a sitter's read-only week. The code opens it, so it's a credential.
+  SitterLink: { resource: "sitterLinks", fields: { id: O, code: S, days: O, askedBy: I, askedAt: O, status: O, agreedAt: O, endsAt: O, endedAt: O, endedBy: I, meds: O, notes: O, opens: O } },
+  // Sprint 65, CC-607: a view of her health pages Elder asked about: who, which day and which part.
+  ViewAsk: { resource: "viewAsks", fields: { id: O, memberId: P, day: P, area: P, at: P } },
   PrivateNote: { resource: "privateNotes", fields: { id: O, by: P, text: P, at: P, updatedAt: P, sharedAt: P } },
   // Sprint 62, CC-577: a reminder someone set on a medicine, Help board task or visit they added. The item id can be a
   // readable medicine id ("med-lisinopril"), so PHI, with who and when; the alert style and quiet hours are settings.
@@ -177,6 +188,8 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       "afterHospital.at": P, "afterHospital.by": P, "afterHospital.change": P,
       // Sprint 62, CC-577: whether the person who added it answered "Want a reminder for this?" (Not now or Yes).
       reminderAsk: O,
+      // Sprint 65, CC-596: why two entries share a name, with who and when.
+      "sameName.reason": P, "sameName.by": P, "sameName.at": P,
     },
   },
   // CC-242: one dose of an as-needed medicine, with any label warning. Who gave Elder a medicine, and when.
@@ -346,6 +359,8 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       urgent: O, held: O, items: P, awayId: O, coverLink: O, movedToGuardian: P, breakId: O, planBId: O,
       // Sprint 49, CC-109: which appointment an alert is about, so a private one stays hidden. CC-445: who it waits for.
       apptId: P, digest: O,
+      // Sprint 65, CC-590: a timed reminder shown without a banner.
+      silent: O,
     },
   },
   // CC-206: how a missed dose was settled (who marked it, when, and why), shown on the earlier alert.
@@ -723,6 +738,8 @@ export const STATE_CLASSIFICATION: Record<string, EntityClassification> = {
       escortId: P, prep: P, notesReminded: O, status: O, autoCancelled: O, createdBy: P,
       // Sprint 49, CC-109: Elder kept this visit to herself.
       elderPrivate: P,
+      // Sprint 65, CC-589, CC-590: minutes of driving, and what the one Leave by reminder went out for.
+      travelMin: P, leaveBySent: P,
     },
   },
   // Sprint 41, CC-171: a paid caregiver's credential: its name and expiry date, and who entered or renewed it. About the

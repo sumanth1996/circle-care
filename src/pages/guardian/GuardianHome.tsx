@@ -29,6 +29,7 @@ import { HeldVisitNotes, StartersCard } from "../../components/s55Widgets"; // S
 import { StayBanner } from "../../components/sprint52"; // Sprint 52, CC-502
 import { OnCallTonight } from "../../components/s58Widgets"; // Sprint 58, CC-537
 import { HomeScreenCard } from "../../components/s60Widgets"; // Sprint 60, CC-570
+import { MorningCard, RestCheckCard } from "../../components/s65Widgets"; // Sprint 65, CC-592, CC-593
 
 /** CC-61 "today at a glance" dashboard. Sprint 12: low supply (CC-121). Sprint 42 (CC-329): the day ring and one list of asks come first. */
 export default function GuardianHome() {
@@ -101,6 +102,8 @@ export default function GuardianHome() {
       {/* CC-417: what's new since the last visit, each count opening its list. */}
       <CatchUpCard persona="guardian" />
 
+      {/* Sprint 65, CC-592: the morning, as Elder shares it. */}
+      <MorningCard to="/app/guardian/week-ahead" />
       {/* CC-335: a new account sets up Elder's circle here, with no tour in the way. */}
       <SetupChecklist />
       {/* Sprint 62, CC-574: opened from "See it" on the homepage's Start a circle card. Draws nothing. */}
@@ -109,6 +112,8 @@ export default function GuardianHome() {
       <CarePlanCard />
       {/* CC-148: her own Friday check-in. */}
       <WellbeingCard />
+      {/* Sprint 65, CC-593: only for someone who turned it on, on the day they picked. */}
+      <RestCheckCard />
 
       <AwayHome />
       <BreakHome />

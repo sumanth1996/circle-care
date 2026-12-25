@@ -92,6 +92,9 @@ export const auth = {
   /** A sign-in older than 10 minutes must send the password again (code "reauth_required"). */
   startSetup: (password?: string) => api<MfaSetup>("/api/auth/mfa/enrol/start", { method: "POST", body: password ? { password } : {} }),
   confirmSetup: (code: string) => api<{ recoveryCodes: string[] }>("/api/auth/mfa/enrol/confirm", { body: { code } }),
+  /** Sprint 65, CC-614: how many recovery codes are left, and ten new ones for a code from the app. */
+  codesLeft: () => api<{ left: number; total: number }>("/api/auth/mfa/codes"),
+  newCodes: (code: string) => api<{ recoveryCodes: string[] }>("/api/auth/mfa/codes", { body: { code } }),
   signOutEverywhere: () => api<{ sessionsEnded: number }>("/api/auth/signout-everywhere", { method: "POST", body: {} }),
   changePassword: (currentPassword: string, newPassword: string) => api<{ otherSessionsEnded: number }>("/api/auth/password", { body: { currentPassword, newPassword } }),
   requestReset: (email: string) => api<{ message: string }>("/api/auth/password-reset/request", { body: { email } }),

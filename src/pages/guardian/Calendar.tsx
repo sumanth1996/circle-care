@@ -24,6 +24,8 @@ import "../../components/sprint41-guardian.css";
 import "../../components/sprint41.css";
 import { PasteAppointment } from "../../components/sprint52"; // Sprint 52, CC-509, CC-510
 import { CopyItemLink } from "../../components/s61Widgets"; // Sprint 61, CC-563
+import { LeaveBy, TravelField } from "../../components/s65Widgets"; // Sprint 65, CC-589
+import { leaveByText, readTravel } from "../../data/leaveBy"; // Sprint 65, CC-589
 
 // Categorical colors in fixed order (dataviz validator: all checks pass on light; contrast WARN
 // is relieved by an icon + text label on every chip and in the legend).
@@ -218,6 +220,8 @@ export default function Calendar() {
                     <li><MapPin size={15} aria-hidden="true" /> {a.provider} · {a.location}</li>
                     {a.medIds.length > 0 && <li><Pill size={15} aria-hidden="true" /> About: {medNames(a.medIds)}</li>}
                     {a.escortId && <li><Car size={15} aria-hidden="true" /> <Avatar m={state.members.find((m) => m.id === a.escortId)} size={20} /> {nameOf(state, a.escortId)} is taking her</li>}
+                    {/* Sprint 65, CC-589: only when there is a travel time. */}
+                    {leaveByText(a) && <li><LeaveBy appt={a} /></li>}
                     {a.prep && <li className="prep"><Info size={15} aria-hidden="true" /> {a.prep}</li>}
                   </ul>
                   {/* CC-217: the shared question list for this visit. */}
@@ -255,11 +259,14 @@ function ApptSheet({ initial, onClose, onSave }: { initial: Partial<Appointment>
     escortId: initial.escortId ?? "", prep: initial.prep ?? "",
   });
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF({ ...f, [k]: v });
+  // Sprint 65, CC-589: the travel time as typed, so a wrong number stays in the box beside its message.
+  const [travel, setTravel] = useState(initial.travelMin === undefined ? "" : String(initial.travelMin));
+  const [travelProblem, setTravelProblem] = useState<string | undefined>();
   const ok = f.title.trim() && f.date && f.time && f.provider.trim();
   const people = state.members.filter((m) => m.role !== "elder" && m.status === "active");
   return (
     <Sheet title={f.id ? "Edit appointment" : "New appointment"} onClose={onClose}>
-      <form className="stack" style={{ "--gap": "12px" } as CSSProperties} onSubmit={(e) => { e.preventDefault(); if (ok) onSave({ ...f, title: f.title.trim(), provider: f.provider.trim(), location: f.location.trim(), escortId: f.escortId || undefined, prep: f.prep.trim() || undefined }); }}>
+      <form className="stack" style={{ "--gap": "12px" } as CSSProperties} onSubmit={(e) => { e.preventDefault(); const t = readTravel(travel); setTravelProblem(t.problem); if (t.problem) { document.getElementById("ap-travel")?.focus(); return; } if (ok) onSave({ ...f, travelMin: t.min, title: f.title.trim(), provider: f.provider.trim(), location: f.location.trim(), escortId: f.escortId || undefined, prep: f.prep.trim() || undefined }); }}>
         <fieldset className="kind-pick">
           <legend className="sr-only">Type</legend>
           {ORDER.map((k) => {
@@ -288,6 +295,7 @@ function ApptSheet({ initial, onClose, onSave }: { initial: Partial<Appointment>
           </div>
         </fieldset>
         <label className="field"><span>Who's taking her?</span><select className="input" value={f.escortId} onChange={(e) => set("escortId", e.target.value)}><option value="">No one needed</option>{people.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
+        <TravelField value={travel} problem={travelProblem} onChange={(v) => { setTravel(v); setTravelProblem(undefined); }} />
         <label className="field"><span>How to prepare (optional)</span><textarea className="input" rows={2} value={f.prep} onChange={(e) => set("prep", e.target.value)} placeholder="e.g. No food after midnight" /></label>
         <button className="btn lg block" disabled={!ok}>{f.id ? "Save changes" : "Add to calendar"}</button>
         <p className="tiny">Elder sees every appointment in her app. If you pick a caregiver to take her, they're notified.</p>

@@ -21,6 +21,8 @@ import { CheckedOn } from "../../components/s54Widgets"; // Sprint 54, CC-410
 import { SecondCheckTag } from "../../components/sprint52"; // Sprint 52, CC-483
 import { ReminderAsk, useNewItem } from "../../components/s62Widgets"; // Sprint 62, CC-577
 import { CorrectionMarks } from "../../components/s59Widgets"; // Sprint 59, CC-351
+import { SameNameNote, SameNameSheet } from "../../components/s65Widgets"; // Sprint 65, CC-595, CC-596
+import { sameNameMatch } from "../../data/sameName"; // Sprint 65, CC-595
 
 const blank = (): Medication => ({ id: uid("med"), name: "", strength: "", dose: "1 tablet", times: ["08:00"], instructions: "", prescriber: "", purpose: "", critical: false, paused: false, pill: { color: "#FFFFFF", shape: "round" }, history: [] });
 const pillColors = ["#FFFFFF", "#F7C6A3", "#FFD966", "#D9E7FF", "#C9F0D5", "#F5C2D9"];
@@ -44,6 +46,8 @@ export default function Medications() {
   const [stop, setStop] = useState<Medication | null>(null);
   const [stopWhy, setStopWhy] = useState("");
   const [again, setAgain] = useState<{ med: Medication; stopped: Medication } | null>(null);
+  // Sprint 65, CC-595: an active medicine already has this name.
+  const [twin, setTwin] = useState<{ med: Medication; match: Medication } | null>(null);
   const addNew = (m: Medication) => { actions.saveMed(m, true); setEdit(null); setAgain(null); toast(`${m.name} added`); };
 
   useEffect(() => { actions.logView("medications"); }, [actions]);
@@ -77,7 +81,7 @@ export default function Medications() {
 
       {active.length > 0 && <div className="grid-2">
         {active.map((m) => (
-          <article key={m.id} className="panel stack" style={{ "--gap": "12px", opacity: m.paused ? 0.6 : 1 } as React.CSSProperties}>
+          <article key={m.id} id={`med-card-${m.id}`} tabIndex={-1} aria-label={`${m.name} ${m.strength}`} className="panel stack" style={{ "--gap": "12px", opacity: m.paused ? 0.6 : 1 } as React.CSSProperties}>
             <div className="med-card">
               <PillArt med={m} size={56} />
               <div className="grow">
@@ -90,6 +94,7 @@ export default function Medications() {
               </div>
             </div>
             {m.prn ? <PrnLabel med={m} /> : <div className="timechips">{m.times.map((t) => <span key={t} className="timechip"><Clock size={14} /> {fmtTime(t)}</span>)}</div>}
+            <SameNameNote med={m} />
             <p className="small">{m.instructions}</p>
             {/* Sprint 59, CC-351: corrected instructions keep the original visible, with who and when. */}
             <CorrectionMarks kind="med" itemId={m.id} ask />
@@ -123,13 +128,20 @@ export default function Medications() {
         </div>}
       </section>
 
-      {edit && !again && <MedForm med={edit.med} isNew={edit.isNew} onClose={() => setEdit(null)} onSave={(m) => {
+      {edit && !again && !twin && <MedForm med={edit.med} isNew={edit.isNew} onClose={() => setEdit(null)} onSave={(m) => {
         const was = edit.isNew ? stoppedMatch(state, m.name) : undefined;
+        const there = edit.isNew ? sameNameMatch(state, m.name) : undefined;
+        if (there) { setTwin({ med: m, match: there }); return; }
         if (was) { setAgain({ med: m, stopped: was }); return; }
         if (edit.isNew) { addNew(m); return; }
         const held = wouldHold(state, m, false);
         actions.saveMed(m, false); setEdit(null); toast(held ? `${m.name}: the dose change is waiting for a second check` : `${m.name} updated`);
       }} />}
+      {twin && (
+        <SameNameSheet med={twin.med} match={twin.match} onClose={() => { setTwin(null); setEdit(null); }}
+          onOpen={() => { const id = twin.match.id; setTwin(null); setEdit(null); requestAnimationFrame(() => { const el = document.getElementById(`med-card-${id}`); el?.scrollIntoView({ block: "center" }); el?.focus({ preventScroll: true }); }); }}
+          onKept={() => { toast(`${twin.med.name} added. Both show the reason`); setTwin(null); setEdit(null); }} />
+      )}
       {again && (
         <Sheet title="Add it again?" onClose={() => setAgain(null)}>
           <div className="stack">

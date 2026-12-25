@@ -2,19 +2,54 @@
 // the code step at sign-in, change password and sign out everywhere.
 // The browser-only demo's sign-in (SignIn.tsx) is separate and unchanged.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Clock, Copy, KeyRound, LogOut, MailCheck, ShieldCheck, Smartphone } from "lucide-react";
 import { useToast } from "../../components/ui";
 import { useAccount } from "../../data/account";
 import { ApiError, auth, type Me, type MfaSetup, type RecoveryWait } from "../../lib/api";
 import { signInPath } from "../../lib/signOutNotice";
+import { qrMatrix, qrPath } from "../../lib/qr"; // Sprint 65, CC-613
 import { passwordRules } from "../../lib/validation";
 import { apiErrors, describedBy, Field, focusFirstError, FormError, PasswordChecklist, type Errors } from "./parts";
 import { PasskeysPanel } from "./passkeys";
 
 /** "JBSWY3DPEHPK3PXP…" → ["JBSW", "Y3DP", …] so the key is easier to read and type. */
 export const keyGroups = (secret: string) => secret.match(/.{1,4}/g) ?? [];
+
+/**
+ * Sprint 65, CC-613: the setup link as a square code for a phone's camera, drawn on this device. It stays dark on
+ * light in dark mode, since many cameras can't read it the other way round. Nothing shows when the link is too long.
+ */
+export function SetupCode({ uri }: { uri: string }) {
+  const m = useMemo(() => qrMatrix(uri), [uri]);
+  if (!m) return null;
+  const size = m.length + 8;
+  return (
+    <div className="setup-qr">
+      <svg viewBox={`0 0 ${size} ${size}`} role="img" aria-label="Setup code to scan with your authenticator app. The key to type is under it." shapeRendering="crispEdges">
+        <rect width={size} height={size} fill="#ffffff" />
+        <path d={qrPath(m)} fill="#0b1220" />
+      </svg>
+    </div>
+  );
+}
+
+/** The recovery codes, shown once: at setup, and when new ones are made in My account. */
+function CodesList({ codes }: { codes: string[] }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <>
+      <ol className="recovery-codes" aria-label="Recovery codes">
+        {codes.map((c) => <li key={c}><code>{c}</code></li>)}
+      </ol>
+      <div className="row wrap">
+        <button type="button" className="btn secondary" onClick={() => { void navigator.clipboard?.writeText(codes.join("\n")).then(() => setCopied(true), () => setCopied(false)); }}><Copy size={18} /> Copy codes</button>
+        {copied && <span className="small muted" role="status">Copied</span>}
+      </div>
+    </>
+  );
+}
 
 /* ---------------- Two-step sign-in setup (CC-200) ---------------- */
 
@@ -26,7 +61,7 @@ export function TwoStepSetup({ required, onDone }: { required: boolean; onDone: 
   const [busy, setBusy] = useState(false);
   const [codes, setCodes] = useState<string[] | null>(null);
   const [saved, setSaved] = useState(false);
-  const [copied, setCopied] = useState<"key" | "codes" | null>(null);
+  const [copied, setCopied] = useState(false);
   // CC-200 review: an older sign-in has to confirm the password before a new key is made.
   const [needPassword, setNeedPassword] = useState(false);
   const [password, setPassword] = useState("");
@@ -68,8 +103,8 @@ export function TwoStepSetup({ required, onDone }: { required: boolean; onDone: 
     } finally { setBusy(false); }
   };
 
-  const copy = async (what: "key" | "codes", text: string) => {
-    try { await navigator.clipboard.writeText(text); setCopied(what); } catch { setCopied(null); }
+  const copyKey = async (key: string) => {
+    try { await navigator.clipboard.writeText(key); setCopied(true); } catch { setCopied(false); }
   };
 
   if (codes) {
@@ -77,13 +112,7 @@ export function TwoStepSetup({ required, onDone }: { required: boolean; onDone: 
       <div className="stack">
         <h2 className="t-sm" tabIndex={-1} ref={codesHeadRef}>Save your recovery codes</h2>
         <p className="muted">If you lose your phone, each of these codes lets you sign in once. This is the only time we'll show them, so keep them somewhere safe — a password manager, or printed and put away.</p>
-        <ol className="recovery-codes" aria-label="Recovery codes">
-          {codes.map((c) => <li key={c}><code>{c}</code></li>)}
-        </ol>
-        <div className="row wrap">
-          <button type="button" className="btn secondary" onClick={() => copy("codes", codes.join("\n"))}><Copy size={18} /> Copy codes</button>
-          {copied === "codes" && <span className="small muted" role="status">Copied</span>}
-        </div>
+        <CodesList codes={codes} />
         <label className="row check-row" style={{ alignItems: "flex-start" }}>
           <input type="checkbox" checked={saved} onChange={(e) => setSaved(e.target.checked)} />
           <span>I've saved my recovery codes somewhere safe</span>
@@ -127,13 +156,15 @@ export function TwoStepSetup({ required, onDone }: { required: boolean; onDone: 
       <FormError message={message} />
       <section className="stack" aria-labelledby="key-h" style={{ "--gap": "10px" } as React.CSSProperties}>
         <h2 id="key-h" className="t-sm">1. Add Circle Care to your authenticator app</h2>
-        <p className="small muted">In the app, choose to add an account, then enter this key ({setup.account}, time-based):</p>
+        <p className="small muted">In the app, choose to add an account, then scan this code with your phone:</p>
+        <SetupCode uri={setup.otpauthUri} />
+        <p className="small muted">Can't scan it? Type this key instead ({setup.account}, time-based):</p>
         <p className="key-groups tnum" aria-label={`Setup key: ${groups.map((g) => g.split("").join(" ")).join(", ")}`}>
           {groups.map((g, i) => <span key={i}>{g}</span>)}
         </p>
         <div className="row wrap">
-          <button type="button" className="btn secondary" onClick={() => copy("key", setup.secret)}><Copy size={18} /> Copy key</button>
-          {copied === "key" && <span className="small muted" role="status">Copied</span>}
+          <button type="button" className="btn secondary" onClick={() => copyKey(setup.secret)}><Copy size={18} /> Copy key</button>
+          {copied && <span className="small muted" role="status">Copied</span>}
         </div>
         <details className="otpauth">
           <summary>On this phone? Use the setup link instead</summary>
@@ -314,12 +345,72 @@ export function SignInSecurity({ me }: { me: Me }) {
       {me.mfaEnrolled
         ? <p className="hint">Lost your phone? Sign in with one of your recovery codes. If you've lost those too, choose "Lost your phone and your recovery codes?" at sign-in.</p>
         : <Link to="/app/two-step" className="btn secondary">Set up two-step sign-in</Link>}
+      {/* Sprint 65, CC-614: how many recovery codes are left, and new ones. */}
+      {me.mfaEnrolled && <RecoveryCodes />}
       {me.mfaEnrolled && <WaitingReset />}
       {/* Sprint 51, CC-382: passkeys, next to two-step sign-in. */}
       <PasskeysPanel config={config} />
       <ChangePassword me={me} />
       <SignOutEverywhere />
     </section>
+  );
+}
+
+/** Sprint 65, CC-614: how many recovery codes are left, and ten new ones for a code from the app. */
+export function RecoveryCodes() {
+  const [left, setLeft] = useState<{ left: number; total: number } | null>(null);
+  const [asking, setAsking] = useState(false);
+  const [codes, setCodes] = useState<string[] | null>(null);
+  const [value, setValue] = useState("");
+  const [error, setError] = useState<string>();
+  const [message, setMessage] = useState<string>();
+  const [busy, setBusy] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const head = useRef<HTMLHeadingElement>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  useEffect(() => { let live = true; auth.codesLeft().then((r) => { if (live) setLeft(r); }).catch(() => undefined); return () => { live = false; }; }, []);
+  useEffect(() => { if (asking) input.current?.focus(); }, [asking]);
+  useEffect(() => { if (codes) head.current?.focus(); }, [codes]);
+
+  const close = () => { setAsking(false); setCodes(null); setValue(""); setError(undefined); setMessage(undefined); setTimeout(() => opener.current?.focus(), 0); };
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setMessage(undefined);
+    if (!/^\d{6}$/.test(value)) { setError("Enter the 6-digit code from your authenticator app"); input.current?.focus(); return; }
+    setError(undefined); setBusy(true);
+    try { const r = await auth.newCodes(value); setCodes(r.recoveryCodes); setLeft({ left: r.recoveryCodes.length, total: r.recoveryCodes.length }); setAsking(false); }
+    catch (err) { const x = apiErrors(err); if (x.errors.code) setError(x.errors.code); else setMessage(x.message); input.current?.focus(); }
+    finally { setBusy(false); setValue(""); }
+  };
+
+  return (
+    <div className="stack" style={{ "--gap": "10px" } as React.CSSProperties}>
+      <div className="kv">
+        <span>Recovery codes</span>
+        {left && <span className={`badge ${left.left > 2 ? "green" : "yellow"}`}>{left.left} of {left.total} left</span>}
+      </div>
+      {left && left.left <= 2 && !codes && <p className="hint">{left.left === 0 ? "You've used them all." : "You're nearly out."} Make new ones now, so a lost phone doesn't lock you out.</p>}
+      {codes ? (
+        <section className="sub-form stack" aria-labelledby="new-codes-h">
+          <h3 id="new-codes-h" className="t-sm" tabIndex={-1} ref={head}>Save your new recovery codes</h3>
+          <p className="small muted">Each one lets you sign in once if you lose your phone. This is the only time they show, and your old codes no longer work.</p>
+          <CodesList codes={codes} />
+          <button type="button" className="btn" onClick={close}>I've saved them</button>
+        </section>
+      ) : asking ? (
+        <form className="sub-form stack" onSubmit={submit} noValidate>
+          <FormError message={message} />
+          <Field id="new-codes-code" label="6-digit code" error={error} hint="From your authenticator app. Your old recovery codes stop working when the new ones show.">
+            <input ref={input} id="new-codes-code" name="code" className="input otp tnum" inputMode="numeric" autoComplete="one-time-code" maxLength={6}
+              value={value} onChange={(e) => setValue(e.target.value.replace(/\D/g, "").slice(0, 6))} aria-invalid={!!error} aria-describedby={describedBy("new-codes-code", error, true)} />
+          </Field>
+          <div className="row wrap">
+            <button className="btn" disabled={busy}>{busy ? "Checking…" : "Show new codes"}</button>
+            <button type="button" className="btn secondary" onClick={close}>Cancel</button>
+          </div>
+        </form>
+      ) : <button type="button" ref={opener} className="btn secondary" style={{ justifySelf: "start", alignSelf: "flex-start" }} onClick={() => setAsking(true)}><KeyRound size={18} /> Make new recovery codes</button>}
+    </div>
   );
 }
 

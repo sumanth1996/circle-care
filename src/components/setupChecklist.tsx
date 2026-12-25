@@ -1,9 +1,10 @@
 import { Link } from "react-router-dom";
-import { Check, PhoneCall } from "lucide-react";
+import { Check, ListPlus, PhoneCall } from "lucide-react";
 import { useStore } from "../data/store";
 import { setupLabel, setupShows, setupSteps } from "../data/setup";
 import { ClosingRing } from "./ring";
-import { useToast } from "./ui";
+import { MotionIcon, useToast } from "./ui";
+import { STARTERS } from "../data/circleStarters"; // Sprint 65, CC-602
 import { fmtShortDay } from "../lib/time";
 import { AlertLevelStep } from "./s58Widgets"; // Sprint 58, CC-553
 
@@ -42,6 +43,13 @@ export function SetupChecklist() {
           </li>
         ))}
       </ol>
+      {/* Sprint 65, CC-602, CC-603: ready lists to start from. Picking one opens it for review; nothing is added yet. */}
+      <div className="s65-setup" role="group" aria-labelledby="setup-start-h">
+        <h3 id="setup-start-h" className="s65-setup-h"><MotionIcon icon={ListPlus} size={18} /> Start from a ready list</h3>
+        <div className="s65-row">
+          {STARTERS.map((x) => <Link key={x.key} className="btn sm secondary" to={`/app/guardian/circle-starters?list=${x.key}`}>{x.title}</Link>)}
+        </div>
+      </div>
       <div className="setup-foot">
         {called ? (
           <p className="small muted">You asked for a free setup call on {fmtShortDay(called)}. We'll call within one business day.</p>

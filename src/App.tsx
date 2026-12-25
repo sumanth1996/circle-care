@@ -116,6 +116,10 @@ const S57Page = appPage(() => import("./components/sprint57").then((m) => ({ def
 const S58Page = appPage(() => import("./components/sprint58").then((m) => ({ default: m.S58Page })));
 const S59Page = appPage(() => import("./components/sprint59").then((m) => ({ default: m.S59Page })));
 const S61Page = appPage(() => import("./components/sprint61").then((m) => ({ default: m.S61Page })));
+// Sprint 65: Morning Card, Food & Moving Notes, Sitter Link.
+const s65 = () => import("./components/sprint65");
+const S65Page = appPage(() => s65().then((m) => ({ default: m.S65Page })));
+const SitterWeekPage = appPage(() => s65().then((m) => ({ default: m.SitterWeekPage })));
 // Sprint 62, CC-579, CC-580: today's hand-off, ready to print.
 const HandoffPrintPage = appPage(() => import("./components/sprint62").then((m) => ({ default: m.HandoffPrintPage })));
 // Sprint 56, CC-368: Guardian's weekly load board.
@@ -273,6 +277,10 @@ export default function App() {
               <Route path="corrections" element={<S59Page path="corrections" />} />
               <Route path="care-words" element={<S61Page path="care-words" />} />
               <Route path="my-notes" element={<S61Page path="my-notes" />} />
+              <Route path="food-notes" element={<S65Page path="food-notes" />} />
+              <Route path="moving-notes" element={<S65Page path="moving-notes" />} />
+              <Route path="sitter-link" element={<S65Page path="sitter-link" />} />
+              <Route path="who-looked" element={<S65Page path="who-looked" />} />
               <Route path="item/:kind/:id" element={<S61Page path="item" />} />
               <Route path="aids" element={<S57Page path="aids" />} />
               <Route path="papers" element={<S57Page path="papers" />} />
@@ -341,6 +349,9 @@ export default function App() {
               <Route path="corrections" element={<S59Page path="corrections" />} />
               <Route path="care-words" element={<S61Page path="care-words" />} />
               <Route path="my-notes" element={<S61Page path="my-notes" />} />
+              <Route path="food-notes" element={<S65Page path="food-notes" />} />
+              <Route path="moving-notes" element={<S65Page path="moving-notes" />} />
+              <Route path="rest-check" element={<S65Page path="rest-check" />} />
               <Route path="item/:kind/:id" element={<S61Page path="item" />} />
               {/* Sprint 62, CC-579, CC-580: today's hand-off, ready to print. */}
               <Route path="handoff-print" element={<HandoffPrintPage />} />
@@ -423,6 +434,9 @@ export default function App() {
               <Route path="corrections" element={<S59Page path="corrections" />} />
               <Route path="care-words" element={<S61Page path="care-words" />} />
               <Route path="my-notes" element={<S61Page path="my-notes" />} />
+              <Route path="food-notes" element={<S65Page path="food-notes" />} />
+              <Route path="moving-notes" element={<S65Page path="moving-notes" />} />
+              <Route path="rest-check" element={<S65Page path="rest-check" />} />
               <Route path="item/:kind/:id" element={<S61Page path="item" />} />
               {/* Sprint 62, CC-579, CC-580: today's hand-off, ready to print. */}
               <Route path="handoff-print" element={<HandoffPrintPage />} />
@@ -533,6 +547,11 @@ export default function App() {
               <Route path="corrections" element={<S59Page path="corrections" />} />
               <Route path="care-words" element={<S61Page path="care-words" />} />
               <Route path="my-notes" element={<S61Page path="my-notes" />} />
+              <Route path="food-notes" element={<S65Page path="food-notes" />} />
+              <Route path="moving-notes" element={<S65Page path="moving-notes" />} />
+              <Route path="rest-check" element={<S65Page path="rest-check" />} />
+              <Route path="circle-starters" element={<S65Page path="circle-starters" />} />
+              <Route path="sitter-link" element={<S65Page path="sitter-link" />} />
               <Route path="item/:kind/:id" element={<S61Page path="item" />} />
               {/* Sprint 62, CC-579, CC-580: today's hand-off, ready to print. */}
               <Route path="handoff-print" element={<HandoffPrintPage />} />
@@ -595,10 +614,18 @@ export default function App() {
             <Route path="/app/next-shift" element={<SosRedirect to="next-shift" />} />
             <Route path="/app/care-words" element={<SosRedirect to="care-words" />} />
             <Route path="/app/my-notes" element={<SosRedirect to="my-notes" />} />
+            <Route path="/app/food-notes" element={<SosRedirect to="food-notes" />} />
+            <Route path="/app/moving-notes" element={<SosRedirect to="moving-notes" />} />
+            <Route path="/app/rest-check" element={<SosRedirect to="rest-check" />} />
+            <Route path="/app/circle-starters" element={<SosRedirect to="circle-starters" />} />
+            <Route path="/app/sitter-link" element={<SosRedirect to="sitter-link" />} />
+            <Route path="/app/who-looked" element={<SosRedirect to="who-looked" />} />
             {/* Sprint 61, CC-563, CC-564: a copied link to a task or appointment. Signed out, sign in first. */}
             <Route path="/app/open/:kind/:id" element={<ItemLinkGate />} />
             {/* Sprint 62, CC-574: "See it" on the homepage's How it works cards. */}
             <Route path="/app/see/:screen" element={<SeeGate />} />
+            {/* Sprint 65, CC-604: a sitter's read-only week, outside every shell and with no sign-in. */}
+            <Route path="/sitter/:code" element={<SitterWeekPage />} />
             {/* Sprint 41, CC-326: a link that doesn't exist says so, instead of jumping to Home without a word. */}
             <Route path="/app/*" element={<NotFound />} />
             </Route>
@@ -622,9 +649,10 @@ import { S57_FOR, S57_PATHS, type S57Path as S57Link } from "./components/s57Pat
 import { S58_FOR, S58_PATHS, type S58Path as S58Link } from "./components/s58Paths";
 import { S59_FOR, S59_PATHS, type S59Path as S59Link } from "./components/s59Paths";
 import { S61_FOR, S61_PATHS, type S61Path as S61Link } from "./components/s61Paths";
+import { S65_FOR, S65_PATHS, type S65Path as S65Link } from "./components/s65Paths";
 import { isSeeKey, parseItemPath, rememberOpen, rememberSee, SEE_TARGETS } from "./lib/itemLink";
 /** Alert links like /app/sos, /app/chat and /app/help open the same page for whoever is signed in. */
-function SosRedirect({ to = "sos" }: { to?: "sos" | "chat" | "help" | "family-decisions" | "care-check" | "safe-word" | "call-check" | S52Link | S53Link | S54Link | S55Link | S57Link | S58Link | S59Link | S61Link }) {
+function SosRedirect({ to = "sos" }: { to?: "sos" | "chat" | "help" | "family-decisions" | "care-check" | "safe-word" | "call-check" | S52Link | S53Link | S54Link | S55Link | S57Link | S58Link | S59Link | S61Link | S65Link }) {
   const { state } = useStore();
   const { id } = useParams();
   const p = state.persona ?? "guardian";
@@ -645,6 +673,7 @@ function SosRedirect({ to = "sos" }: { to?: "sos" | "chat" | "help" | "family-de
   if ((S58_PATHS as readonly string[]).includes(to) && !(S58_FOR[p as keyof typeof S58_FOR] as readonly string[] | undefined)?.includes(to)) return <Navigate to={`/app/${p}`} replace />;
   if ((S59_PATHS as readonly string[]).includes(to) && !(S59_FOR[p as keyof typeof S59_FOR] as readonly string[] | undefined)?.includes(to)) return <Navigate to={`/app/${p}`} replace />;
   if ((S61_PATHS as readonly string[]).includes(to) && !(S61_FOR[p as keyof typeof S61_FOR] as readonly string[] | undefined)?.includes(to)) return <Navigate to={`/app/${p}`} replace />;
+  if ((S65_PATHS as readonly string[]).includes(to) && !(S65_FOR[p as keyof typeof S65_FOR] as readonly string[] | undefined)?.includes(to)) return <Navigate to={`/app/${p}`} replace />;
   return <Navigate to={p === "family" && to === "help" ? "/app/family" : `/app/${p}/${to}`} replace />;
 }
 

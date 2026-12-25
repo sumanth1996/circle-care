@@ -9,6 +9,7 @@ import { HELP_KINDS, HELP_NOTE_MAX, HELP_TITLE_MAX, askingDone, helpBoard, helpC
 import { ELDER, GUARDIAN } from "../data/demo";
 import type { HelpKind, HelpRequest } from "../data/types";
 import { Avatar, Segmented, Sheet, useToast } from "./ui";
+import { MorningCard, RestCheckCard } from "./s65Widgets"; // Sprint 65, CC-592, CC-593
 import { HealthHint } from "./chat";
 import { addDays, fmtShortDay, fmtTime, hm, toMin, fromMin, ymd } from "../lib/time";
 import "./help.css";
@@ -100,6 +101,9 @@ export function HelpBoard() {
       {state.persona === "family" && <CallChecksToAnswer />}
       {/* CC-418: what's new since Family member's last visit. */}
       {state.persona === "family" && <CatchUpCard persona="family" />}
+      {/* Sprint 65: the morning, as Elder shares it (CC-592), and his own rest check (CC-593). */}
+      {state.persona === "family" && <MorningCard to="/app/family/week-ahead" />}
+      {state.persona === "family" && <RestCheckCard />}
       {/* Sprint 55: a held visit (CC-523) and things to talk about on a visit day (CC-372). */}
       {state.persona === "family" && <HeldVisitNotes />}
       {state.persona === "family" && <StartersCard />}

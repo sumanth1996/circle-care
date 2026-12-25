@@ -273,6 +273,7 @@ export function seed(now = new Date()): State {
     ...sprint47Seed(now),
     ...sprint54Seed(now), // Sprint 54: house notes, life story, a key review that's due
     ...sprint55Seed(now), // Sprint 55: wish list, photo of the day, dates to remember, a visit message, quiet Saturdays
+    ...sprint65Seed(now), // Sprint 65: food notes and How to help me move
     ...sprint57Seed(now), // Sprint 57: everyday aids, where papers are kept, past evening recaps
     ...sprint58Seed(now), // Sprint 58: on-call evenings and last month's circle recap
     ...sprint59Seed(now), // Sprint 59: a correction request still waiting after 30 days
@@ -525,6 +526,23 @@ export function sprint54Seed(now: Date): Pick<State, "houseNotes" | "lifeStory" 
  * a year), a short message on Family member's visit, and Saturday as Elder's quiet day each week. Photos are stock
  * images that ship with the app.
  */
+/** Sprint 65, CC-587, CC-597: dummy food and moving notes, shared the way Elder might share them. */
+export function sprint65Seed(now: Date): Pick<State, "foodNotes" | "moveNotes"> {
+  const at = (n: number, t: string) => atTime(ymd(addDays(now, n)), t).toISOString();
+  return {
+    foodNotes: [
+      { id: "fn-demo-1", kind: "allergy", text: "Walnuts", by: ELDER, at: at(-12, "10:20"), sharedWith: [GUARDIAN, FAMILY, CAREGIVER], demo: true },
+      { id: "fn-demo-2", kind: "texture", text: "Toast cut into small squares", by: ELDER, at: at(-12, "10:22"), sharedWith: [GUARDIAN, CAREGIVER], demo: true },
+      { id: "fn-demo-3", kind: "like", text: "Lentil soup on cold days", by: ELDER, at: at(-12, "10:24"), sharedWith: [GUARDIAN, FAMILY, CAREGIVER], demo: true },
+      { id: "fn-demo-4", kind: "dislike", text: "Very sweet tea", by: ELDER, at: at(-5, "16:05"), sharedWith: [], demo: true },
+    ],
+    moveNotes: [
+      { key: "standing", text: "Give me a moment first. I push up from the arms of the chair and take your hand when I'm ready.", by: ELDER, at: at(-9, "11:10"), sharedWith: [GUARDIAN, CAREGIVER], demo: true },
+      { key: "steps", text: "I like to hold the rail with my right hand and go one step at a time.", by: ELDER, at: at(-9, "11:14"), sharedWith: [GUARDIAN, CAREGIVER, FAMILY], demo: true },
+    ],
+  };
+}
+
 export function sprint55Seed(now: Date): Pick<State, "wishList" | "dayPhotos" | "datesToRemember" | "visitMessages" | "quietWeekdays" | "notToday"> {
   const day = (n: number) => ymd(addDays(now, n));
   const at = (n: number, t: string) => atTime(day(n), t).toISOString();

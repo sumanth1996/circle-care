@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Download, PauseCircle, ShieldCheck, Eye, FileText, ScanFace, UserMinus, Clock, ShieldAlert, LogOut, Trash2, FolderOpen, KeyRound, HeartPulse, Smile, HandHeart, CheckCheck } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowLeft, Download, PauseCircle, ShieldCheck, Eye, FileText, ScanFace, UserMinus, Clock, ShieldAlert, LogOut, Trash2, FolderOpen, KeyRound, HeartPulse, Smile, HandHeart, CheckCheck, Link2 } from "lucide-react";
 import { useStore } from "../../data/store";
 import { dailyShared } from "../../data/everyday";
 import { clock, meId, member, nameOf } from "../../data/selectors";
 import { readRefs } from "../../data/phiRefs"; // CC-350
-import { Avatar, Sheet, Toggle, download, useToast } from "../../components/ui";
+import { Avatar, MotionIcon, Sheet, Toggle, download, useToast } from "../../components/ui";
 import { fmtShortDay, fmtTime, relative, addDays } from "../../lib/time";
 import type { Member } from "../../data/types";
 import Consent from "../elder/Consent";
@@ -194,6 +194,14 @@ export default function PrivacyCenter() {
       <PrivacySprint47 />
       {/* CC-348: every use of break-glass emergency access, for Elder and Guardian. */}
       <EmergencyAccessLog />
+
+      {/* Sprint 65: Who looked this week, in plain words (CC-606), and a sitter's read-only week (CC-604). */}
+      {isElder && (
+        <Link to="/app/elder/who-looked" className="panel s65-more-link"><MotionIcon icon={Eye} size={26} color="var(--blue)" /> <span><b>Who looked this week</b> <span className="small s65-line">Your medicines, notes and contacts, in plain words</span></span></Link>
+      )}
+      {(isElder || state.persona === "guardian") && (
+        <Link to={`/app/${state.persona}/sitter-link`} className="panel s65-more-link"><MotionIcon icon={Link2} size={26} color="var(--guard)" /> <span><b>Sitter link</b> <span className="small s65-line">A read-only week for a sitter, only with {isElder ? "your" : "Elder's"} yes</span></span></Link>
+      )}
 
       <section className="stack" style={{ "--gap": "10px" } as React.CSSProperties}>
         <div className="section-head"><h2 className="section-title">Who looked at {isElder ? "your" : "her"} information</h2><span className="tiny">Last 30 days</span></div>

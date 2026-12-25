@@ -135,6 +135,11 @@ with sync_playwright() as p:
         uri = pg.locator("code.otpauth-uri").text_content()  # inside a closed <details>, so not inner_text
         assert uri.startswith("otpauth://totp/") and f"secret={secret}" in uri, uri
         app["auth"] = Authenticator(secret)
+        # CC-613: the code to scan is there, drawn on this device, square and big enough for a camera
+        qr = pg.get_by_role("img", name=re.compile("^Setup code to scan"))
+        expect(qr).to_be_visible()
+        box = qr.bounding_box()
+        assert box["width"] >= 180 and abs(box["width"] - box["height"]) < 2, box
         no_horizontal_scroll()
         pg.get_by_label("6-digit code").fill(app["auth"].wrong_code())
         pg.get_by_role("button", name="Turn on two-step sign-in").click()
@@ -295,6 +300,28 @@ with sync_playwright() as p:
         expect(p5).to_have_url(re.compile(r"/app/account$"))
         expect(p5.get_by_text("Signed in. You have 9 recovery codes left.")).to_be_visible()
 
+    # CC-614: how many are left in My account, and ten new ones for a code from the app; a wrong code changes nothing
+    def new_recovery_codes():
+        pg.reload()
+        expect(pg.get_by_text("9 of 10 left")).to_be_visible()
+        pg.get_by_role("button", name="Make new recovery codes").click()
+        box = pg.get_by_label("6-digit code")
+        expect(box).to_be_focused()
+        box.fill(app["auth"].wrong_code())
+        pg.get_by_role("button", name="Show new codes").click()
+        expect(pg.get_by_text("That code didn't match. Check your authenticator app and try again.")).to_be_visible()
+        expect(pg.get_by_text("9 of 10 left")).to_be_visible()
+        box.fill(app["auth"].code())
+        pg.get_by_role("button", name="Show new codes").click()
+        expect(pg.get_by_role("heading", name="Save your new recovery codes")).to_be_focused()
+        fresh = [c.strip() for c in pg.get_by_role("list", name="Recovery codes").locator("li").all_inner_texts()]
+        assert len(fresh) == 10 and not set(fresh) & set(app["codes"]), fresh
+        no_horizontal_scroll()
+        app["codes"] = fresh
+        pg.get_by_role("button", name="I've saved them").click()
+        expect(pg.get_by_text("10 of 10 left")).to_be_visible()
+        assert fresh[0] not in pg.content()
+
     # CC-201: change password ends the other device's session, keeps this one
     def change_password():
         pg.get_by_role("button", name="Change password").click()
@@ -433,6 +460,7 @@ with sync_playwright() as p:
         ("CC-176 edit profile", edit_profile),
         ("CC-174/200 sign out, wrong password, password then code", sign_out_in),
         ("CC-200 recovery code on another device, once", recovery_code),
+        ("CC-614 recovery codes left, and ten new ones for a code from the app", new_recovery_codes),
         ("CC-201 change password signs out other devices", change_password),
         ("CC-201 sign out everywhere", sign_out_everywhere),
         ("CC-201 forgot password: same reply, bad link refused", forgot_password),

@@ -1,0 +1,201 @@
+/* Sprint 65: Morning Card, Food & Moving Notes, Sitter Link. The morning card (CC-591, CC-592), the weekly rest check
+   (CC-593, CC-594), food and moving notes (CC-587, CC-588, CC-597, CC-598), Leave by (CC-589), the same-name note
+   (CC-595, CC-596), circle starters (CC-602, CC-603), the sitter's week (CC-604, CC-605), Who looked this week (CC-606,
+   CC-607) and a pasted hospital list (CC-609, CC-610). Tokens only, no literal colours, so dark mode comes from the
+   tokens. Every grid caps its minimum at the full width and long words wrap, so text 40% longer or at 200% size still
+   fits a narrow screen. Tinted text uses --ink-2 or --warn-ink-2, never --muted. */
+
+.s65-page { min-width: 0; overflow-wrap: anywhere; }
+.s65-head-text { min-width: 0; overflow-wrap: anywhere; }
+/* Small print also sits on tinted cards here, where --faint is a touch too pale, so it uses --ink-2. */
+.s65-page .tiny, .s65-visit .tiny, .s65-run .tiny, .s65-am .tiny, .s65-rest .tiny { color: var(--ink-2); }
+.s65-lead { margin: -6px 0 0; color: var(--ink-2); font-size: 17px; line-height: 1.45; max-width: 60ch; }
+.s65-line { margin: 0; color: var(--ink-2); min-width: 0; overflow-wrap: anywhere; }
+.s65-calm { margin: 0; color: var(--ink-2); padding: 22px 18px; }
+.s65-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; }
+.s65-start { align-self: flex-start; justify-self: start; }
+.s65-problem { margin: 0; color: var(--warn-ink-2); font-weight: 600; overflow-wrap: anywhere; }
+.s65-page .notes-h, .s65-visit .notes-h { margin: 0; display: flex; gap: 8px; align-items: center; min-width: 0; overflow-wrap: anywhere; }
+.s65-page .notes-h svg, .s65-visit .notes-h svg { flex: none; }
+.s65-tag {
+  display: inline-flex; align-items: center; gap: 4px; margin: 0; padding: 2px 10px; border-radius: 999px; max-width: 100%;
+  font-size: 13px; font-weight: 600; background: var(--care-soft); color: var(--care); overflow-wrap: anywhere;
+}
+.s65-tag.warn { background: color-mix(in srgb, var(--elder) 12%, var(--paper)); color: var(--warn-ink-2); }
+.s65-tag-in { margin-left: 8px; }
+.s65-add, .s65-set, .s65-ask, .s65-review, .s65-changes, .s65-move { display: grid; gap: 12px; min-width: 0; }
+.s65-review-h { margin: 0; font-size: 20px; line-height: 1.25; overflow-wrap: anywhere; }
+.s65-review-h:focus { outline: none; }
+.s65-review-h:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; border-radius: 6px; }
+
+/* CC-591: the morning card. A sunrise tint, and the closing ring for doses given. */
+.s65-am {
+  display: grid; gap: 12px; min-width: 0; overflow-wrap: anywhere;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--elder) 7%, var(--paper)), var(--paper) 62%);
+  border: 1px solid color-mix(in srgb, var(--elder) 18%, var(--line));
+}
+.s65-am-head { display: flex; gap: 14px; align-items: center; min-width: 0; }
+.s65-am-ring { flex: none; }
+.s65-am-count { font-size: 15px; }
+.s65-am-sun { background: var(--elder-soft); color: var(--elder); }
+.s65-am-title { margin: 0; font-size: 20px; line-height: 1.25; min-width: 0; }
+.s65-am-cols { display: grid; gap: 14px; min-width: 0; grid-template-columns: repeat(auto-fit, minmax(min(13em, 100%), 1fr)); }
+.s65-am-col { min-width: 0; display: grid; gap: 6px; align-content: start; }
+.s65-am-h { margin: 0; font-size: 15px; font-weight: 700; display: flex; gap: 6px; align-items: center; color: var(--ink-2); }
+.s65-am-h svg { flex: none; }
+.s65-am-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; min-width: 0; }
+.s65-am-list li { display: flex; flex-wrap: wrap; gap: 0 8px; min-width: 0; }
+.s65-am-t { font-variant-numeric: tabular-nums; color: var(--ink-2); min-width: 4.8em; }
+.s65-am-x { min-width: 0; flex: 1 1 6em; font-weight: 600; }
+.s65-am-ok { font-weight: 600; color: var(--ok-ink); font-size: 14px; }
+
+/* CC-593: the rest check */
+.s65-rest { display: grid; gap: 12px; min-width: 0; border: 1px solid color-mix(in srgb, var(--care) 22%, var(--line)); }
+.s65-rest-q { margin: 0; font-size: 18px; line-height: 1.3; display: flex; gap: 10px; align-items: center; min-width: 0; overflow-wrap: anywhere; }
+.s65-rest-q:focus { outline: none; }
+.s65-rest-q svg { flex: none; }
+.s65-faces { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(5.5em, 100%), 1fr)); min-width: 0; }
+.s65-face-btn {
+  display: grid; gap: 4px; justify-items: center; padding: 12px 8px; min-height: 84px; min-width: 0; border-radius: 16px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: inherit; font-weight: 600; overflow-wrap: anywhere;
+}
+.s65-face-btn:hover { border-color: var(--care); background: var(--care-soft); }
+.s65-face-btn:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.s65-face { color: var(--care); filter: drop-shadow(0 0 7px color-mix(in srgb, currentColor 40%, transparent)); }
+.s65-face.rested { color: var(--green); }
+.s65-face.worn { color: var(--guard); }
+.s65-eyes { transform-origin: 20px 17px; animation: s65-blink 5s var(--ease) infinite; }
+@keyframes s65-blink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.12); } }
+.s65-only { color: var(--ink-2); }
+.s65-only-line { display: flex; gap: 8px; align-items: flex-start; margin: 0; font-weight: 600; color: var(--ink-2); min-width: 0; }
+.s65-only-line svg { flex: none; margin-top: 3px; color: var(--guard); }
+.s65-weeks { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.s65-weeks-chart { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: stretch; min-width: 0; }
+.s65-weeks-key { list-style: none; margin: 0; padding: 0; display: grid; align-content: space-between; font-size: 13px; font-weight: 600; color: var(--ink-2); min-width: 0; }
+.s65-weeks-key li { display: flex; gap: 6px; align-items: center; }
+.s65-weeks-svg { flex: 1 1 10em; min-width: 0; width: 100%; height: 108px; }
+.s65-grid { stroke: var(--chart-grid); stroke-width: 1; }
+.s65-path { stroke: color-mix(in srgb, var(--care) 60%, var(--paper)); stroke-width: 3; stroke-linecap: round; }
+.s65-dot { fill: var(--care); stroke: var(--paper); stroke-width: 2; }
+.s65-dot.rested { fill: var(--green); }
+.s65-dot.worn { fill: var(--guard); }
+.s65-weeks-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px 16px; grid-template-columns: repeat(auto-fill, minmax(min(13em, 100%), 1fr)); font-size: 14px; }
+.s65-weeks-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; min-width: 0; }
+
+/* CC-587, CC-588: food notes. The word always comes with the colour. */
+.s65-kinds { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.s65-kinds legend { width: 100%; margin-bottom: 6px; font-weight: 600; }
+.s65-kind-pick { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); cursor: pointer; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.s65-kind-pick input { width: 20px; height: 20px; flex: none; accent-color: var(--care); }
+.s65-kind-pick:has(input:checked) { border-color: var(--care); background: var(--care-soft); }
+.s65-kind-pick.allergy:has(input:checked) { border-color: var(--red); background: var(--red-soft); }
+.s65-kind-pick:focus-within { outline: 3px solid var(--blue); outline-offset: 2px; }
+.s65-food { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; min-width: 0; }
+.s65-food li { min-width: 0; overflow-wrap: anywhere; }
+.s65-food-line { display: inline-flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; min-width: 0; max-width: 100%; }
+.s65-food-text { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.s65-kind { padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--care-soft); color: var(--care); max-width: 100%; }
+.s65-kind.allergy { background: var(--red); color: var(--paper); }
+.s65-kind.texture { background: var(--guard-soft); color: color-mix(in srgb, var(--guard) 78%, var(--ink)); }
+.s65-kind.dislike { background: var(--elder-soft); color: var(--warn-ink-2); }
+.s65-notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; min-width: 0; }
+.s65-note { display: grid; gap: 10px; min-width: 0; }
+.s65-note.allergy { border-color: color-mix(in srgb, var(--red) 35%, var(--line)); }
+.s65-note-text { margin: 0; font-size: 18px; min-width: 0; }
+.s65-shared { margin: 0; color: var(--ink-2); overflow-wrap: anywhere; }
+.s65-shared svg { vertical-align: -2px; }
+.s65-card-line { margin: 0; padding: 10px 14px; border-radius: var(--r-sm); background: var(--mist); min-width: 0; overflow-wrap: anywhere; }
+.s65-who { border: 0; margin: 0; padding: 10px 0 0; border-top: 1px solid var(--line); display: grid; gap: 8px; min-width: 0; }
+.s65-who legend { font-weight: 600; float: left; width: 100%; padding: 0; }
+.s65-who-row { min-width: 0; min-height: 44px; clear: both; }
+.s65-who-row .grow { min-width: 0; overflow-wrap: anywhere; }
+.s65-visit { display: grid; gap: 10px; min-width: 0; overflow-wrap: anywhere; }
+.s65-visit-head { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; min-width: 0; }
+.s65-run { display: grid; gap: 8px; padding: 12px 14px; border-radius: var(--r-sm); background: var(--mist); min-width: 0; overflow-wrap: anywhere; }
+.s65-run.allergy { background: var(--red-soft); border: 1px solid color-mix(in srgb, var(--red) 30%, var(--line)); }
+.s65-run-h { margin: 0; }
+
+/* CC-597, CC-598: How to help me move, in large text on a visit day */
+.s65-move-text { margin: 0; font-size: 19px; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
+.s65-draft { display: grid; gap: 8px; justify-items: start; padding: 12px 14px; border-radius: var(--r-sm); min-width: 0; background: var(--guard-soft); border: 1px solid color-mix(in srgb, var(--guard) 25%, var(--line)); }
+.s65-moves { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.s65-moves div { min-width: 0; }
+.s65-moves dt { font-weight: 700; color: var(--ink-2); font-size: 15px; }
+.s65-moves dd { margin: 2px 0 0; font-size: 20px; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere; }
+
+/* Links from What matters to me and the Privacy Center, and the ready lists on the Get set up card */
+.s65-more { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(15em, 100%), 1fr)); min-width: 0; }
+.s65-more-link { display: flex; gap: 14px; align-items: center; color: var(--ink); text-decoration: none; min-width: 0; min-height: 56px; }
+.s65-more-link > span { min-width: 0; display: grid; gap: 2px; overflow-wrap: anywhere; }
+.s65-more-link svg { flex: none; }
+.s65-more-link:hover { border-color: color-mix(in srgb, var(--blue) 35%, var(--line)); }
+.s65-setup { display: grid; gap: 8px; min-width: 0; }
+.s65-setup-h { margin: 0; font-size: 16px; display: flex; gap: 8px; align-items: center; overflow-wrap: anywhere; }
+.s65-setup-h svg { flex: none; }
+
+/* CC-589: Leave by. CC-595, CC-596: the same name twice. */
+.s65-leave { display: inline-flex; gap: 6px; align-items: center; font-weight: 700; color: var(--care); min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.s65-leave svg { flex: none; }
+.s65-same { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.s65-twin { margin: 0; overflow-wrap: anywhere; }
+.s65-twin:focus { outline: none; }
+
+/* CC-602: circle starters */
+.s65-starters { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(13em, 100%), 1fr)); min-width: 0; }
+.s65-starter { display: grid; gap: 6px; align-content: start; justify-items: start; text-align: left; cursor: pointer; font: inherit; color: var(--ink); min-width: 0; overflow-wrap: anywhere; border: 1px solid var(--line); }
+.s65-starter svg { color: var(--guard); }
+.s65-starter[aria-pressed="true"] { border-color: var(--guard); background: var(--guard-soft); box-shadow: 0 0 26px -14px color-mix(in srgb, var(--guard) 80%, transparent); }
+.s65-starter:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.s65-starter-t { font-size: 17px; font-weight: 700; min-width: 0; }
+.s65-starter-l { color: var(--ink-2); font-size: 15px; line-height: 1.4; min-width: 0; }
+.s65-items { border: 0; margin: 0; padding: 0; display: grid; gap: 6px; min-width: 0; }
+.s65-items legend { padding: 0; margin-bottom: 4px; }
+.s65-item { display: flex; gap: 12px; align-items: center; min-height: 48px; padding: 8px 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--paper); cursor: pointer; min-width: 0; }
+.s65-item .grow { min-width: 0; overflow-wrap: anywhere; }
+.s65-item input { width: 22px; height: 22px; flex: none; accent-color: var(--guard); }
+.s65-item:has(input:checked) { border-color: var(--guard); background: var(--guard-soft); }
+.s65-item:focus-within { outline: 3px solid var(--blue); outline-offset: 2px; }
+.s65-item.there { cursor: default; background: var(--mist); flex-wrap: wrap; }
+
+/* CC-604, CC-605: the sitter link and the week it opens */
+.s65-opens, .s65-past { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; min-width: 0; }
+.s65-past p { margin: 0; }
+.s65-details { min-width: 0; }
+.s65-details summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; color: var(--blue); }
+.s65-week { display: grid; gap: 12px; min-width: 0; }
+.s65-days { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; min-width: 0; grid-template-columns: repeat(auto-fill, minmax(min(18em, 100%), 1fr)); }
+.s65-day { display: grid; gap: 10px; align-content: start; min-width: 0; overflow-wrap: anywhere; }
+.s65-day h3 { margin: 0; font-size: 18px; }
+.s65-day h4 { margin: 0 0 4px; font-size: 14px; color: var(--ink-2); }
+.s65-day ul { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; min-width: 0; }
+.s65-sitter-call ul { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 8px; }
+.s65-sitter-call li { display: flex; flex-wrap: wrap; gap: 2px 14px; justify-content: space-between; font-size: 17px; }
+.s65-sitter { padding: 24px 16px 60px; }
+
+/* CC-606, CC-607: Who looked this week */
+.s65-look-day { display: grid; gap: 8px; min-width: 0; }
+.s65-looks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; min-width: 0; }
+.s65-look { display: grid; gap: 10px; min-width: 0; }
+.s65-look-t { margin: 0; font-weight: 600; font-size: 18px; line-height: 1.35; }
+
+/* CC-609, CC-610: a pasted hospital list */
+.s65-left { margin: 0; font-weight: 700; color: var(--ok-ink); }
+.s65-left.todo { color: var(--warn-ink-2); }
+.s65-left:focus { outline: none; }
+.s65-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; min-width: 0; }
+.s65-pasted { display: grid; gap: 8px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); min-width: 0; overflow-wrap: anywhere; background: var(--paper); }
+.s65-pasted.todo { border-color: color-mix(in srgb, var(--elder) 45%, var(--line)); }
+.s65-pasted.skipped { background: var(--mist); }
+.s65-pasted-line { margin: 0; font-weight: 600; }
+.s65-pasted-why, .s65-pasted-got { margin: 0; color: var(--ink-2); }
+.s65-pasted-form { min-width: 0; }
+.s65-two { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(9em, 100%), 1fr)); min-width: 0; }
+.s65-times { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; min-width: 0; justify-items: start; }
+.s65-times .input { width: auto; max-width: 100%; }
+
+/* CC-613: the setup code stays dark on light in both themes, so a camera can read it. */
+.setup-qr { display: grid; gap: 8px; justify-items: start; min-width: 0; }
+.setup-qr svg { width: min(220px, 100%); height: auto; border-radius: 14px; border: 1px solid var(--line); }
+
+@media (prefers-reduced-motion: reduce) { .s65-eyes { animation: none; } }
+html[data-calm] .s65-eyes { animation: none; }

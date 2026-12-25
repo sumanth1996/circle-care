@@ -32,6 +32,7 @@ import { visitWhen } from "../data/visits";
 import { cryptoAvailable, deleteFile, getFile, putFile } from "../lib/secureStorage";
 import { fmtShortDay, fmtTime, hm, relative, uid } from "../lib/time";
 import { MotionIcon, Sheet, useToast } from "./ui";
+import { ErrandFoodNotes } from "./s65Widgets"; // Sprint 65, CC-588
 // sprint52.css loads with the first page (appStyles.ts).
 
 const gap = (g: string) => ({ "--gap": g }) as CSSProperties;
@@ -919,6 +920,8 @@ export function ErrandsPage() {
         return (
           <section key={r.id} className={`panel stack${open ? "" : " s52-closed"}`} style={gap("8px")} data-testid="errand-run">
             <h2 className="notes-h" style={{ margin: 0 }}>{nameOf(state, r.by)}: {errands.PLACE_LABEL[r.place]} {open ? `· until ${fmtTime(r.until)}` : `· ${errands.CLOSED}`}</h2>
+            {/* Sprint 65, CC-588: on her own grocery run, the allergies Elder shared with her. */}
+            <ErrandFoodNotes run={r} />
             <ul className="s52-list">
               {r.items.map((it) => (
                 <li key={it.id} className="s52-item">

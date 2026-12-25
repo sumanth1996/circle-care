@@ -129,7 +129,7 @@ export type HelpInput = { kind: HelpKind; note: string; date: string; time: stri
 export const HELP_TITLE_MAX = 80;
 
 /** CC-209: Guardian posts a request; each person she picked gets "New help request in Circle Care". */
-export function postHelp(s: State, by: string, input: HelpInput): HelpRequest | null {
+export function postHelp(s: State, by: string, input: HelpInput, opts: { quiet?: boolean } = {}): HelpRequest | null {
   if (!allowed(s, by, "write", "help")) return null;
   if (!HELP_KINDS.some((k) => k.key === input.kind)) return null;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date) || !/^\d{2}:\d{2}$/.test(input.time) || Number.isNaN(atTime(input.date, input.time).getTime())) return null;
@@ -145,7 +145,8 @@ export function postHelp(s: State, by: string, input: HelpInput): HelpRequest | 
   note(s, r, by, "Posted");
   s.help = [...(s.help ?? []), r];
   audit(s, by, "created", "a help request");
-  announce(s, r, `new-${r.id}`);
+  // Sprint 65, CC-602: a starter adds several at once and sends one note for all of them.
+  if (!opts.quiet) announce(s, r, `new-${r.id}`);
   return r;
 }
 

@@ -27,6 +27,7 @@ ASSIGN = {
         "sprint44_logo.py", "sprint45.py", "sprint46.py", "sprint47.py", "sprint48.py", "sprint49.py",
         "sprint50.py", "sprint51.py", "sprint52.py", "sprint53.py", "sprint54.py", "sprint55.py",
         "sprint56.py", "sprint57.py", "sprint58.py", "sprint59.py", "sprint60.py", "sprint61.py", "sprint62.py",
+        "sprint65.py",
     ]},
     # Shard 3: the two long whole-site sweeps that need only the static build.
     "sprint41_longtext.py": 3,

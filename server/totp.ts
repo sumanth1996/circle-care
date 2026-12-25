@@ -83,11 +83,14 @@ export function verifyTotp(key: Buffer, code: string, timeMs: number): number | 
 /** A new 160-bit secret, as RFC 4226 recommends, in base32 for authenticator apps. */
 export const newSecret = () => base32Encode(randomBytes(20));
 
-/** The otpauth:// link authenticator apps read (shown as text and as a link; no QR library is added). */
+/**
+ * The otpauth:// link authenticator apps read, shown as a code to scan, as a link and as text.
+ * Spaces are %20: some apps show a + as it is, so the account would read "Circle+Care" (Sprint 65, CC-613).
+ */
 export function otpauthUri(secret: string, account: string, issuer = "Circle Care"): string {
   const label = encodeURIComponent(`${issuer}:${account}`);
   const q = new URLSearchParams({ secret, issuer, algorithm: "SHA1", digits: String(DIGITS), period: String(STEP_SECONDS) });
-  return `otpauth://totp/${label}?${q.toString()}`;
+  return `otpauth://totp/${label}?${q.toString().replace(/\+/g, "%20")}`;
 }
 
 /* ---------------- Recovery codes ---------------- */

@@ -29,6 +29,7 @@ import { StartersCard } from "../../components/s55Widgets"; // Sprint 55, CC-372
 import { OnCallTonight } from "../../components/s58Widgets"; // Sprint 58, CC-537
 import { NextShiftCard } from "../../components/s59Widgets"; // Sprint 59, CC-237
 import { HomeScreenCard } from "../../components/s60Widgets"; // Sprint 60, CC-570
+import { MorningCard, RestCheckCard, VisitFoodNotes, VisitMoveNotes } from "../../components/s65Widgets"; // Sprint 65
 
 /* Badges on a dose row that has no buttons. Late and overdue are orange: red is kept for emergencies (Sprint 42).
    An upcoming dose shows no badge; its time is on the row. */
@@ -186,7 +187,7 @@ export default function CaregiverToday() {
       const first = plan.next[0];
       return (
         <section className="cg-now calm" aria-labelledby="cg-now-h">
-          <div className="cg-now-top"><h2 id="cg-now-h" className="cg-now-label">Now</h2></div>
+          <div className="cg-now-top"><h2 id="cg-now-h" className="cg-now-label" tabIndex={-1}>Now</h2></div>
           <div className="cg-now-body">
             <span className="cg-now-icon" aria-hidden="true"><CircleCheck size={26} /></span>
             <div className="grow">
@@ -204,7 +205,7 @@ export default function CaregiverToday() {
       const when = `${fromLastNight ? "Due last night at" : "Due at"} ${fmtTime(d.time)}${late ? ` · ${lateWords(d.minutesLate)}` : ""}`;
       return (
         <section className={`cg-now ${late ? "late" : ""}`} aria-labelledby="cg-now-h">
-          <div className="cg-now-top"><h2 id="cg-now-h" className="cg-now-label">Now</h2><span className="cg-now-when">{when}</span></div>
+          <div className="cg-now-top"><h2 id="cg-now-h" className="cg-now-label" tabIndex={-1}>Now</h2><span className="cg-now-when">{when}</span></div>
           <div className="cg-now-body">
             <PillArt med={d.med} size={52} />
             <div className="grow">
@@ -228,7 +229,7 @@ export default function CaregiverToday() {
     const when = `Due at ${fmtTime(t.task.time)}${late ? ` · ${lateWords(nowMin - toMin(t.task.time))}` : ""}`;
     return (
       <section className={`cg-now ${late ? "late" : ""}`} aria-labelledby="cg-now-h">
-        <div className="cg-now-top"><h2 id="cg-now-h" className="cg-now-label">Now</h2><span className="cg-now-when">{when}</span></div>
+        <div className="cg-now-top"><h2 id="cg-now-h" className="cg-now-label" tabIndex={-1}>Now</h2><span className="cg-now-when">{when}</span></div>
         <div className="cg-now-body">
           <IconTile icon={taskIcons[t.task.icon]} color="var(--care)" size={52} />
           <div className="grow">
@@ -295,9 +296,13 @@ export default function CaregiverToday() {
       <CatchUpCard persona="caregiver" />
       {/* CC-148: her own Friday-evening check-in. Only she sees her answers. */}
       <WellbeingCard />
+      {/* Sprint 65, CC-593: her own weekly rest check, only when she turned it on. */}
+      <RestCheckCard />
 
       {!onShift ? (
         <>
+          {/* Sprint 65, CC-591, CC-592: off shift the morning card has visits only. */}
+          <MorningCard to="/app/caregiver/week-ahead" />
           <MyNextSteps />
           {/* Sprint 55, CC-372: things to talk about today, from life-story sections shared with her. */}
           <StartersCard />
@@ -320,6 +325,9 @@ export default function CaregiverToday() {
         <div className="cg-layout">
           <div className="cg-col cg-main">
             {nowCard()}
+
+            {/* Sprint 65, CC-591: under Now, so Now stays in view on a phone (Sprint 42). Open Today goes back up to it. */}
+            <MorningCard onOpen={() => { const h = document.getElementById("cg-now-h"); h?.scrollIntoView({ block: "center" }); h?.focus({ preventScroll: true }); }} />
 
             {recent && recentMed && (
               <section className="cg-just" aria-label="Just marked">
@@ -391,6 +399,9 @@ export default function CaregiverToday() {
             </Folded>
 
             <MyNextSteps />
+            {/* Sprint 65, CC-598, CC-588: how Elder likes to be helped to move, and her food notes, as she shares them. */}
+            <VisitMoveNotes />
+            <VisitFoodNotes />
             {/* CC-219: what Elder shares with Caregiver, only while she's on shift. */}
             <ShiftAboutMe />
             {/* Sprint 55, CC-372: kept in the side column so the Now card stays in view on a phone (Sprint 42). */}

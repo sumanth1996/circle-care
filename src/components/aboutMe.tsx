@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, Heart, Lock, Mic, Pencil, UserCog, Users } from "lucide-react";
+import { ArrowLeft, Footprints, Heart, Lock, Mic, Pencil, Soup, UserCog, Users } from "lucide-react";
 import { useStore } from "../data/store";
 import { meId, member, nameOf } from "../data/selectors";
 import { aboutView, aboutCandidates, changesForElder, sectionTitle, shiftSections, ABOUT_MAX } from "../data/aboutMe";
 import { adminCandidates, adminPeople } from "../data/callLog";
 import { ELDER, GUARDIAN } from "../data/demo";
 import type { AboutKey, AboutSection } from "../data/types";
-import { Avatar, Toggle, useToast } from "./ui";
+import { Avatar, MotionIcon, Toggle, useToast } from "./ui";
 import { fmtShortDay, fmtTime } from "../lib/time";
 import "./sprint19.css";
 
@@ -96,6 +96,12 @@ export function AboutMePage() {
           {isElder && v.section && editing !== v.key && <SectionSharing sec={v.section} />}
         </section>
       ))}
+
+      {/* Sprint 65, CC-587, CC-597: short notes on food and on moving, each with its own who-sees-it. */}
+      <nav className="s65-more" aria-label={isElder ? "More about me" : "More about Elder"}>
+        <Link className="panel s65-more-link" to={`/app/${state.persona}/food-notes`}><MotionIcon icon={Soup} size={22} color="var(--elder)" /> <span><b>Food notes</b> <span className="small s65-line">Allergies, likes and dislikes</span></span></Link>
+        <Link className="panel s65-more-link" to={`/app/${state.persona}/moving-notes`}><MotionIcon icon={Footprints} size={22} color="var(--care)" /> <span><b>How to help me move</b> <span className="small s65-line">Standing, walking, steps and the car</span></span></Link>
+      </nav>
 
       {isElder && (
         <section className="panel row" style={{ "--gap": "12px" } as CSSProperties}>

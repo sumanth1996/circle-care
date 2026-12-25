@@ -19,7 +19,8 @@ export type AuditAction =
   | "preview.refused" // Sprint 47, CC-385
   | "auth.signout_device" | "timezone.updated" // Sprint 49, CC-432, CC-441
   | "session.extended" // Sprint 50, CC-465
-  | "passkey.added" | "passkey.removed"; // Sprint 51, CC-382
+  | "passkey.added" | "passkey.removed" // Sprint 51, CC-382
+  | "mfa.codes_replaced"; // Sprint 65, CC-614
 
 /** A standalone run of 9+ digits (SSN, account or card number) or a dashed SSN. Hex hashes don't match. */
 export const LOOKS_SENSITIVE = /(^|[^0-9a-z])\d{9,}([^0-9a-z]|$)|\b\d{3}-\d{2}-\d{4}\b/i;
@@ -47,6 +48,7 @@ export function describe(action: string, d: Record<string, unknown>): string {
     case "mfa.enrolled": return "Two-step sign-in turned on (authenticator app)";
     case "mfa.enrol_password_wrong": return "Wrong password entered while setting up two-step sign-in";
     case "mfa.recovery_used": return `A recovery code was used — ${d.remaining} left`;
+    case "mfa.codes_replaced": return "New recovery codes made. The old ones no longer work";
     case "mfa.reset_requested": return "Someone with your password asked to reset two-step sign-in — a confirm link was emailed";
     case "mfa.reset_wait_started": return `Reset of two-step sign-in confirmed by email — it can be finished after a ${d.waitHours}-hour wait`;
     case "mfa.reset_cancelled": return d.by === "password" ? "Waiting reset of two-step sign-in cancelled because the password changed" : "Waiting reset of two-step sign-in cancelled";

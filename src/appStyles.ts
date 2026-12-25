@@ -85,6 +85,8 @@ import "./components/sprint61.css";
 import "./components/sprint62.css";
 // Sprint 62: the homepage's front door: Try the demo, How it works, Demo data tags, the walkthrough and Language.
 import "./pages/site/sprint62-site.css";
+// Sprint 65: the morning card, rest check, food and moving notes, circle starters, the sitter link and who looked.
+import "./components/sprint65.css";
 import "./components/calm-motion.css";
 // Sprint 44, CC-354 and CC-355: the logo moves and glows wherever it shows.
 import "./components/logo-motion.css";

@@ -1511,6 +1511,69 @@
   .s62-why-sign { color: var(--ink); }
   .s62-why-link { color: var(--blue-ink, #639cfb); text-decoration: underline; }
 
+  /* src/components/sprint65.css */
+  .s65-page .tiny, .s65-visit .tiny, .s65-run .tiny, .s65-am .tiny, .s65-rest .tiny { color: var(--ink-2); }
+  .s65-lead { color: var(--ink-2); }
+  .s65-line { color: var(--ink-2); }
+  .s65-calm { color: var(--ink-2); }
+  .s65-problem { color: var(--warn-ink-2); }
+  .s65-tag { background: var(--care-soft); color: var(--care); }
+  .s65-tag.warn { background: color-mix(in srgb, var(--elder) 12%, var(--paper)); color: var(--warn-ink-2); }
+  .s65-am { background: linear-gradient(160deg, color-mix(in srgb, var(--elder) 7%, var(--paper)), var(--paper) 62%); border: 1px solid color-mix(in srgb, var(--elder) 18%, var(--line)); }
+  .s65-am-sun { background: var(--elder-soft); color: var(--elder); }
+  .s65-am-h { color: var(--ink-2); }
+  .s65-am-t { color: var(--ink-2); }
+  .s65-am-ok { color: var(--ok-ink); }
+  .s65-rest { border: 1px solid color-mix(in srgb, var(--care) 22%, var(--line)); }
+  .s65-face-btn { border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
+  .s65-face-btn:hover { border-color: var(--care); background: var(--care-soft); }
+  .s65-face { color: var(--care); }
+  .s65-face.rested { color: var(--green); }
+  .s65-face.worn { color: var(--guard); }
+  .s65-only { color: var(--ink-2); }
+  .s65-only-line { color: var(--ink-2); }
+  .s65-only-line svg { color: var(--guard); }
+  .s65-weeks-key { color: var(--ink-2); }
+  .s65-kinds { border: 0; }
+  .s65-kind-pick { border: 1px solid var(--line); background: var(--paper); }
+  .s65-kind-pick input { accent-color: var(--care); }
+  .s65-kind-pick:has(input:checked) { border-color: var(--care); background: var(--care-soft); }
+  .s65-kind-pick.allergy:has(input:checked) { border-color: var(--red); background: var(--red-soft); }
+  .s65-kind { background: var(--care-soft); color: var(--care); }
+  .s65-kind.allergy { background: var(--red); color: var(--paper); }
+  .s65-kind.texture { background: var(--guard-soft); color: color-mix(in srgb, var(--guard) 78%, var(--ink)); }
+  .s65-kind.dislike { background: var(--elder-soft); color: var(--warn-ink-2); }
+  .s65-note.allergy { border-color: color-mix(in srgb, var(--red) 35%, var(--line)); }
+  .s65-shared { color: var(--ink-2); }
+  .s65-card-line { background: var(--mist); }
+  .s65-who { border: 0; border-top: 1px solid var(--line); }
+  .s65-run { background: var(--mist); }
+  .s65-run.allergy { background: var(--red-soft); border: 1px solid color-mix(in srgb, var(--red) 30%, var(--line)); }
+  .s65-draft { background: var(--guard-soft); border: 1px solid color-mix(in srgb, var(--guard) 25%, var(--line)); }
+  .s65-moves dt { color: var(--ink-2); }
+  .s65-more-link { color: var(--ink); text-decoration: none; }
+  .s65-more-link:hover { border-color: color-mix(in srgb, var(--blue) 35%, var(--line)); }
+  .s65-leave { color: var(--care); }
+  .s65-starter { color: var(--ink); border: 1px solid var(--line); }
+  .s65-starter svg { color: var(--guard); }
+  .s65-starter[aria-pressed="true"] { border-color: var(--guard); background: var(--guard-soft); box-shadow: 0 0 26px -14px color-mix(in srgb, var(--guard) 80%, transparent); }
+  .s65-starter-l { color: var(--ink-2); }
+  .s65-items { border: 0; }
+  .s65-item { border: 1px solid var(--line); background: var(--paper); }
+  .s65-item input { accent-color: var(--guard); }
+  .s65-item:has(input:checked) { border-color: var(--guard); background: var(--guard-soft); }
+  .s65-item.there { background: var(--mist); }
+  .s65-details summary { color: var(--blue); }
+  .s65-day h4 { color: var(--ink-2); }
+  .s65-left { color: var(--ok-ink); }
+  .s65-left.todo { color: var(--warn-ink-2); }
+  .s65-pasted { border: 1px solid var(--line); background: var(--paper); }
+  .s65-pasted.todo { border-color: color-mix(in srgb, var(--elder) 45%, var(--line)); }
+  .s65-pasted.skipped { background: var(--mist); }
+  .s65-pasted-why, .s65-pasted-got { color: var(--ink-2); }
+  .s65-times { border: 0; }
+  .setup-qr svg { border: 1px solid var(--line); }
+
   /* src/components/calm-motion.css */
   html[data-calm="calm"] .icon-tile, html[data-calm="calm"] .empty-state-icon { box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ic, currentColor) 14%, transparent), 0 3px 8px -6px var(--ic-glow) !important; }
   html[data-calm="off"] .icon-tile, html[data-calm="off"] .empty-state-icon { box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ic, currentColor) 16%, transparent) !important; }

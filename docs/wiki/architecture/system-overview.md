@@ -18,7 +18,7 @@ This page describes how the Circle Care **prototype v0.5** is built. It is a sin
 | Charts | Dependency-free SVG components (`src/components/charts.tsx`) |
 | Speech | Web Speech API — synthesis for read-aloud; recognition only when on-device |
 | Accounts server (Sprint 11) | Express 5 + TypeScript in `server/`; PostgreSQL through `DATABASE_URL`; PGlite (Postgres in WASM) when `DATABASE_URL` isn't set, in development and tests, never in production |
-| Hosting | Replit autoscale deployment (`.replit`): `npm run build`, then `npm start` serves the app and the API |
+| Hosting | [circlecare.sumanthbalijepalli.com](https://circlecare.sumanthbalijepalli.com): a Cloudflare Worker passes each request to the server on Railway, where `npm run build`, then `npm start` serves the app and the API. A page opened at the host's own address goes to the same page on the domain (`server/oneAddress.ts`, CC-672) |
 
 ## Component diagram
 

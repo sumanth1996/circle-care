@@ -87,6 +87,8 @@ const LINKS = {
   "State.privateNotes": "PrivateNote",
   // Sprint 62.
   "State.itemReminders": "ItemReminder",
+  // Sprint 65.
+  "State.foodNotes": "FoodNote", "State.moveNotes": "MoveNote", "State.restChecks": "RestCheck", "State.sitterLinks": "SitterLink", "State.viewAsks": "ViewAsk",
 };
 
 const stateFields = () => interfaceFields(read("src/data/types.ts"));

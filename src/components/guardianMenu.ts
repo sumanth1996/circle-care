@@ -20,6 +20,7 @@ import { S58_PAGES } from "./s58Menu";
 import { S59_PAGES } from "./s59Menu";
 import { S61_PAGES } from "./s61Menu";
 import { S62_PAGES } from "./s62Menu";
+import { S65_PAGES } from "./s65Menu";
 
 const S52_HINT: Record<string, { hint: string; words: string }> = Object.fromEntries(S52_PAGES.map((x) => [x.path, x]));
 const S53_HINT: Record<string, { hint: string; words: string }> = Object.fromEntries(S53_PAGES.map((x) => [x.path, x]));
@@ -30,6 +31,7 @@ const S58_HINT: Record<string, { hint: string; words: string }> = Object.fromEnt
 const S59_HINT: Record<string, { hint: string; words: string }> = Object.fromEntries(S59_PAGES.map((x) => [x.path, x]));
 const S61_HINT: Record<string, { hint: string; words: string }> = Object.fromEntries(S61_PAGES.map((x) => [x.path, x]));
 const S62_HINT: Record<string, { hint: string; words: string }> = Object.fromEntries(S62_PAGES.map((x) => [x.path, x]));
+const S65_HINT: Record<string, { hint: string; words: string }> = Object.fromEntries(S65_PAGES.map((x) => [x.path, x]));
 
 /** One link in an app's menu. `tab` puts it on the phone tab bar; `badge` is a count shown beside it. */
 export type NavItem = { to: string; label: string; icon: LucideIcon; badge?: number; tab?: boolean };
@@ -165,6 +167,11 @@ export const GUARDIAN_TOOLS: Readonly<Record<string, ToolInfo>> = {
   "/app/guardian/care-words": { group: "more", hint: S61_HINT["care-words"].hint, words: S61_HINT["care-words"].words },
   "/app/guardian/my-notes": { group: "more", hint: S61_HINT["my-notes"].hint, words: S61_HINT["my-notes"].words },
   "/app/guardian/handoff-print": { group: "more", hint: S62_HINT["handoff-print"].hint, words: S62_HINT["handoff-print"].words },
+  "/app/guardian/food-notes": { group: "more", hint: S65_HINT["food-notes"].hint, words: S65_HINT["food-notes"].words },
+  "/app/guardian/moving-notes": { group: "more", hint: S65_HINT["moving-notes"].hint, words: S65_HINT["moving-notes"].words },
+  "/app/guardian/rest-check": { group: "more", hint: S65_HINT["rest-check"].hint, words: S65_HINT["rest-check"].words },
+  "/app/guardian/circle-starters": { group: "more", hint: S65_HINT["circle-starters"].hint, words: S65_HINT["circle-starters"].words },
+  "/app/guardian/sitter-link": { group: "more", hint: S65_HINT["sitter-link"].hint, words: S65_HINT["sitter-link"].words },
 
   "/app/guardian/privacy": { group: "bottom", hint: "Who sees what about Elder", words: "sharing consent" },
   "/app/guardian/settings": { group: "bottom", hint: "How we reach you, recaps and security", words: "notifications alerts lock" },
@@ -272,6 +279,9 @@ export function badgeText(item: Pick<NavItem, "to" | "badge">): string {
   if (/\/credentials$/.test(item.to)) return `${n} expired`; // Sprint 41, CC-171
   return `${n} new`;
 }
+
+/** CC-671: what a count badge draws. Three digits don't fit on a phone, so 100 or more is 99+; the name says it all. */
+export const badgeCount = (n: number) => (n > 99 ? "99+" : String(n));
 
 /** A link's accessible name when it shows a count, such as "Approvals, 2 waiting". Undefined when there's no count. */
 export function badgeName(label: string, item: Pick<NavItem, "to" | "badge">): string | undefined {

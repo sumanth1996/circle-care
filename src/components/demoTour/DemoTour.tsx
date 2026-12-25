@@ -6,7 +6,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { ArrowRight, Eye, LogOut, RotateCcw, ShieldCheck, X } from "lucide-react";
+import { ArrowRight, Eye, LogOut, RotateCcw, ShieldCheck, X, ListPlus } from "lucide-react";
 import { useStore } from "../../data/store";
 import { activeSos, clock, todayVisit } from "../../data/selectors";
 import { CAREGIVER } from "../../data/demo";
@@ -107,7 +107,14 @@ export function useTourDriver() {
       setTourProgress({ active: false, step: TOUR_TOTAL, finished: true });
     };
 
-    return { become, goTo, start, exit, explore };
+    /** Sprint 65, CC-603: ends the tour the same way, on Guardian's Circle starters. */
+    const starters = () => {
+      explore();
+      become("guardian");
+      nav("/app/guardian/circle-starters");
+    };
+
+    return { become, goTo, start, exit, explore, starters };
   }, [actions, nav, toast]);
 }
 
@@ -260,6 +267,8 @@ function Coach({ p, path }: { p: TourProgress; path: string }) {
           <>
             <button type="button" className="btn dt-primary" onClick={drive.explore}><LogOut size={18} aria-hidden="true" /> Explore on your own</button>
             <button type="button" className="btn secondary" onClick={drive.start}><RotateCcw size={18} aria-hidden="true" /> Restart</button>
+            {/* Sprint 65, CC-603: how a circle gets set up, with the three starter lists on dummy data. */}
+            <button type="button" className="btn secondary" onClick={drive.starters}><ListPlus size={18} aria-hidden="true" /> See how a circle starts</button>
           </>
         ) : note ? null : !onTheirScreen ? (
           <button type="button" className="btn dt-primary" onClick={() => drive.goTo(p.step)}><ArrowRight size={18} aria-hidden="true" /> Go to {who}</button>
