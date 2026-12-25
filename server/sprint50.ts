@@ -18,7 +18,7 @@ export { errorRef, REF_PATTERN } from "./errorRef";
  * website's pages and the app's start are also reachable as plain paths, which the page moves after the #.
  * Everything else is a page the site doesn't have.
  */
-const KNOWN_PAGES = /^\/(index\.html)?$|^\/(how-it-works|features|who-its-for|privacy|pilot|accessibility|whats-new|invited|status)\/?$|^\/app(\/.*)?$/;
+const KNOWN_PAGES = /^\/(index\.html)?$|^\/(how-it-works|features|who-its-for|privacy|pilot|case-study|accessibility|whats-new|invited|status)\/?$|^\/app(\/.*)?$/;
 export const isKnownPage = (path: string) => KNOWN_PAGES.test(path);
 
 export function sprint50Router(d: Deps): Router {

@@ -276,7 +276,9 @@ describe("CC-327 AC1: the website's first download has none of the /app screens"
       // Sprint 61, CC-564: a shared link's redirect, small like SosRedirect.
       "ItemLinkGate",
       // Sprint 62, CC-574: "See it" on the homepage's How it works cards, a redirect like ItemLinkGate.
-      "SeeGate"];
+      "SeeGate",
+      // Sprint 66: the case study, a website page.
+      "CaseStudy"];
     expect([...drawn].filter((n) => !lazy.has(n) && !eager.includes(n))).toEqual([]);
   });
 

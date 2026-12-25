@@ -10,7 +10,7 @@ import whatsNew from "../../data/whats-new.json";
    Wording rule for all three: they say what the product does today, in plain words. They make no promise about
    laws, certifications or prices (Sumanth's limit on legal and money wording). */
 
-function useTitle(title: string) {
+export function useTitle(title: string) {
   useEffect(() => {
     const before = document.title;
     document.title = `${title} - Circle Care`;

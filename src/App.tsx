@@ -10,6 +10,8 @@ import Features from "./pages/site/Features";
 import WhoItsFor from "./pages/site/WhoItsFor";
 import Privacy from "./pages/site/Privacy";
 import Pilot from "./pages/site/Pilot";
+// Sprint 66: the case study, on this site.
+import CaseStudy from "./pages/site/CaseStudy";
 // Sprint 41, CC-326: the page for a link that doesn't exist.
 // Sprint 46, CC-375: part of the website, so it reads only the small route and store-context modules, never the data layer.
 import NotFound from "./pages/site/NotFound";
@@ -195,6 +197,7 @@ export default function App() {
             <Route path="/who-its-for" element={<WhoItsFor />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/pilot" element={<Pilot />} />
+            <Route path="/case-study" element={<CaseStudy />} />
             <Route path="/accessibility" element={<Accessibility />} />
             <Route path="/whats-new" element={<WhatsNew />} />
             <Route path="/invited" element={<Invited />} />
