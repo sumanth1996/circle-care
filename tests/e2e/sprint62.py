@@ -135,7 +135,7 @@ with sync_playwright() as p:
         # CC-583: the note before the footer, with its link.
         why = pg.get_by_role("region", name="Why I built this", exact=True)
         expect(why).to_contain_text("Sumanth, Product Owner")
-        expect(why.get_by_role("link", name="Read the case study", exact=True)).to_have_attribute("href", re.compile(r"^https://"))
+        expect(why.get_by_role("link", name="Read the case study", exact=True)).to_have_attribute("href", "#/case-study")  # Sprint 66: on this site
         # CC-586: the footer links to the accessibility statement.
         expect(pg.get_by_role("contentinfo").get_by_role("link", name="Accessibility", exact=True)).to_have_attribute("href", "#/accessibility")
         axe("Homepage with the front door")

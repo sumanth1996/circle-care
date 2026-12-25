@@ -49,6 +49,7 @@ pages = ["/", "/how-it-works", "/features", "/who-its-for", "/privacy", "/pilot"
          "/app/elder/rides", "/app/guardian/rides", "/app/family/rides", "/app/caregiver/rides",
          "/app/elder/pill-looks", "/app/guardian/pill-looks", "/app/family/pill-looks", "/app/caregiver/pill-looks",
          "/accessibility", "/whats-new", "/invited",
+         "/case-study",  # Sprint 66: the case study on this site
          # Sprint 51: the status page and the shared checklists screen.
          "/status", "/app/guardian/checklists", "/app/caregiver/checklists",
          # Sprint 52: the Christmas privacy pack, visit swaps and errand runs.

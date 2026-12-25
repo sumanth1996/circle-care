@@ -1574,6 +1574,19 @@
   .s65-times { border: 0; }
   .setup-qr svg { border: 1px solid var(--line); }
 
+  /* src/pages/site/case-study.css */
+  .case-card { background: color-mix(in srgb, var(--paper) 86%, transparent); border: 1px solid var(--line); box-shadow: var(--shadow-soft); }
+  .case-fact + .case-fact { border-top: 1px solid var(--line); }
+  .case-fact dd { color: var(--ink-2); }
+  .case-fig img { border: 1px solid var(--line); box-shadow: var(--shadow-lift); }
+  .case-cap { color: var(--muted); }
+  .case-list li::before { background: var(--blue); }
+  .case-hub-text { color: var(--ink-2); }
+  .case-hub-text b { color: var(--ink); }
+  .case-who { color: var(--muted); }
+  .case-half b { color: var(--muted); }
+  .case-a { text-decoration: underline; }
+
   /* src/components/calm-motion.css */
   html[data-calm="calm"] .icon-tile, html[data-calm="calm"] .empty-state-icon { box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ic, currentColor) 14%, transparent), 0 3px 8px -6px var(--ic-glow) !important; }
   html[data-calm="off"] .icon-tile, html[data-calm="off"] .empty-state-icon { box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ic, currentColor) 16%, transparent) !important; }

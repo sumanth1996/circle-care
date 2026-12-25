@@ -181,8 +181,8 @@ export function WatchOrStill() {
 /* ---------- CC-583: Why I built this ---------- */
 
 /**
- * DRAFT for the Product Owner to edit: the note's words, its sign-off and the case study link. The link is the project's
- * own documentation site (site_url in mkdocs.yml), the only case study address the repository names.
+ * DRAFT for the Product Owner to edit: the note's words, its sign-off and the case study link. Since Sprint 66 the link
+ * opens the case study on this site (CaseStudy.tsx), as he asked on Dec 25, 2026.
  */
 export const WHY_NOTE = {
   title: "Why I built this",
@@ -192,7 +192,7 @@ export const WHY_NOTE = {
     "Each part was planned, built and checked in short sprints, the way a real product team works.",
   ],
   sign: "Sumanth, Product Owner",
-  link: { label: "Read the case study", href: "https://sumanth1996.github.io/circle-care/" },
+  link: { label: "Read the case study", to: "/case-study" },
 } as const;
 
 export function WhyIBuiltThis() {
@@ -203,7 +203,7 @@ export function WhyIBuiltThis() {
         <h2 id="why-title" className="home-h2 s62-why-h">{t(WHY_NOTE.title)}</h2>
         {WHY_NOTE.lines.map((l) => <p key={l} className="s62-why-p">{t(l)}</p>)}
         <p className="s62-why-sign">{t(WHY_NOTE.sign)}</p>
-        <a className="s62-why-link" href={WHY_NOTE.link.href}>{t(WHY_NOTE.link.label)}</a>
+        <Link className="s62-why-link" to={WHY_NOTE.link.to}>{t(WHY_NOTE.link.label)}</Link>
       </div>
     </section>
   );

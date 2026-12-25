@@ -56,7 +56,7 @@ describe("CC-468: a reference code that matches the server log", () => {
 
 describe("CC-467: unknown addresses get a 404", () => {
   it("knows the website's pages and the app", () => {
-    for (const p of ["/", "/index.html", "/features", "/how-it-works", "/who-its-for", "/privacy", "/pilot", "/accessibility", "/whats-new", "/invited", "/app", "/app/elder"]) {
+    for (const p of ["/", "/index.html", "/features", "/how-it-works", "/who-its-for", "/privacy", "/pilot", "/case-study", "/accessibility", "/whats-new", "/invited", "/app", "/app/elder"]) {
       expect(isKnownPage(p), p).toBe(true);
     }
     for (const p of ["/no-such-page", "/featuresx", "/wp-admin", "/apple"]) expect(isKnownPage(p), p).toBe(false);

@@ -255,9 +255,9 @@ describe("CC-583: Why I built this", () => {
     expect(text(html)).toContain("dummy profile");
     expect(text(html)).toContain("the elder choosing who sees what");
     expect(html).toContain('<p class="s62-why-sign">Sumanth, Product Owner</p>');
-    // The link is the project's own documentation site, as mkdocs.yml names it, not a new address.
-    expect(read("mkdocs.yml")).toContain(`site_url: ${WHY_NOTE.link.href}`);
-    expect(html).toContain(`<a class="s62-why-link" href="${WHY_NOTE.link.href}">Read the case study</a>`);
+    // Sprint 66: the link opens the case study on this site, not on another address.
+    expect(WHY_NOTE.link.to).toBe("/case-study");
+    expect(html).toMatch(/<a class="s62-why-link" href="\/case-study"[^>]*>Read the case study<\/a>/);
     expect(read("src/pages/site/sprint62-site.css")).toMatch(/\.s62-why-link \{[^}]*text-decoration: underline/);
     expect(text(html)).not.toMatch(/HIPAA|health|diagnos|legal|price|cost|\$|free/i);
     expect(read("src/pages/site/Sprint62Site.tsx")).toMatch(/DRAFT for the Product Owner to edit/);

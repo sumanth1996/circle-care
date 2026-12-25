@@ -9,6 +9,11 @@ the check on its pull request knows it wasn't forgotten.
 
 No visitor change: Sprint 63, Sprint 64
 
+## Sprint 66 · December 25, 2026
+- The case study now opens on Circle Care's own site, from the link on the homepage.
+- It covers the problem, who Circle Care helps, how the circle works and how far the prototype goes.
+- It fits a phone, and follows larger text and dark mode.
+
 ## Sprint 65 · December 25, 2026
 - A morning card with today's doses, tasks and visits, and a time to leave by for appointments.
 - Food notes and how Elder likes to be helped to move, shown only to the people she picks.

@@ -87,6 +87,8 @@ import "./components/sprint62.css";
 import "./pages/site/sprint62-site.css";
 // Sprint 65: the morning card, rest check, food and moving notes, circle starters, the sitter link and who looked.
 import "./components/sprint65.css";
+// Sprint 66: the case study page.
+import "./pages/site/case-study.css";
 import "./components/calm-motion.css";
 // Sprint 44, CC-354 and CC-355: the logo moves and glows wherever it shows.
 import "./components/logo-motion.css";
