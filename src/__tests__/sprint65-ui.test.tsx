@@ -243,3 +243,13 @@ describe("CC-613, CC-671: the setup code and the alert count", () => {
     expect(shell).not.toMatch(/data-count=\{(?!badgeCount)/);
   });
 });
+
+describe("Page titles", () => {
+  it("keeps a page's title beside its icon, not at the far edge", () => {
+    expect(read("src/components/sprint52.css")).toMatch(/\.s52-head \{[^}]*justify-content: flex-start/);
+    // The shared rule has to come first for this one to win, since both are a single class.
+    const order = read("src/appStyles.ts");
+    expect(order).toContain("sprint52.css");
+    expect(page(at("guardian"), "circle-starters")).toContain("page-head s52-head");
+  });
+});

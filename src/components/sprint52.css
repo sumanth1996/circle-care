@@ -3,7 +3,8 @@
    generated dark stylesheet stays as it is and dark mode comes from the tokens. */
 
 /* Page head: the animated icon in a soft glowing badge. */
-.s52-head { display: flex; align-items: center; gap: 14px; }
+/* The title sits right beside its icon; .page-head on its own spreads its parts to both edges. */
+.s52-head { display: flex; align-items: center; justify-content: flex-start; gap: 14px; }
 .s52-badge {
   display: inline-grid; place-items: center; width: 48px; height: 48px; flex: none; border-radius: 16px;
   background: var(--care-soft); color: var(--care);
