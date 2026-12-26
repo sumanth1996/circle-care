@@ -5,6 +5,7 @@
 // "Why I built this" note (CC-583). Every person shown is a dummy profile. No health, legal, price or HIPAA claims.
 
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { CirclePlus, ShieldCheck, Sunset, Play } from "lucide-react";
 import { MotionIcon } from "../../components/ui";
@@ -143,11 +144,14 @@ const Walkthrough = lazy(() => import("./Walkthrough"));
 /**
  * CC-581: "Watch 60 seconds" opens the walkthrough, which downloads only after the tap. CC-582: when motion is reduced
  * (the device or the in-app switch), a still picture and three captions take the button's place.
+ * CC-689: the dialog is drawn at the end of .home, not inside the hero. The hero's copy is a layer of its own (home.css), so a
+ * dialog inside it stayed under the Language and Larger text bar, which then covered Close on a phone. Staying within
+ * .home keeps the homepage's styles and Larger text.
  */
 export function WatchOrStill() {
   const t = useT();
   const still = useStill();
-  const [open, setOpen] = useState(false);
+  const [host, setHost] = useState<Element | null>(null); // where the open dialog is drawn; null while it is closed
   const watch = useRef<HTMLButtonElement>(null);
   if (still) {
     return (
@@ -163,16 +167,17 @@ export function WatchOrStill() {
       </div>
     );
   }
-  const close = () => { setOpen(false); requestAnimationFrame(() => watch.current?.focus()); };
+  const close = () => { setHost(null); requestAnimationFrame(() => watch.current?.focus()); };
   return (
     <>
-      <button ref={watch} type="button" className="hbtn glass s62-watch" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+      <button ref={watch} type="button" className="hbtn glass s62-watch" aria-haspopup="dialog" onClick={(e) => setHost(e.currentTarget.closest(".home") ?? document.body)}>
         <MotionIcon icon={Play} size={18} /> {t(WATCH)}
       </button>
-      {open && (
+      {host && createPortal(
         <Suspense fallback={<span className="sr-only" role="status">{t("Loading the walkthrough")}</span>}>
           <Walkthrough onClose={close} />
-        </Suspense>
+        </Suspense>,
+        host,
       )}
     </>
   );

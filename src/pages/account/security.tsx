@@ -249,7 +249,7 @@ export function CodeStep({ challenge, recovery, onSignedIn, onRestart, onReset }
       <button className="btn lg block" disabled={busy}>{busy ? "Checking…" : "Sign in"}</button>
       <button type="button" className="btn plain block" onClick={switchMode}>{mode === "code" ? "Use a recovery code instead" : "Use the code from my app"}</button>
       <button type="button" className="btn plain block" onClick={() => setMode("lost")}>Lost your phone and your recovery codes?</button>
-      <p className="hint center">After 5 wrong codes, we stop accepting codes for 15 minutes and email you.</p>
+      <p className="hint center">After 5 wrong codes, we stop accepting codes for 15 minutes to protect your account.</p>
     </form>
   );
 }

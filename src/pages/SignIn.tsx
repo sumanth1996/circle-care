@@ -81,7 +81,7 @@ function SignIn({ p }: { p: Persona }) {
               <div className="panel tint" style={{ background: "var(--red-soft)" }}>
                 <Lock size={28} color="var(--red)" />
                 <p style={{ marginTop: 8, fontWeight: 600 }}>Account locked for 15 minutes</p>
-                <p className="small muted">After 5 incorrect codes we lock sign-in and let {me?.short} know by email.</p>
+                <p className="small muted">After 5 incorrect codes we lock sign-in and let {me?.short} know in the app.</p>
                 <button type="button" className="link" style={{ marginTop: 10 }} onClick={() => { setFails(0); setError(""); }}>Reset (demo)</button>
               </div>
             ) : (

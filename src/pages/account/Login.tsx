@@ -92,7 +92,7 @@ export default function Login() {
             {/* Sprint 51, CC-382: where this browser and address can use one. A passkey skips the code step. */}
             <PasskeySignIn config={config} onSignedIn={() => { setBusy(true); return finish(); }} />
             <Link to="/app/forgot-password" className="btn plain block">Forgot your password?</Link>
-            <p className="hint center">After 5 wrong passwords, sign-in is paused for 15 minutes to protect your account, and we email you.</p>
+            <p className="hint center">After 5 wrong passwords, sign-in is paused for 15 minutes to protect your account.</p>
           </form>
         )}
       </section>

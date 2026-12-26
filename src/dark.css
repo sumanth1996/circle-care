@@ -1497,7 +1497,8 @@
   .s62-watch { border: 1px solid rgba(255, 255, 255, 0.08); }
   .s62-still-caps { color: var(--ink); }
   .s62-wt-back { background: rgba(242, 245, 254, 0.38); }
-  .s62-wt { background: rgba(28, 28, 30, 0.96); color: var(--ink); }
+  .s62-wt { color: var(--ink); }
+  .home .s62-wt.glass { background: #1c1c1e; }
   .s62-wt-close { border: 1px solid rgba(255, 255, 255, 0.14); background: #1c1c1e; color: var(--ink); }
   .s62-wt-note { color: var(--ink-2); }
   .s62-wt-stage { background: linear-gradient(135deg, #181a20, #1d1713); }
