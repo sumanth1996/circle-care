@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Activity, CalendarRange, ShieldCheck, MonitorCheck, Rocket } from "lucide-react";
 import { SitePage, PageHero } from "../../components/Site";
-import { fill, useT, type Vars } from "./homeLang"; // Sprint 62, CC-585
+import { fill, useHomeLang, type HomeLang, type Vars } from "./homeLang"; // Sprint 62, CC-585
 import { MotionIcon } from "../../components/ui";
 
 /* Sprint 51: the public status page (CC-481) and the homepage strip that shows how each release is checked (CC-453).
@@ -166,7 +166,8 @@ export function readBuildFacts(body: unknown): BuildFacts | null {
 }
 
 /** The release day has no time, so it is read and written in UTC and never slips to the day before. */
-const DAY = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "short", day: "numeric", year: "numeric" });
+const DAY_PARTS = { timeZone: "UTC", month: "short", day: "numeric", year: "numeric" } as const;
+const DAY = { en: new Intl.DateTimeFormat("en-US", DAY_PARTS), es: new Intl.DateTimeFormat("es-US", DAY_PARTS) }; // CC-688: "20 dic 2026" on the Spanish homepage
 
 /** The three facts as sentences. They count what was checked; they promise nothing about laws or standards. */
 export function factLines(f: BuildFacts) {
@@ -174,8 +175,8 @@ export function factLines(f: BuildFacts) {
 }
 
 /** Sprint 62, CC-585: the same three lines as templates, so the homepage can show them in Spanish. */
-export function factTemplates(f: BuildFacts) {
-  const day = DAY.format(new Date(f.released));
+export function factTemplates(f: BuildFacts, lang: HomeLang = "en") {
+  const day = DAY[lang].format(new Date(f.released));
   return [
     { id: "checks", icon: ShieldCheck, line: "{n} automated checks run before each release", vars: { n: f.checks.toLocaleString("en-US") } as Vars },
     { id: "screens", icon: MonitorCheck, line: "{n} screens checked for accessibility on every release", vars: { n: f.screens.toLocaleString("en-US") } as Vars },
@@ -184,11 +185,11 @@ export function factTemplates(f: BuildFacts) {
 }
 
 export function BuildFactsView({ facts }: { facts: BuildFacts }) {
-  const t = useT(); // Sprint 62, CC-585
+  const { t, shown } = useHomeLang(); // Sprint 62, CC-585
   return (
     <section className="bf-strip lp-wrap" aria-label={t("How each release is checked")} data-testid="build-facts">
       <ul>
-        {factTemplates(facts).map((l) => (
+        {factTemplates(facts, shown).map((l) => (
           <li key={l.id} data-testid={`bf-${l.id}`}><span className="bf-icon" aria-hidden="true"><MotionIcon icon={l.icon} size={18} /></span>{t(l.line, l.vars)}</li>
         ))}
       </ul>

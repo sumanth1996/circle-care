@@ -17,6 +17,9 @@
   .s62-head-demo { margin-left: auto; }
 }
 
+/* CC-688: the Spanish menu is a little longer, so its links sit closer on a small laptop and the header stays on one row. */
+@media (min-width: 861px) and (max-width: 1100px) { :lang(es) .lp-links { gap: 14px; } }
+
 /* ---------- CC-584: Language, beside Larger text at the top of the homepage ---------- */
 .home-textbar { gap: 8px; flex-wrap: wrap; align-items: flex-start; }
 .s62-lang { margin-top: 10px; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; max-width: 100%; min-height: 44px; padding: 4px 6px 4px 14px; border-radius: 22px; border: 1px solid rgba(0, 0, 0, 0.08); background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 6px 18px rgba(26, 31, 56, 0.08); font-size: 15px; color: var(--ink); }

@@ -165,7 +165,7 @@ function LandingPage() {
                 <DemoImage className="home-phone" alt="Elder's home screen">
                   <div className="home-screen warm">
                     <p className="hp-hello">{t("Good afternoon,")}<br /><b>{t("Elder")}</b></p>
-                    <div className="hp-card hp-next"><span className="hp-k">{t("Up next · 12:30 PM")}</span><b>Vitamin D3</b><span>{t("1 softgel with lunch")}</span><span className="hp-pill">{t("Read aloud")}</span></div>
+                    <div className="hp-card hp-next"><span className="hp-k">{t("Up next · 12:30 PM")}</span><b>{t("Vitamin D3")}</b><span>{t("1 softgel with lunch")}</span><span className="hp-pill">{t("Read aloud")}</span></div>
                     <div className="hp-sos"><b>SOS</b><span>{t("Press and hold")}</span></div>
                     <div className="hp-card hp-call"><span className="av" style={{ background: "var(--guard)" }} aria-hidden="true">G</span><span><b>{t("Call Guardian")}</b><small>{t("Your daughter")}</small></span></div>
                   </div>

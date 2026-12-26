@@ -157,8 +157,27 @@ describe("CC-579, CC-580: today's hand-off, printed", () => {
     const lines = hp.sheetLines(sh);
     expect(lines.slice(0, 4)).toEqual([hp.PRINT_TITLE, sh.dateLabel, hp.DEMO_DATA, "Who is next"]);
     expect(lines.indexOf("Open tasks")).toBeLessThan(lines.indexOf("What to know"));
-    // On some days of the demo week the next shift has nobody yet, and the sheet says so.
-    expect(sh.next).toMatch(/^(Caregiver|Not covered yet), (today|tomorrow|\w+day, \w+ \d+) from /);
+    expect(lines[4]).toBe(sh.next);
+  });
+
+  // Until Sprint 66 this looked only at the day the tests ran and didn't expect the family's Sunday shift, so it failed every
+  // Saturday. Each day of the demo week is now pinned, with the one answer that is right for it at noon.
+  it.each([
+    ["Monday", 21, "Not covered yet, today from 5:00 PM to 8:00 PM"],
+    ["Tuesday", 22, "Caregiver, tomorrow from 8:00 AM to 2:00 PM"],
+    ["Wednesday", 23, "Not covered yet, today from 5:00 PM to 8:00 PM"],
+    ["Thursday", 24, "Caregiver, tomorrow from 8:00 AM to 2:00 PM"],
+    ["Friday", 25, "Not covered yet, today from 5:00 PM to 8:00 PM"],
+    ["Saturday", 26, "Family member, tomorrow from 10:00 AM to 4:00 PM"],
+    ["Sunday", 27, "Caregiver, tomorrow from 8:00 AM to 2:00 PM"],
+  ])("names who is next on a %s", (day, date, next) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(new Date(2026, 11, date, 12, 0));
+      const sh = hp.handoffSheet(at(), GUARDIAN)!;
+      expect(sh.dateLabel).toMatch(new RegExp(`^${day}`));
+      expect(sh.next).toBe(next);
+    } finally { vi.useRealTimers(); }
   });
 
   it("follows Elder's sharing: a member she hides appointments from sees only Appointment and the time", () => {
