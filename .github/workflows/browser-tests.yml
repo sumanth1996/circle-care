@@ -341,6 +341,11 @@ jobs:
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
         run: python tests/e2e/retry.py tests/e2e/sprint66.py
 
+      # Sprint 67: the walkthrough and the two doors at phone sizes, and the sign-in page's line about wrong passwords.
+      - name: Walkthrough and two doors on a phone (sprint67.py)
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: python tests/e2e/retry.py tests/e2e/sprint67.py
+
       # Sprint 41, CC-111: every page in the accessibility sweep with text 40% longer, then at 200% text size.
       - name: Sprint 41 Platform, longer translated text (sprint41_longtext.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}

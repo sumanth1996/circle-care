@@ -9,6 +9,11 @@ the check on its pull request knows it wasn't forgotten.
 
 No visitor change: Sprint 63, Sprint 64
 
+## Sprint 67 · December 26, 2026
+- The 60-second walkthrough opens above the whole page on a phone, so Close is always in reach.
+- Start a circle and I was invited both fit on a phone, on the homepage and the sign-in page.
+- The sign-in page and the case study say more exactly what happens today.
+
 ## Sprint 66 · December 25, 2026
 - The case study now opens on Circle Care's own site, from the link on the homepage.
 - It covers the problem, who Circle Care helps, how the circle works and how far the prototype goes.

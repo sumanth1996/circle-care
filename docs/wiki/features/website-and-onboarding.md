@@ -115,7 +115,7 @@
 | Sign-in method by persona | Elder: biometric-style button only. Caregiver and guardian: email + password, then 6-digit code. | `src/pages/SignIn.tsx` |
 | MFA code | Exactly 6 digits; only `482913` is accepted. Non-digits are stripped as you type. | `SignIn.tsx` |
 | Wrong code | *"That code didn't match. N tries left."* (5 attempts) | `SignIn.tsx` |
-| Lockout | After 5 wrong codes: **Account locked for 15 minutes** — *"After 5 incorrect codes we lock sign-in and let *(name)* know by email."* An alert and a `denied` audit entry are written. A **Reset (demo)** link clears the lock. | `SignIn.tsx`, `store.lockedOut` |
+| Lockout | After 5 wrong codes: **Account locked for 15 minutes** — *"After 5 incorrect codes we lock sign-in and let *(name)* know in the app."* An alert and a `denied` audit entry are written. A **Reset (demo)** link clears the lock. | `SignIn.tsx`, `store.lockedOut` |
 | Session lock | Caregiver and guardian apps lock after **15 minutes** of inactivity (configurable 1 / 5 / 15 in guardian Settings). The elder app never locks by default; she can choose 5 or 15 minutes. Unlock with **Unlock with Face ID** / **Unlock with your face**. | `AppShell.tsx` (CC-14) |
 | Sign-out everywhere | See [Privacy Center](privacy-center.md#sign-out-everywhere). | CC-27 |
 

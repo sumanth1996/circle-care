@@ -190,7 +190,7 @@ describe("CC-581: Watch 60 seconds", () => {
     expect(text(hero)).toContain(WATCH);
     const src = read("src/pages/site/Sprint62Site.tsx");
     expect(src).toContain('const Walkthrough = lazy(() => import("./Walkthrough"));');
-    expect(src).toMatch(/\{open && \(\s*<Suspense/);
+    expect(src).toMatch(/\{host && createPortal\(\s*<Suspense/); // Sprint 67, CC-689: drawn above the page
     for (const f of ["src/pages/Landing.tsx", "src/pages/site/Sprint62Site.tsx", "src/components/Site.tsx"]) expect(read(f)).not.toMatch(/^import[^\n]*\.\/Walkthrough"/m);
   });
 
