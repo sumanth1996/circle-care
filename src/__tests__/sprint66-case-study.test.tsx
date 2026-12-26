@@ -20,7 +20,7 @@ describe("Sprint 66: the case study page", () => {
     expect(MAIN.match(/<h1/g)).toHaveLength(1);
     expect([...MAIN.matchAll(/<h2 id="[^"]+" class="t-lg">([^<]+)<\/h2>/g)].map((m) => m[1])).toEqual([
       "Circle Care in 30 seconds", "The problem", "Who it serves and what each person gets", "The care circle",
-      "Product principles", "Current status — prototype v0.4", "Quick links",
+      "Product principles", "Current status", "Quick links",
     ]);
     expect(MAIN).toContain("Every person, phone number, address, medicine and health reading in the prototype and on this page is <b>fictional</b>.");
   });
@@ -41,6 +41,24 @@ describe("Sprint 66: the case study page", () => {
     expect(hrefs).toEqual(["/whats-new", "/app", SOURCE_CODE]);
     expect(MAIN).not.toMatch(/github\.io|railway|replit/i);
     expect(read("src/pages/site/Sprint62Site.tsx")).not.toContain("github.io");
+  });
+
+  // CC-675: the section was carried over from October and said there were no accounts and no server, which stopped being true.
+  it("says what works today: accounts on a server, care data in the browser, and nothing for real patients", () => {
+    const status = MAIN.slice(MAIN.indexOf('id="case-status"'), MAIN.indexOf('id="case-links"'));
+    expect(MAIN).not.toMatch(/v0\.4|October 19|No real accounts|No server or database/);
+    expect(status).toContain("As of December 25, 2026, after Sprint 66.");
+    expect(status).toContain("it isn&#x27;t for real patients or real care");
+    expect(status.match(/<h3/g)).toHaveLength(7);
+    // Each claim that could go out of date, beside the code that makes it true.
+    expect(status).toContain("passkeys");
+    expect(read("server/app.ts")).toContain('"/api/auth/passkeys"');
+    expect(status).toContain("append-only audit log");
+    expect(read("server/migrations/001_init.sql")).toContain("audit_events is append-only");
+    expect(status).toContain("No push, text or email is delivered");
+    expect(read("server/mailer.ts")).toContain("No provider is integrated yet");
+    expect(status).toContain("an account isn&#x27;t linked to a circle");
+    expect(read("src/pages/account/MyAccount.tsx")).toContain("Linking your account to a real care circle is the next step on the roadmap.");
   });
 
   it("shows its picture from this site, with words for people who can't see it", () => {
