@@ -210,7 +210,7 @@ with sync_playwright() as p:
         expect(pg.locator("html")).to_have_attribute("lang", "es")
         home_title("cierra el círculo.")
         hero = pg.locator("section.home-hero")
-        expect(hero.locator("h1 + p")).to_have_text("La persona mayor decide quién ve qué. La familia cierra el día en conjunto.")
+        expect(hero.locator("h1 + p")).to_have_text("La persona mayor decide quién ve qué. La familia cierra el día unida.")
         expect(hero.get_by_role("link", name="Probar la demo", exact=True)).to_be_visible()
         expect(pg.locator("#home-lang-note")).to_have_text("Solo la página de inicio está traducida.")
         expect(pg.locator("main [role=img]").first).to_have_attribute("aria-label", re.compile(r"\(datos de demostración\)$"))
@@ -223,11 +223,46 @@ with sync_playwright() as p:
         expect(pg.locator("html")).to_have_attribute("lang", "en")
         expect(pg.get_by_role("button", name=re.compile("guided demo"))).to_be_visible()
         go("/")
-        pg.get_by_label("Language", exact=True).select_option("en")
+        pg.get_by_label("Idioma", exact=True).select_option("en")
         home_title("full circle.")
         expect(pg.locator("html")).to_have_attribute("lang", "en")
 
     step("CC-584 CC-585 Español shows the Spanish homepage, sets lang, is remembered, and the app stays English", spanish)
+
+    # ---------------- CC-688: the Spanish wording fixes, on small and large screens ----------------
+
+    def spanish_fits():
+        c = b.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce", **opts)
+        # As on the live site, where the header also has a sign-in link: this copy has no server, so its two answers stand in.
+        c.route("**/api/config", lambda r: r.fulfill(json={"env": "staging", "testData": True, "paymentProvider": "simulated", "achFeeCents": 0}))
+        c.route("**/api/me", lambda r: r.fulfill(status=401, json={"error": "Sign in first"}))
+        c.add_init_script("localStorage.setItem('cc-home-lang', 'es')")
+        q = c.new_page()
+        for width in (1440, 1024, 390, 320):
+            q.set_viewport_size({"width": width, "height": 900})
+            q.goto("about:blank"); q.goto(B + "/")
+            expect(q.get_by_text("Hoy no hay pendientes para el tutor legal").first).to_be_attached()
+            q.evaluate("document.getElementById('views').scrollIntoView()")
+            expect(q.get_by_test_id("header-demo")).to_be_visible()
+            wide = q.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+            assert wide <= 0, f"{width}px: the page scrolls sideways by {wide}px"
+            if width >= 1024:
+                nav = q.locator(".lp-links")
+                expect(nav.get_by_role("link", name="Programa piloto", exact=True)).to_be_visible()
+                expect(q.locator(".lp-signin")).to_have_text("Entrar")
+                rows = q.evaluate("""() => {
+                    const mid = (e) => { const r = e.getBoundingClientRect(); return Math.round(r.top + r.height / 2); };
+                    const parts = [...document.querySelector('.lp-nav-inner').children, ...document.querySelectorAll('.lp-links a')];
+                    return parts.filter((e) => e.getClientRects().length).map((e) => [e.textContent.trim().slice(0, 24), mid(e), Math.round(e.getBoundingClientRect().height)]);
+                }""")
+                mids = [m for _, m, _ in rows]
+                assert max(mids) - min(mids) <= 4, f"{width}px: the header isn't on one row: {rows}"
+                links = [h for name, _, h in rows if name in ("Cómo funciona", "Para quién es", "Programa piloto")]
+                assert len(links) == 3 and max(links) <= 30, f"{width}px: a menu link wraps: {rows}"
+            q.screenshot(path=f"{OUT}/s66-es-{width}.png", full_page=True)
+        c.close()
+
+    step("CC-688 The Spanish header stays on one row at 1440 and 1024 px, and nothing scrolls sideways down to 320 px", spanish_fits)
 
     # ---------------- CC-574: See it ----------------
 

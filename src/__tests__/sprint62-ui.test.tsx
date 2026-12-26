@@ -21,6 +21,7 @@ import { DEMO_ALT_END, DEMO_TAG, HOW_STEPS, PROMISE, STILL_CAPTIONS, TRY_DEMO, W
 import Walkthrough, { SCENES, SCENE_MS } from "../pages/site/Walkthrough";
 import { HomeLangProvider, LANGUAGE_LABEL, ONLY_HOME, translate } from "../pages/site/homeLang";
 import { ES } from "../pages/site/homeEs";
+import { factTemplates } from "../pages/site/Sprint51Site";
 import { AskRemindersToggle, PrintHandoffLink, ReminderAsk } from "../components/s62Widgets";
 import { HandoffPrintPage, HandoffSheetView } from "../components/sprint62";
 import { handoffSheet, sheetLines, NOT_SHARED_TASKS } from "../data/handoffPrint";
@@ -267,7 +268,7 @@ describe("CC-583: Why I built this", () => {
 describe("CC-584: the Language switch", () => {
   it("is a real select named Language, with English and Español and the plain note that only the homepage is translated", () => {
     const html = block(HOME, '<div class="s62-lang"', "div");
-    expect(html).toContain(`<label for="home-lang" class="s62-lang-k">${LANGUAGE_LABEL}</label>`);
+    expect(html).toContain(`<label for="home-lang" class="s62-lang-k" lang="en">${LANGUAGE_LABEL}</label>`);
     expect(html).toMatch(/<select id="home-lang" class="s62-lang-pick" aria-describedby="home-lang-note">/);
     expect(html).toContain('<option value="en" lang="en" selected="">English</option><option value="es" lang="es">Español</option>');
     expect(html).toContain(`<span id="home-lang-note" class="s62-lang-note" lang="en">${ONLY_HOME}</span>`);
@@ -300,9 +301,29 @@ describe("CC-585: the Spanish homepage", () => {
     expect(ES["Family member"]).toBe("Familiar");
     expect(HOME_ES).toContain('<option value="es" lang="es" selected="">Español</option>');
     expect(t).toContain("Solo la página de inicio está traducida.");
-    expect(t).toContain("La persona mayor decide quién ve qué. La familia cierra el día en conjunto.");
+    expect(t).toContain("La persona mayor decide quién ve qué. La familia cierra el día unida.");
     expect(t).toContain("Probar la demo");
     expect(HOME_ES).toContain("(datos de demostración)");
+  });
+
+  // Sprint 66, CC-688: the Product Owner's 28 wording fixes, and the four that needed code.
+  it("names the switch Idioma, the menu link Programa piloto and the release day in Spanish, and leaves English as it was", () => {
+    expect(HOME_ES).toContain('<label for="home-lang" class="s62-lang-k" lang="es">Idioma</label>');
+    const nav = block(HOME_ES, '<div class="lp-links"', "div");
+    expect(nav).toContain(">Programa piloto</a>");
+    expect(nav).not.toContain("Únase");
+    expect(HOME_ES).toContain("Únase al programa piloto");
+    expect(block(HOME, '<div class="lp-links"', "div")).toContain(">Join the pilot</a>");
+    expect(HOME + HOME_ES).not.toContain("Pilot program");
+    expect(HOME_ES).toContain("<b>Vitamina D3</b>");
+    expect(HOME).toContain("<b>Vitamin D3</b>");
+    const facts = { released: "2026-12-25", sprint: 66, checks: 3300, screens: 90 };
+    const day = (lang?: "en" | "es") => factTemplates(facts, lang).find((l) => l.id === "built")!;
+    expect(translate(day("es").line, ES, day("es").vars)).toBe("Última versión: 25 dic 2026, Sprint 66");
+    expect(translate(day().line, null, day().vars)).toBe("Last release Dec 25, 2026, Sprint 66");
+    expect(read("src/pages/site/Sprint51Site.tsx")).toContain("factTemplates(facts, shown)");
+    // The shift note is "nota del turno" everywhere, and the recap comes at night.
+    for (const [k, v] of Object.entries(ES)) if (/hand-off/i.test(k)) expect(v, k).not.toMatch(/\bentregas?\b/i);
   });
 
   it("translates every heading, line, button and picture description, apart from the lines kept in English on purpose", () => {
@@ -311,7 +332,7 @@ describe("CC-585: the Spanish homepage", () => {
     const en = new Set([...nodes(HOME), ...labels(HOME)]);
     const left = [...nodes(HOME_ES), ...labels(HOME_ES)].filter((x) => en.has(x));
     // Kept in English: names, times, and every money, HIPAA and product-disclaimer line (see the note in homeEs.ts).
-    const KEPT = /^(Circle Care|Vitamin D3|SOS|Aa|English|Español|Language|Vitaly Gariev|litoon dev|Centre for Ageing Better|Age Cymru|Anita Monteiro|Sumanth, Product Owner|Unsplash|.*\b(AM|PM)\b.*|\d.*%?)$|HIPAA|\$0|pilot|Pilot|Plans|Care teams|Family|price|launch|agencies|cost|Free|product concept|Unsplash License|Ask about the pilot|Everything in Family|Shift schedule, coverage gaps|Verified check-in at the door for every shift|Elder's home with SOS|Medicines, visits and the evening recap|Privacy Center and the access log|For one Elder and everyone who helps|For home care agencies/;
+    const KEPT = /^(Circle Care|SOS|Aa|English|Español|Vitaly Gariev|litoon dev|Centre for Ageing Better|Age Cymru|Anita Monteiro|Sumanth, Product Owner|Unsplash|.*\b(AM|PM)\b.*|\d.*%?)$|HIPAA|\$0|pilot|Pilot|Plans|Care teams|Family|price|launch|agencies|cost|Free|product concept|Unsplash License|Ask about the pilot|Everything in Family|Shift schedule, coverage gaps|Verified check-in at the door for every shift|Elder's home with SOS|Medicines, visits and the evening recap|Privacy Center and the access log|For one Elder and everyone who helps|For home care agencies/;
     const notKept = left.filter((x) => !KEPT.test(x));
     expect(notKept).toEqual([]);
   });

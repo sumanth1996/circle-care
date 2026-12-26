@@ -5,7 +5,7 @@ import { Logo } from "./Logo";
 import { useAccount } from "../data/account";
 import { photos } from "../data/images";
 import { HomeScreenFooterButton } from "./homeScreenSheet"; // Sprint 60, CC-569
-import { useT } from "../pages/site/homeLang"; // Sprint 62, CC-585: the homepage in Spanish; every other page stays English
+import { useHomeLang, useT } from "../pages/site/homeLang"; // Sprint 62, CC-585: the homepage in Spanish; every other page stays English
 import "../pages/landing.css";
 import "../pages/site/sprint42-website.css";
 
@@ -22,13 +22,15 @@ const links = [
 export function SiteNav({ extra }: { extra?: ReactNode } = {}) {
   const [open, setOpen] = useState(false);
   const { me, available } = useAccount();
-  const t = useT();
+  const { t, shown } = useHomeLang();
+  // CC-688: in Spanish the menu says "Programa piloto"; the buttons and footer link keep "Únase al programa piloto".
+  const menu = (label: string) => t(shown === "es" && label === "Join the pilot" ? "Pilot program" : label);
   return (
     <nav className="lp-nav" aria-label={t("Main")}>
       <div className="lp-nav-inner">
         <Link to="/" className="lp-brand" aria-label={t("Circle Care home")}><Logo size={24} /> Circle Care</Link>
         <div className="lp-links">
-          {links.map((l) => <NavLink key={l.to} to={l.to}>{t(l.label)}</NavLink>)}
+          {links.map((l) => <NavLink key={l.to} to={l.to}>{menu(l.label)}</NavLink>)}
         </div>
         {extra}
         {available && !me && <Link to="/app/login" className="lp-signin">{t("Sign in")}</Link>}
@@ -37,7 +39,7 @@ export function SiteNav({ extra }: { extra?: ReactNode } = {}) {
       </div>
       {open && (
         <div className="lp-menu">
-          {links.map((l) => <NavLink key={l.to} to={l.to} onClick={() => setOpen(false)}>{t(l.label)}</NavLink>)}
+          {links.map((l) => <NavLink key={l.to} to={l.to} onClick={() => setOpen(false)}>{menu(l.label)}</NavLink>)}
           {available && !me && <NavLink to="/app/login" onClick={() => setOpen(false)}>{t("Sign in")}</NavLink>}
           <NavLink to="/app" onClick={() => setOpen(false)}>{t("Try the demo")}</NavLink>
           {me ? <Link to="/app/account" className="btn block" onClick={() => setOpen(false)}>{t("My account")}</Link> : <Link to={available ? "/app/join" : "/app"} className="btn block" onClick={() => setOpen(false)}>{t(available ? "Get started" : "Open the app")}</Link>}

@@ -13,6 +13,8 @@ No visitor change: Sprint 63, Sprint 64
 - The case study now opens on Circle Care's own site, from the link on the homepage.
 - It covers the problem, who Circle Care helps, how the circle works and how far the prototype goes.
 - It fits a phone, and follows larger text and dark mode.
+- Its status section says what works today and what is still simulated.
+- The Spanish homepage reads more naturally, from the menu to the evening recap.
 
 ## Sprint 65 · December 25, 2026
 - A morning card with today's doses, tasks and visits, and a time to leave by for appointments.

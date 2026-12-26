@@ -20,7 +20,7 @@ const GLANCE: { k: string; v: ReactNode }[] = [
   { k: "Problem", v: "Care for an older adult at home is split across texts, paper notes, phone calls and memory. Doses get missed or doubled, nobody knows who is covering tonight, and the older adult loses privacy and control." },
   { k: "Answer", v: "A shared daily plan, gentle reminders, verified caregiver check-ins, a self-drafting shift hand-off, a hold-to-send SOS that escalates until someone answers, and a Privacy Center where the elder sees and controls access." },
   { k: "Principles", v: "Privacy-first · Elder in control · Minimum necessary access." },
-  { k: "Status", v: <>Working prototype <b>v0.4</b>. Care data runs entirely in the browser with encrypted demo data; an accounts server handles sign-in, profiles and test payment methods. No real notifications, not for real patients.</> },
+  { k: "Status", v: <><b>Working prototype</b>, live on this site. Care data runs entirely in the browser with encrypted demo data; an accounts server handles sign-in, profiles and test payment methods. No real notifications, not for real patients.</> },
   { k: "North Star", v: <><em>Verified care tasks completed on time per week</em> — tracked by the product team (since Sprint 42 it is no longer shown on the guardian's home screen or weekly digest).</> },
 ];
 
@@ -80,13 +80,28 @@ const PRINCIPLES: { id: string; title: string; icon: typeof UserRound; tone: str
   { id: "minimum", title: "3. Minimum necessary", icon: KeyRound, tone: "var(--guard)", text: <>Each role sees only what it needs. Professional caregivers see medicines and tasks <b>only while checked in</b> to a shift. Notes can be shared with everyone or with the guardian only. Guardian powers depend on verified legal documents. One permission matrix (<code>src/data/policy.ts</code>) decides every read and write.</> },
 ];
 
+/* CC-675: checked against main and the live site on December 25, 2026. When one of these changes, change it here and move the
+   date on the page (STATUS_AS_OF) in the same pull request. */
+const STATUS_AS_OF = "December 25, 2026, after Sprint 66";
 const BUILT = "In the prototype (real code, demo data)";
 const NOT_BUILT = "Simulated or not built";
 const STATUS: { area: string; built: ReactNode; not: ReactNode }[] = [
-  { area: "Users and sign-in", built: "Sign-in screens, 6-digit MFA step, 5-attempt lockout, Face ID-style elder sign-in, consent", not: <>No real accounts, passwords or SMS; the MFA code is always <code>482913</code>; Face ID is an animation</> },
-  { area: "Data", built: "Full domain model, rules engine, permission checks, audit chain — all running in the browser", not: "No server or database; each browser has its own copy" },
-  { area: "Security", built: "AES-256-GCM encryption at rest with a non-extractable key, SHA-256 hash-chained audit log, passphrase export, CSP on production builds", not: "No TLS-terminated API, key management, server-side audit or penetration test" },
-  { area: "Notifications", built: "In-app banners and an Alerts list with PHI-free titles", not: "No push, SMS or email delivery" },
+  {
+    area: "Users and sign-in",
+    built: "Working accounts for elders, caregivers and guardians: sign-up, a password with a 5-attempt lockout, two-step sign-in with an authenticator app, recovery codes and passkeys. The demo itself needs no account.",
+    not: <>The demo's own sign-in is pretend: its code is always <code>482913</code> and its Face ID is an animation. Accounts take only test Social Security, bank and card numbers.</>,
+  },
+  {
+    area: "Data",
+    built: "The full domain model, rules engine, permission checks and audit chain run in the browser. Accounts are kept on a server, in a PostgreSQL database.",
+    not: "Care circles aren't on the server yet: each browser has its own demo copy, and an account isn't linked to a circle.",
+  },
+  {
+    area: "Security",
+    built: "In the browser: AES-256-GCM encryption at rest with a non-extractable key, a SHA-256 hash-chained audit log and passphrase export. On the server: HTTPS, hashed passwords, encrypted Social Security numbers, sign-in rate limits and an append-only audit log.",
+    not: "No managed key service, outside security review or penetration test",
+  },
+  { area: "Notifications", built: "In-app banners and an Alerts list with PHI-free titles", not: "No push, text or email is delivered, and that includes account emails such as password reset links" },
   { area: "Health readings", built: "Charts, detection rules, sharing consent", not: "Readings are generated, not read from a watch" },
   { area: "Location", built: "Check-in flow and manual fallback", not: "No GPS is read" },
   { area: "Calls and 911", built: <><code>tel:</code> links</>, not: "No call routing or emergency-service integration" },
@@ -175,8 +190,8 @@ export default function CaseStudy() {
         </section>
 
         <section className="case-sec" aria-labelledby="case-status">
-          <h2 id="case-status" className="t-lg">Current status — prototype v0.4</h2>
-          <p className="case-p">Applies to Circle Care prototype v0.4 (commit <code>428fa2e</code>), October 19, 2026.</p>
+          <h2 id="case-status" className="t-lg">Current status</h2>
+          <p className="case-p">As of {STATUS_AS_OF}. Circle Care is a portfolio project: the people in the demo are dummy profiles, and it isn't for real patients or real care.</p>
           <ul className="case-status">
             {STATUS.map((s) => (
               <li key={s.area} className="case-card case-area">

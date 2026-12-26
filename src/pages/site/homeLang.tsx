@@ -63,13 +63,13 @@ export function HomeLangProvider({ children, initial, es: given }: { children: R
 export const LANGUAGE_LABEL = "Language";
 export const ONLY_HOME = "Only the homepage is translated.";
 
-/** CC-584: the switch. A real select named "Language", reached with Tab; the screen reader says the current pick. */
+/** CC-584: the switch. A real select named "Language" ("Idioma" once the page is in Spanish), reached with Tab; the screen reader says the current pick. */
 export function LanguageSwitch() {
   const { lang, setLang, t, shown } = useHomeLang();
   const [said, setSaid] = useState("");
   return (
     <div className="s62-lang">
-      <label htmlFor="home-lang" className="s62-lang-k">{LANGUAGE_LABEL}</label>
+      <label htmlFor="home-lang" className="s62-lang-k" lang={shown}>{t(LANGUAGE_LABEL)}</label>
       <select id="home-lang" className="s62-lang-pick" value={lang} aria-describedby="home-lang-note"
         onChange={(e) => { const l = e.target.value === "es" ? "es" : "en"; setLang(l); setSaid(l === "es" ? "Español. Solo la página de inicio está traducida." : "English."); }}>
         <option value="en" lang="en">English</option>
