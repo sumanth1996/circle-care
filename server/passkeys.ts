@@ -106,7 +106,7 @@ async function newChallenge(d: Deps, userId: string | null, purpose: Purpose) {
 }
 
 /** Uses up a challenge: true only if it was issued for this purpose (and person), and hasn't expired or been used. */
-async function useChallenge(d: Deps, challenge: string, purpose: Purpose, userId: string | null) {
+async function takeChallenge(d: Deps, challenge: string, purpose: Purpose, userId: string | null) {
   const { rows } = await d.db.query<{ user_id: string | null; expires_at: Date }>(
     "DELETE FROM passkey_challenges WHERE challenge_hash = $1 AND purpose = $2 RETURNING user_id, expires_at", [sha256(challenge), purpose]);
   const c = rows[0];
@@ -129,7 +129,7 @@ export async function readAssertion(d: Deps, b: Record<string, unknown>, purpose
   const credentialId = str(b.credentialId);
   if (!/^[A-Za-z0-9_-]{16,1400}$/.test(credentialId)) throw errors.failed;
   const cd = clientData(rawClient, "webauthn.get", d.cfg);
-  if (!(await useChallenge(d, cd.challenge, purpose, userId))) throw errors.late;
+  if (!(await takeChallenge(d, cd.challenge, purpose, userId))) throw errors.late;
   const auth = parseAuthData(rawAuth);
   checkAuthData(auth, d.cfg);
   return { credentialId, rawClient, rawAuth, signature, auth };
@@ -208,7 +208,7 @@ export function passkeyAccountRouter(d: Deps): Router {
     const auth = parseAuthData(Buffer.from(att.get("authData") as Uint8Array));
     checkAuthData(auth, d.cfg);
     if (!auth.credentialId || !auth.cose) throw bad();
-    if (!(await useChallenge(d, cd.challenge, "register", u.id))) throw new HttpError(400, "That took too long. Please try adding the passkey again.");
+    if (!(await takeChallenge(d, cd.challenge, "register", u.id))) throw new HttpError(400, "That took too long. Please try adding the passkey again.");
     const { key, alg } = coseToKey(auth.cose);
     const credentialId = b64u(auth.credentialId);
     if (str(b.credentialId) && str(b.credentialId) !== credentialId) throw bad();
