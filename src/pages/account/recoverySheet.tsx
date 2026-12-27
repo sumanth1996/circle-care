@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Clock, Download, FileText, KeyRound, LogOut, Printer, ScanFace, ShieldCheck, Trash2 } from "lucide-react";
 import { download, MotionIcon, useToast } from "../../components/ui";
-import { useAccount } from "../../data/account";
+import { useAccount, useAccountIfAny } from "../../data/account";
 import { api, auth, recoverySheet, type Proof, type SheetInfo, type SheetState, type WaitDays } from "../../lib/api";
 import { DEFAULT_WAIT, KEEP_IT, offerPutOff, pacificDay, pacificWhen, putOffOffer, SHEET_WARNING, sheetSteps, sheetText, timeLeft, WAITS } from "../../lib/recoverySheet";
 import { signInPath } from "../../lib/signOutNotice";
@@ -330,7 +330,7 @@ export function RecoveryNotice() {
 
 /** One calm card for an Elder signed in to an account with no sheet. Not now puts it off for a week. */
 export function ElderSheetCard() {
-  const { me, config } = useAccount();
+  const { me, config } = useAccountIfAny() ?? { me: null, config: null };
   const nav = useNavigate();
   const [state, setState] = useState<SheetState | null>(null);
   const [later, setLater] = useState(() => offerPutOff());

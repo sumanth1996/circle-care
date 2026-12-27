@@ -242,8 +242,8 @@ describe("CC-698: the sheet alone", () => {
     expect(done.body).toMatchObject({ user: { id: g.id, role: "guardian" }, mustSetUp: true });
     expect((await ag.get("/api/me")).body.code).toBe("mfa_enrolment_required");
     expect((await signIn(h, g.email, g.pw, g.secret)).r.status).toBe(401);
-    expect((await passkeySignIn(pk)).r.body.user).toBeUndefined();
     for (const t of ["mfa_recovery_codes", "passkey_credentials", "recovery_sheets", "recovery_tickets"]) expect(await count(t, g.id), t).toBe(0);
+    expect((await passkeySignIn(pk)).r.body.user).toBeUndefined(); // it only offers the undo, with a ticket of its own
     expect(await count("sessions", g.id)).toBe(1); // only the new one
     expect((await h.agent().post(START, { email: g.email, key: g.key })).status).toBe(401);
     expect(await actions(g.id)).toEqual(["sheet.made", "sheet.wait_started", "sheet.recovered"]);
