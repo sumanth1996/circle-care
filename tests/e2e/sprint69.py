@@ -346,7 +346,7 @@ with sync_playwright() as p:
         expect(q.get_by_text("On · authenticator app")).to_be_visible()
         assert thief.evaluate("fetch('/api/auth/me').then(r => r.status)") == 401
         again = page(); sign_in(again, m, UNDO_PW)
-        expect(again).to_have_url(re.compile(r"/app/account$"))
+        expect(again).to_have_url(re.compile(r"/app/join/guardian$"))  # signed in, to the set-up step this made-up profile never finished
 
     step("CC-700 The old password and app undo a recovery someone else made", undo)
 
