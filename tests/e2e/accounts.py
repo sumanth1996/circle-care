@@ -154,6 +154,9 @@ with sync_playwright() as p:
         expect(pg.get_by_role("button", name="Continue")).to_be_disabled()
         pg.get_by_label("I've saved my recovery codes somewhere safe").check()
         pg.get_by_role("button", name="Continue").click()
+        # Sprint 69, CC-696: the recovery sheet is offered next. sprint69.py makes one; here it's put off.
+        expect(pg.get_by_role("heading", name="Make a recovery sheet")).to_be_focused()
+        pg.get_by_role("button", name="Not now").click()
         expect(pg.get_by_role("heading", name="Verify your identity")).to_be_visible()
         assert secret not in pg.content()
 
@@ -336,6 +339,8 @@ with sync_playwright() as p:
         pg.get_by_role("button", name="Change password").click()
         expect(pg.get_by_text("Password changed. 1 other device was signed out.")).to_be_visible()
         guardian["pw"] = NEW_PW
+        # Sprint 69, CC-702: what else opens the account is listed right after
+        expect(pg.get_by_role("heading", name="Your password is changed. Are these all yours?")).to_be_focused()
         c5, p5 = app.pop("other")
         p5.reload()
         expect(p5).to_have_url(re.compile(r"/app/login"))

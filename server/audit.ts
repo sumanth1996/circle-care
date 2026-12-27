@@ -20,7 +20,10 @@ export type AuditAction =
   | "auth.signout_device" | "timezone.updated" // Sprint 49, CC-432, CC-441
   | "session.extended" // Sprint 50, CC-465
   | "passkey.added" | "passkey.removed" // Sprint 51, CC-382
-  | "mfa.codes_replaced"; // Sprint 65, CC-614
+  | "mfa.codes_replaced" // Sprint 65, CC-614
+  // Sprint 69: the recovery sheet (CC-695 to CC-700), and proof that it's still you (CC-702). Never the key or a code.
+  | "sheet.made" | "sheet.replaced" | "sheet.removed" | "sheet.code_wrong" | "sheet.wait_started" | "sheet.wait_stopped"
+  | "sheet.password_set" | "sheet.recovered" | "sheet.undone" | "proof.failed";
 
 /** A standalone run of 9+ digits (SSN, account or card number) or a dashed SSN. Hex hashes don't match. */
 export const LOOKS_SENSITIVE = /(^|[^0-9a-z])\d{9,}([^0-9a-z]|$)|\b\d{3}-\d{2}-\d{4}\b/i;
@@ -49,6 +52,16 @@ export function describe(action: string, d: Record<string, unknown>): string {
     case "mfa.enrol_password_wrong": return "Wrong password entered while setting up two-step sign-in";
     case "mfa.recovery_used": return `A recovery code was used — ${d.remaining} left`;
     case "mfa.codes_replaced": return "New recovery codes made. The old ones no longer work";
+    case "sheet.made": return `Recovery sheet made (${d.waitDays}-day wait)`;
+    case "sheet.replaced": return `New recovery sheet made (${d.waitDays}-day wait). The old one no longer works`;
+    case "sheet.removed": return "Recovery sheet removed. It no longer works";
+    case "sheet.code_wrong": return "Someone used your recovery sheet with a wrong authenticator code";
+    case "sheet.wait_started": return `Someone used your recovery sheet. A ${d.waitDays}-day wait started`;
+    case "sheet.wait_stopped": return "Waiting recovery stopped. The sheet it used no longer works";
+    case "sheet.password_set": return "New password chosen with your recovery sheet and an authenticator code. Every device signed out";
+    case "sheet.recovered": return "Account recovered with your recovery sheet after the wait. Every device signed out";
+    case "sheet.undone": return "Recovery undone. The earlier sign-in is back and every device was signed out";
+    case "proof.failed": return "A check that it's still you didn't pass";
     case "mfa.reset_requested": return "Someone with your password asked to reset two-step sign-in — a confirm link was emailed";
     case "mfa.reset_wait_started": return `Reset of two-step sign-in confirmed by email — it can be finished after a ${d.waitHours}-hour wait`;
     case "mfa.reset_cancelled": return d.by === "password" ? "Waiting reset of two-step sign-in cancelled because the password changed" : "Waiting reset of two-step sign-in cancelled";
@@ -76,7 +89,7 @@ export function describe(action: string, d: Record<string, unknown>): string {
     case "audit.exported": return "Masked audit export generated";
     case "security.reviewed": return `Weekly security activity review marked done by ${d.reviewer ?? "a reviewer"}`;
     case "auth.signout_all": return `Signed out everywhere (${d.sessions} ${d.sessions === 1 ? "device" : "devices"})`;
-    case "password.changed": return "Password changed — other devices signed out";
+    case "password.changed": return d.method === "passkey" ? "Password changed after a passkey check. Other devices signed out" : "Password changed — other devices signed out";
     case "password.reset_requested": return "Someone asked for a password reset link";
     case "password.reset": return "Password reset with an emailed link — every device signed out";
     case "email.undeliverable": return "An account email couldn't be sent";

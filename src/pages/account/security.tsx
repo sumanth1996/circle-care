@@ -3,16 +3,17 @@
 // The browser-only demo's sign-in (SignIn.tsx) is separate and unchanged.
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Clock, Copy, KeyRound, LogOut, MailCheck, ShieldCheck, Smartphone } from "lucide-react";
 import { useToast } from "../../components/ui";
 import { useAccount } from "../../data/account";
-import { ApiError, auth, type Me, type MfaSetup, type RecoveryWait } from "../../lib/api";
+import { api, ApiError, auth, type Me, type MfaSetup, type RecoveryWait } from "../../lib/api";
 import { signInPath } from "../../lib/signOutNotice";
 import { qrMatrix, qrPath } from "../../lib/qr"; // Sprint 65, CC-613
 import { passwordRules } from "../../lib/validation";
 import { apiErrors, describedBy, Field, focusFirstError, FormError, PasswordChecklist, type Errors } from "./parts";
-import { PasskeysPanel } from "./passkeys";
+import { passkeyProblem, PasskeysPanel, passkeysUsable, provePasskey } from "./passkeys";
+import { RecoverySheetPanel, SheetStep, useSheetState, WaysIn } from "./recoverySheet"; // Sprint 69
 
 /** "JBSWY3DPEHPK3PXP…" → ["JBSW", "Y3DP", …] so the key is easier to read and type. */
 export const keyGroups = (secret: string) => secret.match(/.{1,4}/g) ?? [];
@@ -61,6 +62,7 @@ export function TwoStepSetup({ required, onDone }: { required: boolean; onDone: 
   const [busy, setBusy] = useState(false);
   const [codes, setCodes] = useState<string[] | null>(null);
   const [saved, setSaved] = useState(false);
+  const [sheetNext, setSheetNext] = useState(false); // Sprint 69, CC-696
   const [copied, setCopied] = useState(false);
   // CC-200 review: an older sign-in has to confirm the password before a new key is made.
   const [needPassword, setNeedPassword] = useState(false);
@@ -107,6 +109,9 @@ export function TwoStepSetup({ required, onDone }: { required: boolean; onDone: 
     try { await navigator.clipboard.writeText(key); setCopied(true); } catch { setCopied(false); }
   };
 
+  // Sprint 69, CC-696: after the codes, the recovery sheet. It ends with "I've saved it" or "Not now".
+  if (codes && sheetNext) return <SheetStep onNext={onDone} />;
+
   if (codes) {
     return (
       <div className="stack">
@@ -117,7 +122,7 @@ export function TwoStepSetup({ required, onDone }: { required: boolean; onDone: 
           <input type="checkbox" checked={saved} onChange={(e) => setSaved(e.target.checked)} />
           <span>I've saved my recovery codes somewhere safe</span>
         </label>
-        <button className="btn lg block" disabled={!saved || busy} onClick={async () => { setBusy(true); try { await onDone(); } finally { setBusy(false); } }}>Continue</button>
+        <button className="btn lg block" disabled={!saved} onClick={() => setSheetNext(true)}>Continue</button>
       </div>
     );
   }
@@ -327,8 +332,9 @@ function LostPhone({ challenge, recovery, onBack, onUseRecoveryCode, onRestart, 
         <li>Look for your recovery codes on paper, in your files or in your password app. You got 10, and each one works once.</li>
         <li>Open your authenticator app on another device. Some apps keep your codes on more than one.</li>
         <li>Go back and sign in with a passkey, if you added one. It doesn't need a code.</li>
+        <li><Link to="/app/recover-with-sheet" style={{ textDecoration: "underline" }}>Use your recovery sheet</Link>, if you made one. With only the sheet you wait 7 days or 3, as you chose when you made it.</li>
       </ul>
-      <p>If none of these work, there's no way back into that account yet. You can <Link to="/app/join" style={{ textDecoration: "underline" }}>start a new account</Link> with a different email address.</p>
+      <p>If you have none of these, there's no way back into that account yet. You can <Link to="/app/join" style={{ textDecoration: "underline" }}>start a new account</Link> with a different email address.</p>
       <button type="button" className="btn lg block" onClick={onUseRecoveryCode}>Enter a recovery code</button>
       <button type="button" className="btn plain block" onClick={onBack}>Enter a code from my app</button>
       <button type="button" className="btn plain block" onClick={() => onRestart("")}>Back to sign in</button>
@@ -346,6 +352,7 @@ function LostPhone({ challenge, recovery, onBack, onUseRecoveryCode, onRestart, 
         <li>You sign in with your password again and set up a new phone.</li>
       </ol>
       <button className="btn lg block" onClick={ask} disabled={busy}>{busy ? "Sending…" : "Email me a link"}</button>
+      <Link to="/app/recover-with-sheet" className="btn secondary block">Use my recovery sheet</Link>
       <button type="button" className="btn plain block" onClick={onBack}>Use a code instead</button>
     </div>
   );
@@ -355,6 +362,24 @@ function LostPhone({ challenge, recovery, onBack, onUseRecoveryCode, onRestart, 
 
 export function SignInSecurity({ me }: { me: Me }) {
   const { config } = useAccount();
+  const { state, reload } = useSheetState();
+  const at = useLocation();
+  const nav = useNavigate();
+  // Sprint 69: another page can ask for the sheet or Change password to open here. Read once, so a reload doesn't repeat it.
+  const [asked, setAsked] = useState({ sheet: 0, password: 0 });
+  // After a new password, every other way into the account is listed to check.
+  const [ways, setWays] = useState(false);
+  useEffect(() => {
+    const open = (at.state as { open?: string } | null)?.open;
+    if (!open) return;
+    if (open === "ways") setWays(true);
+    else { setWays(false); setAsked((a) => ({ sheet: a.sheet + (open === "sheet" ? 1 : 0), password: a.password + (open === "password" ? 1 : 0) })); }
+    nav(at.pathname, { replace: true, state: null });
+  }, [at.key]); // eslint-disable-line react-hooks/exhaustive-deps
+  // AC3 of CC-703: what the hint says fits whether there is a sheet.
+  const last = state?.sheet
+    ? `Without either, your recovery sheet gets you back in after ${state.sheet.waitDays} days.`
+    : "Without either, there's no way back into your account yet, so keep your codes somewhere safe and make a recovery sheet below.";
   return (
     <section className="panel" aria-labelledby="signin-sec-h">
       <h2 id="signin-sec-h" className="t-sm row" style={{ "--gap": "8px" } as React.CSSProperties}><ShieldCheck size={20} /> Sign-in & security</h2>
@@ -365,14 +390,18 @@ export function SignInSecurity({ me }: { me: Me }) {
       {me.mfaEnrolled
         ? <p className="hint">{config?.emailDelivery
           ? <>Lost your phone? Sign in with one of your recovery codes. If you've lost those too, choose "Lost your phone and your recovery codes?" at sign-in.</>
-          : <>Lost your phone? Sign in with one of your recovery codes or a passkey. Without either, there's no way back into your account yet, so keep your codes somewhere safe.</>}</p>
+          : <>Lost your phone? Sign in with one of your recovery codes or a passkey. {last}</>}</p>
         : <Link to="/app/two-step" className="btn secondary">Set up two-step sign-in</Link>}
       {/* Sprint 65, CC-614: how many recovery codes are left, and new ones. */}
       {me.mfaEnrolled && <RecoveryCodes />}
       {me.mfaEnrolled && <WaitingReset />}
       {/* Sprint 51, CC-382: passkeys, next to two-step sign-in. */}
       <PasskeysPanel config={config} />
-      <ChangePassword me={me} />
+      {/* Sprint 69: the recovery sheet, next to the other ways back in. */}
+      <RecoverySheetPanel state={state} reload={reload} wanted={asked.sheet} />
+      {ways
+        ? <WaysIn onClose={() => { setWays(false); void reload(); }} />
+        : <ChangePassword me={me} wanted={asked.password} onChanged={() => setWays(true)} />}
       <SignOutEverywhere />
     </section>
   );
@@ -468,23 +497,33 @@ function WaitingReset() {
   );
 }
 
-function ChangePassword({ me }: { me: Me }) {
+function ChangePassword({ me, wanted, onChanged }: { me: Me; wanted: number; onChanged: () => void }) {
   const toast = useToast();
   const [open, setOpen] = useState(false);
+  // Sprint 69, CC-701: a passkey check instead of a password they forgot, offered when the account has a passkey.
+  const [forgot, setForgot] = useState(false);
+  const [hasPasskey, setHasPasskey] = useState(false);
   const [f, setF] = useState({ currentPassword: "", newPassword: "", confirm: "" });
   const [errors, setErrors] = useState<Errors>({});
   const [message, setMessage] = useState<string>();
   const [busy, setBusy] = useState(false);
   const ref = useRef<HTMLFormElement>(null);
   const nav = useNavigate();
-  const { setMe } = useAccount();
+  const { setMe, config } = useAccount();
+  useEffect(() => {
+    if (!open || !passkeysUsable(config)) return;
+    let live = true;
+    api<{ passkeys: unknown[] }>("/api/me/passkeys").then((r) => { if (live) setHasPasskey(r.passkeys.length > 0); }).catch(() => undefined);
+    return () => { live = false; };
+  }, [open, config]);
+  useEffect(() => { if (wanted) { setOpen(true); setTimeout(() => { ref.current?.scrollIntoView({ block: "start" }); ref.current?.querySelector("input")?.focus(); }, 0); } }, [wanted]);
 
   if (!open) return <button className="btn plain" onClick={() => setOpen(true)}>Change password</button>;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const errs: Errors = {
-      currentPassword: f.currentPassword ? undefined : "Enter your current password.",
+      currentPassword: forgot || f.currentPassword ? undefined : "Enter your current password.",
       newPassword: passwordRules(f.newPassword, me.loginEmail).find((r) => !r.ok)?.label,
       confirm: f.confirm !== f.newPassword ? "Passwords don't match" : undefined,
     };
@@ -492,11 +531,13 @@ function ChangePassword({ me }: { me: Me }) {
     if (Object.values(errs).some(Boolean)) { focusFirstError(ref.current, errs); return; }
     setBusy(true);
     try {
-      const r = await auth.changePassword(f.currentPassword, f.newPassword);
-      setF({ currentPassword: "", newPassword: "", confirm: "" }); setOpen(false);
+      const r = forgot ? await auth.changePasswordWithPasskey(await provePasskey(), f.newPassword) : await auth.changePassword(f.currentPassword, f.newPassword);
+      setF({ currentPassword: "", newPassword: "", confirm: "" }); setOpen(false); setForgot(false);
+      onChanged();
       toast(r.otherSessionsEnded ? `Password changed. ${r.otherSessionsEnded === 1 ? "1 other device was" : `${r.otherSessionsEnded} other devices were`} signed out.` : "Password changed");
     } catch (err) {
-      if (err instanceof ApiError && err.status === 429) { setMe(null); nav("/app/login"); return; }
+      if (err instanceof ApiError && err.status === 429 && !forgot) { setMe(null); nav("/app/login"); return; }
+      if (!(err instanceof ApiError)) { setMessage(passkeyProblem(err)); return; }
       const x = apiErrors(err); setErrors(x.errors); setMessage(x.message); focusFirstError(ref.current, x.errors);
     } finally { setBusy(false); }
   };
@@ -512,7 +553,10 @@ function ChangePassword({ me }: { me: Me }) {
     <form ref={ref} className="stack sub-form" onSubmit={submit} noValidate aria-labelledby="cp-h">
       <h3 id="cp-h" className="pm-h">Change password</h3>
       <FormError message={message} />
-      {input("currentPassword", "Current password", "current-password")}
+      {forgot
+        ? <p className="small">Choose a new password. When you save it, we'll ask for your passkey instead of the old password.</p>
+        : input("currentPassword", "Current password", "current-password")}
+      {hasPasskey && <button type="button" className="btn plain sm" style={{ alignSelf: "flex-start" }} onClick={() => { setForgot(!forgot); setErrors({}); setMessage(undefined); }}>{forgot ? "I know my current password" : "I forgot my current password"}</button>}
       {input("newPassword", "New password", "new-password", { describedBy: "cp-rules" })}
       <div id="cp-rules"><PasswordChecklist password={f.newPassword} email={me.loginEmail} /></div>
       {input("confirm", "Confirm new password", "new-password")}

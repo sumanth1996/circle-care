@@ -82,6 +82,42 @@ export type SignInResult = { user: { id: string; role: Role } } | { mfaRequired:
 export interface RecoveryWait { readyAt: string; ready: boolean }
 export interface MfaSetup { secret: string; otpauthUri: string; issuer: string; account: string }
 
+/* ---------- The recovery sheet (Sprint 69) ---------- */
+
+/** What a passkey sends back when it's used. */
+export interface PasskeyAnswer { credentialId: string; clientDataJSON: string; authenticatorData: string; signature: string }
+export type ProofWay = "code" | "passkey" | "password";
+export type Proof = { code: string } | { password: string } | { passkey: PasskeyAnswer };
+export type WaitDays = 7 | 3;
+export interface SheetInfo { madeAt: string; waitDays: WaitDays }
+export interface SheetWait { startedAt: string; readyAt: string; waitDays: WaitDays; ready: boolean }
+/** A finished recovery that its earlier sign-in can still undo. */
+export interface Recovered { recoveredAt: string; until: string }
+export interface SheetState {
+  sheet: SheetInfo | null;
+  waiting: SheetWait | null;
+  /** A recovery that was stopped and hasn't been shown to the owner yet. */
+  stopped: { startedAt: string; stoppedAt: string } | null;
+  undo: Recovered | null;
+  /** What this account can prove it's still you with, best first. */
+  proof: ProofWay[];
+  canUndo: boolean;
+  justProved: boolean;
+}
+export type SheetStart = { next: "password"; token: string; alone: boolean } | { next: "wait"; waiting: SheetWait; savedCode?: boolean };
+
+export const recoverySheet = {
+  state: () => api<SheetState>("/api/me/recovery-sheet"),
+  make: (waitDays: WaitDays, proof?: Proof) => api<{ key: string; sheet: SheetInfo; replaced: boolean }>("/api/me/recovery-sheet", { body: { waitDays, ...(proof ? { proof } : {}) } }),
+  remove: () => api<{ ok: true }>("/api/me/recovery-sheet", { method: "DELETE" }),
+  stop: () => api<{ stopped: boolean }>("/api/me/recovery-sheet/stop", { body: {} }),
+  seen: () => api<{ ok: true }>("/api/me/recovery-sheet/seen", { body: {} }),
+  start: (email: string, key: string, code?: string) => api<SheetStart>("/api/auth/recovery-sheet/start", { body: { email, key, ...(code ? { code } : {}) } }),
+  finish: (token: string, password: string) => api<{ user: { id: string; role: Role }; mustSetUp: boolean; sessionsEnded: number }>("/api/auth/recovery-sheet/finish", { body: { token, password } }),
+  undoCheck: (email: string, password: string, code: string) => api<{ recovered: Recovered & { token: string } }>("/api/auth/recovery-sheet/undo/check", { body: { email, password, code } }),
+  undoFinish: (token: string, password: string) => api<{ user: { id: string; role: Role }; sessionsEnded: number }>("/api/auth/recovery-sheet/undo/finish", { body: { token, password } }),
+};
+
 /** Error code the server sends when a guardian or caregiver must set up two-step sign-in first. */
 export const MFA_ENROLMENT_REQUIRED = "mfa_enrolment_required";
 
@@ -99,6 +135,8 @@ export const auth = {
   newCodes: (code: string) => api<{ recoveryCodes: string[] }>("/api/auth/mfa/codes", { body: { code } }),
   signOutEverywhere: () => api<{ sessionsEnded: number }>("/api/auth/signout-everywhere", { method: "POST", body: {} }),
   changePassword: (currentPassword: string, newPassword: string) => api<{ otherSessionsEnded: number }>("/api/auth/password", { body: { currentPassword, newPassword } }),
+  /** Sprint 69, CC-701: a passkey check in place of a forgotten password. */
+  changePasswordWithPasskey: (passkey: PasskeyAnswer, newPassword: string) => api<{ otherSessionsEnded: number }>("/api/auth/password", { body: { newPassword, proof: { passkey } } }),
   requestReset: (email: string) => api<{ message: string }>("/api/auth/password-reset/request", { body: { email } }),
   confirmReset: (token: string, password: string) => api<{ ok: true }>("/api/auth/password-reset/confirm", { body: { token, password } }),
   /* Lost phone and recovery codes (CC-235): password, then an emailed link, then a 72-hour wait anyone signed in can cancel. */

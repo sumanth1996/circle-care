@@ -22,6 +22,7 @@ import { AccountProvider } from "./data/account";
 // the first time it's needed: one appPage line per screen (src/components/lazyRoutes.tsx says how).
 import { AppScreensWarmer, RouteWait, ScreenLoadBoundary, appPage } from "./components/lazyRoutes";
 import { IdleWatch } from "./components/idleWarning"; // Sprint 50, CC-465
+import { RecoveryWatch } from "./components/recoveryWatch"; // Sprint 69, CC-699
 import { AppErrorBoundary } from "./components/screenError"; // Sprint 47, CC-381
 // Sprint 46, CC-375: the data layer (the store and every data module) and the guided demo download with the /app
 // screens, not with the homepage. The website never needed them; /app waits for them behind the same loading screen.
@@ -35,6 +36,8 @@ const ForgotPassword = appPage(() => import("./pages/account/PasswordReset").the
 const ResetPassword = appPage(() => import("./pages/account/PasswordReset").then((m) => ({ default: m.ResetPassword })));
 const CancelTwoStepReset = appPage(() => import("./pages/account/RecoverTwoStep").then((m) => ({ default: m.CancelTwoStepReset })));
 const RecoverTwoStep = appPage(() => import("./pages/account/RecoverTwoStep").then((m) => ({ default: m.RecoverTwoStep })));
+const RecoverWithSheet = appPage(() => import("./pages/account/RecoverWithSheet").then((m) => ({ default: m.RecoverWithSheet })));
+const UndoRecovery = appPage(() => import("./pages/account/RecoverWithSheet").then((m) => ({ default: m.UndoRecovery })));
 const AppShell = appPage(() => import("./components/AppShell"));
 const ElderHome = appPage(() => import("./pages/elder/ElderHome"));
 const ElderNext = appPage(() => import("./pages/elder/ElderNext"));
@@ -186,6 +189,8 @@ export default function App() {
           <AccountProvider>
           {/* Sprint 50, CC-465: two minutes before an idle account is signed out, ask "Stay signed in?". */}
           <IdleWatch />
+          {/* Sprint 69, CC-699: someone used this account's recovery sheet. On every page, for anyone signed in. */}
+          <RecoveryWatch />
           {/* Sprint 41, CC-327: app screens download when first shown; the rest follow once someone opens /app. */}
           <AppScreensWarmer />
           <ScreenLoadBoundary>
@@ -211,6 +216,8 @@ export default function App() {
             <Route path="/app/two-step" element={<TwoStep />} />
             <Route path="/app/forgot-password" element={<ForgotPassword />} />
             <Route path="/app/reset-password" element={<ResetPassword />} />
+            <Route path="/app/recover-with-sheet" element={<RecoverWithSheet />} />
+            <Route path="/app/undo-recovery" element={<UndoRecovery />} />
             <Route path="/app/recover-two-step" element={<RecoverTwoStep />} />
             <Route path="/app/recover-two-step/cancel" element={<CancelTwoStepReset />} />
             <Route path="/app/sign-in/:persona" element={<SignIn />} />

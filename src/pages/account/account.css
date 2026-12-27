@@ -101,3 +101,21 @@ fieldset.field legend { margin-bottom: 6px; }
 .confirm-row { padding: 14px; border-radius: 14px; background: var(--red-soft); display: grid; gap: 10px; }
 .confirm-row p { margin: 0; }
 .reset-steps { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
+
+/* Sprint 69: the recovery sheet. Layout only; its colours come from the panels, fields and dialogs it's made of. */
+.rs-sheet { display: flex; flex-direction: column; gap: 12px; }
+.field.rs-waits { display: grid; gap: 8px; }
+.rs-waits .rs-wait { align-items: flex-start; font-size: 17px; font-weight: 400; }
+.rs-wait input[type="radio"] { width: 22px; height: 22px; margin-top: 1px; flex: none; }
+.rs-wait-text { display: block; }
+.rs-panel { scroll-margin-top: 16px; }
+.rs-notice { overflow-y: auto; }
+.rs-notice .iw-dialog { width: min(520px, 100%); }
+.rs-notice .btn { min-height: 48px; }
+@media print {
+  /* Only the sheet is printed. Everything else on the page stays out, wherever the sheet was made. */
+  body:has(.rs-sheet) * { visibility: hidden; }
+  body:has(.rs-sheet) .rs-sheet, body:has(.rs-sheet) .rs-sheet * { visibility: visible; }
+  .rs-sheet { position: fixed; inset: 0; border: 0; box-shadow: none; background: none; padding: 0; }
+  .rs-sheet .key-groups { font-size: 24pt; background: none; border: 2px solid #000; }
+}

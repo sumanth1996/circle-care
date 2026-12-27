@@ -118,6 +118,7 @@ From `src/App.tsx`. All paths are hash routes (prefix `/#`).
 | `/app` | `Welcome` | Choose a person; sign-up |
 | `/app/join`, `/app/join/:role` | `account/Join` | Create a real account (CC-172, CC-173) |
 | `/app/login` | `account/Login` | Sign in to a real account (CC-174), then the code or a recovery code (CC-200) |
+| `/app/recover-with-sheet`, `/app/undo-recovery` | `account/RecoverWithSheet` | Get back in with a recovery sheet, and undo a recovery someone else made (Sprint 69, CC-697 to CC-700) |
 | `/app/two-step` | `account/TwoStep` | Set up two-step sign-in; guardians and caregivers are sent here until they do (CC-200) |
 | `/app/forgot-password` | `account/PasswordReset` | What to do about a forgotten password while no email is sent (CC-693); asks for a reset link once a provider is connected (CC-201) |
 | `/app/reset-password` | `account/PasswordReset` | Choose a new password with the link's token (CC-201) |

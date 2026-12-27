@@ -5,10 +5,11 @@
 
 import { useEffect, useState } from "react";
 import { ScanFace, Trash2 } from "lucide-react";
-import { api, type AppConfig } from "../../lib/api";
+import { api, type AppConfig, type PasskeyAnswer, type Proof, type ProofWay, type Recovered } from "../../lib/api";
 import { useToast } from "../../components/ui";
 import { fmtShortDay } from "../../lib/time";
 import { apiErrors, FormError } from "./parts";
+import { ProofForm } from "./proof"; // Sprint 69, CC-702
 
 export interface PasskeyRow { id: string; label: string; addedAt: string; lastUsedAt: string | null }
 
@@ -44,28 +45,38 @@ export function passkeyProblem(e: unknown): string {
 
 /* ---------- Sign in ---------- */
 
-interface SigninOptions { challenge: string; rpId: string; userVerification: UserVerificationRequirement; timeout: number }
+interface SigninOptions { challenge: string; rpId: string; userVerification: UserVerificationRequirement; timeout: number; allowCredentials?: { type: "public-key"; id: string }[] }
 
-export async function signInWithPasskey(): Promise<void> {
-  const o = await api<SigninOptions>("/api/auth/passkeys/options", { method: "POST", body: {} });
+/** Asks this device for a passkey, and returns its answer to the server's challenge. */
+async function askPasskey(path: string): Promise<PasskeyAnswer> {
+  const o = await api<SigninOptions>(path, { method: "POST", body: {} });
   const cred = await navigator.credentials.get({
-    publicKey: { challenge: fromB64u(o.challenge), rpId: o.rpId, userVerification: o.userVerification, timeout: o.timeout, allowCredentials: [] },
+    publicKey: {
+      challenge: fromB64u(o.challenge), rpId: o.rpId, userVerification: o.userVerification, timeout: o.timeout,
+      allowCredentials: (o.allowCredentials ?? []).map((c) => ({ type: c.type, id: fromB64u(c.id) })),
+    },
   }) as PublicKeyCredential | null;
   if (!cred) throw new DOMException("No passkey", "NotAllowedError");
   const r = cred.response as AuthenticatorAssertionResponse;
-  await api("/api/auth/passkeys/signin", {
-    method: "POST",
-    body: { credentialId: toB64u(cred.rawId), clientDataJSON: toB64u(r.clientDataJSON), authenticatorData: toB64u(r.authenticatorData), signature: toB64u(r.signature) },
-  });
+  return { credentialId: toB64u(cred.rawId), clientDataJSON: toB64u(r.clientDataJSON), authenticatorData: toB64u(r.authenticatorData), signature: toB64u(r.signature) };
 }
 
-export function PasskeySignIn({ config, onSignedIn }: { config: AppConfig | null; onSignedIn: () => void | Promise<void> }) {
+/** Sprint 69: signed in already, and showing with a passkey that it's still you. The check lasts 5 minutes and works once. */
+export const provePasskey = () => askPasskey("/api/me/passkeys/proof-options");
+
+/** Signs in, or, with a passkey from before a sheet-only recovery, returns what can be undone (Sprint 69, CC-700). */
+export async function signInWithPasskey(): Promise<(Recovered & { token: string }) | null> {
+  const r = await api<{ recovered?: Recovered & { token: string } }>("/api/auth/passkeys/signin", { method: "POST", body: await askPasskey("/api/auth/passkeys/options") });
+  return r.recovered ?? null;
+}
+
+export function PasskeySignIn({ config, onSignedIn, onRecovered }: { config: AppConfig | null; onSignedIn: () => void | Promise<void>; onRecovered?: (r: Recovered & { token: string }) => void }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string>();
   if (!passkeysUsable(config)) return null;
   const go = async () => {
     setBusy(true); setMessage(undefined);
-    try { await signInWithPasskey(); await onSignedIn(); } catch (e) { setMessage(passkeyProblem(e)); setBusy(false); }
+    try { const recovered = await signInWithPasskey(); if (recovered) onRecovered?.(recovered); else await onSignedIn(); } catch (e) { setMessage(passkeyProblem(e)); setBusy(false); }
   };
   return (
     <div className="stack" style={{ "--gap": "8px" } as React.CSSProperties} data-testid="passkey-signin">
@@ -89,8 +100,8 @@ interface CreationOptions {
   timeout: number;
 }
 
-export async function addPasskey(): Promise<PasskeyRow> {
-  const o = await api<CreationOptions>("/api/me/passkeys/options", { method: "POST", body: {} });
+export async function addPasskey(proof?: Proof): Promise<PasskeyRow> {
+  const o = await api<CreationOptions>("/api/me/passkeys/options", { method: "POST", body: proof ? { proof } : {} });
   const cred = await navigator.credentials.create({
     publicKey: {
       challenge: fromB64u(o.challenge), rp: o.rp,
@@ -114,6 +125,9 @@ export function PasskeysPanel({ config }: { config: AppConfig | null }) {
   const [busy, setBusy] = useState(false);
   const [removing, setRemoving] = useState<string | null>(null);
   const [message, setMessage] = useState<string>();
+  // Sprint 69, CC-702: more than 10 minutes after signing in, adding one asks for proof first.
+  const [ways, setWays] = useState<ProofWay[]>([]);
+  const [proving, setProving] = useState(false);
   const usable = passkeysUsable(config);
 
   useEffect(() => {
@@ -122,12 +136,18 @@ export function PasskeysPanel({ config }: { config: AppConfig | null }) {
     return () => { live = false; };
   }, []);
 
+  const create = async (proof?: Proof) => {
+    const p = await addPasskey(proof);
+    setRows((r) => [...(r ?? []), p]);
+    setProving(false);
+    toast(`Passkey added on ${p.label}. Next time, sign in with it.`);
+  };
   const add = async () => {
     setBusy(true); setMessage(undefined);
     try {
-      const p = await addPasskey();
-      setRows((r) => [...(r ?? []), p]);
-      toast(`Passkey added on ${p.label}. Next time, sign in with it.`);
+      // Asked for now, not when the page opened: the 10 minutes may have passed since.
+      const s = await api<{ askProof?: boolean; proof?: ProofWay[] }>("/api/me/passkeys");
+      if (s.askProof) { setWays(s.proof ?? ["password"]); setProving(true); } else await create();
     } catch (e) { setMessage(passkeyProblem(e)); }
     setBusy(false);
   };
@@ -162,7 +182,9 @@ export function PasskeysPanel({ config }: { config: AppConfig | null }) {
           ))}
         </ul>
       )}
-      {usable
+      {proving && usable
+        ? <ProofForm ways={ways} idPrefix="pk" submitLabel="Add the passkey" why="You signed in a while ago, so show us it's still you before a new passkey is added." onProof={create} onCancel={() => setProving(false)} />
+        : usable
         ? <button type="button" className="btn secondary" onClick={add} disabled={busy}><ScanFace size={18} /> {busy ? "Waiting for your device…" : "Add a passkey on this device"}</button>
         : <p className="hint" data-testid="passkey-unavailable">This browser or address can't add a passkey. Open Circle Care at its usual address on your phone or computer to add one.</p>}
     </div>

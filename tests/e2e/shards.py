@@ -36,6 +36,7 @@ ASSIGN = {
     "textsizes.py": 4,
     "a11y.py": 4,
     "accounts.py": 4,
+    "sprint69.py": 4,
 }
 
 

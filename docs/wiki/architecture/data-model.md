@@ -297,6 +297,8 @@ erDiagram
   users ||--o{ audit_events : "subject of"
   users ||--o{ password_resets : "resets with"
   users ||--o{ mfa_recovery_codes : "has 10"
+  users ||--o| recovery_sheets : "may have one"
+  users ||--o{ sheet_recoveries : "recovered with"
   users ||--o| mfa_challenges : "between password and code"
 ```
 
@@ -306,6 +308,10 @@ erDiagram
 | `sessions` | `token_hash` (SHA-256), `user_id`, `last_seen_at`, `expires_at` | The raw token exists only in the cookie; expired rows deleted daily (CC-201) |
 | `password_resets` | `token_hash` (SHA-256, PK), `user_id`, `expires_at` (30 min), `used_at` | One live link per user; used once (CC-201) |
 | `mfa_recovery_codes` | `user_id`, `code_hash` (HMAC-SHA256), `used_at` | 10 per user, each used once (CC-200) |
+| `recovery_sheets` | `user_id`, `key_hash` (HMAC-SHA256), `wait_days` (7 or 3), `created_at` | At most one per user; a new one replaces it (Sprint 69, CC-695) |
+| `sheet_recoveries` | `user_id`, `wait_days`, `started_at`, `ready_at`, `stopped_at`, `finished_at`, `undo_until`, the earlier sign-in | One waiting at a time; the earlier sign-in is deleted after 30 days or an undo (CC-698 to CC-700) |
+| `recovery_undo_passkeys` | `recovery_id`, the earlier passkeys' public keys | Deleted with the undo (CC-700) |
+| `recovery_tickets` | `token_hash`, `user_id`, `purpose`, `expires_at` | 10 minutes, single use (CC-697 to CC-700) |
 | `mfa_challenges` | `token_hash` (SHA-256, PK), `user_id`, `expires_at` (5 min) | Issued after a correct password; deleted when used (CC-200) |
 | `rate_limits` | `key` (limit name + SHA-256 of the address or user id), `reset_at`, `count` | Shared by every server instance; updated with one atomic upsert (CC-204) |
 | `elders` / `caregivers` / `guardians` | `user_id` (unique), `first_name`, `last_name`, `phone` (`+1XXXXXXXXXX`), `email`, `ssn_enc`, `ssn_last4` | **Separate table per persona**; `ssn_enc` is AES-256-GCM ciphertext |
