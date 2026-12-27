@@ -22,7 +22,7 @@ import { requireUser, startSession, type Deps } from "./auth";
 import { randomToken, sha256 } from "./crypto";
 import type { Queryable } from "./db";
 import { HttpError, route, str } from "./http";
-import { deliver, messages } from "./mailer";
+import { deliver, messages, NO_EMAIL_REPLY } from "./mailer";
 import { bucket, clearHits, hit, limit } from "./ratelimit";
 
 export const CONFIRM_MINUTES = 30;
@@ -92,7 +92,7 @@ export function mfaRecoveryRouter(d: Deps): Router {
     // A reset that is already waiting is shown, not started again.
     const state = await recoveryState(d.db, c.user_id, now);
     if (state) { res.json({ ok: true, waiting: state }); return; }
-    res.json({ ok: true, message: REQUEST_REPLY });
+    res.json({ ok: true, message: d.mailer.delivers ? REQUEST_REPLY : NO_EMAIL_REPLY });
     d.defer(async () => {
       // At most 3 a day per account, so the form can't flood the owner's inbox. Extra ones send nothing.
       const h = await hit(d.db, bucket("mfa-reset-email", c.user_id), 24 * 3600_000, now);

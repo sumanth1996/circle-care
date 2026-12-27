@@ -30,14 +30,22 @@ export interface MailMessage {
 export interface Mailer {
   /** False when no email provider is configured: send() must not be called. */
   readonly configured: boolean;
+  /**
+   * Sprint 68, CC-693: true only when messages reach the person who asked. The reset pages promise an emailed link only
+   * then (/api/config's emailDelivery), so connecting a provider brings the emailed-link steps back by itself.
+   */
+  readonly delivers: boolean;
   send(m: MailMessage): Promise<void>;
 }
 
-/** Keeps messages in memory (newest last). Never used in production. */
+/**
+ * Keeps messages in memory (newest last). Never used in production. Printed to the console, the developer can open the
+ * link, so that counts as delivered; kept only in memory (staging), nobody ever sees it.
+ */
 export class OutboxMailer implements Mailer {
   readonly configured = true;
   readonly messages: MailMessage[] = [];
-  constructor(private readonly printToConsole = false) {}
+  constructor(private readonly printToConsole = false, readonly delivers = printToConsole) {}
   async send(m: MailMessage) {
     this.messages.push(m);
     if (this.messages.length > 500) this.messages.shift();
@@ -53,6 +61,7 @@ export class OutboxMailer implements Mailer {
 /** Production until a provider is connected. */
 export class NoProviderMailer implements Mailer {
   readonly configured = false;
+  readonly delivers = false;
   async send(): Promise<void> { throw new Error("No email provider is configured"); }
 }
 
@@ -78,6 +87,9 @@ export async function deliver(q: Queryable, mailer: Mailer, m: MailMessage, now:
     console.error(`[mail] a ${m.kind} message could not be sent:`, errorLine(e));
   }
 }
+
+/** Sprint 68, CC-693: the answer to every reset request while no email goes out. It names no account, so it tells nobody which exist. */
+export const NO_EMAIL_REPLY = "Circle Care doesn't send email yet, so no reset link was sent.";
 
 /* ---------------- Messages ---------------- */
 

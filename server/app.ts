@@ -107,6 +107,8 @@ export function createApp(opts: { cfg: Config; db: Db; now?: () => Date; dev?: b
       sessionIdleMinutes: d.cfg.sessionIdleMinutes,
       // Sprint 51, CC-382: the one address passkeys work on, so the page offers them only there.
       passkeys: passkeyConfig(d.cfg),
+      // Sprint 68, CC-693: whether account emails reach people. The reset pages promise a link only when this is true.
+      emailDelivery: d.mailer.delivers,
       testValues: d.cfg.testData ? {
         ssn: "900-12-3456",
         routingNumber: TEST_ROUTING,

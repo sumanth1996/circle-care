@@ -1,10 +1,12 @@
 // Forgotten password (CC-201): ask for a link, then set a new password with it.
 // The reply is the same whether or not the email has an account.
+// Sprint 68, CC-693: while no email goes out, the page says so and lists what still works, with no form to wait on.
 
 import { useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowLeft, MailCheck } from "lucide-react";
 import { Logo } from "../../components/Logo";
+import { useAccount } from "../../data/account";
 import { ApiError, auth } from "../../lib/api";
 import { normEmail, passwordRules } from "../../lib/validation";
 import { apiErrors, describedBy, Field, focusFirstError, FormError, PasswordChecklist, type Errors } from "./parts";
@@ -23,7 +25,31 @@ function Shell({ title, children }: { title: string; children: React.ReactNode }
   );
 }
 
+/** CC-693: what someone can do about a forgotten password while Circle Care sends no email. */
+function NoResetEmail() {
+  return (
+    <Shell title="Forgot your password?">
+      <div className="stack" data-testid="no-reset-email">
+        <p><b>Circle Care doesn't send email yet, so we can't send you a link to choose a new password.</b></p>
+        <p>You can still get in if one of these works:</p>
+        <ul className="reset-steps">
+          <li>Look for a saved password in your phone, your browser or your password app.</li>
+          <li>Sign in with a passkey, if you added one. It doesn't need your password.</li>
+        </ul>
+        <p>If neither works, there's no way back into that account yet. You can <Link to="/app/join" style={{ textDecoration: "underline" }}>start a new account</Link> with a different email address.</p>
+        <Link to="/app/login" className="btn lg block">Back to sign in</Link>
+        <Link to="/app" className="btn plain block">Try the demo, no account needed</Link>
+      </div>
+    </Shell>
+  );
+}
+
 export function ForgotPassword() {
+  const { config } = useAccount();
+  return config?.emailDelivery ? <AskForLink /> : <NoResetEmail />;
+}
+
+function AskForLink() {
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string>();
   const [message, setMessage] = useState<string>();
@@ -65,6 +91,7 @@ export function ForgotPassword() {
 }
 
 export function ResetPassword() {
+  const { config } = useAccount();
   const [params] = useSearchParams();
   // Read the token once, then take it out of the address bar and history.
   const [token] = useState(() => {
@@ -105,6 +132,8 @@ export function ResetPassword() {
     </Shell>
   );
 
+  // CC-693: with no email there is no new link to ask for, so a dead link gets the same honest page.
+  if (expired && !config?.emailDelivery) return <NoResetEmail />;
   if (expired) return (
     <Shell title="This link doesn't work">
       <div className="stack">

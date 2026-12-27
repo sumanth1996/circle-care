@@ -11,7 +11,7 @@ import { dummyHash, hashPassword, randomToken, sha256, verifyPassword } from "./
 import { describeDevice } from "../src/lib/devices";
 import type { Db, Queryable } from "./db";
 import { HttpError, readCookie, route, str } from "./http";
-import { deliver, messages, type Mailer } from "./mailer";
+import { deliver, messages, NO_EMAIL_REPLY, type Mailer } from "./mailer";
 import { createChallenge, CHALLENGE_MINUTES } from "./mfa";
 import { cancelOpenRecovery, recoveryState } from "./mfaRecovery";
 import { bucket, hit, limit } from "./ratelimit";
@@ -300,7 +300,7 @@ export function authRouter(d: Deps): Router {
     const email = normEmail(str(req.body?.email));
     if (email.error) throw new HttpError(400, email.error === "Required" ? "Enter your email" : email.error, "email");
     const now = d.now();
-    res.json({ ok: true, message: RESET_REPLY });
+    res.json({ ok: true, message: d.mailer.delivers ? RESET_REPLY : NO_EMAIL_REPLY });
     d.defer(() => startReset(d, email.value!, now));
   }));
 
