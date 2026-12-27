@@ -122,7 +122,7 @@ Requires Node 22 or later (the same version CI uses).
 | `RATE_LIMITS` | `on` (`off` in `APP_ENV=test`) | Shared rate limits for sign-in, sign-up, codes, password resets and account changes, counted in the `rate_limits` table so every instance sees the same numbers. Only the test environment may turn them off. |
 | `PUBLIC_URL` | `http://localhost:$PORT` | The app's origin (no path), used in password-reset links. Must be `https://` in staging and production. |
 | `EMAIL_API_KEY` | none | Turns account email on (Sprint 70). A Resend key with **Sending access** to one domain. Without it no email goes out and the pages say so. Put it only in the host's settings, never in the code. A key that looks wrong leaves email off instead of stopping the server. |
-| `EMAIL_FROM` | `Circle Care <account@` the host of `PUBLIC_URL` `>` | Who account emails come from. Only needed when the domain verified with the provider isn't the site's own. |
+| `EMAIL_FROM` | `account@` the host of `PUBLIC_URL` | Who account emails come from. Only needed when the domain verified with the provider isn't the site's own. |
 
 Guardians and caregivers must set up two-step sign-in (an authenticator app) before they can use their account; elders can choose to. Sign out everywhere, password change and forgotten-password reset are on **My account** and the sign-in page.
 

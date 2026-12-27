@@ -327,7 +327,7 @@ export function recoverySheetRouter(d: Deps): Router {
   }));
 
   /** Sprint 70: whether a link can go to this account's address. Asked only once the sheet's key was right. */
-  const canEmail = async (userId: string) => d.mailer.delivers && (!d.mailer.confirmedOnly || (await emailIsConfirmed(d.db, userId)));
+  const canEmail = async (userId: string) => d.mailer.delivers && (await emailIsConfirmed(d.db, userId));
 
   r.post("/email", ipLimit, route(async (req, res) => {
     const now = d.now();
