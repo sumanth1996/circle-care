@@ -89,7 +89,7 @@ export function WelcomeTour({ persona }: { persona: Persona }) {
         <div style={{ display: "flex", justifyContent: "center" }}><Logo size={56} /></div>
         <h2 className="t-lg balance">{steps[i].title}</h2>
         <p className="lede balance">{steps[i].body}</p>
-        <div className="row" style={{ justifyContent: "center", "--gap": "6px" } as CSSProperties} aria-label={`Step ${i + 1} of ${steps.length}`}>
+        <div className="row" style={{ justifyContent: "center", "--gap": "6px" } as CSSProperties} role="img" aria-label={`Step ${i + 1} of ${steps.length}`}>
           {steps.map((_, k) => <span key={k} style={{ width: 8, height: 8, borderRadius: 4, background: k === i ? "var(--blue)" : "var(--line)" }} />)}
         </div>
         <button className="btn lg block" onClick={() => (last ? done() : setI(i + 1))}>{last ? "Start using Circle Care" : "Next"}</button>
