@@ -66,6 +66,8 @@ export interface AppConfig {
   passkeys?: { rpId: string };
   /** Sprint 68, CC-693: account emails reach people. Missing or false, the reset pages say no link is sent. */
   emailDelivery?: boolean;
+  /** Sprint 70, CC-704: a provider is connected but isn't working right now. */
+  emailPaused?: boolean;
 }
 export interface BankAccount { id: string; bankName: string; holderName: string; accountType: "checking" | "savings"; accountLast4: string; routingLast4: string; achFeeCents: number; createdAt: string }
 export interface Card { id: string; holderName: string; brand: string; brandLabel: string; funding: string; last4: string; expMonth: number; expYear: number; isPrimary: boolean; createdAt: string }
@@ -102,9 +104,13 @@ export interface SheetState {
   /** What this account can prove it's still you with, best first. */
   proof: ProofWay[];
   canUndo: boolean;
+  /** Sprint 70, CC-705: a new password chosen with an emailed link that is waiting, or was stopped and not shown yet. */
+  reset?: { waiting: { startedAt: string; readyAt: string; ready: boolean } | null; stopped: { startedAt: string; stoppedAt: string } | null };
   justProved: boolean;
 }
-export type SheetStart = { next: "password"; token: string; alone: boolean } | { next: "wait"; waiting: SheetWait; savedCode?: boolean };
+export type SheetStart = { next: "password"; token: string; alone: boolean } | { next: "wait"; waiting: SheetWait; savedCode?: boolean; /** Sprint 70: a link can go to the confirmed address, to skip the wait. */ canEmail?: boolean };
+/** Sprint 70, CC-705: the sign-in address, and whether to ask about it. */
+export interface EmailState { address: string; confirmedAt: string | null; ask: boolean; canSend: boolean }
 
 export const recoverySheet = {
   state: () => api<SheetState>("/api/me/recovery-sheet"),
@@ -112,7 +118,9 @@ export const recoverySheet = {
   remove: () => api<{ ok: true }>("/api/me/recovery-sheet", { method: "DELETE" }),
   stop: () => api<{ stopped: boolean }>("/api/me/recovery-sheet/stop", { body: {} }),
   seen: () => api<{ ok: true }>("/api/me/recovery-sheet/seen", { body: {} }),
-  start: (email: string, key: string, code?: string) => api<SheetStart>("/api/auth/recovery-sheet/start", { body: { email, key, ...(code ? { code } : {}) } }),
+  start: (email: string, key: string, code?: string, link?: string) => api<SheetStart>("/api/auth/recovery-sheet/start", { body: { email, key, ...(code ? { code } : {}), ...(link ? { link } : {}) } }),
+  /** Sprint 70, CC-705 AC4: a link to the confirmed address, which with the sheet skips the wait. */
+  emailLink: (email: string, key: string) => api<{ ok: true }>("/api/auth/recovery-sheet/email", { body: { email, key } }),
   finish: (token: string, password: string) => api<{ user: { id: string; role: Role }; mustSetUp: boolean; sessionsEnded: number }>("/api/auth/recovery-sheet/finish", { body: { token, password } }),
   undoCheck: (email: string, password: string, code: string) => api<{ recovered: Recovered & { token: string } }>("/api/auth/recovery-sheet/undo/check", { body: { email, password, code } }),
   undoFinish: (token: string, password: string) => api<{ user: { id: string; role: Role }; sessionsEnded: number }>("/api/auth/recovery-sheet/undo/finish", { body: { token, password } }),
@@ -137,10 +145,15 @@ export const auth = {
   changePassword: (currentPassword: string, newPassword: string) => api<{ otherSessionsEnded: number }>("/api/auth/password", { body: { currentPassword, newPassword } }),
   /** Sprint 69, CC-701: a passkey check in place of a forgotten password. */
   changePasswordWithPasskey: (passkey: PasskeyAnswer, newPassword: string) => api<{ otherSessionsEnded: number }>("/api/auth/password", { body: { newPassword, proof: { passkey } } }),
+  /* Sprint 70, CC-705 */
+  emailState: () => api<EmailState>("/api/auth/email"),
+  sendEmailLink: () => api<{ ok: true; sent?: boolean; confirmed?: boolean }>("/api/auth/email/send", { body: {} }),
+  skipEmail: () => api<{ ok: true }>("/api/auth/email/skip", { body: {} }),
+  confirmEmail: (token: string) => api<{ ok: true; address: string }>("/api/auth/email/confirm", { body: { token } }),
   requestReset: (email: string) => api<{ message: string }>("/api/auth/password-reset/request", { body: { email } }),
-  confirmReset: (token: string, password: string) => api<{ ok: true }>("/api/auth/password-reset/confirm", { body: { token, password } }),
+  confirmReset: (token: string, password: string) => api<{ ok: true; wait?: { readyAt: string; waitHours: number } }>("/api/auth/password-reset/confirm", { body: { token, password } }),
   /* Lost phone and recovery codes (CC-235): password, then an emailed link, then a 72-hour wait anyone signed in can cancel. */
-  recoveryRequest: (challenge: string) => api<{ ok: true; message?: string; waiting?: RecoveryWait }>("/api/auth/mfa/recovery/request", { body: { challenge } }),
+  recoveryRequest: (challenge: string) => api<{ ok: true; message?: string; waiting?: RecoveryWait; unconfirmed?: boolean }>("/api/auth/mfa/recovery/request", { body: { challenge } }),
   recoveryConfirm: (token: string) => api<{ ok: true; readyAt: string; waitHours: number }>("/api/auth/mfa/recovery/confirm", { body: { token } }),
   recoveryCancel: (token?: string) => api<{ ok: true; cancelled: boolean }>("/api/auth/mfa/recovery/cancel", { body: token ? { token } : {} }),
   recoveryStatus: () => api<{ waiting: RecoveryWait | null }>("/api/auth/mfa/recovery"),

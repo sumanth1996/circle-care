@@ -7,10 +7,11 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Clock, Copy, KeyRound, LogOut, MailCheck, ShieldCheck, Smartphone } from "lucide-react";
 import { useToast } from "../../components/ui";
 import { useAccount } from "../../data/account";
-import { api, ApiError, auth, type Me, type MfaSetup, type RecoveryWait } from "../../lib/api";
+import { api, ApiError, auth, type EmailState, type Me, type MfaSetup, type RecoveryWait } from "../../lib/api";
 import { signInPath } from "../../lib/signOutNotice";
 import { qrMatrix, qrPath } from "../../lib/qr"; // Sprint 65, CC-613
 import { passwordRules } from "../../lib/validation";
+import { EmailAddress } from "./emailAddress"; // Sprint 70, CC-705
 import { apiErrors, describedBy, Field, focusFirstError, FormError, PasswordChecklist, type Errors } from "./parts";
 import { passkeyProblem, PasskeysPanel, passkeysUsable, provePasskey } from "./passkeys";
 import { RecoverySheetPanel, SheetStep, useSheetState, WaysIn } from "./recoverySheet"; // Sprint 69
@@ -268,10 +269,11 @@ function LostPhone({ challenge, recovery, onBack, onUseRecoveryCode, onRestart, 
   const { config } = useAccount();
   const [wait, setWait] = useState<RecoveryWait | undefined>(recovery);
   const [sent, setSent] = useState<string>();
+  const [unconfirmed, setUnconfirmed] = useState(false); // Sprint 70, CC-705
   const [message, setMessage] = useState<string>();
   const [busy, setBusy] = useState(false);
   const headRef = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { headRef.current?.focus(); }, [sent, wait]);
+  useEffect(() => { headRef.current?.focus(); }, [sent, wait, unconfirmed]);
 
   const fail = (err: unknown) => {
     setBusy(false);
@@ -283,7 +285,7 @@ function LostPhone({ challenge, recovery, onBack, onUseRecoveryCode, onRestart, 
     setBusy(true); setMessage(undefined);
     try {
       const r = await auth.recoveryRequest(challenge);
-      if (r.waiting) setWait(r.waiting); else setSent(r.message);
+      if (r.waiting) setWait(r.waiting); else if (r.unconfirmed) setUnconfirmed(true); else setSent(r.message);
       setBusy(false);
     } catch (err) { fail(err); }
   };
@@ -323,10 +325,10 @@ function LostPhone({ challenge, recovery, onBack, onUseRecoveryCode, onRestart, 
   );
 
   // Sprint 68, CC-694: the reset starts from an emailed link, so while no email goes out it can't start. Say so, and what still works.
-  if (!config?.emailDelivery) return (
+  if (!config?.emailDelivery || unconfirmed) return (
     <div className="stack" data-testid="no-recovery-email">
       <h2 className="t-sm" tabIndex={-1} ref={headRef}>Lost your phone and your recovery codes?</h2>
-      <p><b>Circle Care doesn't send email yet, so we can't send the link that resets two-step sign-in.</b></p>
+      <p><b>{unconfirmed ? "The email on this account was never confirmed" : config?.emailPaused ? "Circle Care can't send email right now" : "Circle Care doesn't send email yet"}, so we can't send the link that resets two-step sign-in.</b></p>
       <p>You can still get in if one of these works:</p>
       <ul className="reset-steps">
         <li>Look for your recovery codes on paper, in your files or in your password app. You got 10, and each one works once.</li>
@@ -360,7 +362,7 @@ function LostPhone({ challenge, recovery, onBack, onUseRecoveryCode, onRestart, 
 
 /* ---------------- My account → Sign-in & security (CC-200, CC-201) ---------------- */
 
-export function SignInSecurity({ me }: { me: Me }) {
+export function SignInSecurity({ me, email }: { me: Me; email: { state: EmailState | null; setState: (s: EmailState | null) => void } }) {
   const { config } = useAccount();
   const { state, reload } = useSheetState();
   const at = useLocation();
@@ -395,6 +397,7 @@ export function SignInSecurity({ me }: { me: Me }) {
       {/* Sprint 65, CC-614: how many recovery codes are left, and new ones. */}
       {me.mfaEnrolled && <RecoveryCodes />}
       {me.mfaEnrolled && <WaitingReset />}
+      <EmailAddress {...email} />
       {/* Sprint 51, CC-382: passkeys, next to two-step sign-in. */}
       <PasskeysPanel config={config} />
       {/* Sprint 69: the recovery sheet, next to the other ways back in. */}

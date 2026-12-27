@@ -37,6 +37,7 @@ ASSIGN = {
     "a11y.py": 4,
     "accounts.py": 4,
     "sprint69.py": 4,
+    "sprint70.py": 4,
 }
 
 

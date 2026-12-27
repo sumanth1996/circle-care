@@ -384,6 +384,11 @@ jobs:
           for i in $(seq 1 60); do curl -sf http://localhost:4181/ > /dev/null && break; sleep 1; done
           E2E_BASE=http://localhost:4181 python tests/e2e/retry.py tests/e2e/sprint69.py
 
+      # Sprint 70: account email. It starts its own server and a stand-in for the email provider; nothing leaves the runner.
+      - name: Account email and confirming an address (sprint70.py)
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: python tests/e2e/retry.py tests/e2e/sprint70.py
+
       - name: Accessibility audit (a11y.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
         run: python tests/e2e/retry.py tests/e2e/a11y.py

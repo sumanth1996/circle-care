@@ -268,8 +268,10 @@ export function RecoveryNotice() {
     return () => { live = false; };
   }, [pathname, me?.id]);
 
-  const waiting = !mine ? state?.waiting : null;
-  const stopped = state?.stopped;
+  // Sprint 70, CC-705: the same page for a new password that is waiting after an emailed link. The sheet comes first.
+  const bySheet = !!(state?.stopped || (!mine && state?.waiting));
+  const waiting = mine ? null : state?.waiting ?? state?.reset?.waiting;
+  const stopped = state?.stopped ?? (bySheet ? null : state?.reset?.stopped);
   const show = !!(waiting || stopped);
   useEffect(() => { if (show) head.current?.focus(); }, [show, !!stopped]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!show) return null;
@@ -282,7 +284,7 @@ export function RecoveryNotice() {
   const stop = () => run(async () => { await recoverySheet.stop(); setState(await recoverySheet.state()); });
   const leave = (open?: "sheet" | "password") => run(async () => {
     await recoverySheet.seen();
-    setState((s) => (s ? { ...s, stopped: null } : s));
+    setState((s) => (s ? { ...s, stopped: null, reset: undefined } : s));
     if (open) nav("/app/account", { state: { open } });
   });
   const signOutAll = () => run(async () => { await recoverySheet.seen(); await auth.signOutEverywhere(); setState(null); endSession("everywhere"); nav(signInPath("everywhere")); });
@@ -298,14 +300,14 @@ export function RecoveryNotice() {
   return (
     <div className="iw-backdrop rs-notice" onKeyDown={keep}>
       <div className="iw-dialog" role="alertdialog" aria-modal="true" aria-labelledby="rn-title" aria-describedby="rn-text" data-testid="recovery-notice">
-        <h2 id="rn-title" tabIndex={-1} ref={head} className="row" style={gap("8px")}>{stopped ? <MotionIcon icon={ShieldCheck} size={24} /> : <MotionIcon icon={Clock} size={24} />} Someone used your recovery sheet</h2>
+        <h2 id="rn-title" tabIndex={-1} ref={head} className="row" style={gap("8px")}>{stopped ? <MotionIcon icon={ShieldCheck} size={24} /> : <MotionIcon icon={Clock} size={24} />} {bySheet ? "Someone used your recovery sheet" : "Someone asked for a new password"}</h2>
         <FormError message={message} />
         {stopped ? (
           <>
-            <p id="rn-text">They started on {pacificWhen(stopped.startedAt)}. <b>We stopped it on {pacificWhen(stopped.stoppedAt)}, and that sheet no longer works.</b> Nothing on your account was changed.</p>
-            <p className="small muted">If that was you, you're back in and only need a new sheet. If it wasn't, choose a new password too.</p>
+            <p id="rn-text">They started on {pacificWhen(stopped.startedAt)}. <b>We stopped it on {pacificWhen(stopped.stoppedAt)}{bySheet ? ", and that sheet no longer works" : ", and the new password never worked"}.</b> Nothing on your account was changed.</p>
+            <p className="small muted">{bySheet ? "If that was you, you're back in and only need a new sheet. If it wasn't, choose a new password too." : "They used a link we emailed you. If that was you, you're back in. If it wasn't, someone can read your email: change its password too."}</p>
             <div className="stack" style={gap("8px")}>
-              <button type="button" className="btn block" onClick={() => void leave("sheet")} disabled={busy}><FileText size={18} aria-hidden="true" /> Make a new sheet</button>
+              {bySheet && <button type="button" className="btn block" onClick={() => void leave("sheet")} disabled={busy}><FileText size={18} aria-hidden="true" /> Make a new sheet</button>}
               <button type="button" className="btn secondary block" onClick={() => void leave("password")} disabled={busy}><KeyRound size={18} aria-hidden="true" /> Change my password</button>
               <button type="button" className="btn secondary block" onClick={() => void signOutAll()} disabled={busy}><LogOut size={18} aria-hidden="true" /> Sign out everywhere</button>
               <button type="button" className="btn plain block" onClick={() => void leave()} disabled={busy}>Continue</button>
@@ -313,8 +315,8 @@ export function RecoveryNotice() {
           </>
         ) : waiting ? (
           <>
-            <p id="rn-text">They started on {pacificWhen(waiting.startedAt)}. {waiting.ready ? <b>The wait is over, so they can choose a new password for your account now.</b> : <><b>In {timeLeft(waiting.readyAt)}, on {pacificWhen(waiting.readyAt)}</b>, they can choose a new password for your account.</>}</p>
-            <p className="small muted">If this wasn't you, stop it now. The sheet stops working too.</p>
+            <p id="rn-text">They started on {pacificWhen(waiting.startedAt)}. {waiting.ready ? <b>The wait is over, so they can {bySheet ? "choose a new password for your account" : "sign in with the new password"} now.</b> : <><b>In {timeLeft(waiting.readyAt)}, on {pacificWhen(waiting.readyAt)}</b>, they can {bySheet ? "choose a new password for your account" : "sign in with it and your old password stops working"}.</>}</p>
+            <p className="small muted">If this wasn't you, stop it now.{bySheet ? " The sheet stops working too." : ""}</p>
             <div className="stack" style={gap("8px")}>
               <button type="button" className="btn danger block" onClick={() => void stop()} disabled={busy}>{busy ? "Stopping…" : "Stop it"}</button>
               <button type="button" className="btn plain block" onClick={() => setMine(true)} disabled={busy}>It was me, keep waiting</button>

@@ -23,7 +23,8 @@ export type AuditAction =
   | "mfa.codes_replaced" // Sprint 65, CC-614
   // Sprint 69: the recovery sheet (CC-695 to CC-700), and proof that it's still you (CC-702). Never the key or a code.
   | "sheet.made" | "sheet.replaced" | "sheet.removed" | "sheet.code_wrong" | "sheet.wait_started" | "sheet.wait_stopped"
-  | "sheet.password_set" | "sheet.recovered" | "sheet.undone" | "proof.failed";
+  | "sheet.password_set" | "sheet.recovered" | "sheet.undone" | "proof.failed"
+  | "email.confirmed" | "password.reset_wait" | "password.wait_stopped" | "sheet.wait_skipped"; // Sprint 70, CC-705. Never the address.
 
 /** A standalone run of 9+ digits (SSN, account or card number) or a dashed SSN. Hex hashes don't match. */
 export const LOOKS_SENSITIVE = /(^|[^0-9a-z])\d{9,}([^0-9a-z]|$)|\b\d{3}-\d{2}-\d{4}\b/i;
@@ -91,7 +92,11 @@ export function describe(action: string, d: Record<string, unknown>): string {
     case "auth.signout_all": return `Signed out everywhere (${d.sessions} ${d.sessions === 1 ? "device" : "devices"})`;
     case "password.changed": return d.method === "passkey" ? "Password changed after a passkey check. Other devices signed out" : "Password changed — other devices signed out";
     case "password.reset_requested": return "Someone asked for a password reset link";
-    case "password.reset": return "Password reset with an emailed link — every device signed out";
+    case "password.reset": return d.method === "after_wait" ? "Password reset with an emailed link, after the wait. Every device signed out" : "Password reset with an emailed link — every device signed out";
+    case "password.reset_wait": return `A new password was chosen with an emailed link. It starts working after a ${d.waitHours}-hour wait`;
+    case "password.wait_stopped": return "Waiting new password stopped. Nothing changed";
+    case "email.confirmed": return "Email address confirmed";
+    case "sheet.wait_skipped": return "Your recovery sheet was used with a link sent to your email, so there was no wait";
     case "email.undeliverable": return "An account email couldn't be sent";
     case "ratelimit.exceeded": return `Too many ${LIMIT_LABEL[String(d.limit)] ?? "requests"} in a short time — paused for a while`;
     default: return action;

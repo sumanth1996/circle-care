@@ -21,6 +21,7 @@ import { sprint50Router } from "./sprint50"; // Sprint 50, CC-465
 import { sprint51Router } from "./sprint51"; // Sprint 51, CC-481
 import { sprint53Router } from "./sprint53"; // Sprint 53, CC-482
 import { oneAddress } from "./oneAddress"; // Sprint 65, CC-672
+import { emailRouter } from "./emailLinks"; // Sprint 70, CC-705
 import { recoverySheetAccountRouter, recoverySheetRouter } from "./recoverySheet"; // Sprint 69
 import { passkeyAccountRouter, passkeyConfig, passkeySigninRouter } from "./passkeys"; // Sprint 51, CC-382
 import { lastResetAt } from "../src/lib/demoReset";
@@ -110,6 +111,8 @@ export function createApp(opts: { cfg: Config; db: Db; now?: () => Date; dev?: b
       passkeys: passkeyConfig(d.cfg),
       // Sprint 68, CC-693: whether account emails reach people. The reset pages promise a link only when this is true.
       emailDelivery: d.mailer.delivers,
+      // Sprint 70, CC-704 AC3: a provider is connected but isn't working right now, so the page says that and not "yet".
+      ...(d.mailer.confirmedOnly && !d.mailer.delivers ? { emailPaused: true } : {}),
       testValues: d.cfg.testData ? {
         ssn: "900-12-3456",
         routingNumber: TEST_ROUTING,
@@ -124,6 +127,7 @@ export function createApp(opts: { cfg: Config; db: Db; now?: () => Date; dev?: b
   app.use("/api", sprint53Router(d)); // Sprint 53: /api/status/days (CC-482), before /status
   app.use("/api", sprint51Router(d)); // Sprint 51: /api/status (CC-481)
   app.use("/api/auth/passkeys", passkeySigninRouter(d)); // Sprint 51, CC-382: sign in with a passkey
+  app.use("/api/auth/email", emailRouter(d)); // Sprint 70: confirming the address (CC-705)
   app.use("/api/auth/recovery-sheet", recoverySheetRouter(d)); // Sprint 69: locked out with a recovery sheet, and undoing one (CC-697, CC-698, CC-700)
   app.use("/api/auth/mfa/recovery", mfaRecoveryRouter(d)); // CC-235
   app.use("/api/auth/mfa", mfaRouter(d));

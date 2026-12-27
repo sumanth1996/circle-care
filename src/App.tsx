@@ -37,6 +37,7 @@ const ResetPassword = appPage(() => import("./pages/account/PasswordReset").then
 const CancelTwoStepReset = appPage(() => import("./pages/account/RecoverTwoStep").then((m) => ({ default: m.CancelTwoStepReset })));
 const RecoverTwoStep = appPage(() => import("./pages/account/RecoverTwoStep").then((m) => ({ default: m.RecoverTwoStep })));
 const RecoverWithSheet = appPage(() => import("./pages/account/RecoverWithSheet").then((m) => ({ default: m.RecoverWithSheet })));
+const ConfirmEmail = appPage(() => import("./pages/account/emailAddress").then((m) => ({ default: m.ConfirmEmail }))); // Sprint 70, CC-705
 const UndoRecovery = appPage(() => import("./pages/account/RecoverWithSheet").then((m) => ({ default: m.UndoRecovery })));
 const AppShell = appPage(() => import("./components/AppShell"));
 const ElderHome = appPage(() => import("./pages/elder/ElderHome"));
@@ -217,6 +218,7 @@ export default function App() {
             <Route path="/app/forgot-password" element={<ForgotPassword />} />
             <Route path="/app/reset-password" element={<ResetPassword />} />
             <Route path="/app/recover-with-sheet" element={<RecoverWithSheet />} />
+            <Route path="/app/confirm-email" element={<ConfirmEmail />} />
             <Route path="/app/undo-recovery" element={<UndoRecovery />} />
             <Route path="/app/recover-two-step" element={<RecoverTwoStep />} />
             <Route path="/app/recover-two-step/cancel" element={<CancelTwoStepReset />} />

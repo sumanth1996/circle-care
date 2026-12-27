@@ -76,7 +76,8 @@ describe("CC-350 AC2: an error during a request that carries a marker is logged 
 describe("CC-350 AC1: no email carries a health detail", () => {
   // Every email is about the account itself. Each builder takes only an address, a link, an id or a number, so
   // there's no way for a health detail to reach one.
-  const ACCOUNT_ARGS = new Set(["to", "link", "userId", "how", "minutes", "waitHours", "readyAt", "cancelLink"]);
+  const ACCOUNT_ARGS = new Set(["to", "link", "userId", "how", "minutes", "waitHours", "readyAt", "cancelLink",
+    "hours", "waitDays", "undoLink", "undoUntil"]); // Sprint 70
 
   it("each email builder takes account details only", () => {
     for (const [kind, fn] of Object.entries(messages)) {
@@ -92,6 +93,9 @@ describe("CC-350 AC1: no email carries a health detail", () => {
       messages.accountLocked("a@example.com", "u1", 15), messages.mfaLocked("a@example.com", "u1", 15),
       messages.mfaResetConfirm("a@example.com", "https://x/c", "u1", 24), messages.mfaResetStarted("a@example.com", "u1", "Dec 13", "https://x/x"),
       messages.mfaResetCancelled("a@example.com", "u1"), messages.mfaResetDone("a@example.com", "u1"),
+      messages.confirmEmail("a@example.com", "https://x/e", "u1", 24), messages.passwordWait("a@example.com", "u1", "Dec 13"),
+      messages.sheetMade("a@example.com", "u1", 7), messages.sheetWait("a@example.com", "u1", "Dec 13"), messages.sheetLink("a@example.com", "https://x/s", "u1", 30),
+      messages.sheetRecovered("a@example.com", "u1", "https://x/u", "Jan 12"),
     ];
     expect(all).toHaveLength(Object.keys(messages).length);
     for (const m of all) expect(`${m.subject} ${m.text}`).not.toMatch(/\b(medicine|medication|dose|pill|heart rate|oxygen|diagnos|condition|allerg|blood)/i);

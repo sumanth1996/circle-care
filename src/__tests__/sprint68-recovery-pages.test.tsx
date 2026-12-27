@@ -44,7 +44,7 @@ describe("CC-694: the lost-phone step", () => {
   const src = read("src/pages/account/security.tsx");
 
   it("is honest unless the server says email is delivered", () => {
-    expect(src).toContain('if (!config?.emailDelivery) return (\n    <div className="stack" data-testid="no-recovery-email">');
+    expect(src).toContain('if (!config?.emailDelivery || unconfirmed) return (\n    <div className="stack" data-testid="no-recovery-email">');
     // It stands before the emailed-link steps, and after a reset that is already waiting.
     expect(src.indexOf("no-recovery-email")).toBeGreaterThan(src.indexOf("Your reset is waiting"));
     expect(src.indexOf("no-recovery-email")).toBeLessThan(src.indexOf("We email you a link."));

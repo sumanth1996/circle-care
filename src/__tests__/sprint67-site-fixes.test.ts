@@ -20,9 +20,9 @@ describe("CC-689, CC-690: the walkthrough and the two doors on a phone", () => {
 });
 
 describe("CC-691: no page promises an email when sign-in locks", () => {
-  // When an email provider is connected, this fails: the three lines can then say an email is sent.
+  // Sprint 70 connects a provider by its key alone, and an unconfirmed address still gets nothing, so the lines stay as they are.
   it("because no email provider is connected", () => {
-    expect(read("server/mailer.ts")).toContain("No provider is integrated yet");
+    expect(read("server/mailer.ts")).toContain("No provider is connected until its key is set");
     const login = read("src/pages/account/Login.tsx");
     expect(login).toContain("After 5 wrong passwords, sign-in is paused for 15 minutes to protect your account.</p>");
     expect(login).not.toMatch(/we email you/i);

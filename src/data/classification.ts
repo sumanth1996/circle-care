@@ -879,6 +879,8 @@ export const DB_CLASSIFICATION: Record<string, Record<string, DataClass>> = {
     mfa_secret_enc: S, mfa_pending_secret_enc: S, mfa_pending_at: O, mfa_enabled_at: O, totp_last_counter: O,
     // Sprint 49, CC-441: the time zone the person picked.
     time_zone: I,
+    // Sprint 70, CC-705: when the owner confirmed the address, and when they were asked to.
+    email_confirmed_at: O, email_asked_at: O,
   },
   // Sprint 49, CC-431, CC-432: an opaque id the owner can sign out, and a rough device description. No IP or user agent.
   sessions: { token_hash: S, user_id: O, created_at: O, last_seen_at: O, expires_at: O, public_id: O, browser: O, device: O, proven_at: O },
@@ -904,6 +906,9 @@ export const DB_CLASSIFICATION: Record<string, Record<string, DataClass>> = {
   },
   recovery_undo_passkeys: { recovery_id: O, credential_id: S, public_key: O, alg: O, sign_count: O, label: O, created_at: O, last_used_at: O },
   recovery_tickets: { token_hash: S, user_id: O, purpose: O, recovery_id: O, created_at: O, expires_at: O },
+  // Sprint 70, CC-705: links that confirm an address or go with a recovery sheet, and a new password waiting to start.
+  email_links: { token_hash: S, user_id: O, purpose: O, email: I, created_at: O, expires_at: O },
+  password_waits: { id: O, user_id: O, password_hash: S, started_at: O, ready_at: O, stopped_at: O, notice_seen_at: O, finished_at: O },
   // Sprint 53, CC-482: daily counts of status checks for the uptime strip. Counts only.
   health_days: { day: O, ok: O, failed: O, updated_at: O },
   // Shared rate-limit counters (CC-204): keys are hashes of an address or account id.

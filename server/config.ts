@@ -50,7 +50,9 @@ export interface Config {
    * test, staging); "none" means no email provider is configured yet (production
    * until a human connects one), so messages are recorded as undelivered.
    */
-  mailer: "outbox" | "none";
+  mailer: "outbox" | "none" | "provider";
+  /** Sprint 70, CC-704: the email provider, once its key is in the hosting settings. Its presence is what turns email on. */
+  email?: { apiKey: string; from: string; url: string };
   /** CC-235: hours between confirming a reset of two-step sign-in by email and being able to finish it. Only the test environment may change it. */
   mfaRecoveryWaitHours: number;
   /** Sprint 69, CC-698: how long one day of a recovery sheet's wait lasts. A real day everywhere; only the test environment may shorten it. */
@@ -126,6 +128,21 @@ export function loadConfig(e: NodeJS.ProcessEnv = process.env): Config {
     if (env !== "test") problems.push("SHEET_DAY_SECONDS can only be changed in the test environment; everywhere else a recovery sheet waits full days.");
     else if (!/^\d+$/.test(sheetDay.trim())) problems.push("SHEET_DAY_SECONDS must be a whole number of seconds.");
   }
+  // Sprint 70, CC-704: account email. A key that looks wrong leaves email off instead of stopping the server, so a slip
+  // while pasting it can't take the site down.
+  const warnings: string[] = [];
+  const emailUrl = (e.EMAIL_API_URL ?? "").trim();
+  if (emailUrl && env !== "test") problems.push("EMAIL_API_URL can only be set in the test environment; everywhere else email goes to the provider.");
+  const emailKey = (e.EMAIL_API_KEY ?? "").trim();
+  const emailFrom = (e.EMAIL_FROM ?? "").trim() || `Circle Care <account@${publicUrl.replace(/^https?:\/\//, "").replace(/:\d+$/, "")}>`;
+  let email: Config["email"];
+  if (emailKey) {
+    if (env === "development" || (env === "test" && !emailUrl)) warnings.push("EMAIL_API_KEY is ignored here: development prints emails and tests keep them in memory.");
+    else if (!/^re_[A-Za-z0-9_]{8,200}$/.test(emailKey)) warnings.push("EMAIL_API_KEY doesn't look like a Resend key (they start with re_), so email stays off.");
+    else if (!/^(?:[^<>\r\n"@]{1,80} <[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+>|[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+)$/.test(emailFrom)) warnings.push('EMAIL_FROM must look like "Circle Care <account@example.com>", so email stays off.');
+    else if (!e.PUBLIC_URL) warnings.push("PUBLIC_URL is not set, so emailed links would go nowhere and email stays off.");
+    else email = { apiKey: emailKey, from: emailFrom, url: emailUrl || "https://api.resend.com/emails" };
+  }
   const demoRaw = (e.DEMO_MODE ?? "").toLowerCase();
   if (demoRaw && demoRaw !== "on" && demoRaw !== "off") problems.push('DEMO_MODE must be "on" or "off".');
   if (!isProd && /^sk_live_/.test(e.STRIPE_SECRET_KEY ?? "")) {
@@ -144,10 +161,9 @@ export function loadConfig(e: NodeJS.ProcessEnv = process.env): Config {
   const prev = key32("DATA_ENCRYPTION_KEY_PREVIOUS", e.DATA_ENCRYPTION_KEY_PREVIOUS);
   if (prev) keys[e.DATA_ENCRYPTION_KEY_PREVIOUS_ID || "k0"] = prev;
 
-  const warnings: string[] = [];
   if (isProd) {
-    // CC-201: connecting an email provider (with a signed BAA if messages could mention care) is a human step before launch.
-    warnings.push("No email provider is configured: password-reset and lockout emails are recorded as undelivered, not sent. Connecting one is a launch task (see README).");
+    // CC-201: connecting an email provider is a human step before launch.
+    if (!email) warnings.push("No email provider is configured: password-reset and lockout emails are recorded as undelivered, not sent. Connecting one is a launch task (see README).");
     if (!e.PUBLIC_URL) warnings.push("PUBLIC_URL is not set: emailed links would point at localhost.");
   }
 
@@ -171,7 +187,8 @@ export function loadConfig(e: NodeJS.ProcessEnv = process.env): Config {
     rateLimits: env === "test" ? rl === "on" : true,
     publicUrl,
     demo: demoRaw ? demoRaw === "on" : !isProd,
-    mailer: isProd ? "none" : "outbox",
+    mailer: email ? "provider" : isProd ? "none" : "outbox",
+    ...(email ? { email } : {}),
     mfaRecoveryWaitHours: env === "test" && waitRaw ? Number(waitRaw) : 72,
     sheetDayMs: env === "test" && sheetDay ? Number(sheetDay) * 1000 : 24 * 3600_000,
     warnings,

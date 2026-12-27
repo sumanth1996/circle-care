@@ -8,6 +8,7 @@ import { ArrowLeft, MailCheck } from "lucide-react";
 import { Logo } from "../../components/Logo";
 import { useAccount } from "../../data/account";
 import { ApiError, auth } from "../../lib/api";
+import { pacificWhen, timeLeft } from "../../lib/recoverySheet";
 import { normEmail, passwordRules } from "../../lib/validation";
 import { apiErrors, describedBy, Field, focusFirstError, FormError, PasswordChecklist, type Errors } from "./parts";
 import "./account.css";
@@ -27,10 +28,11 @@ function Shell({ title, children }: { title: string; children: React.ReactNode }
 
 /** CC-693: what someone can do about a forgotten password while Circle Care sends no email. */
 function NoResetEmail() {
+  const { config } = useAccount();
   return (
     <Shell title="Forgot your password?">
       <div className="stack" data-testid="no-reset-email">
-        <p><b>Circle Care doesn't send email yet, so we can't send you a link to choose a new password.</b></p>
+        <p><b>{config?.emailPaused ? "Circle Care can't send email right now" : "Circle Care doesn't send email yet"}, so we can't send you a link to choose a new password.</b></p>
         <p>You can still get in if one of these works:</p>
         <ul className="reset-steps">
           <li>Look for a saved password in your phone, your browser or your password app.</li>
@@ -82,7 +84,7 @@ function AskForLink() {
       ) : (
         <form className="stack" onSubmit={submit} noValidate>
           <FormError message={message} />
-          <p className="muted">Enter the email you sign in with. If it has an account, we'll send it a link to choose a new password.</p>
+          <p className="muted">Enter the email you sign in with. If it's the confirmed email of an account, we'll send it a link to choose a new password.</p>
           <Field id="fp-email" label="Email" error={error}>
             <input ref={ref} id="fp-email" name="email" className="input" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!error} aria-describedby={describedBy("fp-email", error)} />
           </Field>
@@ -107,7 +109,7 @@ export function ResetPassword() {
   const [errors, setErrors] = useState<Errors>({});
   const [message, setMessage] = useState<string>();
   const [expired, setExpired] = useState(!token);
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState<{ wait?: { readyAt: string } }>();
   const [busy, setBusy] = useState(false);
   const ref = useRef<HTMLFormElement>(null);
 
@@ -120,12 +122,25 @@ export function ResetPassword() {
     setErrors(errs); setMessage(undefined);
     if (Object.values(errs).some(Boolean)) { focusFirstError(ref.current, errs); return; }
     setBusy(true);
-    try { await auth.confirmReset(token, f.password); setDone(true); }
+    try { setDone(await auth.confirmReset(token, f.password)); }
     catch (err) {
       if (err instanceof ApiError && err.code === "reset_invalid") { setExpired(true); return; }
       const x = apiErrors(err); setErrors(x.errors); setMessage(x.message); focusFirstError(ref.current, x.errors);
     } finally { setBusy(false); }
   };
+
+  // Sprint 70, CC-705 AC3: with no second step on the account, the new password starts after a wait.
+  if (done?.wait) return (
+    <Shell title="Your new password starts after a wait">
+      <div className="stack" role="status" data-testid="reset-wait">
+        <p>Sign in with it after <b>{pacificWhen(done.wait.readyAt)}</b>. That's in {timeLeft(done.wait.readyAt)}.</p>
+        <p>Nothing on your account has changed yet, and your old password still works.</p>
+        <p className="small muted">This account has only a password, so we wait in case someone else opened your email. Signing in with the old password or a passkey stops the new one. Two-step sign-in means no wait next time.</p>
+        <Link to="/app/login" className="btn lg block">Back to sign in</Link>
+        <Link to="/app/recover-with-sheet" className="btn plain block">Use my recovery sheet instead</Link>
+      </div>
+    </Shell>
+  );
 
   if (done) return (
     <Shell title="Password reset">
@@ -158,7 +173,7 @@ export function ResetPassword() {
         <Field id="rp-confirm" label="Confirm new password" error={errors.confirm}>
           <input id="rp-confirm" name="confirm" className="input" type="password" autoComplete="new-password" value={f.confirm} onChange={(e) => setF({ ...f, confirm: e.target.value })} aria-invalid={!!errors.confirm} aria-describedby={describedBy("rp-confirm", errors.confirm)} />
         </Field>
-        <p className="hint">Every device signed in to your account will be signed out.</p>
+        <p className="hint">Every device signed in to your account will be signed out. If the account has only a password, the new one starts after 72 hours.</p>
         <button className="btn lg block" disabled={busy}>{busy ? "Saving…" : "Reset password"}</button>
       </form>
     </Shell>

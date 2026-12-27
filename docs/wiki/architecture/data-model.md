@@ -312,6 +312,8 @@ erDiagram
 | `sheet_recoveries` | `user_id`, `wait_days`, `started_at`, `ready_at`, `stopped_at`, `finished_at`, `undo_until`, the earlier sign-in | One waiting at a time; the earlier sign-in is deleted after 30 days or an undo (CC-698 to CC-700) |
 | `recovery_undo_passkeys` | `recovery_id`, the earlier passkeys' public keys | Deleted with the undo (CC-700) |
 | `recovery_tickets` | `token_hash`, `user_id`, `purpose`, `expires_at` | 10 minutes, single use (CC-697 to CC-700) |
+| `email_links` | `token_hash`, `user_id`, `purpose`, `email`, `expires_at` | Confirms an address, or goes with a recovery sheet; single use (Sprint 70, CC-705) |
+| `password_waits` | `user_id`, `password_hash`, `ready_at`, `stopped_at`, `finished_at` | A new password from an emailed link on an account with no second step, waiting 72 hours (CC-705) |
 | `mfa_challenges` | `token_hash` (SHA-256, PK), `user_id`, `expires_at` (5 min) | Issued after a correct password; deleted when used (CC-200) |
 | `rate_limits` | `key` (limit name + SHA-256 of the address or user id), `reset_at`, `count` | Shared by every server instance; updated with one atomic upsert (CC-204) |
 | `elders` / `caregivers` / `guardians` | `user_id` (unique), `first_name`, `last_name`, `phone` (`+1XXXXXXXXXX`), `email`, `ssn_enc`, `ssn_last4` | **Separate table per persona**; `ssn_enc` is AES-256-GCM ciphertext |

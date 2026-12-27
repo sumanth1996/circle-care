@@ -7,7 +7,7 @@ certifications: the build stops if it finds any.
 A sprint that changed nothing visitors see (tests or release notes only) gets no entry. Add it to this line instead, so
 the check on its pull request knows it wasn't forgotten.
 
-No visitor change: Sprint 63, Sprint 64
+No visitor change: Sprint 63, Sprint 64, Sprint 70
 
 ## Sprint 69 · December 26, 2026
 - A printed recovery sheet can get you back into your account if you forget your password or lose your phone, with no email.

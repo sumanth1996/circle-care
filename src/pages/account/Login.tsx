@@ -4,7 +4,7 @@
 // CC-337 (Sprint 42): Show password, a message under each empty field, and a "Just looking?" card for the demo.
 
 import { useRef, useState } from "react";
-import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { Logo } from "../../components/Logo";
 import { useToast } from "../../components/ui";
@@ -30,7 +30,10 @@ export default function Login() {
   const [challenge, setChallenge] = useState<string | null>(null);
   const [recovery, setRecovery] = useState<RecoveryWait>();
   const ref = useRef<HTMLFormElement>(null);
+  // Sprint 70, CC-705: someone who opened the link that confirms their address goes back to it once signed in.
+  const confirmEmail = (useLocation().state as { confirmEmail?: string } | null)?.confirmEmail;
 
+  if (ready && (me || needsSetup) && !busy && confirmEmail) return <Navigate to="/app/confirm-email" state={{ confirmEmail }} replace />;
   if (ready && me && !busy) return <Navigate to={me.profileStatus === "complete" ? "/app/account" : `/app/join/${me.role}`} replace />;
   if (ready && needsSetup && !busy) return <Navigate to="/app/two-step" replace />;
 
@@ -38,7 +41,8 @@ export default function Login() {
   const finish = async (codesLeft?: number) => {
     const m = await refresh();
     if (codesLeft !== undefined) toast(codesLeft === 1 ? "Signed in. You have 1 recovery code left." : `Signed in. You have ${codesLeft} recovery codes left.`);
-    if (m) nav(m.profileStatus === "complete" ? "/app/account" : `/app/join/${m.role}`);
+    if (confirmEmail) nav("/app/confirm-email", { state: { confirmEmail } });
+    else if (m) nav(m.profileStatus === "complete" ? "/app/account" : `/app/join/${m.role}`);
     else nav("/app/two-step"); // a guardian or caregiver who still has to set up two-step sign-in
   };
 
