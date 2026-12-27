@@ -21,6 +21,8 @@ import { decodeCbor, type Cbor } from "./cbor";
 import type { Config } from "./config";
 import { randomToken, sha256 } from "./crypto";
 import { HttpError, route, str } from "./http";
+import { proofWays, requireProof, signedInJustNow } from "./proof"; // Sprint 69, CC-702
+import { undoWithPasskey } from "./recoverySheet"; // Sprint 69, CC-700
 import { limit } from "./ratelimit";
 
 export const CHALLENGE_MS = 5 * 60_000;
@@ -91,7 +93,8 @@ export function coseToKey(cose: Map<Cbor, Cbor>): { key: KeyObject; alg: number 
   throw new HttpError(400, "This passkey uses a kind of key Circle Care doesn't support yet. Your password still works.");
 }
 
-async function newChallenge(d: Deps, userId: string | null, purpose: "register" | "signin") {
+type Purpose = "register" | "signin" | "proof";
+async function newChallenge(d: Deps, userId: string | null, purpose: Purpose) {
   const challenge = randomToken(32);
   const now = d.now();
   await d.db.tx(async (q) => {
@@ -103,12 +106,52 @@ async function newChallenge(d: Deps, userId: string | null, purpose: "register" 
 }
 
 /** Uses up a challenge: true only if it was issued for this purpose (and person), and hasn't expired or been used. */
-async function useChallenge(d: Deps, challenge: string, purpose: "register" | "signin", userId: string | null) {
+async function takeChallenge(d: Deps, challenge: string, purpose: Purpose, userId: string | null) {
   const { rows } = await d.db.query<{ user_id: string | null; expires_at: Date }>(
     "DELETE FROM passkey_challenges WHERE challenge_hash = $1 AND purpose = $2 RETURNING user_id, expires_at", [sha256(challenge), purpose]);
   const c = rows[0];
   if (!c || new Date(c.expires_at).getTime() <= d.now().getTime()) return false;
   return purpose === "signin" ? c.user_id === null : c.user_id === userId;
+}
+
+/** What a passkey sends back when it signs a challenge. */
+export interface Assertion { credentialId: string; rawClient: Buffer; rawAuth: Buffer; signature: Buffer; auth: AuthData }
+
+/**
+ * Reads a passkey's answer and uses up the challenge it signed. Shared by sign-in, by proof that it's still you
+ * (Sprint 69) and by undoing a recovery with an old passkey. The signature is checked next, with signatureOk, once the
+ * caller has found the public key it should match.
+ */
+export async function readAssertion(d: Deps, b: Record<string, unknown>, purpose: "signin" | "proof", userId: string | null, errors: { failed: HttpError; late: HttpError }): Promise<Assertion> {
+  const rawClient = unb64u(str(b.clientDataJSON), "clientDataJSON");
+  const rawAuth = unb64u(str(b.authenticatorData), "authenticatorData");
+  const signature = unb64u(str(b.signature), "signature");
+  const credentialId = str(b.credentialId);
+  if (!/^[A-Za-z0-9_-]{16,1400}$/.test(credentialId)) throw errors.failed;
+  const cd = clientData(rawClient, "webauthn.get", d.cfg);
+  if (!(await takeChallenge(d, cd.challenge, purpose, userId))) throw errors.late;
+  const auth = parseAuthData(rawAuth);
+  checkAuthData(auth, d.cfg);
+  return { credentialId, rawClient, rawAuth, signature, auth };
+}
+
+/** Whether the answer was signed by this passkey, and its use counter hasn't gone backwards (it may have been copied). */
+export function signatureOk(a: Assertion, p: { public_key: string; sign_count: string | number }): boolean {
+  const key = createPublicKey({ key: Buffer.from(p.public_key, "base64url"), format: "der", type: "spki" });
+  const signed = Buffer.concat([a.rawAuth, createHash("sha256").update(a.rawClient).digest()]);
+  if (!verify("sha256", signed, key, a.signature)) return false;
+  const stored = Number(p.sign_count);
+  return !(stored > 0 && a.auth.signCount <= stored);
+}
+
+/** The options for proving it's still you with a passkey already on this account (Sprint 69). */
+export async function proofOptions(d: Deps, userId: string) {
+  const { rows } = await d.db.query<{ credential_id: string }>("SELECT credential_id FROM passkey_credentials WHERE user_id = $1", [userId]);
+  if (!rows.length) throw new HttpError(409, "There's no passkey on this account.");
+  return {
+    challenge: await newChallenge(d, userId, "proof"), rpId: rpIdOf(d.cfg), userVerification: "required", timeout: CHALLENGE_MS,
+    allowCredentials: rows.map((x) => ({ type: "public-key", id: x.credential_id })),
+  };
 }
 
 const labelFor = (req: Request) => {
@@ -124,13 +167,23 @@ export function passkeyAccountRouter(d: Deps): Router {
   r.get("/", requireUser, route(async (req, res) => {
     const { rows } = await d.db.query<{ public_id: string; label: string; created_at: Date; last_used_at: Date | null }>(
       "SELECT public_id, label, created_at, last_used_at FROM passkey_credentials WHERE user_id = $1 ORDER BY created_at", [req.user!.id]);
-    res.json({ passkeys: rows.map((p) => ({ id: p.public_id, label: p.label, addedAt: new Date(p.created_at).toISOString(), lastUsedAt: p.last_used_at ? new Date(p.last_used_at).toISOString() : null })) });
+    res.json({
+      passkeys: rows.map((p) => ({ id: p.public_id, label: p.label, addedAt: new Date(p.created_at).toISOString(), lastUsedAt: p.last_used_at ? new Date(p.last_used_at).toISOString() : null })),
+      // Sprint 69, CC-702: whether adding one asks for proof first, and what counts.
+      askProof: !signedInJustNow(d, req.user!), proof: await proofWays(d.db, req.user!),
+    });
   }));
+
+  // Sprint 69: a signed-in person proves it's still them with a passkey (for the sheet, a new passkey or a new password).
+  r.post("/proof-options", requireUser, addLimit, route(async (req, res) => { res.json(await proofOptions(d, req.user!.id)); }));
 
   r.post("/options", requireUser, addLimit, route(async (req, res) => {
     const u = req.user!;
     const { rows } = await d.db.query<{ credential_id: string }>("SELECT credential_id FROM passkey_credentials WHERE user_id = $1", [u.id]);
     if (rows.length >= MAX_PASSKEYS) throw new HttpError(400, `You can keep up to ${MAX_PASSKEYS} passkeys. Remove one first.`);
+    // Sprint 69, CC-702: a tablet left signed in isn't enough to add a lasting way in. The challenge is only given out
+    // after the proof, and it's the only way to add one, so checking here covers the second request too.
+    if (!signedInJustNow(d, u)) await requireProof(d, req, res);
     const challenge = await newChallenge(d, u.id, "register");
     res.json({
       challenge,
@@ -155,7 +208,7 @@ export function passkeyAccountRouter(d: Deps): Router {
     const auth = parseAuthData(Buffer.from(att.get("authData") as Uint8Array));
     checkAuthData(auth, d.cfg);
     if (!auth.credentialId || !auth.cose) throw bad();
-    if (!(await useChallenge(d, cd.challenge, "register", u.id))) throw new HttpError(400, "That took too long. Please try adding the passkey again.");
+    if (!(await takeChallenge(d, cd.challenge, "register", u.id))) throw new HttpError(400, "That took too long. Please try adding the passkey again.");
     const { key, alg } = coseToKey(auth.cose);
     const credentialId = b64u(auth.credentialId);
     if (str(b.credentialId) && str(b.credentialId) !== credentialId) throw bad();
@@ -205,29 +258,21 @@ export function passkeySigninRouter(d: Deps): Router {
   r.post("/signin", signinLimit, route(async (req, res) => {
     const b = req.body ?? {};
     const failed = new HttpError(401, "That passkey didn't work here. Please try again, or sign in with your password.");
-    const rawClient = unb64u(str(b.clientDataJSON), "clientDataJSON");
-    const rawAuth = unb64u(str(b.authenticatorData), "authenticatorData");
-    const sig = unb64u(str(b.signature), "signature");
-    const credentialId = str(b.credentialId);
-    if (!/^[A-Za-z0-9_-]{16,1400}$/.test(credentialId)) throw failed;
-    const cd = clientData(rawClient, "webauthn.get", d.cfg);
-    if (!(await useChallenge(d, cd.challenge, "signin", null))) throw new HttpError(400, "That took too long. Please try signing in again.");
-    const auth = parseAuthData(rawAuth);
-    checkAuthData(auth, d.cfg);
+    const a = await readAssertion(d, b, "signin", null, { failed, late: new HttpError(400, "That took too long. Please try signing in again.") });
     const { rows } = await d.db.query<{ user_id: string; public_key: string; sign_count: string | number; role: string; locked_until: Date | null }>(
-      `SELECT p.user_id, p.public_key, p.sign_count, u.role, u.locked_until FROM passkey_credentials p JOIN users u ON u.id = p.user_id WHERE p.credential_id = $1`, [credentialId]);
+      `SELECT p.user_id, p.public_key, p.sign_count, u.role, u.locked_until FROM passkey_credentials p JOIN users u ON u.id = p.user_id WHERE p.credential_id = $1`, [a.credentialId]);
     const p = rows[0];
-    if (!p) throw failed;
-    const key = createPublicKey({ key: Buffer.from(p.public_key, "base64url"), format: "der", type: "spki" });
-    const signed = Buffer.concat([rawAuth, createHash("sha256").update(rawClient).digest()]);
-    if (!verify("sha256", signed, key, sig)) throw failed;
-    // A passkey that counts its uses must count up. One that went backwards may have been copied.
-    const stored = Number(p.sign_count);
-    if (stored > 0 && auth.signCount <= stored) throw failed;
+    if (!p) {
+      // Sprint 69, CC-700: a passkey the account had before a sheet-only recovery doesn't sign in, but it can undo it.
+      const recovered = await undoWithPasskey(d, a);
+      if (recovered) { res.json({ recovered }); return; }
+      throw failed;
+    }
+    if (!signatureOk(a, p)) throw failed;
     const now = d.now();
     if (p.locked_until && new Date(p.locked_until).getTime() > now.getTime()) throw new HttpError(429, "Too many attempts. Try again in 15 minutes.");
     await d.db.tx(async (q) => {
-      await q.query("UPDATE passkey_credentials SET sign_count = $1, last_used_at = $2 WHERE credential_id = $3", [auth.signCount, now, credentialId]);
+      await q.query("UPDATE passkey_credentials SET sign_count = $1, last_used_at = $2 WHERE credential_id = $3", [a.auth.signCount, now, a.credentialId]);
       await audit(q, { action: "auth.signin", actor: p.user_id, detail: { method: "passkey" }, at: now });
       await startSession(d, q, res, p.user_id, req.get("user-agent"));
     });

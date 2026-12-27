@@ -107,7 +107,7 @@ Passkeys (WebAuthn) are out of scope for CC-200: they need a WebAuthn library, a
 
 ### 7a. Lost phone and recovery codes (CC-235)
 
-**Today (Sprint 68, CC-694):** no email provider is connected, so the reset below can't start. The step says so, and lists what still works: a recovery code, the authenticator app on another device, or a passkey. Without any of them there is no way back into that account, only a new one with a different email address. The steps below return by themselves once `/api/config` answers `emailDelivery: true`, which it does when the mailer reaches real inboxes.
+**Today (Sprint 68, CC-694):** no email provider is connected, so the reset below can't start. The step says so, and lists what still works: a recovery code, the authenticator app on another device, a passkey, or the recovery sheet (7b). Without any of them there is no way back into that account, only a new one with a different email address. The steps below return by themselves once `/api/config` answers `emailDelivery: true`, which it does when the mailer reaches real inboxes.
 
 Someone who has lost both their phone and every recovery code can reset two-step sign-in themselves. It uses only what the account already has, the password and the email address, plus time, so it needs no outside service and nobody at Circle Care.
 
@@ -118,11 +118,24 @@ Someone who has lost both their phone and every recovery code can reset two-step
 
 Every step is in the account's activity and audit trail, without any link. Like the password reset, this works in production only once an email provider is connected. Two other ways in were considered and left for later: a family admin vouching for the person (server accounts aren't linked into circles yet) and a support-assisted reset (needs staff and an identity check).
 
+### 7b. The recovery sheet (Sprint 69, CC-695 to CC-700)
+
+One printed page with one long key that gets a member back in without email. It's offered right after two-step set-up, on My account, and to an Elder with an account and no sheet, on a card that Not now puts off for a week.
+
+- **Making one** asks for proof again: a code from the app, a passkey, or the password when the account has neither. The key shows once, with **Print** and **Save**. The sheet names nobody: no name, no email, nothing about care. A new sheet stops the old one.
+- **The wait** is chosen while making the sheet: 7 days, already picked, or 3. My account shows it. Changing it means making a new sheet, signed in and with proof, so someone who holds only the sheet can't shorten it.
+- **Sheet and authenticator code** (`/app/recover-with-sheet`): a new password at once. Every device is signed out, the sheet stops working, and My account lists the passkeys to check. A recovery code doesn't skip the wait, because it may be kept in the same drawer.
+- **Sheet alone:** the wait starts and nothing on the account changes. When it's over, the key opens **Choose a new password**. The old password, app, recovery codes, passkeys, sheet and sessions all end, and a guardian or caregiver sets up two-step sign-in again. A wait that ended and was never finished closes after 30 days.
+- **Stopping it:** any full sign-in stops the wait and kills the sheet, and a full page says so. A session that was already open shows the same page with **Stop it**. A password with no code, on an account with two-step sign-in, stops nothing.
+- **Undoing it** (`/app/undo-recovery`): for 30 days after a sheet-only recovery, the earlier password with the earlier app's code, or an earlier passkey used at sign-in, brings the old sign-in back and removes everything added since. The recovered account shows the date and can't switch it off. An account that had only a password has no undo, and the page says so while the sheet is made.
+
+A wrong email, key or code gets one answer, so the page never says who has an account.
+
 ### 8. Sign-in & security on My account (CC-201)
 
-- **Change password** asks for the current password and a new one that meets the same rules as sign-up. Other devices are signed out; this one stays signed in. The owner gets an email.
+- **Change password** asks for the current password and a new one that meets the same rules as sign-up. Other devices are signed out; this one stays signed in. The owner gets an email. **I forgot my current password** takes a passkey instead, when the account has one (Sprint 69, CC-701). After a change the page lists every passkey and the recovery sheet with their dates, to remove any that aren't yours (CC-702).
 - **Sign out everywhere** asks once more, then ends every session, including this one, and returns to sign-in with "You've been signed out on every device."
-- **Forgot your password?** (Sprint 68, CC-693) says that no email is sent yet and lists what still works: a saved password or a passkey, or else a new account with a different email address. An old or missing reset link opens the same page.
+- **Forgot your password?** (Sprint 68, CC-693) says that no email is sent yet and lists what still works: a saved password, a passkey or the recovery sheet (Sprint 69, CC-703), or else a new account with a different email address. An old or missing reset link opens the same page.
 - With an email provider connected, **Forgot your password?** asks for an email and always gives the same answer: *"If an account uses that email, we've sent it a link to reset the password. The link works once, for 30 minutes."* The link opens **Choose a new password** (`/app/reset-password`); the token is taken out of the address bar as soon as the page reads it. A reset ends every session and is emailed.
 
 ### 9. Sign in (CC-174, CC-175)
@@ -296,6 +309,8 @@ All requests that change data must send `X-Requested-With: circle-care`. Togethe
 | `server/__tests__/sessions.test.ts` (17 tests) | Sign out everywhere; password change rules and lockout; the same reset reply for any email, unaffected by a slow mailer; single-use, parallel-use, expiry and newest-link rules; production with no email provider; the lockout email; the clean-up and its start-up and daily, unref'd schedule |
 | `server/__tests__/mfa-recovery.test.ts` (14 tests) | Needs a live password challenge; the same reply and at most 3 links a day; nothing changes until the link is used; links single use, 30 minutes, newest only, under parallel use; cancel by email link, by a signed-in device and by password change or reset; Finish refused during the wait, then clears the key and codes and ends every session; no link in the audit trail or stored in the clear; production with no email provider; the wait fixed at 72 hours outside tests; clean-up |
 | `tests/e2e/sprint21.py` (7 scenarios, Playwright) | The lost-phone panel, both emailed links and their expired states, the waiting and ready states at sign-in, the warning and Cancel on a signed-in device, and finishing into set-up, each with an axe check. The preview has no API, so the file answers `/api` with a stand-in that follows the server's replies |
+| `server/__tests__/sprint69.test.ts` | The recovery sheet: proof to make one, the 7 and 3-day waits and that no request changes them, the stop by every kind of sign-in, the undo and its 30 days, one answer for every miss, and the passkey checks (CC-695 to CC-702) |
+| `tests/e2e/sprint69.py` (Playwright, with the server) | The same on screen, with a day of the wait shortened to a second: making and printing a sheet, both ways back in, the notice, the undo, a passkey in place of a forgotten password, and an axe check on each page |
 | `server/__tests__/ratelimit.test.ts` (13 tests) | Two app instances share one bucket and let exactly the limit through under parallel requests; window reset and pruning; hashed keys; a forged left-most `X-Forwarded-For` lands in the same bucket; `TRUST_PROXY_HOPS` validation; per-account SSN, profile, photo and payment limits with their audit event |
 | `server/__tests__/config-and-export.test.ts` (14 tests) | Production and staging start-up checks, live-key guard, Secure cookie, HSTS and vault disabled in production. The masked export's contents, manifest and hashes, and that no full number appears in any file. |
 | `tests/e2e/accounts.py` (21 scenarios, Playwright, in the Browser tests workflow since Sprint 37) | The full guardian journey on a phone-sized screen, including two-step set-up, sign-in with a code and with a recovery code, password change, sign out everywhere and the forgotten-password pages, and the sign-in page's message after sign out everywhere or an expired session (CC-313); elder journey, duplicate email, wrong password, lockout, cards, activity, profile edit. Also checks that the SSN and account number never appear in the page. Codes come from `tests/e2e/totp_helper.py` (Python standard library). |
@@ -305,8 +320,8 @@ All requests that change data must send `X-Requested-With: circle-care`. Togethe
 
 - **Payments don't move money yet.** The vault is simulated. Production needs the Stripe adapter (Stripe Elements for cards, Financial Connections or micro-deposits to verify bank accounts) and a BAA review. Until then, adding payment methods in a `stripe` environment returns "not available yet".
 - **Identity is checked for format, not verified with a third party** (e.g. an identity-verification provider). That is a follow-up story.
-- **No email provider is connected.** Reset links and lockout emails are recorded as undelivered in production, so nobody can reset a forgotten password there until one is connected (a human launch task; see the README). Staging has no visible outbox either.
-- **Two-step sign-in can't be turned off or given new recovery codes yet,** and passkeys aren't offered. Someone who loses their phone and every recovery code can reset it with the password, an emailed link and a 72-hour wait (CC-235), which needs an email provider in production. Email verification is still missing.
+- **No email provider is connected.** Reset links and lockout emails are recorded as undelivered in production, so nobody can reset a forgotten password there until one is connected (a human launch task; see the README). Staging has no visible outbox either. Until then the recovery sheet is the only way back for someone with no passkey, and nobody is told by email when their sheet is used.
+- **Two-step sign-in can't be turned off yet.** Someone who loses their phone and every recovery code can reset it with the password, an emailed link and a 72-hour wait (CC-235), which needs an email provider in production. Email verification is still missing.
 - **Accounts aren't linked into a shared care circle yet.** *Explore the … app* opens the role's demo experience.
 - **The embedded database is single-process.** Use Replit PostgreSQL (`DATABASE_URL`) for anything shared.
 

@@ -32,7 +32,7 @@ export const REAUTH_MINUTES = 10;
 const MAX_WRONG = 5;
 const WRONG_WINDOW_MINUTES = 15;
 
-const failBucket = (userId: string) => bucket("mfa-fail", userId);
+export const failBucket = (userId: string) => bucket("mfa-fail", userId);
 
 /**
  * Guardians and caregivers without a second step get 403 with a clear code on
@@ -59,36 +59,36 @@ export async function createChallenge(q: Queryable, userId: string, now: Date): 
 
 class WrongCode extends Error { constructor(public reason: "wrong" | "replayed") { super(reason); } }
 
+/**
+ * Counts an attempt before the code is checked, so parallel guesses can't
+ * get more than 5 checked. A correct code clears the count.
+ */
+export async function reserveAttempt(d: Deps, res: Response, userId: string, now: Date) {
+  const h = await hit(d.db, failBucket(userId), WRONG_WINDOW_MINUTES * 60_000, now);
+  if (h.count > MAX_WRONG) {
+    res.setHeader("Retry-After", String(retryAfterSeconds(h, now)));
+    throw new HttpError(429, `Too many wrong codes. For your security, try again in ${WRONG_WINDOW_MINUTES} minutes.`, undefined, undefined, "mfa_locked");
+  }
+  return h;
+}
+
+/** A wrong code: audited by attempt number only (never the code); the 5th locks codes for 15 minutes and tells the owner. */
+export async function wrongCode(d: Deps, res: Response, userId: string, email: string, attempt: { count: number; resetAt: Date }, now: Date, reason: "wrong" | "replayed", field: "code" | "recoveryCode" = "code"): Promise<never> {
+  await audit(d.db, { action: "auth.mfa_failed", actor: null, subject: userId, detail: { attempt: attempt.count }, at: now });
+  if (attempt.count >= MAX_WRONG) {
+    await audit(d.db, { action: "mfa.locked", actor: null, subject: userId, detail: { attempts: attempt.count }, at: now });
+    d.defer(() => deliver(d.db, d.mailer, messages.mfaLocked(email, userId, WRONG_WINDOW_MINUTES), now));
+    res.setHeader("Retry-After", String(retryAfterSeconds(attempt, now)));
+    throw new HttpError(429, `Too many wrong codes. For your security, try again in ${WRONG_WINDOW_MINUTES} minutes.`, undefined, undefined, "mfa_locked");
+  }
+  const msg = reason === "replayed" ? "That code was already used. Wait for the next code in your app."
+    : field === "recoveryCode" ? "That recovery code didn't match, or it was already used." : "That code didn't match. Check your authenticator app and try again.";
+  throw new HttpError(401, msg, field, undefined, "mfa_code_invalid");
+}
+
 export function mfaRouter(d: Deps): Router {
   const r = Router();
   const verifyLimit = limit(d, { name: "mfa-verify", by: "ip", windowMs: 600_000, max: 30 });
-
-  /**
-   * Counts an attempt before the code is checked, so parallel guesses can't
-   * get more than 5 checked. A correct code clears the count.
-   */
-  async function reserveAttempt(res: Response, userId: string, now: Date) {
-    const h = await hit(d.db, failBucket(userId), WRONG_WINDOW_MINUTES * 60_000, now);
-    if (h.count > MAX_WRONG) {
-      res.setHeader("Retry-After", String(retryAfterSeconds(h, now)));
-      throw new HttpError(429, `Too many wrong codes. For your security, try again in ${WRONG_WINDOW_MINUTES} minutes.`, undefined, undefined, "mfa_locked");
-    }
-    return h;
-  }
-
-  /** A wrong code: audited by attempt number only (never the code); the 5th locks codes for 15 minutes and tells the owner. */
-  async function wrongCode(res: Response, userId: string, email: string, attempt: { count: number; resetAt: Date }, now: Date, reason: "wrong" | "replayed", field: "code" | "recoveryCode" = "code"): Promise<never> {
-    await audit(d.db, { action: "auth.mfa_failed", actor: null, subject: userId, detail: { attempt: attempt.count }, at: now });
-    if (attempt.count >= MAX_WRONG) {
-      await audit(d.db, { action: "mfa.locked", actor: null, subject: userId, detail: { attempts: attempt.count }, at: now });
-      d.defer(() => deliver(d.db, d.mailer, messages.mfaLocked(email, userId, WRONG_WINDOW_MINUTES), now));
-      res.setHeader("Retry-After", String(retryAfterSeconds(attempt, now)));
-      throw new HttpError(429, `Too many wrong codes. For your security, try again in ${WRONG_WINDOW_MINUTES} minutes.`, undefined, undefined, "mfa_locked");
-    }
-    const msg = reason === "replayed" ? "That code was already used. Wait for the next code in your app."
-      : field === "recoveryCode" ? "That recovery code didn't match, or it was already used." : "That code didn't match. Check your authenticator app and try again.";
-    throw new HttpError(401, msg, field, undefined, "mfa_code_invalid");
-  }
 
   /* ---------- Enrolment ---------- */
 
@@ -122,10 +122,10 @@ export function mfaRouter(d: Deps): Router {
     if (!row?.mfa_pending_secret_enc || !row.mfa_pending_at || now.getTime() - new Date(row.mfa_pending_at).getTime() > PENDING_MINUTES * 60_000) {
       throw new HttpError(400, "This setup timed out. Start again to get a new key.", undefined, undefined, "mfa_enrol_expired");
     }
-    const attempt = await reserveAttempt(res, u.id, now);
+    const attempt = await reserveAttempt(d, res, u.id, now);
     const secretEnc = row.mfa_pending_secret_enc;
     const counter = verifyTotp(base32Decode(decrypt(d.cfg, secretEnc).toString("utf8")), str(req.body?.code), now.getTime());
-    if (counter === null) await wrongCode(res, u.id, u.email, attempt, now, "wrong");
+    if (counter === null) await wrongCode(d, res, u.id, u.email, attempt, now, "wrong");
     const codes = newRecoveryCodes();
     const ok = await d.db.tx(async (q) => {
       const done = await q.query(
@@ -135,6 +135,8 @@ export function mfaRouter(d: Deps): Router {
       if (!done.rows.length) return false;
       await q.query("DELETE FROM mfa_recovery_codes WHERE user_id = $1", [u.id]);
       for (const c of codes) await q.query("INSERT INTO mfa_recovery_codes (user_id, code_hash, created_at) VALUES ($1, $2, $3)", [u.id, hashRecoveryCode(d.cfg.hmacKey, c), now]);
+      // Sprint 69, CC-696: the recovery sheet offered next doesn't ask for another code straight after this one.
+      await q.query("UPDATE sessions SET proven_at = $2 WHERE user_id = $1 AND public_id = $3", [u.id, now, u.sessionId ?? ""]);
       await audit(q, { action: "mfa.enrolled", actor: u.id, detail: { method: "authenticator_app", recoveryCodes: codes.length }, at: now });
       return true;
     });
@@ -161,9 +163,9 @@ export function mfaRouter(d: Deps): Router {
     const code = str(req.body?.code);
     if (!code) throw new HttpError(400, "Enter the 6-digit code from your authenticator app.", "code");
     // The same count as sign-in: 5 wrong codes stop codes for 15 minutes, wherever they were typed.
-    const attempt = await reserveAttempt(res, u.id, now);
+    const attempt = await reserveAttempt(d, res, u.id, now);
     const counter = verifyTotp(base32Decode(decrypt(d.cfg, row.mfa_secret_enc).toString("utf8")), code, now.getTime());
-    if (counter === null) await wrongCode(res, u.id, u.email, attempt, now, "wrong");
+    if (counter === null) await wrongCode(d, res, u.id, u.email, attempt, now, "wrong");
     const codes = newRecoveryCodes();
     const ok = await d.db.tx(async (q) => {
       const fresh = await q.query("UPDATE users SET totp_last_counter = $2 WHERE id = $1 AND mfa_secret_enc = $3 AND (totp_last_counter IS NULL OR totp_last_counter < $2) RETURNING id", [u.id, counter, row.mfa_secret_enc]);
@@ -173,7 +175,7 @@ export function mfaRouter(d: Deps): Router {
       await audit(q, { action: "mfa.codes_replaced", actor: u.id, detail: { recoveryCodes: codes.length }, at: now });
       return true;
     });
-    if (!ok) await wrongCode(res, u.id, u.email, attempt, now, "replayed");
+    if (!ok) await wrongCode(d, res, u.id, u.email, attempt, now, "replayed");
     await clearHits(d.db, failBucket(u.id));
     // The only time these codes leave the server.
     res.json({ recoveryCodes: codes });
@@ -196,9 +198,9 @@ export function mfaRouter(d: Deps): Router {
     const field = req.body?.recoveryCode !== undefined ? "recoveryCode" : "code";
     if (!code && !recovery) throw new HttpError(400, field === "recoveryCode" ? "Enter one of your recovery codes." : "Enter the 6-digit code from your authenticator app.", field);
 
-    const attempt = await reserveAttempt(res, c.user_id, now);
+    const attempt = await reserveAttempt(d, res, c.user_id, now);
     const counter = recovery ? null : verifyTotp(base32Decode(decrypt(d.cfg, c.mfa_secret_enc).toString("utf8")), code, now.getTime());
-    if (!recovery && counter === null) await wrongCode(res, c.user_id, c.email, attempt, now, "wrong");
+    if (!recovery && counter === null) await wrongCode(d, res, c.user_id, c.email, attempt, now, "wrong");
 
     let remaining = 0;
     try {
@@ -221,7 +223,7 @@ export function mfaRouter(d: Deps): Router {
         await startSession(d, q, res, c.user_id, req.get("user-agent"));
       });
     } catch (e) {
-      if (e instanceof WrongCode) await wrongCode(res, c.user_id, c.email, attempt, now, e.reason, recovery ? "recoveryCode" : "code");
+      if (e instanceof WrongCode) await wrongCode(d, res, c.user_id, c.email, attempt, now, e.reason, recovery ? "recoveryCode" : "code");
       throw e;
     }
     await clearHits(d.db, failBucket(c.user_id));

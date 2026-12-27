@@ -34,10 +34,13 @@ function NoResetEmail() {
         <p>You can still get in if one of these works:</p>
         <ul className="reset-steps">
           <li>Look for a saved password in your phone, your browser or your password app.</li>
-          <li>Sign in with a passkey, if you added one. It doesn't need your password.</li>
+          <li>Sign in with a passkey, if you added one. It doesn't need your password. You can then choose a new one in My account, without the old one.</li>
+          <li>Use your recovery sheet, if you made one. With a code from your authenticator app you're back in right away. With only the sheet you wait 7 days or 3, as you chose when you made it.</li>
         </ul>
-        <p>If neither works, there's no way back into that account yet. You can <Link to="/app/join" style={{ textDecoration: "underline" }}>start a new account</Link> with a different email address.</p>
-        <Link to="/app/login" className="btn lg block">Back to sign in</Link>
+        <Link to="/app/recover-with-sheet" className="btn lg block">Use my recovery sheet</Link>
+        <p>If you have none of these, there's no way back into that account yet. You can <Link to="/app/join" style={{ textDecoration: "underline" }}>start a new account</Link> with a different email address.</p>
+        <Link to="/app/login" className="btn secondary block">Back to sign in</Link>
+        <Link to="/app/undo-recovery" className="btn plain block">Someone else used my sheet</Link>
         <Link to="/app" className="btn plain block">Try the demo, no account needed</Link>
       </div>
     </Shell>
@@ -84,6 +87,7 @@ function AskForLink() {
             <input ref={ref} id="fp-email" name="email" className="input" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!error} aria-describedby={describedBy("fp-email", error)} />
           </Field>
           <button className="btn lg block" disabled={busy}>{busy ? "Sending…" : "Send reset link"}</button>
+          <Link to="/app/recover-with-sheet" className="btn plain block">Use my recovery sheet instead</Link>
         </form>
       )}
     </Shell>

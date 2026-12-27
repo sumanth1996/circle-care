@@ -100,6 +100,9 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   );
 }
 
+/** For cards on the demo's screens, which are also drawn on their own with no account around them: null there. */
+export const useAccountIfAny = () => useContext(Ctx);
+
 export function useAccount(): AccountCtx {
   const c = useContext(Ctx);
   if (!c) throw new Error("useAccount must be used inside <AccountProvider>");

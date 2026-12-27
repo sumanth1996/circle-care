@@ -90,7 +90,9 @@ export default function Login() {
             </Field>
             <button className="btn lg block" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
             {/* Sprint 51, CC-382: where this browser and address can use one. A passkey skips the code step. */}
-            <PasskeySignIn config={config} onSignedIn={() => { setBusy(true); return finish(); }} />
+            <PasskeySignIn config={config} onSignedIn={() => { setBusy(true); return finish(); }}
+              /* Sprint 69, CC-700: a passkey from before a recovery can undo it. */
+              onRecovered={(recovered) => nav("/app/undo-recovery", { state: { recovered } })} />
             <Link to="/app/forgot-password" className="btn plain block">Forgot your password?</Link>
             <p className="hint center">After 5 wrong passwords, sign-in is paused for 15 minutes to protect your account.</p>
           </form>

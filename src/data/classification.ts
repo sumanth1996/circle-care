@@ -881,7 +881,7 @@ export const DB_CLASSIFICATION: Record<string, Record<string, DataClass>> = {
     time_zone: I,
   },
   // Sprint 49, CC-431, CC-432: an opaque id the owner can sign out, and a rough device description. No IP or user agent.
-  sessions: { token_hash: S, user_id: O, created_at: O, last_seen_at: O, expires_at: O, public_id: O, browser: O, device: O },
+  sessions: { token_hash: S, user_id: O, created_at: O, last_seen_at: O, expires_at: O, public_id: O, browser: O, device: O, proven_at: O },
   // Forgotten-password links (CC-201): only a hash of each link is kept.
   password_resets: { token_hash: S, user_id: O, created_at: O, expires_at: O, used_at: O },
   // Recovery codes and pending second steps (CC-200): hashes only.
@@ -895,6 +895,15 @@ export const DB_CLASSIFICATION: Record<string, Record<string, DataClass>> = {
   // Sprint 51, CC-382: passkeys. Only the public key is kept; the credential id is treated as a credential.
   passkey_credentials: { public_id: O, user_id: O, credential_id: S, public_key: O, alg: O, sign_count: O, label: O, created_at: O, last_used_at: O },
   passkey_challenges: { challenge_hash: S, user_id: O, purpose: O, created_at: O, expires_at: O },
+  // Sprint 69: the recovery sheet. A keyed hash of its key, the recoveries it started, and for 30 days after a
+  // sheet-only recovery the old sign-in, kept only so its owner can undo it.
+  recovery_sheets: { user_id: O, key_hash: S, wait_days: O, created_at: O },
+  sheet_recoveries: {
+    id: O, user_id: O, wait_days: O, started_at: O, ready_at: O, stopped_at: O, notice_seen_at: O, finished_at: O, undo_until: O, undone_at: O,
+    old_password_hash: S, old_mfa_secret_enc: S, old_mfa_enabled_at: O, old_totp_counter: O,
+  },
+  recovery_undo_passkeys: { recovery_id: O, credential_id: S, public_key: O, alg: O, sign_count: O, label: O, created_at: O, last_used_at: O },
+  recovery_tickets: { token_hash: S, user_id: O, purpose: O, recovery_id: O, created_at: O, expires_at: O },
   // Sprint 53, CC-482: daily counts of status checks for the uptime strip. Counts only.
   health_days: { day: O, ok: O, failed: O, updated_at: O },
   // Shared rate-limit counters (CC-204): keys are hashes of an address or account id.

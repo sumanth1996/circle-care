@@ -53,6 +53,8 @@ export interface Config {
   mailer: "outbox" | "none";
   /** CC-235: hours between confirming a reset of two-step sign-in by email and being able to finish it. Only the test environment may change it. */
   mfaRecoveryWaitHours: number;
+  /** Sprint 69, CC-698: how long one day of a recovery sheet's wait lasts. A real day everywhere; only the test environment may shorten it. */
+  sheetDayMs: number;
   /** Non-fatal start-up notes, printed by the server. */
   warnings: string[];
 }
@@ -119,6 +121,11 @@ export function loadConfig(e: NodeJS.ProcessEnv = process.env): Config {
     if (env !== "test") problems.push("MFA_RECOVERY_WAIT_HOURS can only be changed in the test environment; everywhere else the wait is 72 hours.");
     else if (!/^\d+(\.\d+)?$/.test(waitRaw.trim())) problems.push("MFA_RECOVERY_WAIT_HOURS must be a number of hours.");
   }
+  const sheetDay = e.SHEET_DAY_SECONDS;
+  if (sheetDay !== undefined && sheetDay !== "") {
+    if (env !== "test") problems.push("SHEET_DAY_SECONDS can only be changed in the test environment; everywhere else a recovery sheet waits full days.");
+    else if (!/^\d+$/.test(sheetDay.trim())) problems.push("SHEET_DAY_SECONDS must be a whole number of seconds.");
+  }
   const demoRaw = (e.DEMO_MODE ?? "").toLowerCase();
   if (demoRaw && demoRaw !== "on" && demoRaw !== "off") problems.push('DEMO_MODE must be "on" or "off".');
   if (!isProd && /^sk_live_/.test(e.STRIPE_SECRET_KEY ?? "")) {
@@ -166,6 +173,7 @@ export function loadConfig(e: NodeJS.ProcessEnv = process.env): Config {
     demo: demoRaw ? demoRaw === "on" : !isProd,
     mailer: isProd ? "none" : "outbox",
     mfaRecoveryWaitHours: env === "test" && waitRaw ? Number(waitRaw) : 72,
+    sheetDayMs: env === "test" && sheetDay ? Number(sheetDay) * 1000 : 24 * 3600_000,
     warnings,
   };
 }

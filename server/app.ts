@@ -21,6 +21,7 @@ import { sprint50Router } from "./sprint50"; // Sprint 50, CC-465
 import { sprint51Router } from "./sprint51"; // Sprint 51, CC-481
 import { sprint53Router } from "./sprint53"; // Sprint 53, CC-482
 import { oneAddress } from "./oneAddress"; // Sprint 65, CC-672
+import { recoverySheetAccountRouter, recoverySheetRouter } from "./recoverySheet"; // Sprint 69
 import { passkeyAccountRouter, passkeyConfig, passkeySigninRouter } from "./passkeys"; // Sprint 51, CC-382
 import { lastResetAt } from "../src/lib/demoReset";
 
@@ -123,6 +124,7 @@ export function createApp(opts: { cfg: Config; db: Db; now?: () => Date; dev?: b
   app.use("/api", sprint53Router(d)); // Sprint 53: /api/status/days (CC-482), before /status
   app.use("/api", sprint51Router(d)); // Sprint 51: /api/status (CC-481)
   app.use("/api/auth/passkeys", passkeySigninRouter(d)); // Sprint 51, CC-382: sign in with a passkey
+  app.use("/api/auth/recovery-sheet", recoverySheetRouter(d)); // Sprint 69: locked out with a recovery sheet, and undoing one (CC-697, CC-698, CC-700)
   app.use("/api/auth/mfa/recovery", mfaRecoveryRouter(d)); // CC-235
   app.use("/api/auth/mfa", mfaRouter(d));
   app.use("/api/auth", authRouter(d));
@@ -135,6 +137,7 @@ export function createApp(opts: { cfg: Config; db: Db; now?: () => Date; dev?: b
   app.use("/api/me/payment-methods", paymentsRouter(d));
   app.use("/api/me", sprint49Router(d)); // Sprint 49: signed-in devices (CC-431, CC-432) and time zone (CC-441)
   app.use("/api/me/passkeys", passkeyAccountRouter(d)); // Sprint 51, CC-382: add, list and remove passkeys
+  app.use("/api/me/recovery-sheet", recoverySheetAccountRouter(d)); // Sprint 69: the sheet, the notice and Stop it (CC-695, CC-699)
   app.use("/api/me", accountRouter(d));
 
   if (!d.cfg.isProd && d.cfg.paymentProvider === "simulated") app.use("/vault/v1", vaultRouter(d));

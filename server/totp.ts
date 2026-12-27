@@ -110,3 +110,24 @@ export const normaliseRecoveryCode = (s: string) => s.toLowerCase().replace(/[^a
 
 /** Keyed hash for storage: a database copy alone can't be used to test guesses. */
 export const hashRecoveryCode = (hmacKey: Buffer, code: string) => "rc1." + createHmac("sha256", hmacKey).update("mfa-recovery:" + normaliseRecoveryCode(code)).digest("hex");
+
+/* ---------------- The recovery sheet's key (Sprint 69, CC-695) ---------------- */
+
+const SHEET_CHARS = 28;
+
+/** One long key like "K7M2-QX9P-…": 28 letters and digits in groups of four (140 random bits). */
+export function newSheetKey(): string {
+  return base32Encode(randomBytes(18)).slice(0, SHEET_CHARS).match(/.{4}/g)!.join("-");
+}
+
+/**
+ * What someone typed from the sheet: any case, spaces and dashes ignored. The key never holds 0, 1 or 8, so those can
+ * only be a misread O, I or B.
+ */
+export const normaliseSheetKey = (s: string) => s.toLowerCase().replace(/0/g, "o").replace(/1/g, "i").replace(/8/g, "b").replace(/[^a-z2-7]/g, "");
+
+/** Whether it could be a sheet's key at all, before anything is looked up. */
+export const looksLikeSheetKey = (s: string) => normaliseSheetKey(s).length === SHEET_CHARS;
+
+/** Keyed hash for storage, separate from the recovery codes' one. */
+export const hashSheetKey = (hmacKey: Buffer, key: string) => "rs1." + createHmac("sha256", hmacKey).update("recovery-sheet:" + normaliseSheetKey(key)).digest("hex");

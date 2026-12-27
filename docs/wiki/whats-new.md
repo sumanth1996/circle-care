@@ -9,6 +9,13 @@ the check on its pull request knows it wasn't forgotten.
 
 No visitor change: Sprint 63, Sprint 64
 
+## Sprint 69 · December 26, 2026
+- A printed recovery sheet can get you back into your account if you forget your password or lose your phone, with no email.
+- With a code from your authenticator app there's no wait. With only the sheet you wait 7 days or 3, and signing in stops it.
+- If someone else uses your sheet, you see it on every page, and the sign-in you had before can undo it for 30 days.
+- Forgot your password but still have a passkey? You can now choose a new one in My account.
+- Adding a passkey asks who you are again when you signed in a while ago.
+
 ## Sprint 68 · December 26, 2026
 - Forgot your password? now says plainly that no email is sent yet, and lists the ways back in that work.
 - The lost-phone step does the same, and takes you straight to entering a recovery code.

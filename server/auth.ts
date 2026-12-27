@@ -14,6 +14,8 @@ import { HttpError, readCookie, route, str } from "./http";
 import { deliver, messages, NO_EMAIL_REPLY, type Mailer } from "./mailer";
 import { createChallenge, CHALLENGE_MINUTES } from "./mfa";
 import { cancelOpenRecovery, recoveryState } from "./mfaRecovery";
+import { requireProof } from "./proof"; // Sprint 69, CC-701
+import { stopSheetRecovery } from "./recoverySheet"; // Sprint 69, CC-699
 import { bucket, hit, limit } from "./ratelimit";
 
 export const PERSONA_TABLE: Record<Role, "elders" | "caregivers" | "guardians"> = { elder: "elders", caregiver: "caregivers", guardian: "guardians" };
@@ -36,7 +38,7 @@ export interface Deps {
    */
   defer: (task: () => Promise<unknown>) => void;
 }
-export interface AuthedUser { id: string; role: Role; email: string; /** CC-200: an authenticator app is set up. */ mfaEnrolled: boolean; /** When this session was started by a password (or a sign-up). */ signedInAt?: Date; /** Sprint 49, CC-431: this session's opaque id. */ sessionId?: string }
+export interface AuthedUser { id: string; role: Role; email: string; /** CC-200: an authenticator app is set up. */ mfaEnrolled: boolean; /** When this session was started by a password (or a sign-up). */ signedInAt?: Date; /** Sprint 49, CC-431: this session's opaque id. */ sessionId?: string; /** Sprint 69, CC-696: two-step sign-in was turned on in this session, with a code. */ provenAt?: Date }
 
 declare module "express-serve-static-core" {
   interface Request { user?: AuthedUser }
@@ -63,6 +65,9 @@ export async function startSession(d: Deps, q: Queryable, res: Response, userId:
   const dev = describeDevice(userAgent);
   await q.query("INSERT INTO sessions (token_hash, user_id, created_at, last_seen_at, expires_at, public_id, browser, device) VALUES ($1, $2, $3, $3, $4, $5, $6, $7)",
     [sha256(token), userId, now, expires, randomBytes(12).toString("hex"), dev.browser, dev.device]);
+  // Sprint 69, CC-699: every session starts with a full sign-in, and someone who can sign in isn't locked out. So a
+  // recovery that anyone started with this account's sheet stops here, whichever way in was used.
+  await stopSheetRecovery(q, userId, now, "signin");
   setCookie(res, d.cfg, token);
 }
 
@@ -76,14 +81,14 @@ async function loadSession(d: Deps, req: Request, res: Response) {
     const token = readCookie(req, COOKIE);
     if (token) {
       const now = d.now();
-      const { rows } = await d.db.query<{ user_id: string; public_id: string; role: Role; email: string; created_at: Date; last_seen_at: Date; expires_at: Date; mfa_enabled_at: Date | null }>(
-        "SELECT s.user_id, s.public_id, s.created_at, s.last_seen_at, s.expires_at, u.role, u.email, u.mfa_enabled_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = $1",
+      const { rows } = await d.db.query<{ user_id: string; public_id: string; role: Role; email: string; created_at: Date; last_seen_at: Date; expires_at: Date; proven_at: Date | null; mfa_enabled_at: Date | null }>(
+        "SELECT s.user_id, s.public_id, s.proven_at, s.created_at, s.last_seen_at, s.expires_at, u.role, u.email, u.mfa_enabled_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = $1",
         [sha256(token)],
       );
       const s = rows[0];
       const idleLimit = now.getTime() - d.cfg.sessionIdleMinutes * 60_000;
       if (s && new Date(s.expires_at).getTime() > now.getTime() && new Date(s.last_seen_at).getTime() > idleLimit) {
-        req.user = { id: s.user_id, role: s.role, email: s.email, mfaEnrolled: !!s.mfa_enabled_at, signedInAt: new Date(s.created_at), sessionId: s.public_id };
+        req.user = { id: s.user_id, role: s.role, email: s.email, mfaEnrolled: !!s.mfa_enabled_at, signedInAt: new Date(s.created_at), sessionId: s.public_id, ...(s.proven_at ? { provenAt: new Date(s.proven_at) } : {}) };
         if (now.getTime() - new Date(s.last_seen_at).getTime() > 30_000) await d.db.query("UPDATE sessions SET last_seen_at = $1 WHERE token_hash = $2", [now, sha256(token)]);
       } else {
         if (s) await d.db.query("DELETE FROM sessions WHERE token_hash = $1", [sha256(token)]);
@@ -261,9 +266,15 @@ export function authRouter(d: Deps): Router {
     const u = req.user!;
     const current = str(req.body?.currentPassword);
     const next = str(req.body?.newPassword);
-    if (!current) throw new HttpError(400, "Enter your current password.", "currentPassword");
+    // Sprint 69, CC-701: someone who forgot their password but still has a passkey proves it's them with that instead.
+    const byPasskey = !current && !!req.body?.proof?.passkey;
+    if (!current && !byPasskey) throw new HttpError(400, "Enter your current password.", "currentPassword");
+    // The rules come first here, so a password that's too short doesn't use up the passkey check.
+    const early = byPasskey ? passwordRules(next, u.email).find((x) => !x.ok) : undefined;
+    if (early) throw new HttpError(400, early.label, "newPassword");
+    if (byPasskey) await requireProof(d, req, res, "passkey");
     const row = (await d.db.query<{ password_hash: string; email: string }>("SELECT password_hash, email FROM users WHERE id = $1", [u.id])).rows[0];
-    if (!(await verifyPassword(current, row.password_hash))) {
+    if (!byPasskey && !(await verifyPassword(current, row.password_hash))) {
       // Wrong guesses count toward the same lockout as sign-in; a lock here ends every session (as for SSN changes, review M2).
       if (await recordFailure(d, u.id, d.now())) {
         await d.db.query("DELETE FROM sessions WHERE user_id = $1", [u.id]);
@@ -274,7 +285,7 @@ export function authRouter(d: Deps): Router {
     }
     const failed = passwordRules(next, row.email).find((x) => !x.ok);
     if (failed) throw new HttpError(400, failed.label, "newPassword");
-    if (next === current) throw new HttpError(400, "Choose a password that's different from your current one.", "newPassword");
+    if (byPasskey ? await verifyPassword(next, row.password_hash) : next === current) throw new HttpError(400, "Choose a password that's different from your current one.", "newPassword");
     const hash = await hashPassword(next);
     const now = d.now();
     const keep = sha256(readCookie(req, COOKIE) ?? "");
@@ -286,7 +297,9 @@ export function authRouter(d: Deps): Router {
       await q.query("DELETE FROM mfa_challenges WHERE user_id = $1", [u.id]);
       // CC-235: whoever asked to reset two-step sign-in knew the old password, so a waiting reset stops.
       await cancelOpenRecovery(q, u.id, now, "password");
-      await audit(q, { action: "password.changed", actor: u.id, detail: { otherSessionsEnded: n }, at: now });
+      // Sprint 69: so does a wait someone started with the recovery sheet.
+      await stopSheetRecovery(q, u.id, now, "password");
+      await audit(q, { action: "password.changed", actor: u.id, detail: { otherSessionsEnded: n, ...(byPasskey ? { method: "passkey" } : {}) }, at: now });
       return n;
     });
     d.defer(() => deliver(d.db, d.mailer, messages.passwordChanged(row.email, u.id, "changed"), now));

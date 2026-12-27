@@ -125,7 +125,7 @@ with sync_playwright() as p:
         import time
         stamp = int(time.time())
         pages += ["/app/join", "/app/join/guardian", "/app/login", "/app/forgot-password", "/app/reset-password",
-                  "/app/recover-two-step", "/app/recover-two-step/cancel"]  # CC-276: the lost-phone recovery screens (Sprint 21)
+                  "/app/recover-two-step", "/app/recover-two-step/cancel", "/app/recover-with-sheet", "/app/undo-recovery"]  # CC-276: the lost-phone recovery screens (Sprint 21)
         pg.evaluate(POST, ["/api/auth/signup", {"role": "guardian", "firstName": "Test", "lastName": "Guardian", "phone": "4155550142", "email": f"a11y.{stamp}@example.com", "password": "blue-heron-sunrise-42", "acceptTerms": True}])
         # CC-200: a guardian sets up an authenticator app before the account page opens.
         setup = pg.evaluate(POST, ["/api/auth/mfa/enrol/start", {}])

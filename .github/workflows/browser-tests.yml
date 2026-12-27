@@ -375,6 +375,15 @@ jobs:
           for i in $(seq 1 60); do curl -sf http://127.0.0.1:4180/ > /dev/null && break; sleep 1; done
           E2E_BASE=http://127.0.0.1:4180 python tests/e2e/retry.py tests/e2e/accounts.py
 
+      # Sprint 69: the recovery sheet. Its own server, where one day of a sheet's wait lasts a second (only APP_ENV=test
+      # accepts that), at localhost, because passkeys need a name and not a number.
+      - name: Recovery sheet and passkey checks (sprint69.py)
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: |
+          APP_ENV=test PORT=4181 PUBLIC_URL=http://localhost:4181 SHEET_DAY_SECONDS=1 npx tsx server/index.ts > server69.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:4181/ > /dev/null && break; sleep 1; done
+          E2E_BASE=http://localhost:4181 python tests/e2e/retry.py tests/e2e/sprint69.py
+
       - name: Accessibility audit (a11y.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
         run: python tests/e2e/retry.py tests/e2e/a11y.py
@@ -404,6 +413,7 @@ jobs:
         run: |
           cat preview.log || true
           cat server.log || true
+          cat server69.log || true
 
       - name: Keep screenshots
         if: always()
