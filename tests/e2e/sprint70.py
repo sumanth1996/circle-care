@@ -51,7 +51,7 @@ threading.Thread(target=http.server.ThreadingHTTPServer(("127.0.0.1", MAIL_PORT)
 log = open(os.path.join(OUT, "s70-server.log"), "w")
 server = subprocess.Popen(["npx", "tsx", "server/index.ts"], cwd=REPO, stdout=log, stderr=subprocess.STDOUT, start_new_session=True, env={
     **os.environ, "APP_ENV": "test", "PORT": str(PORT), "PUBLIC_URL": ROOT, "SHEET_DAY_SECONDS": "60", "MFA_RECOVERY_WAIT_HOURS": f"{WAIT_S / 3600:.6f}",
-    "EMAIL_API_KEY": "re_stand_in_for_tests", "EMAIL_API_URL": f"http://127.0.0.1:{MAIL_PORT}/emails"})
+    "EMAIL_API_KEY": "re_stand_in_for_tests", "EMAIL_FROM": "Circle Care <account@example.com>", "EMAIL_API_URL": f"http://127.0.0.1:{MAIL_PORT}/emails"})
 
 
 def config():
