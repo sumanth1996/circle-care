@@ -107,7 +107,7 @@ with sync_playwright() as p:
         q.get_by_role("button", name=button).click()
 
     def alone(q, m, key):
-        q.goto(B + "/app/recover-with-sheet")
+        fresh(q, "/app/recover-with-sheet")
         q.get_by_role("radio", name=re.compile("^Only the sheet")).check()
         q.get_by_label("Email").fill(m["email"]); q.get_by_label("Key from your sheet").fill(key)
         q.get_by_role("button", name="Start or check my wait").click()
@@ -426,6 +426,9 @@ with sync_playwright() as p:
         q.get_by_role("button", name=re.compile("^Explore the elder app")).click()
         card = q.get_by_test_id("sheet-offer")
         expect(card).to_be_visible()
+        axe(q, "elder-home-tour")  # the first-run tour is over it
+        q.get_by_role("dialog").get_by_role("button", name="Skip", exact=True).click()
+        expect(q.get_by_role("dialog")).to_have_count(0)
         expect(q.get_by_role("link", name="SOS. Get help now")).to_be_visible()
         card.scroll_into_view_if_needed()
         axe(q, "elder-home")
