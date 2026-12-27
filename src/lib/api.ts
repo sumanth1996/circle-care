@@ -64,6 +64,8 @@ export interface AppConfig {
   testValues?: { ssn: string; routingNumber: string; accountNumber: string; cards: { number: string; label: string }[] };
   /** Sprint 51, CC-382: passkeys work only on this host name, the one the public address uses. */
   passkeys?: { rpId: string };
+  /** Sprint 68, CC-693: account emails reach people. Missing or false, the reset pages say no link is sent. */
+  emailDelivery?: boolean;
 }
 export interface BankAccount { id: string; bankName: string; holderName: string; accountType: "checking" | "savings"; accountLast4: string; routingLast4: string; achFeeCents: number; createdAt: string }
 export interface Card { id: string; holderName: string; brand: string; brandLabel: string; funding: string; last4: string; expMonth: number; expYear: number; isPrimary: boolean; createdAt: string }

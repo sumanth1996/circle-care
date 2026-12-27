@@ -352,28 +352,26 @@ with sync_playwright() as p:
         expect(pg.get_by_text("You've been signed out on every device.")).to_be_visible()
         sign_in(pg, guardian["email"], guardian["pw"])
 
-    # CC-201: forgotten password gives the same answer for any email; a bad link is refused
+    # CC-201, CC-693: no email goes out here, so the page and the server say so, in the same words for any email; a bad link is refused
     def forgot_password():
         c6 = b.new_context(viewport={"width": 390, "height": 844}); p6 = c6.new_page()
-        replies = []
-        for email in [guardian["email"], f"nobody.{RUN}@example.com"]:
-            p6.goto(B + "/app/login")
-            p6.get_by_role("link", name="Forgot your password?").click()
-            expect(p6.get_by_role("heading", name="Reset your password")).to_be_visible()
-            p6.get_by_label("Email").fill(email)
-            p6.get_by_role("button", name="Send reset link").click()
-            status = p6.get_by_role("status").filter(has_text="reset the password")
-            expect(status).to_be_visible()
-            replies.append(status.inner_text())
-        assert replies[0] == replies[1], replies
+        p6.goto(B + "/app/login")
+        p6.get_by_role("link", name="Forgot your password?").click()
+        expect(p6.get_by_role("heading", name="Forgot your password?")).to_be_visible()
+        expect(p6.get_by_text("Circle Care doesn't send email yet, so we can't send you a link to choose a new password.")).to_be_visible()
+        expect(p6.get_by_role("textbox")).to_have_count(0)
         shot("account-forgot-password")
+        replies = [p6.evaluate("""(email) => fetch('/api/auth/password-reset/request', {method: 'POST', body: JSON.stringify({email}),
+            headers: {'Content-Type': 'application/json', 'X-Requested-With': 'circle-care'}}).then((r) => r.text())""", email)
+            for email in [guardian["email"], f"nobody.{RUN}@example.com"]]
+        assert replies[0] == replies[1] and "no reset link was sent" in replies[0], replies
         p6.goto(B + "/app/reset-password?token=" + "x" * 43)
         expect(p6).to_have_url(re.compile(r"/app/reset-password$"))  # the token leaves the address bar
         p6.get_by_label("New password", exact=True).fill("river-stones-and-fern-5")
         p6.get_by_label("Confirm new password").fill("river-stones-and-fern-5")
         p6.get_by_role("button", name="Reset password").click()
-        expect(p6.get_by_text(re.compile("This reset link has expired or was already used"))).to_be_visible()
-        expect(p6.get_by_role("link", name="Ask for a new link")).to_be_visible()
+        expect(p6.get_by_test_id("no-reset-email")).to_be_visible()  # a dead link offers no new one, since none can be sent
+        expect(p6.get_by_role("link", name="Ask for a new link")).to_have_count(0)
         p6.goto(B + "/app/login")
         p6.get_by_label("Email").fill(guardian["email"])
         p6.get_by_label("Password").fill(guardian["pw"])
@@ -463,7 +461,7 @@ with sync_playwright() as p:
         ("CC-614 recovery codes left, and ten new ones for a code from the app", new_recovery_codes),
         ("CC-201 change password signs out other devices", change_password),
         ("CC-201 sign out everywhere", sign_out_everywhere),
-        ("CC-201 forgot password: same reply, bad link refused", forgot_password),
+        ("CC-201, CC-693 forgot password: says no email is sent, same reply, bad link refused", forgot_password),
         ("CC-175 lockout after 5 failures", lockout),
         ("CC-172/177 elder: 3 steps, skip photo, no payments", elder_flow),
         ("CC-173 duplicate email gives a generic message", duplicate_email),

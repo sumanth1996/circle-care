@@ -52,7 +52,8 @@ def answer(route):
     err = lambda status, msg, code: route.fulfill(status=status, content_type="application/json", body=json.dumps({"error": msg, "code": code}))
 
     if path == "/config":
-        return ok({"env": "test", "testData": True, "paymentProvider": "test", "achFeeCents": 0})
+        return ok({"env": "test", "testData": True, "paymentProvider": "test", "achFeeCents": 0,
+                   "emailDelivery": True})  # Sprint 68: with a provider connected. Without one, see sprint68.py.
     if path == "/me" and req.method == "GET":
         if S["fresh"]:
             return err(403, "Set up two-step sign-in to continue.", "mfa_enrolment_required")

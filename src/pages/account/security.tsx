@@ -229,7 +229,8 @@ export function CodeStep({ challenge, recovery, onSignedIn, onRestart, onReset }
   const switchMode = () => { setMode(mode === "code" ? "recovery" : "code"); setValue(""); setError(undefined); setTimeout(() => ref.current?.focus(), 0); };
 
   if (mode === "lost") return <LostPhone challenge={challenge} recovery={recovery} onRestart={onRestart} onReset={onReset}
-    onBack={() => { setMode("code"); setTimeout(() => ref.current?.focus(), 0); }} />;
+    onBack={() => { setMode("code"); setTimeout(() => ref.current?.focus(), 0); }}
+    onUseRecoveryCode={() => { setMode("recovery"); setValue(""); setError(undefined); setTimeout(() => ref.current?.focus(), 0); }} />;
 
   return (
     <form className="stack" onSubmit={submit} noValidate>
@@ -256,9 +257,10 @@ export function CodeStep({ challenge, recovery, onSignedIn, onRestart, onReset }
 
 /* ---------------- Lost phone and recovery codes (CC-235) ---------------- */
 
-function LostPhone({ challenge, recovery, onBack, onRestart, onReset }: {
-  challenge: string; recovery?: RecoveryWait; onBack: () => void; onRestart: (message: string) => void; onReset: (sessionsEnded: number) => void | Promise<void>;
+function LostPhone({ challenge, recovery, onBack, onUseRecoveryCode, onRestart, onReset }: {
+  challenge: string; recovery?: RecoveryWait; onBack: () => void; onUseRecoveryCode: () => void; onRestart: (message: string) => void; onReset: (sessionsEnded: number) => void | Promise<void>;
 }) {
+  const { config } = useAccount();
   const [wait, setWait] = useState<RecoveryWait | undefined>(recovery);
   const [sent, setSent] = useState<string>();
   const [message, setMessage] = useState<string>();
@@ -315,6 +317,24 @@ function LostPhone({ challenge, recovery, onBack, onRestart, onReset }: {
     </div>
   );
 
+  // Sprint 68, CC-694: the reset starts from an emailed link, so while no email goes out it can't start. Say so, and what still works.
+  if (!config?.emailDelivery) return (
+    <div className="stack" data-testid="no-recovery-email">
+      <h2 className="t-sm" tabIndex={-1} ref={headRef}>Lost your phone and your recovery codes?</h2>
+      <p><b>Circle Care doesn't send email yet, so we can't send the link that resets two-step sign-in.</b></p>
+      <p>You can still get in if one of these works:</p>
+      <ul className="reset-steps">
+        <li>Look for your recovery codes on paper, in your files or in your password app. You got 10, and each one works once.</li>
+        <li>Open your authenticator app on another device. Some apps keep your codes on more than one.</li>
+        <li>Go back and sign in with a passkey, if you added one. It doesn't need a code.</li>
+      </ul>
+      <p>If none of these work, there's no way back into that account yet. You can <Link to="/app/join" style={{ textDecoration: "underline" }}>start a new account</Link> with a different email address.</p>
+      <button type="button" className="btn lg block" onClick={onUseRecoveryCode}>Enter a recovery code</button>
+      <button type="button" className="btn plain block" onClick={onBack}>Enter a code from my app</button>
+      <button type="button" className="btn plain block" onClick={() => onRestart("")}>Back to sign in</button>
+    </div>
+  );
+
   return (
     <div className="stack">
       <h2 className="t-sm" tabIndex={-1} ref={headRef}>Reset two-step sign-in</h2>
@@ -343,7 +363,9 @@ export function SignInSecurity({ me }: { me: Me }) {
         {me.mfaEnrolled ? <span className="badge green">On · authenticator app</span> : <span className="badge yellow">Off</span>}
       </div>
       {me.mfaEnrolled
-        ? <p className="hint">Lost your phone? Sign in with one of your recovery codes. If you've lost those too, choose "Lost your phone and your recovery codes?" at sign-in.</p>
+        ? <p className="hint">{config?.emailDelivery
+          ? <>Lost your phone? Sign in with one of your recovery codes. If you've lost those too, choose "Lost your phone and your recovery codes?" at sign-in.</>
+          : <>Lost your phone? Sign in with one of your recovery codes or a passkey. Without either, there's no way back into your account yet, so keep your codes somewhere safe.</>}</p>
         : <Link to="/app/two-step" className="btn secondary">Set up two-step sign-in</Link>}
       {/* Sprint 65, CC-614: how many recovery codes are left, and new ones. */}
       {me.mfaEnrolled && <RecoveryCodes />}

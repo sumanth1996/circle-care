@@ -107,6 +107,8 @@ Passkeys (WebAuthn) are out of scope for CC-200: they need a WebAuthn library, a
 
 ### 7a. Lost phone and recovery codes (CC-235)
 
+**Today (Sprint 68, CC-694):** no email provider is connected, so the reset below can't start. The step says so, and lists what still works: a recovery code, the authenticator app on another device, or a passkey. Without any of them there is no way back into that account, only a new one with a different email address. The steps below return by themselves once `/api/config` answers `emailDelivery: true`, which it does when the mailer reaches real inboxes.
+
 Someone who has lost both their phone and every recovery code can reset two-step sign-in themselves. It uses only what the account already has, the password and the email address, plus time, so it needs no outside service and nobody at Circle Care.
 
 1. At **Enter your sign-in code**, after a correct password, **Lost your phone and your recovery codes?** explains the three steps and offers **Email me a link**. The reply is the same every time, and at most 3 links a day go to one account.
@@ -120,7 +122,8 @@ Every step is in the account's activity and audit trail, without any link. Like 
 
 - **Change password** asks for the current password and a new one that meets the same rules as sign-up. Other devices are signed out; this one stays signed in. The owner gets an email.
 - **Sign out everywhere** asks once more, then ends every session, including this one, and returns to sign-in with "You've been signed out on every device."
-- **Forgot your password?** on the sign-in page asks for an email and always gives the same answer: *"If an account uses that email, we've sent it a link to reset the password. The link works once, for 30 minutes."* The link opens **Choose a new password** (`/app/reset-password`); the token is taken out of the address bar as soon as the page reads it. A reset ends every session and is emailed.
+- **Forgot your password?** (Sprint 68, CC-693) says that no email is sent yet and lists what still works: a saved password or a passkey, or else a new account with a different email address. An old or missing reset link opens the same page.
+- With an email provider connected, **Forgot your password?** asks for an email and always gives the same answer: *"If an account uses that email, we've sent it a link to reset the password. The link works once, for 30 minutes."* The link opens **Choose a new password** (`/app/reset-password`); the token is taken out of the address bar as soon as the page reads it. A reset ends every session and is emailed.
 
 ### 9. Sign in (CC-174, CC-175)
 
@@ -249,7 +252,7 @@ See [Data model](../architecture/data-model.md) and [Security & privacy](../arch
 | `POST /api/auth/mfa/recovery/request` · `/confirm` · `/cancel` · `/complete` · `GET /api/auth/mfa/recovery` | Reset two-step sign-in after a lost phone: `{ challenge }` emails a link; `{ token }` starts the 72-hour wait; `{ token }` or a signed-in session cancels it; `{ challenge }` after the wait clears the key and codes and ends every session (CC-235). `/signin` adds `recovery: { readyAt, ready }` while a reset waits |
 | `POST /api/auth/signout-everywhere` | End every session of this account (CC-201) |
 | `POST /api/auth/password` | `{ currentPassword, newPassword }`: change the password and end every other session (CC-201) |
-| `POST /api/auth/password-reset/request` · `POST /api/auth/password-reset/confirm` | `{ email }` always answers the same; `{ token, password }` sets a new password and ends every session (CC-201) |
+| `POST /api/auth/password-reset/request` · `POST /api/auth/password-reset/confirm` | `{ email }` answers the same for every email, and says no link was sent while no provider is connected (CC-693); `{ token, password }` sets a new password and ends every session (CC-201) |
 | `GET/PATCH /api/me` | My profile |
 | `PUT /api/me/ssn` | Set or change SSN (change needs `password`) |
 | `PUT/GET/DELETE /api/me/photo` | Photo (raw image body, ≤ 2 MB) |

@@ -7,7 +7,7 @@ import { RESET_REPLY } from "../auth";
 import { CLEANUP_EVERY_MS, cleanupExpired, scheduleCleanup } from "../cleanup";
 import { loadConfig } from "../config";
 import { sha256 } from "../crypto";
-import { createMailer, NoProviderMailer, OutboxMailer, type Mailer, type MailMessage } from "../mailer";
+import { createMailer, NO_EMAIL_REPLY, NoProviderMailer, OutboxMailer, type Mailer, type MailMessage } from "../mailer";
 import { harness, signedUp, type Harness } from "./helpers";
 
 const SLOW = { timeout: 30_000 };
@@ -117,7 +117,7 @@ describe("CC-201 forgotten password", () => {
     let release!: () => void;
     const gate = new Promise<void>((r) => { release = r; });
     const sent: MailMessage[] = [];
-    const slow: Mailer = { configured: true, send: async (m) => { await gate; sent.push(m); } };
+    const slow: Mailer = { configured: true, delivers: true, send: async (m) => { await gate; sent.push(m); } };
     const app = createApp({ cfg: h.cfg, db: h.db, now: () => new Date(h.clock.t), mailer: slow });
     const e = await signedUp(h, "elder");
     const r = await request(app).post("/api/auth/password-reset/request").set("X-Requested-With", "circle-care").send({ email: e.body.email });
@@ -197,14 +197,14 @@ describe("CC-201 forgotten password", () => {
     for (const token of ["", "x", "a".repeat(300)]) expect((await h.agent().post("/api/auth/password-reset/confirm", { token, password: "copper-kettle-evening-3" })).status).toBe(400);
   });
 
-  it("in production with no email provider: same reply, nothing sent, delivery recorded as not configured, token never logged", SLOW, async () => {
+  it("in production with no email provider: the reply says no link was sent, nothing is sent, delivery recorded as not configured, token never logged", SLOW, async () => {
     const e = await signedUp(h, "elder");
     const prod = createApp({ cfg: loadConfig(prodEnv), db: h.db, now: () => new Date(h.clock.t) });
     const logs: string[] = [];
     const spies = (["log", "warn", "error", "info"] as const).map((k) => vi.spyOn(console, k).mockImplementation((...a: unknown[]) => { logs.push(a.map(String).join(" ")); }));
     try {
       const r = await request(prod).post("/api/auth/password-reset/request").set("X-Requested-With", "circle-care").send({ email: e.body.email });
-      expect(r.body).toEqual({ ok: true, message: RESET_REPLY });
+      expect(r.body).toEqual({ ok: true, message: NO_EMAIL_REPLY });
       await prod.locals.settle();
     } finally { spies.forEach((s) => s.mockRestore()); }
     expect((await auditOf(e.id, "email.undeliverable")).map((x) => x.detail)).toEqual([{ kind: "password_reset", reason: "no_provider" }]);

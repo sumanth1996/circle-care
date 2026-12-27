@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createApp } from "../app";
 import { cleanupExpired } from "../cleanup";
 import { loadConfig } from "../config";
-import type { MailMessage } from "../mailer";
+import { NO_EMAIL_REPLY, type MailMessage } from "../mailer";
 import { emailTime, REQUEST_REPLY } from "../mfaRecovery";
 import { enrol, harness, nextCode, signedUp, type Harness } from "./helpers";
 
@@ -239,7 +239,7 @@ describe("CC-235 finishing the reset", () => {
 });
 
 describe("CC-235 production, configuration and cleanup", () => {
-  it("in production with no email provider: nothing changes and the email is recorded as undelivered, with no link in the logs", SLOW, async () => {
+  it("in production with no email provider: the reply says no link was sent, nothing changes and the email is recorded as undelivered, with no link in the logs", SLOW, async () => {
     const g = await signedUp(h, "guardian");
     const prod = createApp({ cfg: loadConfig(prodEnv), db: h.db, now: () => new Date(h.clock.t) });
     const p = await password(g.body.email, g.body.password);
@@ -247,7 +247,7 @@ describe("CC-235 production, configuration and cleanup", () => {
     const spies = (["log", "warn", "error", "info"] as const).map((k) => vi.spyOn(console, k).mockImplementation((...a: unknown[]) => { logs.push(a.map(String).join(" ")); }));
     try {
       const r = await request(prod).post("/api/auth/mfa/recovery/request").set("X-Requested-With", "circle-care").send({ challenge: p.challenge });
-      expect(r.body).toEqual({ ok: true, message: REQUEST_REPLY });
+      expect(r.body).toEqual({ ok: true, message: NO_EMAIL_REPLY });
       await prod.locals.settle();
     } finally { spies.forEach((s) => s.mockRestore()); }
     expect((await auditOf(g.id, "email.undeliverable")).map((x) => x.detail)).toEqual([{ kind: "mfa_reset_confirm", reason: "no_provider" }]);

@@ -9,6 +9,11 @@ the check on its pull request knows it wasn't forgotten.
 
 No visitor change: Sprint 63, Sprint 64
 
+## Sprint 68 · December 26, 2026
+- Forgot your password? now says plainly that no email is sent yet, and lists the ways back in that work.
+- The lost-phone step does the same, and takes you straight to entering a recovery code.
+- My account reminds you to keep your recovery codes safe.
+
 ## Sprint 67 · December 26, 2026
 - The 60-second walkthrough opens above the whole page on a phone, so Close is always in reach.
 - Start a circle and I was invited both fit on a phone, on the homepage and the sign-in page.

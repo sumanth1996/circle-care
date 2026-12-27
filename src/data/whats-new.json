@@ -1,5 +1,14 @@
 [
   {
+    "sprint": 68,
+    "date": "December 26, 2026",
+    "notes": [
+      "Forgot your password? now says plainly that no email is sent yet, and lists the ways back in that work.",
+      "The lost-phone step does the same, and takes you straight to entering a recovery code.",
+      "My account reminds you to keep your recovery codes safe."
+    ]
+  },
+  {
     "sprint": 67,
     "date": "December 26, 2026",
     "notes": [

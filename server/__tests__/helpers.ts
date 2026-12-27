@@ -24,7 +24,8 @@ export async function harness(env: Record<string, string> = {}): Promise<Harness
   const db = await openDb(cfg, { memory: true });
   await migrate(db);
   const clock = { t: Date.parse("2026-10-26T15:00:00Z") };
-  const mail = new OutboxMailer();
+  // Sprint 68: stands in for a connected provider, so the emailed-link flows are tested as they will run.
+  const mail = new OutboxMailer(false, true);
   const app = createApp({ cfg, db, now: () => new Date(clock.t), mailer: mail });
   return { cfg, db, app, clock, mail, settle: () => app.locals.settle(), agent: (ip?: string) => makeAgent(app, ip) };
 }
