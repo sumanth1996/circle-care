@@ -9,6 +9,7 @@ import { createApp } from "./app";
 import { scheduleCleanup } from "./cleanup";
 import { ConfigError, loadConfig } from "./config";
 import { openDb } from "./db";
+import { ApiMailer, createMailer } from "./mailer";
 import { migrate } from "./migrate";
 import type { OneAddress } from "./oneAddress";
 import { isKnownPage } from "./sprint50";
@@ -34,7 +35,10 @@ async function main() {
   // Sprint 53, CC-482: a status check every 10 minutes for the 7-day strip, on a timer that never keeps the process alive.
   await scheduleSelfCheck(db).first;
 
-  const app = createApp({ cfg, db });
+  // Sprint 70, CC-704: with a provider's key, check that email really works. Until it does, the pages say no email is sent.
+  const mailer = createMailer(cfg);
+  const app = createApp({ cfg, db, mailer });
+  if (mailer instanceof ApiMailer) void mailer.watch().then((ok) => { if (ok) console.log("[mail] account email is on"); });
   const dist = join(process.cwd(), "dist");
   if (existsSync(dist)) {
     app.use(express.static(dist, { index: "index.html", maxAge: "1h", setHeaders: (res, path) => { if (path.endsWith("index.html") || path.endsWith("sw.js")) res.setHeader("Cache-Control", "no-cache"); } }));

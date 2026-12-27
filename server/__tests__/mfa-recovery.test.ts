@@ -5,7 +5,8 @@ import { createApp } from "../app";
 import { cleanupExpired } from "../cleanup";
 import { loadConfig } from "../config";
 import { NO_EMAIL_REPLY, type MailMessage } from "../mailer";
-import { emailTime, REQUEST_REPLY } from "../mfaRecovery";
+import { emailTime } from "../mailer";
+import { REQUEST_REPLY } from "../mfaRecovery";
 import { enrol, harness, nextCode, signedUp, type Harness } from "./helpers";
 
 const SLOW = { timeout: 30_000 };

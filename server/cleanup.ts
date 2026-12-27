@@ -5,10 +5,12 @@
 
 import type { Config } from "./config";
 import type { Queryable } from "./db";
+import { cleanupEmailLinks } from "./emailLinks"; // Sprint 70, CC-705
+import { cleanupPasswordWaits } from "./passwordWait";
 import { pruneRateLimits } from "./ratelimit";
 import { cleanupRecoveries } from "./recoverySheet"; // Sprint 69, CC-700
 
-export interface CleanupResult { sessions: number; passwordResets: number; mfaChallenges: number; mfaPendingSetups: number; mfaRecoveryRequests: number; recoveryTickets: number; sheetRecoveries: number; rateLimits: number }
+export interface CleanupResult { sessions: number; passwordResets: number; mfaChallenges: number; mfaPendingSetups: number; mfaRecoveryRequests: number; recoveryTickets: number; sheetRecoveries: number; emailLinks: number; passwordWaits: number; rateLimits: number }
 
 export async function cleanupExpired(q: Queryable, cfg: Pick<Config, "sessionIdleMinutes">, now: Date): Promise<CleanupResult> {
   const idleCutoff = new Date(now.getTime() - cfg.sessionIdleMinutes * 60_000);
@@ -24,8 +26,10 @@ export async function cleanupExpired(q: Queryable, cfg: Pick<Config, "sessionIdl
         OR (cancelled_at IS NOT NULL AND cancelled_at <= $2) OR (completed_at IS NOT NULL AND completed_at <= $2) RETURNING id`, [now, monthAgo])).rows.length;
   // Sprint 69, CC-700: the old sign-in kept for an undo is deleted when its 30 days are over.
   const { tickets: recoveryTickets, recoveries: sheetRecoveries } = await cleanupRecoveries(q, now);
+  const emailLinks = await cleanupEmailLinks(q, now);
+  const passwordWaits = await cleanupPasswordWaits(q, now);
   const rateLimits = await pruneRateLimits(q, now);
-  return { sessions, passwordResets, mfaChallenges, mfaPendingSetups, mfaRecoveryRequests, recoveryTickets, sheetRecoveries, rateLimits };
+  return { sessions, passwordResets, mfaChallenges, mfaPendingSetups, mfaRecoveryRequests, recoveryTickets, sheetRecoveries, emailLinks, passwordWaits, rateLimits };
 }
 
 export const CLEANUP_EVERY_MS = 24 * 3600_000;

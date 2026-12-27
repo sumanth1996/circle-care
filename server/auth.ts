@@ -11,9 +11,11 @@ import { dummyHash, hashPassword, randomToken, sha256, verifyPassword } from "./
 import { describeDevice } from "../src/lib/devices";
 import type { Db, Queryable } from "./db";
 import { HttpError, readCookie, route, str } from "./http";
-import { deliver, messages, NO_EMAIL_REPLY, type Mailer } from "./mailer";
+import { sendConfirmLink } from "./emailLinks"; // Sprint 70, CC-705
+import { deliver, emailTime, messages, NO_EMAIL_REPLY, type Mailer } from "./mailer";
 import { createChallenge, CHALLENGE_MINUTES } from "./mfa";
 import { cancelOpenRecovery, recoveryState } from "./mfaRecovery";
+import { openPasswordWait, startPasswordWait, stopPasswordWait, usePasswordWait } from "./passwordWait"; // Sprint 70, CC-705
 import { requireProof } from "./proof"; // Sprint 69, CC-701
 import { stopSheetRecovery } from "./recoverySheet"; // Sprint 69, CC-699
 import { bucket, hit, limit } from "./ratelimit";
@@ -68,6 +70,8 @@ export async function startSession(d: Deps, q: Queryable, res: Response, userId:
   // Sprint 69, CC-699: every session starts with a full sign-in, and someone who can sign in isn't locked out. So a
   // recovery that anyone started with this account's sheet stops here, whichever way in was used.
   await stopSheetRecovery(q, userId, now, "signin");
+  // Sprint 70, CC-705: the same for a new password that is waiting after an emailed link.
+  await stopPasswordWait(q, userId, now, "signin");
   setCookie(res, d.cfg, token);
 }
 
@@ -138,11 +142,15 @@ export async function recordFailure(d: Deps, userId: string, now: Date): Promise
 }
 
 export const RESET_REPLY = "If an account uses that email, we've sent it a link to reset the password. The link works once, for 30 minutes.";
+/** Sprint 70, CC-705: with real email, only a confirmed address gets a link. Said to everyone, so it tells nobody which accounts exist. */
+export const RESET_REPLY_CONFIRMED = "If that's the confirmed email of an account, we've sent it a link to choose a new password. The link works once, for 30 minutes. An address that was never confirmed gets nothing.";
 
 /** Runs after the reply to a reset request: look up the account, make a token, email the link. */
 async function startReset(d: Deps, email: string, now: Date) {
-  const u = (await d.db.query<{ id: string }>("SELECT id FROM users WHERE email = $1", [email])).rows[0];
+  const u = (await d.db.query<{ id: string; email_confirmed_at: Date | null }>("SELECT id, email_confirmed_at FROM users WHERE email = $1", [email])).rows[0];
   if (!u) return;
+  // Sprint 70, CC-705 AC1: no link is even made for an address nobody has confirmed.
+  if (d.mailer.confirmedOnly && !u.email_confirmed_at) return;
   // At most 3 reset emails an hour per account, so the form can't be used to flood someone's inbox.
   // Extra requests get the same reply and simply send nothing.
   const h = await hit(d.db, bucket("reset-email", u.id), 3600_000, now);
@@ -196,6 +204,8 @@ export function authRouter(d: Deps): Router {
     });
     if (!user) throw new HttpError(409, "We couldn't create an account with these details. If you already have one, sign in.", "email");
     res.status(201).json({ user: { id: user.id, role } });
+    // Sprint 70, CC-705 AC1: the address gets one link to confirm it, and nothing else until its owner opens it.
+    if (d.mailer.confirmedOnly && d.mailer.delivers) d.defer(() => sendConfirmLink(d, user.id, email.value!, now));
   }));
 
   r.post("/signin", signinLimit, route(async (req, res) => {
@@ -212,6 +222,29 @@ export function authRouter(d: Deps): Router {
       throw new HttpError(429, `Too many attempts. Try again in ${LOCK_MINUTES} minutes.`);
     }
     if (!(await verifyPassword(password, u.password_hash))) {
+      // Sprint 70, CC-705 AC3: a new password chosen with an emailed link, once its wait is over.
+      const w = await openPasswordWait(d.db, u.id, now);
+      if (w && (await verifyPassword(password, w.password_hash))) {
+        if (new Date(w.ready_at).getTime() > now.getTime()) {
+          throw new HttpError(403, `Your new password starts working on ${emailTime(new Date(w.ready_at))}. Until then your old one still works, and signing in with it stops the new one.`, undefined, undefined, "reset_waiting");
+        }
+        const applied = await d.db.tx(async (q) => {
+          const hash = await usePasswordWait(q, w.id, now);
+          if (!hash) return false;
+          await q.query("UPDATE users SET password_hash = $2, failed_attempts = 0, first_failed_at = NULL, locked_until = NULL, updated_at = $3 WHERE id = $1", [u.id, hash, now]);
+          const n = (await q.query("DELETE FROM sessions WHERE user_id = $1 RETURNING token_hash", [u.id])).rows.length;
+          await q.query("DELETE FROM password_resets WHERE user_id = $1", [u.id]);
+          await q.query("DELETE FROM mfa_challenges WHERE user_id = $1", [u.id]);
+          await cancelOpenRecovery(q, u.id, now, "password");
+          await audit(q, { action: "password.reset", actor: u.id, detail: { sessionsEnded: n, method: "after_wait" }, at: now });
+          await startSession(d, q, res, u.id, req.get("user-agent"));
+          return true;
+        });
+        if (!applied) throw wrong;
+        d.defer(() => deliver(d.db, d.mailer, messages.passwordChanged(email, u.id, "reset"), now));
+        res.json({ user: { id: u.id, role: u.role } });
+        return;
+      }
       const locked = await recordFailure(d, u.id, now);
       if (locked) throw new HttpError(429, `Too many attempts. Try again in ${LOCK_MINUTES} minutes.`);
       throw wrong;
@@ -299,6 +332,7 @@ export function authRouter(d: Deps): Router {
       await cancelOpenRecovery(q, u.id, now, "password");
       // Sprint 69: so does a wait someone started with the recovery sheet.
       await stopSheetRecovery(q, u.id, now, "password");
+      await stopPasswordWait(q, u.id, now, "password"); // Sprint 70, CC-705
       await audit(q, { action: "password.changed", actor: u.id, detail: { otherSessionsEnded: n, ...(byPasskey ? { method: "passkey" } : {}) }, at: now });
       return n;
     });
@@ -313,7 +347,8 @@ export function authRouter(d: Deps): Router {
     const email = normEmail(str(req.body?.email));
     if (email.error) throw new HttpError(400, email.error === "Required" ? "Enter your email" : email.error, "email");
     const now = d.now();
-    res.json({ ok: true, message: d.mailer.delivers ? RESET_REPLY : NO_EMAIL_REPLY });
+    res.json({ ok: true, message: d.mailer.delivers ? (d.mailer.confirmedOnly ? RESET_REPLY_CONFIRMED : RESET_REPLY) : NO_EMAIL_REPLY });
+    if (d.mailer.confirmedOnly && !d.mailer.delivers) return; // the reply said that nothing was sent
     d.defer(() => startReset(d, email.value!, now));
   }));
 
@@ -324,13 +359,29 @@ export function authRouter(d: Deps): Router {
     const invalid = new HttpError(400, "This reset link has expired or was already used. Ask for a new one.", undefined, undefined, "reset_invalid");
     if (!token || token.length > 128) throw invalid;
     const tokenHash = sha256(token);
-    const row = (await d.db.query<{ user_id: string; email: string }>(
-      "SELECT r.user_id, u.email FROM password_resets r JOIN users u ON u.id = r.user_id WHERE r.token_hash = $1 AND r.used_at IS NULL AND r.expires_at > $2",
+    const row = (await d.db.query<{ user_id: string; email: string; mfa_enabled_at: Date | null }>(
+      "SELECT r.user_id, u.email, u.mfa_enabled_at FROM password_resets r JOIN users u ON u.id = r.user_id WHERE r.token_hash = $1 AND r.used_at IS NULL AND r.expires_at > $2",
       [tokenHash, now])).rows[0];
     if (!row) throw invalid;
     const failed = passwordRules(password, row.email).find((x) => !x.ok);
     if (failed) throw new HttpError(400, failed.label, "password");
     const hash = await hashPassword(password);
+    // Sprint 70, CC-705 AC3: with no second step, the mailbox alone would open the account at once. So the new password
+    // waits, and nothing else changes until then.
+    if (d.mailer.confirmedOnly && !row.mfa_enabled_at) {
+      const readyAt = new Date(now.getTime() + d.cfg.mfaRecoveryWaitHours * 3600_000);
+      const started = await d.db.tx(async (q) => {
+        const used = await q.query("UPDATE password_resets SET used_at = $2 WHERE token_hash = $1 AND used_at IS NULL AND expires_at > $2 RETURNING user_id", [tokenHash, now]);
+        if (!used.rows.length) return false;
+        await startPasswordWait(q, row.user_id, hash, now, readyAt);
+        await audit(q, { action: "password.reset_wait", actor: null, subject: row.user_id, detail: { waitHours: d.cfg.mfaRecoveryWaitHours }, at: now });
+        return true;
+      });
+      if (!started) throw invalid;
+      d.defer(() => deliver(d.db, d.mailer, messages.passwordWait(row.email, row.user_id, emailTime(readyAt)), now));
+      res.json({ ok: true, wait: { readyAt: readyAt.toISOString(), waitHours: d.cfg.mfaRecoveryWaitHours } });
+      return;
+    }
     const ended = await d.db.tx(async (q) => {
       // Single use: only one request can flip used_at, even if two arrive together.
       const used = await q.query("UPDATE password_resets SET used_at = $2 WHERE token_hash = $1 AND used_at IS NULL AND expires_at > $2 RETURNING user_id", [tokenHash, now]);

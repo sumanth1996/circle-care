@@ -22,19 +22,16 @@ import { requireUser, startSession, type Deps } from "./auth";
 import { randomToken, sha256 } from "./crypto";
 import type { Queryable } from "./db";
 import { HttpError, route, str } from "./http";
-import { deliver, messages, NO_EMAIL_REPLY } from "./mailer";
+import { emailIsConfirmed } from "./emailLinks"; // Sprint 70, CC-705
+import { deliver, emailTime, messages, NO_EMAIL_REPLY } from "./mailer";
 import { bucket, clearHits, hit, limit } from "./ratelimit";
 
 export const CONFIRM_MINUTES = 30;
 /** At most this many reset requests (and so emails) a day per account; extra ones send nothing. */
 export const REQUESTS_PER_DAY = 3;
 
+export const UNCONFIRMED_REPLY = "The email on this account was never confirmed, so we can't send a reset link to it.";
 export const REQUEST_REPLY = "If two-step sign-in can be reset for this account, we've emailed it a link. Open it within 30 minutes to start the wait.";
-
-/** "Thu, Nov 19, 2026, 1:30 PM UTC": emails can't know the reader's time zone, so they say UTC. */
-export function emailTime(d: Date) {
-  return new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }).format(d) + " UTC";
-}
 
 type OpenRequest = { id: string; confirmed_at: Date | null; ready_at: Date | null };
 
@@ -92,7 +89,10 @@ export function mfaRecoveryRouter(d: Deps): Router {
     // A reset that is already waiting is shown, not started again.
     const state = await recoveryState(d.db, c.user_id, now);
     if (state) { res.json({ ok: true, waiting: state }); return; }
+    // Sprint 70, CC-705 AC1: the password was right, so it's safe to say why no link can come.
+    if (d.mailer.confirmedOnly && !(await emailIsConfirmed(d.db, c.user_id))) { res.json({ ok: true, unconfirmed: true, message: d.mailer.delivers ? UNCONFIRMED_REPLY : NO_EMAIL_REPLY }); return; }
     res.json({ ok: true, message: d.mailer.delivers ? REQUEST_REPLY : NO_EMAIL_REPLY });
+    if (d.mailer.confirmedOnly && !d.mailer.delivers) return; // the reply said that nothing was sent
     d.defer(async () => {
       // At most 3 a day per account, so the form can't flood the owner's inbox. Extra ones send nothing.
       const h = await hit(d.db, bucket("mfa-reset-email", c.user_id), 24 * 3600_000, now);

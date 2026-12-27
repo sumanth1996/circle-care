@@ -56,7 +56,7 @@ describe("Sprint 66: the case study page", () => {
     expect(status).toContain("append-only audit log");
     expect(read("server/migrations/001_init.sql")).toContain("audit_events is append-only");
     expect(status).toContain("No push, text or email is delivered");
-    expect(read("server/mailer.ts")).toContain("No provider is integrated yet");
+    expect(read("server/mailer.ts")).toContain("No provider is connected until its key is set"); // when it is, this line and CC-691's can say so
     expect(status).toContain("an account isn&#x27;t linked to a circle");
     expect(read("src/pages/account/MyAccount.tsx")).toContain("Linking your account to a real care circle is the next step on the roadmap.");
   });

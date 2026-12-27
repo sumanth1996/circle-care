@@ -11,6 +11,8 @@
 //   POST /start          { email, key, code? } → with the app's code, a ticket at once; with the sheet alone, the wait
 //                        starts (or its state), and once it's over, a ticket
 //   POST /finish         { token, password } → the new password, and a session
+//   POST /email          { email, key } → during the wait, a link to the confirmed address. The sheet and that link are two
+//                        separate proofs, so together they skip the wait (Sprint 70, CC-705)
 //
 // Undoing (/api/auth/recovery-sheet, CC-700), for 30 days after a sheet-only recovery:
 //   POST /undo/check     { email, password, code } from before the recovery → a ticket (an old passkey gets one at sign-in)
@@ -29,6 +31,9 @@ import { requireUser, startSession, type Deps } from "./auth";
 import { decrypt, dummyHash, hashPassword, randomToken, sha256, verifyPassword } from "./crypto";
 import type { Queryable } from "./db";
 import { HttpError, route, str } from "./http";
+import { emailIsConfirmed, maySend, newEmailLink, SHEET_LINK_MINUTES, takeEmailLink } from "./emailLinks"; // Sprint 70
+import { deliver, emailTime, messages } from "./mailer";
+import { passwordWaitView, seenPasswordWait, stopPasswordWait } from "./passwordWait"; // Sprint 70, CC-705
 import { failBucket, MFA_REQUIRED, REAUTH_MINUTES } from "./mfa";
 import { cancelOpenRecovery } from "./mfaRecovery";
 import { signatureOk, type Assertion } from "./passkeys";
@@ -185,6 +190,8 @@ export function recoverySheetAccountRouter(d: Deps): Router {
       stopped: stopped ? { startedAt: iso(stopped.started_at), stoppedAt: iso(stopped.stopped_at) } : null,
       undo: await undoView(d.db, u.id, now),
       proof,
+      // Sprint 70, CC-705: a new password waiting after an emailed link, shown by the same notice.
+      reset: await passwordWaitView(d.db, u.id, now),
       // Only a second step or a passkey can undo a recovery, so an account with neither is told so (AC5).
       canUndo: proof[0] !== "password",
       justProved: justProved(u.provenAt, now),
@@ -207,6 +214,7 @@ export function recoverySheetAccountRouter(d: Deps): Router {
       await audit(q, { action: old ? "sheet.replaced" : "sheet.made", actor: u.id, detail: { waitDays, method }, at: now });
       return old;
     });
+    d.defer(() => deliver(d.db, d.mailer, messages.sheetMade(u.email, u.id, waitDays), now)); // Sprint 70
     // The only time the key leaves the server.
     res.status(201).json({ key, sheet: { madeAt: now.toISOString(), waitDays }, replaced });
   }));
@@ -225,12 +233,17 @@ export function recoverySheetAccountRouter(d: Deps): Router {
 
   r.post("/stop", requireUser, route(async (req, res) => {
     const u = req.user!;
-    const stopped = await d.db.tx((q) => stopSheetRecovery(q, u.id, d.now(), "signed_in"));
+    const now = d.now();
+    const stopped = await d.db.tx(async (q) => {
+      const sheet = await stopSheetRecovery(q, u.id, now, "signed_in");
+      return (await stopPasswordWait(q, u.id, now, "signed_in")) || sheet;
+    });
     res.json({ ok: true, stopped });
   }));
 
   r.post("/seen", requireUser, route(async (req, res) => {
     await d.db.query("UPDATE sheet_recoveries SET notice_seen_at = $2 WHERE user_id = $1 AND stopped_at IS NOT NULL AND notice_seen_at IS NULL", [req.user!.id, d.now()]);
+    await seenPasswordWait(d.db, req.user!.id, d.now());
     res.json({ ok: true });
   }));
 
@@ -251,6 +264,7 @@ export function recoverySheetRouter(d: Deps): Router {
     const email = normEmail(str(req.body?.email)).value;
     const key = str(req.body?.key);
     const code = str(req.body?.code).trim();
+    const link = str(req.body?.link);
     if (!email) throw new HttpError(400, "Enter the email you sign in with", "email");
     if (!key) throw new HttpError(400, "Enter the key from your sheet", "key");
     const noMatch = new HttpError(401, "That didn't match. Check the email and the key, and the code if you entered one.", undefined, undefined, "sheet_no_match");
@@ -284,6 +298,7 @@ export function recoverySheetRouter(d: Deps): Router {
       return;
     }
 
+    let begun = false;
     const state = await d.db.tx(async (q) => {
       // One that was ready and never finished in 30 days is over; this ask starts a new wait.
       await q.query("DELETE FROM sheet_recoveries WHERE user_id = $1 AND stopped_at IS NULL AND finished_at IS NULL AND ready_at <= $2", [u.user_id, new Date(now.getTime() - FINISH_WITHIN_DAYS * DAY)]);
@@ -292,14 +307,44 @@ export function recoverySheetRouter(d: Deps): Router {
         `INSERT INTO sheet_recoveries (user_id, wait_days, started_at, ready_at) VALUES ($1, $2, $3, $4)
          ON CONFLICT (user_id) WHERE stopped_at IS NULL AND finished_at IS NULL DO NOTHING RETURNING id`,
         [u.user_id, u.wait_days, now, new Date(now.getTime() + u.wait_days * d.cfg.sheetDayMs)]);
-      if (made.rows.length) await audit(q, { action: "sheet.wait_started", actor: null, subject: u.user_id, detail: { waitDays: u.wait_days }, at: now });
+      begun = made.rows.length > 0;
+      if (begun) await audit(q, { action: "sheet.wait_started", actor: null, subject: u.user_id, detail: { waitDays: u.wait_days }, at: now });
+      // Sprint 70, CC-705 AC4: the sheet and a link from the confirmed address are two separate proofs, so there's no wait.
+      if (link) {
+        if (!(await takeEmailLink(q, link, "sheet", u.user_id, now))) throw new HttpError(400, "That link has expired or was already used. Your wait goes on as before, and you can ask for a new link.", undefined, undefined, "recovery_link_invalid");
+        await q.query("UPDATE sheet_recoveries SET ready_at = LEAST(ready_at, $2) WHERE user_id = $1 AND stopped_at IS NULL AND finished_at IS NULL", [u.user_id, now]);
+        await audit(q, { action: "sheet.wait_skipped", actor: null, subject: u.user_id, at: now });
+        begun = false;
+      }
       const open = (await openRecovery(q, u.user_id, now))!;
       const view = waitView(open, now);
       return { view, token: view.ready ? await giveTicket(q, u.user_id, "sheet_wait", open.id, now) : null };
     });
     await clearHits(d.db, tries);
     if (state.token) { res.json({ next: "password", token: state.token, alone: true }); return; }
-    res.json({ next: "wait", waiting: state.view, ...(savedCode ? { savedCode: true } : {}) });
+    if (begun) d.defer(() => deliver(d.db, d.mailer, messages.sheetWait(email, u.user_id, emailTime(new Date(state.view.readyAt))), now)); // Sprint 70
+    res.json({ next: "wait", waiting: state.view, ...(savedCode ? { savedCode: true } : {}), ...(await canEmail(u.user_id) ? { canEmail: true } : {}) });
+  }));
+
+  /** Sprint 70: whether a link can go to this account's address. Asked only once the sheet's key was right. */
+  const canEmail = async (userId: string) => d.mailer.delivers && (await emailIsConfirmed(d.db, userId));
+
+  r.post("/email", ipLimit, route(async (req, res) => {
+    const now = d.now();
+    const email = normEmail(str(req.body?.email)).value ?? "";
+    const key = str(req.body?.key);
+    const noMatch = new HttpError(401, "That didn't match. Check the email and the key, and the code if you entered one.", undefined, undefined, "sheet_no_match");
+    const tries = await countTry(d, "sheet-try", email, TRIES, now, (s) => res.setHeader("Retry-After", String(s)));
+    const u = !looksLikeSheetKey(key) ? undefined : (await d.db.query<{ user_id: string }>(
+      "SELECT s.user_id FROM recovery_sheets s JOIN users u ON u.id = s.user_id WHERE s.key_hash = $1 AND u.email = $2", [hashSheetKey(d.cfg.hmacKey, key), email])).rows[0];
+    if (!u) throw noMatch;
+    await clearHits(d.db, tries);
+    if (!(await openRecovery(d.db, u.user_id, now))) throw lateTicket();
+    if (!(await canEmail(u.user_id))) throw new HttpError(409, "We can't send a link to this account's email. Your wait goes on as before.", undefined, undefined, "email_off");
+    if (!(await maySend(d, "sheet-email", email, now))) throw new HttpError(429, "We've sent a few links already. Please wait a while and try again.");
+    const token = await d.db.tx((q) => newEmailLink(q, u.user_id, "sheet", email, now));
+    d.defer(() => deliver(d.db, d.mailer, messages.sheetLink(email, `${d.cfg.publicUrl}/#/app/recover-with-sheet?link=${encodeURIComponent(token)}`, u.user_id, SHEET_LINK_MINUTES), now));
+    res.json({ ok: true });
   }));
 
   r.post("/finish", ipLimit, route(async (req, res) => {
@@ -312,6 +357,7 @@ export function recoverySheetRouter(d: Deps): Router {
     if (failed) throw new HttpError(400, failed.label, "password");
     const hash = await hashPassword(password);
     const alone = t.purpose === "sheet_wait";
+    let undoUntil: Date | null = null;
     const out = await d.db.tx(async (q) => {
       if (!(await useTicket(q, token, now))) throw lateTicket();
       // The sheet may have been replaced or removed since the key was typed.
@@ -322,7 +368,7 @@ export function recoverySheetRouter(d: Deps): Router {
         const passkeys = (await q.query("SELECT 1 FROM passkey_credentials WHERE user_id = $1 LIMIT 1", [t.user_id])).rows.length > 0;
         const twoStep = !!old.mfa_secret_enc;
         // Nothing is kept for an account that couldn't undo anyway: the old password alone must never do it (CC-700 AC3).
-        const undoUntil = twoStep || passkeys ? new Date(now.getTime() + UNDO_DAYS * DAY) : null;
+        undoUntil = twoStep || passkeys ? new Date(now.getTime() + UNDO_DAYS * DAY) : null;
         // Single use, and only if the wait is over and nobody stopped it in the meantime.
         const done = await q.query(
           `UPDATE sheet_recoveries SET finished_at = $2, undo_until = $3, old_password_hash = $4, old_mfa_secret_enc = $5, old_mfa_enabled_at = $6, old_totp_counter = $7
@@ -349,6 +395,8 @@ export function recoverySheetRouter(d: Deps): Router {
       return n;
     });
     await clearHits(d.db, failBucket(t.user_id));
+    const until = undoUntil as Date | null; // set inside the transaction
+    d.defer(() => deliver(d.db, d.mailer, alone ? messages.sheetRecovered(t.email, t.user_id, `${d.cfg.publicUrl}/#/app/undo-recovery`, until && emailTime(until)) : messages.passwordChanged(t.email, t.user_id, "reset"), now)); // Sprint 70
     res.json({ user: { id: t.user_id, role: t.role }, sessionsEnded: out, mustSetUp: alone && MFA_REQUIRED.includes(t.role) });
   }));
 

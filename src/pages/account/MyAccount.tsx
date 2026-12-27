@@ -11,6 +11,7 @@ import { api, type ActivityEvent, type Me, type PaymentMethods } from "../../lib
 import { signInPath } from "../../lib/signOutNotice";
 import { formatPhone, normEmail, normName, normPhone } from "../../lib/validation";
 import { accountTypeLabel, apiErrors, BankForm, CardForm, describedBy, Field, focusFirstError, FormError, MaskedSsn, MeAvatar, PhotoField, SsnForm, TestDataBanner, type Errors } from "./parts";
+import { AskForEmail, useEmailState } from "./emailAddress"; // Sprint 70, CC-705
 import { SignInSecurity } from "./security";
 import { AccountTimeZone, SignedInDevices } from "../../components/sprint49"; // Sprint 49, CC-431, CC-432, CC-441
 import "./account.css";
@@ -30,6 +31,7 @@ function AccountPage({ me }: { me: Me }) {
   const { setMe, signOut } = useAccount();
   const { actions } = useStore();
   const info = ROLE_INFO[me.role];
+  const email = useEmailState();
 
   return (
     <main className="acct-shell wide">
@@ -50,6 +52,8 @@ function AccountPage({ me }: { me: Me }) {
           </div>
         </div>
       </header>
+
+      <AskForEmail {...email} />
 
       {me.profileStatus === "incomplete" && (
         <section className="panel tint missing" aria-labelledby="missing-h">
@@ -77,7 +81,7 @@ function AccountPage({ me }: { me: Me }) {
             <p className="muted small">Linking your account to a real care circle is the next step on the roadmap. Meanwhile you can explore the full {info.label.toLowerCase()} experience with demo data.</p>
             <button className="btn secondary" onClick={() => { actions.signIn(me.role); nav(`/app/${me.role}`); }}>Explore the {info.label.toLowerCase()} app <ArrowRight size={16} /></button>
           </section>
-          <SignInSecurity me={me} />
+          <SignInSecurity me={me} email={email} />
           {/* Sprint 49: signed-in devices (CC-431, CC-432) and the account's time zone (CC-441). */}
           <SignedInDevices onSignedOutHere={() => { void signOut(); nav("/"); toast("Signed out"); }} />
           <AccountTimeZone />

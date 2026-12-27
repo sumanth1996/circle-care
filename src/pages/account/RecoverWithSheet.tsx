@@ -4,7 +4,7 @@
 // Nothing here says whether an email has an account: every miss gets the server's one answer.
 
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Clock, ShieldCheck } from "lucide-react";
 import { Logo } from "../../components/Logo";
 import { MotionIcon, useToast } from "../../components/ui";
@@ -83,7 +83,17 @@ export function RecoverWithSheet() {
   const [errors, setErrors] = useState<Errors>({});
   const [message, setMessage] = useState<string>();
   const [busy, setBusy] = useState(false);
-  const [wait, setWait] = useState<{ waiting: SheetWait; savedCode?: boolean } | null>(null);
+  const [wait, setWait] = useState<{ waiting: SheetWait; savedCode?: boolean; canEmail?: boolean; key: string } | null>(null);
+  // Sprint 70, CC-705 AC4: opened from the emailed link. With the sheet it skips the wait. Read once, then out of the address.
+  const [params] = useSearchParams();
+  const [link, setLink] = useState(() => params.get("link") ?? "");
+  useEffect(() => { if (params.get("link")) nav("/app/recover-with-sheet", { replace: true }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [mail, setMail] = useState<{ busy?: boolean; sent?: boolean; message?: string }>({});
+  const sendLink = async () => {
+    setMail({ busy: true });
+    try { await recoverySheet.emailLink(f.email, wait!.key); setMail({ sent: true }); }
+    catch (e) { setMail({ message: firstMessage(e) }); }
+  };
   const [ticket, setTicket] = useState<{ token: string; alone: boolean } | null>(null);
   const ref = useRef<HTMLFormElement>(null);
 
@@ -93,16 +103,18 @@ export function RecoverWithSheet() {
     const errs: Errors = {
       email: email.error ? (email.error === "Required" ? "Enter the email you sign in with" : email.error) : undefined,
       key: f.key.trim() ? undefined : "Enter the key from your sheet",
-      code: how === "code" && !f.code.trim() ? "Enter the 6-digit code from your authenticator app" : undefined,
+      code: !link && how === "code" && !f.code.trim() ? "Enter the 6-digit code from your authenticator app" : undefined,
     };
     setErrors(errs); setMessage(undefined);
     if (Object.values(errs).some(Boolean)) { focusFirstError(ref.current, errs); return; }
     setBusy(true);
     try {
-      const r = await recoverySheet.start(f.email, f.key, how === "code" ? f.code : undefined);
+      const r = await recoverySheet.start(f.email, f.key, !link && how === "code" ? f.code : undefined, link || undefined);
+      setLink(""); setMail({});
       setF({ ...f, key: "", code: "" });
-      if (r.next === "password") setTicket({ token: r.token, alone: r.alone }); else setWait({ waiting: r.waiting, savedCode: r.savedCode });
+      if (r.next === "password") setTicket({ token: r.token, alone: r.alone }); else setWait({ waiting: r.waiting, savedCode: r.savedCode, canEmail: r.canEmail, key: f.key });
     } catch (err) {
+      if (err instanceof ApiError && err.code === "recovery_link_invalid") { setLink(""); setHow("alone"); }
       const x = apiErrors(err); setErrors(x.errors); setMessage(x.message); setF({ ...f, code: "" }); focusFirstError(ref.current, x.errors);
     } finally { setBusy(false); }
   };
@@ -134,6 +146,15 @@ export function RecoverWithSheet() {
       <div className="stack" data-testid="sheet-waiting">
         <p className="row" style={{ "--gap": "8px", alignItems: "flex-start" } as React.CSSProperties}><MotionIcon icon={Clock} size={22} /> <span>Come back after <b>{pacificWhen(wait.waiting.readyAt)}</b> with your sheet. That's in {timeLeft(wait.waiting.readyAt)}.</span></p>
         {wait.savedCode && <p className="small">That was a recovery code. It can't skip the wait, because it may be kept with your sheet. Only a code from your authenticator app can.</p>}
+        {wait.canEmail && (mail.sent
+          ? <p role="status" data-testid="link-sent">We sent a link to {f.email}. Open it within 30 minutes with your sheet at hand, and there's no wait.</p>
+          : (
+            <div className="stack" style={{ "--gap": "10px" } as React.CSSProperties}>
+              <p>Can you read your email? Your sheet and a link we send there are enough together, so you don't have to wait.</p>
+              <FormError message={mail.message} />
+              <button type="button" className="btn secondary block" onClick={() => void sendLink()} disabled={mail.busy}>{mail.busy ? "Sending…" : "Email me a link"}</button>
+            </div>
+          ))}
         <p>Nothing on your account has changed yet. Opening this page again doesn't restart the wait.</p>
         <p className="small muted">The wait of {wait.waiting.waitDays} days was chosen when the sheet was made. It gives the owner time to notice: signing in the normal way stops it, and this sheet with it. So if you remember your password or find your phone, just sign in.</p>
         <Link to="/app/login" className="btn lg block">Back to sign in</Link>
@@ -146,23 +167,23 @@ export function RecoverWithSheet() {
     <Shell title="Use my recovery sheet">
       <form ref={ref} className="stack" onSubmit={submit} noValidate>
         <FormError message={message} />
-        <fieldset className="field rs-waits">
+        {link ? <p data-testid="with-link">Your emailed link is ready. Type the key from your sheet, and you can choose a new password right away.</p> : <fieldset className="field rs-waits">
           <legend className="label">What do you still have?</legend>
           <label className="row check-row rs-wait"><input type="radio" name="how" checked={how === "code"} onChange={() => setHow("code")} /><span><b>The sheet and my authenticator app</b><span className="small muted rs-wait-text">You choose a new password right away.</span></span></label>
           <label className="row check-row rs-wait"><input type="radio" name="how" checked={how === "alone"} onChange={() => setHow("alone")} /><span><b>Only the sheet</b><span className="small muted rs-wait-text">You wait 7 days or 3, as you chose when you made it.</span></span></label>
-        </fieldset>
+        </fieldset>}
         <Field id="rw-email" label="Email" error={errors.email}>
           <input id="rw-email" name="email" className="input" type="email" autoComplete="username" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} aria-invalid={!!errors.email} aria-describedby={describedBy("rw-email", errors.email)} />
         </Field>
         <Field id="rw-key" label="Key from your sheet" error={errors.key} hint="Seven groups of four. Capitals and dashes don't matter.">
           <input id="rw-key" name="key" className="input tnum" autoComplete="off" autoCapitalize="characters" autoCorrect="off" spellCheck={false} value={f.key} onChange={(e) => setF({ ...f, key: e.target.value.slice(0, 80) })} aria-invalid={!!errors.key} aria-describedby={describedBy("rw-key", errors.key, true)} />
         </Field>
-        {how === "code" && (
+        {!link && how === "code" && (
           <Field id="rw-code" label="Code from your authenticator app" error={errors.code}>
             <input id="rw-code" name="code" className="input tnum" inputMode="text" autoComplete="one-time-code" value={f.code} onChange={(e) => setF({ ...f, code: e.target.value.slice(0, 32) })} aria-invalid={!!errors.code} aria-describedby={describedBy("rw-code", errors.code)} />
           </Field>
         )}
-        <button className="btn lg block" disabled={busy}>{busy ? "Checking…" : how === "code" ? "Continue" : "Start or check my wait"}</button>
+        <button className="btn lg block" disabled={busy}>{busy ? "Checking…" : link || how === "code" ? "Continue" : "Start or check my wait"}</button>
         <Link to="/app/undo-recovery" className="btn plain block">Someone else used my sheet</Link>
       </form>
     </Shell>
