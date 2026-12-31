@@ -1,0 +1,198 @@
+/* Sprint 71: large displays. Everything here starts at 1800px, so phones, tablets and laptops keep the layouts they have.
+   Before this, every page stopped growing at 980 to 1200px, so a 4K screen showed a thin column with empty sides.
+
+   Two things happen on a large display:
+   1. From 1800px the page uses about 88% of the window (up to 2160px), and that room goes to layout: more columns, bigger
+      headlines, a bigger ring. Reading text keeps a comfortable line length.
+   2. On a screen that is also tall, the whole page is drawn larger with `zoom`, because a 4K display at 100% scaling gives
+      3840 px and 17px text on it is tiny. The step looks at the height too, so an ultrawide (3440 x 1440), whose pixels
+      are normal size, gets the wide layout without oversized text.
+   vh and dvh are not affected by zoom, so every full-height rule is divided by --z at the end of this file. */
+
+:root { --z: 1; }
+@media screen and (min-width: 2400px) and (min-height: 1100px) { :root { --z: 1.15; zoom: 1.15; } }
+@media screen and (min-width: 2900px) and (min-height: 1400px) { :root { --z: 1.3; zoom: 1.3; } }
+@media screen and (min-width: 3600px) and (min-height: 1700px) { :root { --z: 1.55; zoom: 1.55; } }
+
+@media screen and (min-width: 1800px) {
+  /* ---------- The website: one width for the header, every section and the footer ---------- */
+  .home-hero, .home-sec, .home-close, .home-facts, .home-textbar, .lp-wrap, .lp-nav-inner { width: min(2160px, 88%); }
+  .lp-nav-inner { min-height: 64px; }
+  .home-textbar { top: 64px; }
+  .lp-brand { font-size: 20px; }
+  .lp-links { gap: 30px; }
+  .lp-links, .lp-signin { font-size: 16px; }
+
+  html .t-xl { font-size: 76px; }
+  html .t-lg { font-size: 48px; }
+  .home-h1 { font-size: 112px; }
+  .home-h2 { font-size: 72px; }
+  .home-h3 { font-size: 48px; }
+  .home .home-close .home-h2 { font-size: 84px; }
+  .home .home-lede { font-size: calc(24px * var(--hs)); max-width: 640px; }
+  .home .home-sub, .home .home-sub.left { font-size: calc(23px * var(--hs)); }
+  .home-sub { max-width: 760px; }
+
+  /* Hero: the words and the ring each take half, and the ring grows with the window. */
+  .home-hero { flex-wrap: nowrap; gap: 80px; padding: 88px 0 56px; }
+  .home-hero-copy { flex: 1 1 0; }
+  .home-ringfig { flex: 1 1 0; }
+  .home-ring { width: min(760px, 100%); }
+  .home-big { font-size: 92px; }
+  .home-k { font-size: 14px; }
+  .home-s { font-size: 20px; }
+  .home-next { font-size: 17px; }
+  .home-toast { max-width: 320px; padding: 14px 20px 14px 14px; border-radius: 26px; }
+  .home-toast b { font-size: 18px; }
+  .home-toast small { font-size: 15px; }
+  .home-toast .av, .home-toast .ic { width: 46px; height: 46px; }
+  .s62-still { width: min(100%, 640px); }
+  .home-hero .two-doors { max-width: 720px; }
+
+  /* The soft colour behind the hero spreads out with the page. */
+  .aur-blue { width: 1000px; height: 1000px; }
+  .aur-peach { width: 760px; height: 760px; }
+  .aur-mint { width: 760px; height: 760px; left: -320px; }
+  .aur-lav { width: 1100px; height: 1100px; }
+  .aur-peach2 { width: 860px; height: 860px; }
+
+  .home-hero .two-doors { margin-left: 0; }
+  .home p { font-size: calc(19px * var(--hs)); }
+  .s62-promise { font-size: calc(23px * var(--hs, 1)); }
+  .home-trust { font-size: calc(17px * var(--hs)); }
+  .home-fact { padding: 36px 32px; }
+  .home-fact-title { font-size: calc(21px * var(--hs, 1)); }
+  .home .home-fact-body { font-size: calc(17px * var(--hs, 1)); }
+  .s57-forme.s57-forme { max-width: 960px !important; padding: 36px; }
+  .s57-weeks { gap: 24px; margin-top: 12px; }
+  .s57-week { padding: 32px; }
+  .s57-week h3 { font-size: 24px; }
+  .s62-how-list { width: 100%; gap: 24px; }
+  .s62-how-card { padding: 36px 32px 30px; }
+  .s62-how-h { font-size: calc(25px * var(--hs, 1)); }
+  .home .s62-how-p { font-size: calc(19px * var(--hs, 1)); }
+  .home .s62-how-as { font-size: calc(16px * var(--hs, 1)); }
+  .home-panel { padding: 72px 88px; gap: 88px; flex-wrap: nowrap; }
+  .home-panel-copy { gap: 22px; }
+  .home-panel-copy > p { max-width: 680px; }
+  .home-points li { font-size: calc(20px * var(--hs)); }
+  .home-phone { zoom: 1.2; margin: 0 8% 0 0; }
+  .home-day { gap: 24px; }
+  .home-day li { padding: 34px; }
+  .home-day h3 { font-size: calc(26px * var(--hs)); }
+  .home .home-day p { font-size: calc(18px * var(--hs)) !important; }
+  .home-split { gap: 112px; }
+  .home-lock, .home-sizes { min-height: 600px; }
+  .home-lock { padding: 56px 48px; }
+  .hl-time b { font-size: 112px; }
+  .hl-time span { font-size: 22px; }
+  .hl-note b { font-size: 18px; }
+  .hl-note small { font-size: 16px; }
+  .home-sizes { padding: 40px; justify-content: center; }
+  .home-promises li { font-size: calc(18px * var(--hs)); }
+  .home-promises b { font-size: calc(21px * var(--hs)); }
+  .home-plan { padding: 48px; }
+  .home-qa { gap: 32px 112px; }
+  .home-qa-q button { font-size: calc(22px * var(--hs, 1)); min-height: 76px; }
+  .home-qa-a { max-width: 860px; }
+  .home-sec:last-child { padding-bottom: 112px; }
+  .s62-why-card { width: min(960px, 100%); padding: 48px 52px; }
+  .home .s62-why-p { font-size: calc(20px * var(--hs, 1)); }
+
+  /* ---------- The other public pages ---------- */
+  .sub-hero .lede { max-width: 860px; font-size: 26px; }
+  .sub-hero { padding-top: 104px; }
+  .people, .steps, .bento { gap: 28px; }
+  .feat-grid { gap: 24px; margin-top: 44px; }
+  .feat { padding: 32px; gap: 10px; }
+  .feat h3 { font-size: 22px; }
+  .feat p, .step p { font-size: 18px; }
+  /* The account pages have a .steps list of small pills that also reached this section; here it is three cards again. */
+  .lp-wrap .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 56px; }
+  .lp-wrap .steps .step { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 36px; border-radius: var(--r-lg); background: var(--paper); box-shadow: var(--shadow-soft); font-size: 18px; font-weight: 400; color: var(--ink); }
+  .lp-wrap .steps .step-n { width: 44px; height: 44px; font-size: 20px; background: var(--blue-soft); color: var(--blue); }
+  .day { max-width: 1180px; }
+  .day::before { left: 124px; }
+  .moment { grid-template-columns: 108px 34px 1fr; }
+  .faq { max-width: 1040px; }
+  .split { gap: 96px; }
+  .split-img { aspect-ratio: 4 / 2.7; }
+  .quote { font-size: 36px; }
+  .checklist li, .ticks li { font-size: 19px; }
+  .case-p, .case-list, .case-note { max-width: 980px; }
+  .case-p, .case-list li, .case-fact { font-size: 19px; }
+  .case-card { padding: 32px; }
+  .case-facts { padding: 12px 36px; }
+  .inv, .acc, .wn { max-width: 1480px; }
+  .acc-list, .inv-roles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .wn-list { columns: 2; column-gap: 24px; }
+  .wn-list > li { break-inside: avoid; margin-bottom: 20px; }
+  .st { max-width: 1180px; }
+  .foot-blurb, .lp-footer .foot-col a { font-size: 16px; }
+
+  /* ---------- The app ---------- */
+  .app.has-nav { grid-template-columns: 300px 1fr; }
+  .app.has-nav .app-main { padding: 36px 56px 80px; }
+  .page { width: min(1920px, 100%); gap: 24px; }
+  .page.narrow { width: min(1080px, 100%); }
+  .sos-bar, .info-bar { width: min(1920px, 100%); }
+  .page-head h1 { font-size: 46px; }
+  html .sheet { width: min(720px, 100%); }
+  html .banner-stack { width: min(480px, calc(100% - 24px)); }
+
+  /* Screens made of several sections flow into two columns, in the same order: down the first, then down the second.
+     The title, the Back button and the lines above the first section stay across the top. */
+  .app-main .page.narrow:not(.tools-page):has(> :is(section, form, .panel, .list) ~ :is(section, .panel, .list)),
+  .app-main .page:not(.narrow, .cal-page, .health, .cg-today):has(> section ~ section) {
+    display: block; width: min(1920px, 100%); columns: 2; column-gap: 28px;
+  }
+  .app-main .page.narrow:not(.tools-page):has(> :is(section, form, .panel, .list) ~ :is(section, .panel, .list)) > :not([class*="backdrop"]),
+  .app-main .page:not(.narrow, .cal-page, .health, .cg-today):has(> section ~ section) > :not([class*="backdrop"]) {
+    break-inside: avoid; margin-bottom: 24px;
+  }
+  .app-main .page > :is(h1, .page-head, .g-hero, .notes-back, .segmented, nav),
+  .app-main .page > :is(p, .row, .btn):not(:is(section, form, .panel, .list) ~ *),
+  .app-main .page:not(.narrow, .cg-today) > div:not(section ~ *) { column-span: all; }
+
+  .page.cal-page { width: min(1920px, 100%); }
+  .vp-days { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 20px; }
+  .vp-page.vp-page { width: min(1920px, 100%); }
+  .vp-visit { flex-wrap: wrap; }
+  .vp-visit > .grow { flex: 1 0 14em; }
+  .app-main .page > p { break-before: avoid; }
+  .app-elder .page { width: min(860px, 100%); }
+  .eh-bar { width: min(860px, calc(100% - 24px)); }
+
+  /* Plan ahead and more tools: the long lists become three columns of rows. */
+  .page.tools-page { width: min(1920px, 100%); }
+  .tools-page .menu-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; background: none; box-shadow: none; border-radius: 0; }
+  .tools-page .menu-list > li + li::before { content: none; }
+  .tools-page .menu-list > li > .menu-row { height: 100%; border-radius: var(--r-md); background: var(--paper); box-shadow: var(--shadow-soft); }
+
+  /* ---------- Starting the demo, signing in and My account ---------- */
+  .welcome { gap: 40px; }
+  .welcome-head { max-width: 860px; }
+  .who { width: min(1400px, 100%); gap: 28px; }
+  .ds { width: min(1360px, 100%); gap: 32px; }
+  .ds-head { max-width: 900px; }
+  .ds-roles { width: min(760px, 100%); }
+  .ds-roles p { max-width: 700px; }
+  .auth-card { width: min(520px, 100%); }
+  .acct-shell > * { width: min(860px, 100%); }
+  .acct-shell.wide > * { width: min(1560px, 100%); }
+  .acct-card.narrow, .acct-shell > .li-demo { width: min(560px, 100%); }
+}
+
+/* Full-height rules, for the zoom steps above. */
+@media screen and (min-width: 2400px) and (min-height: 1100px) {
+  .app, .welcome, .auth, .acct-shell, html .boot, .internal { min-height: calc(100dvh / var(--z)); }
+  .app.has-nav .app-side { height: calc(100dvh / var(--z) - 56px); }
+  html .sheet { max-height: min(88dvh / var(--z), 1100px); }
+  .pc-call { max-height: calc(92dvh / var(--z)); }
+  .s62-wt { max-height: calc(100dvh / var(--z) - 32px); }
+  html .doc-view iframe { height: calc(60dvh / var(--z)); }
+  html .doc-view img, .feed-pre { max-height: calc(60dvh / var(--z)); }
+  .ce-screen { min-height: calc(52dvh / var(--z)); }
+  .route-wait { min-height: calc(70dvh / var(--z)); }
+  .nf { min-height: min(78dvh / var(--z), 900px); }
+}

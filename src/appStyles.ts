@@ -89,6 +89,8 @@ import "./pages/site/sprint62-site.css";
 import "./components/sprint65.css";
 // Sprint 66: the case study page.
 import "./pages/site/case-study.css";
+// Sprint 71: large displays, from 1800px. After every screen's own sheet, so its sizes win there.
+import "./wide.css";
 import "./components/calm-motion.css";
 // Sprint 44, CC-354 and CC-355: the logo moves and glows wherever it shows.
 import "./components/logo-motion.css";

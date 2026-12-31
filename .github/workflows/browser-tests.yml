@@ -389,6 +389,11 @@ jobs:
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
         run: python tests/e2e/retry.py tests/e2e/sprint70.py
 
+      # Sprint 71: every page at 1920, 2560, 3440 and 3840 pixels wide, and the smaller sizes as they were.
+      - name: Large monitors and 4K screens (sprint71.py)
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: python tests/e2e/retry.py tests/e2e/sprint71.py
+
       - name: Accessibility audit (a11y.py)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
         run: python tests/e2e/retry.py tests/e2e/a11y.py

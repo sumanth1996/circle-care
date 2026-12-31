@@ -9,6 +9,12 @@ the check on its pull request knows it wasn't forgotten.
 
 No visitor change: Sprint 63, Sprint 64, Sprint 70
 
+## Sprint 71 · December 30, 2026
+- On a large monitor or a 4K screen, every page now uses the width: more columns, bigger headlines and a bigger ring.
+- On a 4K screen the whole site is drawn larger, so text is easy to read from where you sit.
+- The app's longer screens flow into two columns there, in the same order as before.
+- Phones, tablets and laptops look the same as they did.
+
 ## Sprint 69 · December 26, 2026
 - A printed recovery sheet can get you back into your account if you forget your password or lose your phone, with no email.
 - With a code from your authenticator app there's no wait. With only the sheet you wait 7 days or 3, and signing in stops it.
