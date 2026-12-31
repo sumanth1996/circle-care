@@ -20,6 +20,7 @@ node scripts/check-bundle-size.mjs           # Sprint 41, CC-327: the homepage's
 python tests/e2e/sprint41_platform.py  # Sprint 41: the page for unknown links, website pages that skip the app's screens, a deep link, Home on slow 4G (9 scenarios)
 python tests/e2e/sprint41_longtext.py  # Sprint 41, CC-111: every a11y.py page with 40% longer text at 390px and 1280px, and main buttons at 200% text size
 python tests/e2e/sprint44_logo.py  # Sprint 44: the logo draws in, turns on hover, focus and scroll, keeps turning only while a screen downloads, breathes on the privacy cover, stays still with reduced motion, and the tab icon (9 scenarios)
+python tests/e2e/sprint71.py  # Sprint 71: every page and screen at 1920, 2560, 3440 and 3840 pixels wide, and the smaller sizes unchanged (35 scenarios)
 python tests/e2e/a11y.py       # axe-core WCAG 2.1 A/AA audit of 36 screens (including after-visit notes) plus the evening recap card
 ```
 

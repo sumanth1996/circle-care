@@ -1588,6 +1588,14 @@
   .case-half b { color: var(--muted); }
   .case-a { text-decoration: underline; }
 
+  /* src/wide.css */
+  @media screen and (min-width: 1800px) {
+  .lp-wrap .steps .step { background: var(--paper); box-shadow: var(--shadow-soft); color: var(--ink); }
+  .lp-wrap .steps .step-n { background: var(--blue-soft); color: var(--blue); }
+  .tools-page .menu-list { background: none; box-shadow: none; }
+  .tools-page .menu-list > li > .menu-row { background: var(--paper); box-shadow: var(--shadow-soft); }
+  }
+
   /* src/components/calm-motion.css */
   html[data-calm="calm"] .icon-tile, html[data-calm="calm"] .empty-state-icon { box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ic, currentColor) 14%, transparent), 0 3px 8px -6px var(--ic-glow) !important; }
   html[data-calm="off"] .icon-tile, html[data-calm="off"] .empty-state-icon { box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ic, currentColor) 16%, transparent) !important; }
