@@ -13,7 +13,7 @@ from playwright.sync_api import sync_playwright, expect
 OUT = os.path.join(os.path.dirname(__file__), "out"); os.makedirs(OUT, exist_ok=True)
 B = os.environ.get("E2E_BASE", "http://127.0.0.1:4173") + "/#"
 WIDE = [(1920, 1080), (2560, 1440), (3440, 1440), (3840, 2160)]
-ZOOM = {1920: 1, 2560: 1.15, 3440: 1.15, 3840: 1.55}
+ZOOM = {1920: 1, 2560: 1.15, 3440: 1.3, 3840: 1.55}
 SITE = ["/", "/how-it-works", "/features", "/who-its-for", "/privacy", "/pilot", "/case-study", "/accessibility", "/whats-new", "/invited", "/status", "/no-such-page"]
 SIGNED_OUT = ["/app", "/app/login", "/app/join", "/app/forgot-password", "/app/sign-in/guardian"]
 APP = {
@@ -121,8 +121,10 @@ with sync_playwright() as p:
                 if tail == "":
                     q.screenshot(path=f"{OUT}/s71-{who}-{size[0]}.png")
             if who != "elder":
-                side = q.locator(".app-side").evaluate("(e) => e.getBoundingClientRect().bottom - innerHeight")
-                assert side <= 60, f"the side menu ends {side}px below the window"
+                # Once the demo note at the top has scrolled away, the side menu fills the window exactly, as on a laptop.
+                side = q.evaluate("""async () => { scrollTo(0, 400); await new Promise((r) => setTimeout(r, 300));
+                    return document.querySelector('.app-side').getBoundingClientRect().bottom - innerHeight }""")
+                assert abs(side) <= 2, f"the side menu ends {side}px below the window"
             c.close()
         return run
 
