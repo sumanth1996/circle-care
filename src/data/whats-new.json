@@ -1,5 +1,15 @@
 [
   {
+    "sprint": 71,
+    "date": "December 30, 2026",
+    "notes": [
+      "On a large monitor or a 4K screen, every page now uses the width: more columns, bigger headlines and a bigger ring.",
+      "On a 4K screen the whole site is drawn larger, so text is easy to read from where you sit.",
+      "The app's longer screens flow into two columns there, in the same order as before.",
+      "Phones, tablets and laptops look the same as they did."
+    ]
+  },
+  {
     "sprint": 69,
     "date": "December 26, 2026",
     "notes": [

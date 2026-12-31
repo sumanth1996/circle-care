@@ -114,6 +114,7 @@
   .day { max-width: 1180px; }
   .faq { max-width: 1040px; }
   .split { gap: 96px; }
+  .split-img { aspect-ratio: 4 / 2.7; }
   .quote { font-size: 36px; }
   .checklist li, .ticks li { font-size: 19px; }
   .case-p, .case-list, .case-note { max-width: 980px; }
