@@ -42,7 +42,7 @@ export function GuardianToday() {
       <Stack gap={14} style={{ alignItems: "center" }}>
         <DayRing size={208} stroke={17} total={Math.max(1, day.total)} done={day.done} label={day.label}>
           <T kind="title" center maxFontSizeMultiplier={1.3}>{day.total ? `${day.done} of ${day.total}` : "Quiet"}</T>
-          <T kind="small" color="muted" center maxFontSizeMultiplier={1.3}>{day.total ? "moments closed" : "nothing planned"}</T>
+          <T kind="small" color="muted" center maxFontSizeMultiplier={1.1}>{day.total ? "moments closed" : "nothing planned"}</T>
         </DayRing>
         <T kind="strong" center testID="day-sentence">{day.sentence}</T>
       </Stack>

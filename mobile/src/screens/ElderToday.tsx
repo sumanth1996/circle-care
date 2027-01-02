@@ -109,7 +109,7 @@ function MyDay() {
       <DayRing size={208} stroke={17} total={Math.max(1, day.total)} done={day.done} label={day.label}>
         {/* The sentence under the ring says the same in full, so this stays one size inside it. */}
         <T kind="title" center maxFontSizeMultiplier={1.3}>{day.total ? `${day.done} of ${day.total}` : "Nothing"}</T>
-        <T kind="small" color="muted" center maxFontSizeMultiplier={1.3}>{day.total ? "done today" : "planned"}</T>
+        <T kind="small" color="muted" center maxFontSizeMultiplier={1.1}>{day.total ? "done today" : "planned"}</T>
       </DayRing>
       {asks ? (
         <Stack gap={10} style={{ alignSelf: "stretch" }}>
