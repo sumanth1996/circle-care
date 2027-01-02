@@ -5,6 +5,8 @@ import { AppState } from "react-native";
 import type { State } from "@shared/data/types";
 import { clock } from "@shared/data/selectors";
 import { ymd } from "@shared/lib/time";
+import { forgetCircle } from "@shared/data/store";
+import { uncover } from "../../modules/circle-care-phone/src";
 import * as vault from "./vault";
 import { hasPasscode, unlock } from "./unlock";
 import { dropNotesBefore, keepUnlockNote, lastDay } from "./notes";
@@ -70,21 +72,23 @@ export function useGate() {
       const since = left.current;
       left.current = null;
       if (now.current.at === "no-passcode") hasPasscode().then((has) => { if (has) ask(); }).catch(() => {});
-      else if (now.current.at === "open" && since !== null && awayTooLong(since, Date.now())) {
-        // The lock screen asks once it is in place, as it does when the app opens.
+      else if ((now.current.at === "open" || now.current.at === "unreadable") && since !== null && awayTooLong(since, Date.now())) {
+        // The lock screen asks once it is in place, as it does when the app opens, and only then does the cover go.
         vault.close();
+        forgetCircle();
         setGate({ at: "locked" });
+        return;
       } else if (now.current.at === "locked" && since !== null) ask();
+      uncover();
     });
     return () => sub.remove();
   }, [ask]);
 
-  /** The saved circle can't be read: try once more, or erase what is there and start the demo fresh. */
-  const readAgain = openCircle;
+  /** The saved circle can't be read: erase what is there and start the demo fresh. Trying again goes through `ask`. */
   const startFresh = useCallback(async () => {
     await vault.erase().catch(() => {});
     await openCircle();
   }, [openCircle]);
 
-  return { gate, ask, readAgain, startFresh };
+  return { gate, ask, startFresh };
 }

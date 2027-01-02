@@ -12,7 +12,7 @@ import { ToastProvider } from "./ui/parts";
 import { useTheme } from "./ui/tokens";
 
 export function Root({ children }: { children: ReactNode }) {
-  const { gate, ask, readAgain, startFresh } = useGate();
+  const { gate, ask, startFresh } = useGate();
   const { c } = useTheme();
   // Behind every screen, so nothing flashes white in dark mode.
   useEffect(() => { SystemUI.setBackgroundColorAsync(c.canvas).catch(() => {}); }, [c]);
@@ -24,7 +24,7 @@ export function Root({ children }: { children: ReactNode }) {
       <StatusBar style="auto" />
       {gate.at === "open" ? (
         <StoreProvider opened={gate.state}><ToastProvider><Inside pick={gate.pick}>{children}</Inside></ToastProvider></StoreProvider>
-      ) : <LockScreen gate={gate} onSettled={ask} onUnlock={ask} onReadAgain={readAgain} onFresh={startFresh} />}
+      ) : <LockScreen gate={gate} onSettled={ask} onUnlock={ask} onFresh={startFresh} />}
     </>
   );
 }

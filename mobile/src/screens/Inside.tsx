@@ -8,7 +8,7 @@ import type { Persona } from "@shared/data/types";
 import { todayOf } from "@shared/data/selectors";
 import { duplicateWords } from "@shared/data/saferDoses";
 import { keepLastDay, takeUnlockNotes } from "../phone/notes";
-import { clearReminders, planKey, syncReminders } from "../phone/reminders";
+import { planKey, putAwayReminders, syncReminders } from "../phone/reminders";
 import { onTarget, peekTarget, takeTarget } from "../phone/target";
 import { DemoLabel, Row, Stack, T, useToast } from "../ui/parts";
 import { Logo } from "../ui/ring";
@@ -66,7 +66,13 @@ function KeepReminders() {
   const answered = useMemo(() => state.doses.length, [state.doses.length]);
   const latest = useRef(state);
   latest.current = state;
-  useEffect(() => { (elder ? syncReminders(latest.current) : clearReminders()).catch(() => {}); }, [elder, plan, answered]);
+  useEffect(() => {
+    const match = () => { (elder ? syncReminders(latest.current) : putAwayReminders()).catch(() => {}); };
+    match();
+    // Also each time the app comes back: the week is topped up, and a yes given in the phone's Settings takes effect.
+    const sub = AppState.addEventListener("change", (s) => { if (s === "active") match(); });
+    return () => sub.remove();
+  }, [elder, plan, answered]);
   return null;
 }
 

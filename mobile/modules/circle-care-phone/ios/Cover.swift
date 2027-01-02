@@ -3,15 +3,22 @@ import UIKit
 
 /// CC-99 AC4: a calm logo cover whenever the app isn't in front, so the app switcher never holds a picture of the circle.
 /// It is Apple code rather than a screen of the app, because the iPhone takes that picture right after the app steps
-/// back, before the app's own screens are sure to have redrawn.
+/// back, before the app's own screens are sure to have redrawn. After the background it stays until the app says the
+/// right screen is under it, so someone who picks the phone up later never glimpses the circle before the lock.
 public class CoverSubscriber: ExpoAppDelegateSubscriber {
+  static let uncover = Notification.Name("CircleCareUncover")
+  /// If the app's own code never answers, the cover still goes, so the phone doesn't look stuck.
+  private static let longest: TimeInterval = 5
+
   private var cover: UIWindow?
+  private var wasInBackground = false
 
   public func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
     let center = NotificationCenter.default
     center.addObserver(self, selector: #selector(show), name: UIApplication.willResignActiveNotification, object: nil)
-    center.addObserver(self, selector: #selector(show), name: UIApplication.didEnterBackgroundNotification, object: nil)
-    center.addObserver(self, selector: #selector(hide), name: UIApplication.didBecomeActiveNotification, object: nil)
+    center.addObserver(self, selector: #selector(background), name: UIApplication.didEnterBackgroundNotification, object: nil)
+    center.addObserver(self, selector: #selector(active), name: UIApplication.didBecomeActiveNotification, object: nil)
+    center.addObserver(self, selector: #selector(hide), name: Self.uncover, object: nil)
     return true
   }
 
@@ -24,7 +31,22 @@ public class CoverSubscriber: ExpoAppDelegateSubscriber {
     cover = window
   }
 
+  @objc private func background() {
+    wasInBackground = true
+    show()
+  }
+
+  @objc private func active() {
+    guard wasInBackground else { return hide() }
+    wasInBackground = false
+    let waiting = cover
+    DispatchQueue.main.asyncAfter(deadline: .now() + Self.longest) { [weak self] in
+      if let self, waiting === self.cover { self.hide() }
+    }
+  }
+
   @objc private func hide() {
+    guard UIApplication.shared.applicationState == .active else { return }
     cover?.isHidden = true
     cover = nil
   }

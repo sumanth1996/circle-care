@@ -194,6 +194,37 @@ describe("CC-99: the lock", () => {
     expect(screen.at()).toBe("/dose");
     expect(screen.getByTestId("dose-taken")).toBeTruthy();
   });
+
+  it("keeps the logo over the app after the background until the right screen is there", async () => {
+    await saved((s) => { s.persona = "elder"; });
+    await openApp();
+    await phoneSays("background");
+    phone.covered = true;
+    phone.faces = ["user_cancel"];
+    jest.setSystemTime(Date.now() + 6 * 60_000);
+    const under: boolean[] = [];
+    phone.onUncover = () => { under.push(!screen.queryByTestId("elder-home")); };
+    await phoneSays("active");
+    await wait(300);
+    expect(phone.covered).toBe(false);
+    expect(under[0]).toBe(true);
+    locked();
+    // A short time away: the app is still open, and the logo goes at once.
+    await press("unlock");
+    await phoneSays("background");
+    phone.covered = true;
+    await phoneSays("active");
+    expect(phone.covered).toBe(false);
+    expect(screen.getByTestId("elder-home")).toBeTruthy();
+  });
+
+  it("says so when a reminder is too old to answer, and marks nothing", async () => {
+    await saved((s) => { s.persona = "elder"; });
+    await openApp();
+    await screen.go("/dose?date=2026-01-02&time=08%3A00");
+    expect(screen.queryByTestId("dose-taken")).toBeNull();
+    expect(screen.getByText("That medicine isn't on today's list any more.")).toBeTruthy();
+  });
 });
 
 describe("CC-804: when the saved circle can't be read", () => {
@@ -205,6 +236,21 @@ describe("CC-804: when the saved circle can't be read", () => {
     for (const n of names) expect(texts()).not.toContain(n);
     await press(screen.getByText("Start a fresh demo"));
     expect(screen.getByTestId("picker")).toBeTruthy();
+  });
+
+  it("asks who is there again before it tries again", async () => {
+    await saved((s) => { s.persona = "elder"; });
+    const file = phone.files.get("documents/circle.bin")!;
+    file[300] ^= 1;
+    await openApp();
+    file[300] ^= 1;
+    phone.asked = [];
+    phone.faces = ["user_cancel"];
+    await press(screen.getByText("Try again"));
+    expect(phone.asked).toEqual(["face"]);
+    expect(screen.queryByTestId("elder-home")).toBeNull();
+    await press("unlock");
+    expect(screen.getByTestId("elder-home")).toBeTruthy();
   });
 
   it("keeps a marked dose after the app is closed and opened again", async () => {
@@ -363,6 +409,19 @@ describe("CC-807: Guardian's day", () => {
     expect(screen.getAllByText("Coming up").length).toBeGreaterThan(0);
   });
 
+  it("shows last night's dose, still being followed up, on the screen that Check in opens", async () => {
+    jest.setSystemTime(AT(23, 35));
+    await saved((s) => { s.persona = "guardian"; s.meds[0].times = ["23:30"]; });
+    await openApp();
+    await phoneSays("background");
+    jest.setSystemTime(new Date(2026, 0, 7, 0, 50));
+    await phoneSays("active");
+    await wait(500);
+    if (screen.queryByTestId("pick-guardian")) await press("pick-guardian");
+    await screen.go("/medicines");
+    expect(screen.getAllByLabelText(/Due last night at 11:30/).length).toBeGreaterThan(0);
+  });
+
   it("shows a line while Elder has paused sharing", async () => {
     await saved((s) => { s.persona = "guardian"; s.settings.sharingPaused = true; });
     await openApp();
@@ -432,6 +491,47 @@ describe("CC-101: reminders", () => {
     await wait(300);
     expect(waiting()).toHaveLength(0);
     expect(phone.notifications.shown.size).toBe(0);
+  });
+
+  it("sets them when they are turned on in the phone's Settings", async () => {
+    phone.notifications.status = 1;
+    await saved((s) => { s.persona = "elder"; });
+    await openApp();
+    expect(waiting()).toHaveLength(0);
+    await phoneSays("background");
+    phone.notifications.status = 2;
+    await phoneSays("active");
+    await wait(300);
+    expect(screen.queryByTestId("reminders-off")).toBeNull();
+    expect(waiting().length).toBeGreaterThan(0);
+  });
+
+  it("keeps one on the lock screen until every medicine at that time is answered", async () => {
+    phone.notifications.status = 2;
+    await saved((s) => { s.persona = "elder"; });
+    const id = "dose-2026-01-06-0800";
+    await openApp();
+    phone.notifications.shown.set(id, "Time for your 8:00 AM medicine");
+    await press("took-it");
+    await wait(300);
+    expect(screen.queryByTestId("took-it")).toBeTruthy(); // Elder has two medicines at 8:00
+    expect(phone.notifications.shown.has(id)).toBe(true);
+    await press("took-it");
+    await wait(300);
+    expect(phone.notifications.shown.has(id)).toBe(false);
+  });
+
+  it("keeps a test reminder when Guardian closes the app and opens it again", async () => {
+    phone.notifications.status = 2;
+    await saved((s) => { s.persona = "guardian"; });
+    await openApp();
+    await screen.go("/more");
+    await press(screen.getByText("Test a reminder"));
+    await wait(250);
+    await phoneSays("background");
+    await phoneSays("active");
+    await wait(300);
+    expect(phone.notifications.waiting.has("test-reminder")).toBe(true);
   });
 
   it("sends a test reminder in a minute, saying nothing about anyone", async () => {

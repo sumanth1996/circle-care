@@ -7,6 +7,10 @@ public class CircleCarePhoneModule: Module {
   public func definition() -> ModuleDefinition {
     Name("CircleCarePhone")
 
+    Function("uncover") {
+      DispatchQueue.main.async { NotificationCenter.default.post(name: CoverSubscriber.uncover, object: nil) }
+    }
+
     AsyncFunction("askPasscode") { (reason: String, promise: Promise) in
       let context = LAContext()
       guard let access = SecAccessControlCreateWithFlags(nil, kSecAttrAccessibleWhenUnlockedThisDeviceOnly, .devicePasscode, nil) else {

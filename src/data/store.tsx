@@ -1637,6 +1637,9 @@ function useStoreState(initial: State) {
 
 const saver = createSaver<State>((state) => device().encode(state), (encoded) => device().store(encoded));
 
+/** The phone app has locked: the store keeps no copy of the circle in memory (Sprint 72, CC-99). */
+export const forgetCircle = () => saver.forget();
+
 async function loadState(): Promise<State> {
   try {
     // Not awaited: a slow or blocked IndexedDB must not keep the app from opening (CC-195).

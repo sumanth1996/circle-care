@@ -2,7 +2,7 @@
 import { StyleSheet, View } from "react-native";
 import { useStore } from "@shared/data/store";
 import { can } from "@shared/data/policy";
-import { dosesFor } from "@shared/data/selectors";
+import { dosesFor, lastNightDoses } from "@shared/data/selectors";
 import { fmtTime } from "@shared/lib/time";
 import { Badge, Card, Heading, Stack, T, useLargeText } from "../ui/parts";
 import { PillArt } from "../ui/pill";
@@ -16,18 +16,20 @@ export function MedicineRows({ full = false }: { full?: boolean }) {
   const { c } = useTheme();
   const large = useLargeText();
   if (!can(state, me, "read", "doses")) return <T color="muted">Medicines aren't shared with you.</T>;
-  const doses = dosesFor(state);
+  // A dose from last night that is still being followed up comes first, as in what needs Guardian (CC-199).
+  const lastNight = lastNightDoses(state);
+  const doses = [...lastNight, ...dosesFor(state)];
   if (!doses.length) return <T color="muted">No medicines are scheduled today.</T>;
   return (
     <View>
       {doses.map((d, i) => {
         const w = DOSE_WORD[d.state];
-        const line = doseLine(state, d);
+        const line = lastNight.includes(d) ? `Due last night at ${fmtTime(d.time)}` : doseLine(state, d);
         const amount = `${d.med.strength}, ${d.med.dose}`;
         return (
           <View
-            key={d.key} accessible testID={`dose-${d.key}`}
-            accessibilityLabel={`${d.med.name}, ${fmtTime(d.time)}. ${w.word}. ${d.log ? `${line}. ` : ""}${full ? `${amount}. ${d.log?.reason ?? ""}` : ""}`}
+            key={d.date + d.key} accessible testID={`dose-${d.key}`}
+            accessibilityLabel={`${d.med.name}. ${d.log ? `${fmtTime(d.time)}. ` : ""}${line}. ${w.word}. ${full ? `${amount}. ${d.log?.reason ?? ""}` : ""}`}
             style={{ flexDirection: large ? "column" : "row", alignItems: large ? "flex-start" : "center", gap: 12, paddingVertical: 14, borderColor: c.line, borderBottomWidth: i === doses.length - 1 ? 0 : StyleSheet.hairlineWidth }}
           >
             <PillArt med={d.med} size={full ? 48 : 40} />

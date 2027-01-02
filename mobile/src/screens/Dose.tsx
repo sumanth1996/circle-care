@@ -4,7 +4,7 @@ import { TextInput, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useStore } from "@shared/data/store";
 import type { DoseStatus } from "@shared/data/types";
-import { dosesFor, isOpen, nameOf, nextUp, todayOf, type DoseSlot } from "@shared/data/selectors";
+import { dosesFor, isOpen, nameOf, nextUp, todayOf, yesterdayOf, type DoseSlot } from "@shared/data/selectors";
 import { statusWord } from "@shared/data/saferDoses";
 import { doseForReminder } from "@shared/data/phoneReminders";
 import { markedWords } from "@shared/pages/elder/nextWords";
@@ -19,7 +19,9 @@ export function Dose() {
   const p = useLocalSearchParams<{ med?: string; date?: string; time?: string }>();
   const next = nextUp(state);
   // From a card: that medicine. From a reminder: the first one at that time still to answer. On its own: what's next.
-  const slot = p.date && p.time ? (p.med ? dosesFor(state, p.date).find((d) => d.med.id === p.med && d.time === p.time) : doseForReminder(state, p.date, p.time)) : next.kind === "dose" ? next.slot : undefined;
+  const found = p.date && p.time ? (p.med ? dosesFor(state, p.date).find((d) => d.med.id === p.med && d.time === p.time) : doseForReminder(state, p.date, p.time)) : next.kind === "dose" ? next.slot : undefined;
+  // Only today's and last night's doses can be answered (logDose), so an old reminder never looks as if it could.
+  const slot = found && (found.date === todayOf(state) || found.date === yesterdayOf(state)) ? found : undefined;
   if (slot) return <Medicine key={slot.date + slot.key} d={slot} />;
   if (!p.date && next.kind === "task") return <Task />;
   return <Gone />;
@@ -34,7 +36,7 @@ function Gone() {
   const back = useBack();
   return (
     <Screen testID="dose" title="Nothing to answer">
-      <T kind="lead">That medicine isn't on the list any more.</T>
+      <T kind="lead">That medicine isn't on today's list any more.</T>
       <Button big title="Go to my day" onPress={back} />
     </Screen>
   );

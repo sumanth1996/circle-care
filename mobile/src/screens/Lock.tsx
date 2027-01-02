@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ScrollView, View, useWindowDimensions } from "react-native";
 import Animated, { Easing, FadeIn, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { uncover } from "../../modules/circle-care-phone/src";
 import type { Gate } from "../phone/gate";
 import { Button, DemoLabel, Stack, T } from "../ui/parts";
 import { INTRO_MS, Logo } from "../ui/ring";
@@ -18,7 +19,7 @@ const WORDS = {
   unreadable: { title: "The saved circle can't be read", body: "It was changed, or its key is no longer on this phone. Nothing of it is shown. You can try again, or start a fresh demo." },
 } as const;
 
-export function LockScreen({ gate, onSettled, onUnlock, onReadAgain, onFresh }: { gate: Gate; onSettled: () => void; onUnlock: () => void; onReadAgain: () => void; onFresh: () => void }) {
+export function LockScreen({ gate, onSettled, onUnlock, onFresh }: { gate: Gate; onSettled: () => void; onUnlock: () => void; onFresh: () => void }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
@@ -39,6 +40,8 @@ export function LockScreen({ gate, onSettled, onUnlock, onReadAgain, onFresh }: 
     const t = setTimeout(() => setSettled(true), INTRO_TOTAL);
     return () => clearTimeout(t);
   }, [intro, y]);
+  // The circle's screens are gone by now, so the cover that came down over them can go too.
+  useEffect(uncover, [gate.at]);
   // The iPhone is asked once the screen has settled, and only when this is the first time.
   useEffect(() => {
     if (!settled || told.current) return;
@@ -60,7 +63,7 @@ export function LockScreen({ gate, onSettled, onUnlock, onReadAgain, onFresh }: 
           </Stack>
           {gate.at === "unreadable" ? (
             <Stack>
-              <Button big title="Try again" onPress={onReadAgain} />
+              <Button big title="Try again" onPress={onUnlock} />
               <Button look="plain" title="Start a fresh demo" hint="Erases the saved circle from this phone" onPress={onFresh} />
             </Stack>
           ) : gate.at === "no-passcode" ? null : (

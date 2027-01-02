@@ -2,6 +2,7 @@
 // the app closed and no internet. No push service and no server. The phone holds only a day, a time and the plain text.
 import * as Notifications from "expo-notifications";
 import { reminderPlan, type PlannedReminder } from "@shared/data/phoneReminders";
+import { dosesFor } from "@shared/data/selectors";
 import type { State } from "@shared/data/types";
 
 const OURS = "dose-";
@@ -61,13 +62,20 @@ export const syncReminders = (s: State) => inTurn(async () => {
 /** Whether a reminder that was already shown still has something to answer. */
 function stillOpen(s: State, id: string) {
   const m = /^dose-(\d{4}-\d{2}-\d{2})-(\d{2})(\d{2})$/.exec(id);
-  return !!m && s.persona === "elder" && !s.doses.some((d) => d.date === m[1] && d.time === `${m[2]}:${m[3]}`);
+  return !!m && s.persona === "elder" && dosesFor(s, m[1]).some((d) => d.time === `${m[2]}:${m[3]}` && !d.log);
 }
 
 /** Changes whenever the plan does, so the phone's list is only touched when it has to be. */
 export const planKey = (s: State) => reminderPlan(s).map((r: PlannedReminder) => `${r.id}@${r.fireAt.getTime()}`).join("|");
 
-/** Erase, or another person on this phone: nothing waits and nothing stays on the lock screen. */
+/** Another person is using this phone: Elder's reminders go, waiting or already shown. A test someone just set stays. */
+export const putAwayReminders = () => inTurn(async () => {
+  set = new Map();
+  for (const n of await Notifications.getAllScheduledNotificationsAsync()) if (n.identifier.startsWith(OURS)) await Notifications.cancelScheduledNotificationAsync(n.identifier);
+  for (const n of await Notifications.getPresentedNotificationsAsync()) if (n.request.identifier.startsWith(OURS)) await Notifications.dismissNotificationAsync(n.request.identifier);
+});
+
+/** Erase: nothing at all waits, and nothing stays on the lock screen. */
 export const clearReminders = () => inTurn(async () => {
   set = new Map();
   await Notifications.cancelAllScheduledNotificationsAsync();

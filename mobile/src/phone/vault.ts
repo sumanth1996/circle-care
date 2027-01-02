@@ -17,21 +17,30 @@ const TEMP = "circle.new";
 const file = () => new File(Paths.document, FILE);
 const temp = () => new File(Paths.document, TEMP);
 
-/** The key while the circle is open. Dropped when it locks. */
-let inUse: AESEncryptionKey | null = null;
+/** The key while the circle is open, or being made. One promise for everyone, so two saves at once never make two keys.
+ *  Dropped when the circle locks. */
+let inUse: Promise<AESEncryptionKey> | null = null;
 
 async function savedKey(): Promise<AESEncryptionKey | null> {
   const hex = await SecureStore.getItemAsync(KEY, KEYCHAIN);
   return hex ? AESEncryptionKey.import(hex, "hex") : null;
 }
 
-async function key(): Promise<AESEncryptionKey> {
-  if (inUse) return inUse;
+async function savedOrNewKey(): Promise<AESEncryptionKey> {
   const saved = await savedKey();
-  if (saved) return (inUse = saved);
+  if (saved) return saved;
   const made = await AESEncryptionKey.generate(AESKeySize.AES256);
   await SecureStore.setItemAsync(KEY, await made.encoded("hex"), KEYCHAIN);
-  return (inUse = made);
+  return made;
+}
+
+function key(): Promise<AESEncryptionKey> {
+  if (!inUse) {
+    const mine = (inUse = savedOrNewKey());
+    // A failure isn't kept: the next save tries again.
+    mine.catch(() => { if (inUse === mine) inUse = null; });
+  }
+  return inUse;
 }
 
 const remove = (f: File) => { if (f.exists) f.delete(); };
@@ -61,7 +70,7 @@ export async function open(): Promise<Opened> {
     if (!k) return { kind: "unreadable" };
     const plain = await aesDecryptAsync(AESSealedData.fromCombined(file().bytesSync()), k);
     const state = JSON.parse(new TextDecoder().decode(plain)) as State;
-    inUse = k;
+    inUse = Promise.resolve(k);
     // As on the website: a circle saved by an older version of the demo starts over.
     return state?.version === STATE_VERSION ? { kind: "open", state } : { kind: "fresh", state: seed() };
   } catch {
@@ -87,6 +96,8 @@ export function write(encoded: string) {
 }
 
 async function forgetKey() {
+  // A key still being made is finished first, so it can't arrive in the Keychain after the erase.
+  await inUse?.catch(() => {});
   inUse = null;
   await SecureStore.deleteItemAsync(KEY, KEYCHAIN);
 }

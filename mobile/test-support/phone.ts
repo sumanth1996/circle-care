@@ -14,12 +14,15 @@ export const phone = {
   asked: [] as string[],
   notifications: { status: 0 as 0 | 1 | 2, ask: 2 as 1 | 2, waiting: new Map<string, { text: string; at: number; data: Record<string, string> }>(), shown: new Map<string, string>() },
   opened: [] as string[],
+  /** The logo cover that Apple's code puts over the app in the background. */
+  covered: false,
+  onUncover: null as (() => void) | null,
 };
 
 export function resetPhone() {
   phone.keychain.clear();
   phone.files.clear();
-  Object.assign(phone, { full: false, faces: [], passcodes: [], level: 3, asked: [], opened: [] });
+  Object.assign(phone, { full: false, faces: [], passcodes: [], level: 3, asked: [], opened: [], covered: false, onUncover: null });
   phone.notifications.status = 0;
   phone.notifications.ask = 2;
   phone.notifications.waiting.clear();
@@ -90,7 +93,10 @@ export const localAuthentication = {
     return a === true ? { success: true } : { success: false, error: a };
   },
 };
-export const circleCarePhone = { askPasscode: async () => { phone.asked.push("passcode"); return phone.passcodes.length ? phone.passcodes.shift()! : null; } };
+export const circleCarePhone = {
+  uncover: () => { phone.covered = false; phone.onUncover?.(); },
+  askPasscode: async () => { phone.asked.push("passcode"); return phone.passcodes.length ? phone.passcodes.shift()! : null; },
+};
 
 const status = () => ({ granted: phone.notifications.status === 2, canAskAgain: phone.notifications.status === 0, ios: { status: phone.notifications.status } });
 type Request = { identifier: string; content: { body: string; data: Record<string, string> }; trigger: { date: Date } };

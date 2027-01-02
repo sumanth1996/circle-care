@@ -2,7 +2,7 @@
 import { Alert, Linking, Pressable, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useStore } from "@shared/data/store";
-import { askForReminders, reminderPermission, testReminder } from "../phone/reminders";
+import { askForReminders, reminderPermission, syncReminders, testReminder } from "../phone/reminders";
 import { Card, Heading, Icon, LinkRow, Stack, T, useToast } from "../ui/parts";
 import { Screen } from "../ui/screen";
 import { useTheme } from "../ui/tokens";
@@ -16,7 +16,10 @@ export function More() {
 
   const test = async () => {
     let on = await reminderPermission();
-    if (on === "ask") on = await askForReminders();
+    if (on === "ask") {
+      on = await askForReminders();
+      if (on === "on") await syncReminders(state);
+    }
     if (on !== "on") return toast("Reminders are off. Turn them on in Settings, Notifications, Circle Care.");
     await testReminder();
     toast("A test reminder comes in 1 minute. You can close the app.");

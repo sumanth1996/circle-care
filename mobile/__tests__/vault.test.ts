@@ -39,6 +39,19 @@ it("AC3: the key is 256 bits, in the Keychain, only while the phone is unlocked 
   expect([...phone.files.keys()]).toEqual([FILE]);
 });
 
+it("AC3: two first saves at once share one key, and the file opens with it", async () => {
+  await Promise.all([save(), save()]);
+  vault.close();
+  expect((await vault.open()).kind).toBe("open");
+});
+
+it("AC5: a key still being made when the circle is erased doesn't stay behind", async () => {
+  const making = vault.encrypt(seed());
+  await vault.erase();
+  await making.catch(() => {});
+  expect(phone.keychain.size).toBe(0);
+});
+
 describe("AC4: a circle that can't be read is never shown in part", () => {
   it("when the file was changed", async () => {
     await save();
