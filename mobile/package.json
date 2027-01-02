@@ -1,0 +1,59 @@
+{
+  "name": "circle-care-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Circle Care for iPhone (Expo). Dummy profiles only. Kept apart from the website: its own packages and lockfile.",
+  "main": "expo-router/entry",
+  "scripts": {
+    "start": "expo start",
+    "iphone": "expo run:ios --device --configuration Release",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint --deny-warnings app src modules __tests__ test-support",
+    "test": "jest",
+    "audit:deps": "npm audit --audit-level=high"
+  },
+  "dependencies": {
+    "expo": "~58.1.5",
+    "expo-constants": "~58.0.16",
+    "expo-crypto": "~58.0.9",
+    "expo-file-system": "~58.0.18",
+    "expo-glass-effect": "~58.0.6",
+    "expo-linking": "~58.0.18",
+    "expo-local-authentication": "~58.0.3",
+    "expo-notifications": "~58.1.12",
+    "expo-router": "~58.1.2",
+    "expo-secure-store": "~58.0.4",
+    "expo-splash-screen": "~58.0.16",
+    "expo-status-bar": "~58.0.6",
+    "expo-symbols": "~58.0.5",
+    "expo-system-ui": "~58.0.7",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-reanimated": "4.7.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "~4.31.0",
+    "react-native-svg": "15.16.0",
+    "react-native-worklets": "0.13.3"
+  },
+  "devDependencies": {
+    "@react-native/jest-preset": "0.88.2",
+    "@testing-library/react-native": "^14.2.0",
+    "@types/jest": "^30.0.0",
+    "@types/react": "~19.3.0",
+    "jest": "^30.5.2",
+    "jest-expo": "~58.0.18",
+    "react-dom": "19.3.0",
+    "test-renderer": "1.3.0",
+    "oxlint": "1.97.0",
+    "typescript": "~6.0.3"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "overrides": {
+    "parse5": "8.1.1",
+    "css-select": "7.0.0",
+    "css-what": "8.1.0",
+    "domutils": "4.2.0"
+  }
+}

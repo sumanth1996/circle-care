@@ -1,0 +1,8 @@
+node_modules/
+# Made again on each Mac by "npx expo prebuild" from app.json
+/ios/
+/android/
+.expo/
+dist/
+*.log
+.DS_Store
