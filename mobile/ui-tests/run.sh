@@ -30,13 +30,12 @@ xcodebuild build-for-testing -workspace ios/CircleCare.xcworkspace -scheme Circl
 echo "::endgroup::"
 
 # The next medicine time comes soon in this time zone (next_dose.py), with room for the tests before it.
-read -r ZONE NEXT_DOSE < <(python3 ui-tests/next_dose.py "${MINUTES_BEFORE_DOSE:-14}")
+read -r ZONE NEXT_DOSE < <(python3 ui-tests/next_dose.py "${MINUTES_BEFORE_DOSE:-24}")
 sudo systemsetup -settimezone "$ZONE" > /dev/null 2>&1 || sudo ln -sf "/var/db/timezone/zoneinfo/$ZONE" /etc/localtime
 echo "Time zone $ZONE, now $(date), next medicine at $(date -r "$NEXT_DOSE")"
 
 xcrun simctl boot "$PHONE" || true
 xcrun simctl bootstatus "$PHONE" -b > /dev/null
-echo "In the simulator it is $(xcrun simctl spawn "$PHONE" date)"
 # A phone whose owner has set up Face ID.
 xcrun simctl spawn "$PHONE" notifyutil -s com.apple.BiometricKit.enrollmentChanged 1
 xcrun simctl spawn "$PHONE" notifyutil -p com.apple.BiometricKit.enrollmentChanged
@@ -53,27 +52,34 @@ trap 'kill $WATCH 2>/dev/null' EXIT
 FAILED=0
 run() { # a name for the results, then the tests
   local name=$1; shift
-  TEST_RUNNER_NEXT_DOSE=$NEXT_DOSE xcodebuild test-without-building -workspace ios/CircleCare.xcworkspace -scheme CircleCare \
+  TEST_RUNNER_NEXT_DOSE=$NEXT_DOSE TEST_RUNNER_LARGE=${LARGE:-} xcodebuild test-without-building -workspace ios/CircleCare.xcworkspace -scheme CircleCare \
     -destination "id=$PHONE" -derivedDataPath build/ui -resultBundlePath "$WORK/$name.xcresult" -parallel-testing-enabled NO "$@" > "$WORK/$name.log" 2>&1
   local result=$?
-  grep -E "^Test Case.*(passed|failed)|error:|^FOUND|APPLE'S CHECK|REMINDER" "$WORK/$name.log"
+  grep -E "^Test Case.*(passed|failed)|error:|^FOUND|APPLE'S CHECK|REMINDER|^SCROLL" "$WORK/$name.log"
   if [ $result -ne 0 ]; then FAILED=1; echo "$name didn't pass"; tail -15 "$WORK/$name.log"; fi
   xcrun xcresulttool export attachments --path "$WORK/$name.xcresult" --output-path "$WORK/$name-files" > /dev/null && python3 ui-tests/keep_pictures.py "$WORK/$name-files" "$PICTURES"
 }
 T=-only-testing:CircleCareUITests/CircleCareUITests
 run day $T/test1_openingAndTheLock $T/test2_eldersDay $T/test3_guardianSeesIt $T/test4_appSwitcherShowsTheCover
-run reminders $T/test6_remindersWithTheAppClosed
 run lock $T/test5_locksAfterFiveMinutes
-run reading $T/test7_largestTextAndApplesCheck
+run reminders $T/test6_remindersWithTheAppClosed
+run reading $T/test7_readingAndApplesCheck
+xcrun simctl ui "$PHONE" appearance dark
+xcrun simctl ui "$PHONE" content_size accessibility-extra-extra-extra-large
+LARGE=1 run reading-large-dark $T/test7_readingAndApplesCheck
+xcrun simctl ui "$PHONE" appearance light
+xcrun simctl ui "$PHONE" content_size large
 
 echo "What the app left on the phone"
 DATA=$(xcrun simctl get_app_container "$PHONE" "$APP_ID" data)
 find "$DATA" -type f | sed "s#$DATA/##"
 if [ ! -s "$DATA/Documents/circle.bin" ]; then echo "error: the saved circle is missing"; FAILED=1; fi
 if LC_ALL=C grep -raEq "$WORDS" "$DATA"; then echo "error: a readable word of the circle is in the app's files"; LC_ALL=C grep -raEl "$WORDS" "$DATA"; FAILED=1; else echo "No readable word of the circle in the app's files"; fi
-xcrun simctl spawn "$PHONE" log show --last 60m --style compact --predicate 'process == "CircleCare"' > "$WORK/app-log.txt" 2>/dev/null
-echo "$(wc -l < "$WORK/app-log.txt") lines in the app's log"
-if grep -Eq "$WORDS" "$WORK/app-log.txt"; then echo "error: a word of the circle is in the app's log"; grep -E "$WORDS" "$WORK/app-log.txt" | head -3 | cut -c1-200; FAILED=1; else echo "No word of the circle in the app's log"; fi
+# While a test drives the app, Apple's test library (XCT...) runs inside it and logs what the test looks for. That isn't
+# the app, so log_words.py counts it apart and fails on a word from anything else.
+xcrun simctl spawn "$PHONE" log show --last 90m --style ndjson --predicate "process == \"CircleCare\" AND eventMessage MATCHES \".*($WORDS).*\"" > "$WORK/words.ndjson" 2>/dev/null
+xcrun simctl spawn "$PHONE" log show --last 90m --style ndjson --predicate 'process == "CircleCare" AND NOT sender BEGINSWITH "XCT"' 2>/dev/null > "$WORK/app-log.ndjson"
+python3 ui-tests/log_words.py "$WORDS" "$WORK/app-log.ndjson" "$WORK/words.ndjson" || FAILED=1
 echo "Looked at the running app's connections $(wc -l < "$WORK/looks.txt") times"
 if [ ! -s "$WORK/looks.txt" ]; then echo "error: the running app was never found"; FAILED=1; fi
 if [ -s "$WORK/connections.txt" ]; then echo "error: the app opened a connection"; sort -u "$WORK/connections.txt" | head; FAILED=1; else echo "The app opened no network connection"; fi

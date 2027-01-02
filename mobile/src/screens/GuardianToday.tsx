@@ -97,7 +97,7 @@ function Tiles() {
   const tasks = can(state, me, "read", "tasks") ? tasksFor(state) : null;
   const done = tasks?.filter((t) => t.done).length ?? 0;
   const tile = (name: string, value: string, sub: string, icon: Parameters<typeof Icon>[0]["name"]) => (
-    <Card pad={18} radius={22} accessible accessibilityLabel={`${name}. ${value}. ${sub}`} style={{ flex: large ? undefined : 1 }}>
+    <Card pad={18} radius={22} testID={`tile-${name.toLowerCase()}`} accessible accessibilityLabel={`${name}. ${value}. ${sub}`} style={{ flex: large ? undefined : 1 }}>
       <Stack gap={6}><Row gap={7}><Icon name={icon} size={16} color="muted" /><T kind="small" color="muted" style={{ fontWeight: "600", flexShrink: 1 }}>{name}</T></Row><T kind="heading">{value}</T><T kind="small" color="muted">{sub}</T></Stack>
     </Card>
   );

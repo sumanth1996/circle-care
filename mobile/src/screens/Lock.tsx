@@ -1,12 +1,12 @@
 // CC-805, CC-99: opening the app. The ring draws itself, closes with its glow and moves up; the lock screen builds
 // around it. Nothing here is about the circle.
 import { useEffect, useRef, useState } from "react";
-import { ScrollView, View, useWindowDimensions } from "react-native";
+import { ScrollView, useWindowDimensions } from "react-native";
 import Animated, { Easing, FadeIn, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { uncover } from "../../modules/circle-care-phone/src";
 import type { Gate } from "../phone/gate";
-import { Button, DemoLabel, Stack, T } from "../ui/parts";
+import { Button, DemoLabel, Row, Stack, T } from "../ui/parts";
 import { INTRO_MS, Logo } from "../ui/ring";
 import { useTheme } from "../ui/tokens";
 
@@ -53,7 +53,7 @@ export function LockScreen({ gate, onSettled, onUnlock, onFresh }: { gate: Gate;
   const words = gate.at === "no-passcode" || gate.at === "unreadable" ? WORDS[gate.at] : WORDS.locked;
   return (
     <ScrollView testID="lock-screen" style={{ backgroundColor: c.canvas }} alwaysBounceVertical={false} contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24, paddingHorizontal: 24 }}>
-      <View style={{ alignItems: "flex-end", minHeight: 40 }}><DemoLabel /></View>
+      <Row style={{ justifyContent: "flex-end", minHeight: 40 }}><DemoLabel /></Row>
       <Animated.View style={[{ alignItems: "center", marginTop: 16 }, move]}><Logo size={LOGO} draws={intro} /></Animated.View>
       {settled && (
         <Animated.View entering={still ? undefined : FadeIn.duration(250)} style={{ flexGrow: 1, justifyContent: "space-between", paddingTop: 24, gap: 32 }}>

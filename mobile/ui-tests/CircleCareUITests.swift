@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 
 /// Sprint 72: the real app in an iPhone simulator, used the way a person would. ui-tests/run.sh builds it and runs these
@@ -177,6 +178,10 @@ final class CircleCareUITests: XCTestCase {
   /// soon by picking a time zone.
   func test6_remindersWithTheAppClosed() throws {
     open(as: "elder")
+    // A simulator that has just started can take a while to say whether reminders are allowed.
+    let opened = Date()
+    XCTAssertTrue(element("reminders-on").waitForExistence(timeout: 90), "The card about reminders didn't come")
+    print("REMINDER card after \(Int(Date().timeIntervalSince(opened))) seconds")
     find("reminders-on").tap()
     allowIfAsked(6)
     Thread.sleep(forTimeInterval: 2)
@@ -206,38 +211,58 @@ final class CircleCareUITests: XCTestCase {
     picture("17 the reminder's dose, after the unlock")
   }
 
-  /// CC-803 AC3, AC5, AC6: the largest text, in dark mode, and Apple's own accessibility check on every screen.
-  func test7_largestTextAndApplesCheck() throws {
+  /// CC-803 AC3, AC5, AC6: every screen read from top to bottom, with Apple's own accessibility check on each part.
+  /// run.sh runs this twice: as the phone comes, then with the phone set to dark mode and its largest text.
+  func test7_readingAndApplesCheck() throws {
+    let large = ProcessInfo.processInfo.environment["LARGE"] == "1"
+    let size = large ? "largest text, dark" : "usual text, light"
     var found: [String] = []
-    for large in [false, true] {
-      app.launchArguments = large ? ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"] : []
-      XCUIDevice.shared.appearance = large ? .dark : .light
-      let size = large ? "largest text, dark" : "usual text, light"
-      for person in ["elder", "guardian"] {
-        open(as: person)
-        Thread.sleep(forTimeInterval: 1.5)
-        if large { picture("18 \(person)'s home, largest text, dark") }
-        try check("\(person)'s home, \(size)", &found)
-        for turn in 1...(large ? 5 : 2) {
-          app.swipeUp(velocity: .slow)
-          Thread.sleep(forTimeInterval: 0.8)
-          if large { picture("18 \(person)'s home, largest text, dark, part \(turn + 1)") }
-          try check("\(person)'s home, \(size), part \(turn + 1)", &found)
-        }
+    for (person, last) in [("elder", "sos-line"), ("guardian", "tile-tasks")] {
+      open(as: person)
+      Thread.sleep(forTimeInterval: 1.5)
+      XCTAssertEqual(isDark(), large, "The app follows the phone's light or dark mode")
+      picture("18 \(person)'s home, \(size)")
+      // To the end first: the last thing on the page comes clear of the tab bar.
+      var turns = 0
+      while turns < 12, !element(last).exists || element(last).frame.maxY > app.tabBars.firstMatch.frame.minY {
+        app.swipeUp(velocity: .slow)
+        turns += 1
+        Thread.sleep(forTimeInterval: 0.6)
+        picture("18 \(person)'s home, \(size), part \(turns + 1)")
       }
-      tab("More")
-      Thread.sleep(forTimeInterval: 1)
-      if large { picture("19 More, largest text, dark") }
-      try check("More, \(size)", &found)
-      tab("Switch")
-      Thread.sleep(forTimeInterval: 1)
-      if large { picture("20 Switch, largest text, dark") }
-      try check("Switch, \(size)", &found)
-      app.terminate()
+      XCTAssertTrue(element(last).exists, "\(last) is on the page")
+      print("SCROLL \(person), \(size): \(turns) turns, last part ends at \(Int(element(last).frame.maxY)), tab bar starts at \(Int(app.tabBars.firstMatch.frame.minY))")
+      XCTAssertLessThanOrEqual(element(last).frame.maxY, app.tabBars.firstMatch.frame.minY, "The end of \(person)'s home can be read")
+      try check("\(person)'s home, \(size), the end", &found)
+      // Then from the top, part by part. The check can move the page, so each part is found again from the top.
+      for turn in 0...turns {
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.01)).tap()
+        Thread.sleep(forTimeInterval: 0.8)
+        for _ in 0..<turn { app.swipeUp(velocity: .slow) }
+        Thread.sleep(forTimeInterval: 0.8)
+        try check("\(person)'s home, \(size), part \(turn + 1)", &found)
+      }
     }
-    XCUIDevice.shared.appearance = .light
-    print("APPLE'S CHECK: \(found.count) found\n" + found.joined(separator: "\n"))
+    for (name, id) in [("More", "more"), ("Switch", "switch")] {
+      tab(name)
+      _ = find(id)
+      Thread.sleep(forTimeInterval: 1)
+      picture("\(name == "More" ? 19 : 20) \(name), \(size)")
+      try check("\(name), \(size)", &found)
+    }
+    print("APPLE'S CHECK, \(size): \(found.count) found\n" + found.joined(separator: "\n"))
     XCTAssertEqual(found, [])
+  }
+
+  /// The colour at the left edge of the screen, halfway down: the page's own background.
+  private func isDark() -> Bool {
+    guard let image = XCUIScreen.main.screenshot().image.cgImage,
+          let edge = image.cropping(to: CGRect(x: 4, y: image.height / 2, width: 1, height: 1)) else { return false }
+    var pixel = [UInt8](repeating: 0, count: 4)
+    let space = CGColorSpaceCreateDeviceRGB()
+    CGContext(data: &pixel, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)?
+      .draw(edge, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+    return pixel[0] < 100
   }
 
   private func check(_ place: String, _ found: inout [String]) throws {
