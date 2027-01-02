@@ -178,6 +178,14 @@ final class CircleCareUITests: XCTestCase {
   /// soon by picking a time zone.
   func test6_remindersWithTheAppClosed() throws {
     open(as: "elder")
+    // test2 marked the medicine whose time comes next, and a marked one has no reminder. A fresh demo has it open.
+    tab("More")
+    app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Start the demo over'")).firstMatch.tap()
+    XCTAssertTrue(app.alerts.buttons["Start over"].waitForExistence(timeout: 5))
+    app.alerts.buttons["Start over"].tap()
+    find("pick-elder").tap()
+    tab("Today")
+    _ = find("elder-home")
     // A simulator that has just started can take a while to say whether reminders are allowed.
     let opened = Date()
     XCTAssertTrue(element("reminders-on").waitForExistence(timeout: 90), "The card about reminders didn't come")

@@ -21,7 +21,7 @@ now = datetime.now(timezone.utc)
 best = None
 for zone in ZONES:
     here = now.astimezone(ZoneInfo(zone))
-    # Never the first medicine of the day: the tests mark one before the reminder comes.
+    # Never the first medicine of the day, so Elder's day always has something behind it and something to come.
     for t in times[1:]:
         h, m = map(int, t.split(":"))
         due = here.replace(hour=h, minute=m, second=0, microsecond=0)
