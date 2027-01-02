@@ -11,8 +11,8 @@ import { readingsFor, detectEvents } from "../lib/health";
 import { lowSupply, autoRefillId, bottleOf, withCurrentSupply, rebaseSupply, hasLoggedToday, mealsGap, dailyShared, inQuietHours, RECAP_NOTIFY_AT, RECAP_LAST_CALL } from "./everyday";
 import { noteSharedSince } from "./everydayActions";
 import * as everyday from "./everydayActions";
-import { cryptoAvailable, deleteFile, deviceKey, encryptForStorage, loadEncrypted, wipeDevice } from "../lib/secureStorage";
-import { createSaver, saveWhenPageGoes } from "./saver";
+import { device, STATE_KEY } from "./device"; // Sprint 72, CC-802: the browser or the phone
+import { createSaver } from "./saver";
 import { runReminders, settleDose, snoozeReminder, heldFor, releaseHeld } from "./calmAlerts";
 import * as help from "./help";
 import * as safer from "./saferDoses";
@@ -151,6 +151,7 @@ import * as looked from "./whoLooked"; // Sprint 65, CC-606, CC-607
 import * as reminders62 from "./itemReminders"; // Sprint 62, CC-577, CC-578
 import * as print62 from "./handoffPrint"; // Sprint 62, CC-579, CC-580
 import { releaseCalmNotes } from "./calmAlerts"; // CC-523, CC-533
+import * as phone from "./phoneApp"; // Sprint 72, CC-99
 import { clearDrafts } from "../lib/drafts"; // CC-466
 import type { ErrandPlace, Meal, MealAmount, SleepQuality } from "./types";
 import type { ReminderItemKind } from "./types"; // Sprint 62
@@ -167,7 +168,7 @@ import type { ShiftType } from "./types";
 import type { HoursReason } from "./types"; // Sprint 41, CC-152
 import type { FoodKind, MoveKey, RestLevel, ViewArea } from "./types"; // Sprint 65
 
-export const STATE_KEY = "circle-care-demo";
+export { STATE_KEY };
 
 type Updater = (draft: State) => void;
 /** What the hand-off form sends; the store adds the id, visit, author and time. */
@@ -639,14 +640,13 @@ function useStoreState(initial: State) {
   const fromOtherTab = useRef<State | null>(null);
   useEffect(() => {
     if (state === fromOtherTab.current) { saver.seen(state); return; }
-    saver.changed(state).catch(() => {});
+    saver.changed(state).then(() => device().saved(true), () => device().saved(false));
   }, [state]);
   // CC-243: two tabs (two people on one device in the demo) see each other's changes. Doses are reconciled so the
   // first mark wins and the second person is told; this tab keeps its own persona.
   useEffect(() => {
-    const onStorage = (e: StorageEvent) => {
-      if (e.key !== STATE_KEY || !e.newValue) return;
-      readStored().then((incoming) => {
+    const onSaved = () => {
+      device().read().then((incoming) => {
         if (!incoming || incoming.version !== STATE_VERSION) return;
         setState((prev) => {
           const merged = safer.mergeFromOtherTab(prev, incoming);
@@ -655,15 +655,14 @@ function useStoreState(initial: State) {
         });
       }).catch(() => {});
     };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
+    return device().onSavedElsewhere(onSaved);
   }, []);
-  useEffect(() => saveWhenPageGoes(() => { saver.flush().catch(() => {}); }), []);
+  useEffect(() => device().onLeaving(() => { saver.flush().then(() => device().saved(true), () => device().saved(false)); }), []);
   // Sprint 22: photos that were replaced, removed or aged out are deleted from the device, then crossed off.
   useEffect(() => {
     const ids = state.filesToDelete ?? [];
-    if (!ids.length || !cryptoAvailable()) return;
-    Promise.all(ids.map((id) => deleteFile(id).catch(() => {}))).then(() => {
+    if (!ids.length || !device().hasFiles()) return;
+    Promise.all(ids.map((id) => device().deleteFile(id).catch(() => {}))).then(() => {
       setState((prev) => ({ ...prev, filesToDelete: (prev.filesToDelete ?? []).filter((x) => !ids.includes(x)) }));
     });
   }, [state.filesToDelete]);
@@ -727,17 +726,17 @@ function useStoreState(initial: State) {
         audit(s, meId(p), "denied", "sign-in (5 incorrect codes)");
       }),
       resetDemo: () => { setState(seed()); viewed.current = {}; },
+      /** Sprint 72, for the phone app: run the time-based rules now (pull down, or back from the background), and keep how the
+       *  app was unlocked (CC-99). */
+      catchUp: () => setState(tick),
+      noteUnlocks: (notes: phone.UnlockNote[]) => updateAlways((s) => { phone.noteUnlocks(s, notes); }),
       /** CC-33: close the circle and delete its data from this device, including the encryption key. */
       closeCircle: async () => {
         if (!can(latest.current, meId(latest.current.persona), "delete", "data")) { update((s) => { audit(s, actor(s), "denied", "delete data"); }); return; }
         // No save may land while the data and key are wiped, or it could bring the circle back (CC-195).
         saver.pause();
         try {
-          await wipeDevice([STATE_KEY]);
-          try {
-            const log = JSON.parse(localStorage.getItem("circle-care-deletions") ?? "[]") as string[];
-            localStorage.setItem("circle-care-deletions", JSON.stringify([...log, new Date().toISOString()]));
-          } catch { /* ignore */ }
+          await device().wipe();
           setState(seed());
           viewed.current = {};
         } finally {
@@ -1636,35 +1635,16 @@ function useStoreState(initial: State) {
   return { state, actions, me };
 }
 
-const saver = createSaver<State>(
-  (state) => (cryptoAvailable() ? encryptForStorage(state) : JSON.stringify(state)),
-  (encoded) => localStorage.setItem(STATE_KEY, encoded),
-);
-async function readStored() {
-  return cryptoAvailable() ? loadEncrypted<State>(STATE_KEY) : (JSON.parse(localStorage.getItem(STATE_KEY) ?? "null") as State | null);
-}
+const saver = createSaver<State>((state) => device().encode(state), (encoded) => device().store(encoded));
 
-/** CC-380: when the public demo last started fresh, as the server reports it. Undefined anywhere else. */
-async function demoResetAt(): Promise<string | undefined> {
-  try {
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 1500);
-    const r = await fetch("/api/config", { signal: ctl.signal, headers: { accept: "application/json" } });
-    clearTimeout(timer);
-    if (!r.ok || !(r.headers.get("content-type") ?? "").includes("json")) return undefined;
-    const c = (await r.json()) as { demo?: boolean; demoResetAt?: string };
-    return c.demo ? c.demoResetAt : undefined;
-  } catch {
-    return undefined;
-  }
-}
+/** The phone app has locked: the store keeps no copy of the circle in memory (Sprint 72, CC-99). */
+export const forgetCircle = () => saver.forget();
 
 async function loadState(): Promise<State> {
   try {
-    // Start loading the device key now, so the first save after a change isn't held up by it (CC-195).
-    // Not awaited: a slow or blocked IndexedDB must not keep the app from opening.
-    if (cryptoAvailable()) deviceKey().catch(() => {});
-    const [s, resetAt] = await Promise.all([readStored(), demoResetAt()]);
+    // Not awaited: a slow or blocked IndexedDB must not keep the app from opening (CC-195).
+    device().warmUp();
+    const [s, resetAt] = await Promise.all([device().read(), device().demoResetAt()]);
     // Sprint 47, CC-380: on the public demo, a copy made before the server's last 3:00 AM Pacific reset starts fresh.
     // The server's clock decides, so a page clock moved forward (as the browser tests do) never wipes the demo.
     if (s && s.version === STATE_VERSION && !resetSince(s.seededAt, resetAt)) return s;
@@ -1677,9 +1657,11 @@ async function loadState(): Promise<State> {
 export type Store = ReturnType<typeof useStoreState>;
 const Ctx = StoreCtx;
 
-export function StoreProvider({ children }: { children: ReactNode }) {
-  const [initial, setInitial] = useState<State | null>(null);
-  useEffect(() => { loadState().then(setInitial); }, []);
+/** `opened` is a circle the phone app has already read (Sprint 72, CC-804); the website leaves it out and the store reads
+ *  its own. */
+export function StoreProvider({ children, opened }: { children: ReactNode; opened?: State }) {
+  const [initial, setInitial] = useState<State | null>(opened ?? null);
+  useEffect(() => { if (!opened) loadState().then(setInitial); }, []);
   if (!initial) return <div className="boot" aria-busy="true" aria-label="Opening Circle Care" />;
   return <Loaded initial={initial}>{children}</Loaded>;
 }

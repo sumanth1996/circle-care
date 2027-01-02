@@ -16,6 +16,8 @@ export interface Saver<T> {
   flush(): Promise<void>;
   /** Takes a value that is already stored (another tab saved it) as the latest, without writing it. */
   seen(value: T): void;
+  /** Lets go of the last value, for the phone app when it locks (Sprint 72). Saves under way still finish. */
+  forget(): void;
   /** Stops saving, drops every save under way and forgets the last value, until resume(). */
   pause(): void;
   resume(): void;
@@ -59,6 +61,9 @@ export function createSaver<T>(encode: (value: T) => Promise<string> | string, s
     },
     seen(value) {
       if (!paused) latest = { value };
+    },
+    forget() {
+      latest = null;
     },
     pause() {
       paused = true;

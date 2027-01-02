@@ -43,6 +43,13 @@ export function refuseDuplicate(s: State, by: string, existing: DoseLog, status:
   audit(s, by, "denied", `a second record of a dose of ${ref("med", existing.medId)}, already recorded by ${nameOf(s, existing.by)}`);
 }
 
+/** What someone hears when the dose they marked was already marked: who was first, and that their tap wasn't saved. */
+export function duplicateWords(s: State, e: DoseEvent) {
+  const med = s.meds.find((m) => m.id === e.medId)?.name ?? "That dose";
+  const first = s.doses.find((x) => x.id === e.doseId);
+  return `Already recorded: ${med} was marked ${statusWord[first?.status ?? "taken"].toLowerCase()} by ${nameOf(s, e.firstBy)}${first ? ` at ${fmtTime(first.at)}` : ""}. Your tap wasn't saved.`;
+}
+
 /** CC-243: Guardian, or the person who marked the dose, may correct it. Nobody else is offered it. */
 export const canCorrect = (who: string, d: DoseLog) => who === GUARDIAN || who === d.by;
 

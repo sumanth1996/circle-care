@@ -4,7 +4,7 @@ import { Phone, Volume2, Shield, Type, Bell, IdCard, CheckCircle2, MessageCircle
 import { useStore } from "../../data/store";
 import { DailyCheckins } from "../../components/everyday";
 import { ElderChatTile } from "../../components/chat";
-import { nextUp, clock, checkinToday, checkinButtonShows, member, isOpen, todayOf, currentQuiet } from "../../data/selectors";
+import { nextUp, clock, checkinToday, checkinButtonShows, currentQuiet } from "../../data/selectors";
 import { PillArt, taskIcons, IconTile, MotionIcon, useSpeech, useToast } from "../../components/ui";
 import { ClosingRing } from "../../components/ring";
 import { fmtTime, greeting } from "../../lib/time";
@@ -45,6 +45,7 @@ import { ElderReadAloudCard } from "../../components/sprint49"; // Sprint 49, CC
 import { ElderCallBack, ElderDayClock, ElderNextVisit, PillLookChip } from "../../components/sprint50"; // Sprint 50
 import { lookFor, lookWords } from "../../data/pillLook"; // Sprint 50, CC-460
 import { BookUser, CalendarPlus, EyeOff, History } from "lucide-react"; // Sprint 49
+import { nextWords } from "./nextWords"; // Sprint 72, CC-806: shared with the phone app
 import "./elder.css";
 import "./sprint42-elder.css";
 import { s52Pages } from "../../components/s52Menu"; // Sprint 52
@@ -109,20 +110,12 @@ export default function ElderHome() {
 
   useEffect(() => { actions.logView("her home screen"); }, [actions]);
 
-  let label = "Up next";
-  let title = "Nothing else today";
-  let sub = "Enjoy your day.";
-  let late = false;
+  const { label, title, sub, late, lastNight } = nextWords(state);
   let art: React.ReactNode = <IconTile icon={CheckCircle2} color="var(--green)" size={64} />;
   let say = "You're all done for today.";
   let chip: React.ReactNode = null; // Sprint 50, CC-460: what the pill looks like, beside its name.
   if (n.kind === "dose") {
     const d = n.slot;
-    late = isOpen(d);
-    const lastNight = d.date !== todayOf(state);
-    label = lastNight ? `From last night · ${fmtTime(d.time)}` : late ? `Time for your medicine · ${fmtTime(d.time)}` : `Up next · ${fmtTime(d.time)}`;
-    title = d.med.name;
-    sub = lastNight ? "Let us know if you took it." : `${d.med.dose}. ${d.med.instructions}`;
     art = <PillArt med={d.med} size={64} />;
     const look = lookFor(state, ELDER, d.med);
     chip = <PillLookChip look={look} />;
@@ -131,9 +124,6 @@ export default function ElderHome() {
       ? `${d.med.name} was due last night at ${fmtTime(d.time)}.${looks} Let us know if you took it.`
       : `${late ? "It's time for" : "Next is"} ${d.med.name}, ${d.med.dose}, at ${fmtTime(d.time)}.${looks} ${d.med.instructions}`;
   } else if (n.kind === "task") {
-    label = `Up next · ${fmtTime(n.task.time)}`;
-    title = n.task.title;
-    sub = n.task.assignee === "caregiver" ? `With ${member(state, "m-caregiver")?.short ?? "your caregiver"}` : "Just for you";
     art = <IconTile icon={taskIcons[n.task.icon] ?? CheckCircle2} color="var(--care)" size={64} />;
     say = `Next is ${n.task.title} at ${fmtTime(n.task.time)}.`;
   }

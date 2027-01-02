@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Check, X, Undo2, PencilLine, RotateCcw, Ban, Info } from "lucide-react";
 import { useStore } from "../data/store";
 import { dosesFor, isOpen, nameOf, type DoseSlot } from "../data/selectors";
-import { canCorrect, canUndo, undoLeft, undoable, statusWord, stoppedLine, DEMO_LABEL } from "../data/saferDoses";
+import { canCorrect, canUndo, duplicateWords, undoLeft, undoable, statusWord, stoppedLine, DEMO_LABEL } from "../data/saferDoses";
 import type { DoseLog, DoseStatus, Medication } from "../data/types";
 import { PillArt, Sheet, Segmented, useSpeech, useToast } from "./ui";
 import { fmtTime } from "../lib/time";
@@ -93,9 +93,7 @@ export function DoseConflictToasts() {
       if (seen.current.has(e.id)) continue;
       seen.current.add(e.id);
       if (e.kind !== "duplicate" || e.by !== me || e.demo) continue;
-      const med = state.meds.find((m) => m.id === e.medId)?.name ?? "That dose";
-      const first = state.doses.find((x) => x.id === e.doseId);
-      toast(`Already recorded: ${med} was marked ${statusWord[first?.status ?? "taken"].toLowerCase()} by ${nameOf(state, e.firstBy)}${first ? ` at ${fmtTime(first.at)}` : ""}. Your tap wasn't saved.`);
+      toast(duplicateWords(state, e));
     }
   }, [events, me, state, toast]);
   return null;

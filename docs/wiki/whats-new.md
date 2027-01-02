@@ -7,7 +7,7 @@ certifications: the build stops if it finds any.
 A sprint that changed nothing visitors see (tests or release notes only) gets no entry. Add it to this line instead, so
 the check on its pull request knows it wasn't forgotten.
 
-No visitor change: Sprint 63, Sprint 64, Sprint 70
+No visitor change: Sprint 63, Sprint 64, Sprint 70, Sprint 72
 
 ## Sprint 71 · December 30, 2026
 - On a large monitor or a 4K screen, every page now uses the width: more columns, bigger headlines and a bigger ring.

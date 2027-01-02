@@ -1,4 +1,4 @@
-import { defineConfig, mergeConfig } from "vitest/config";
+import { configDefaults, defineConfig, mergeConfig } from "vitest/config";
 import viteConfig from "./vite.config";
 
 /**
@@ -12,6 +12,8 @@ export default mergeConfig(
   viteConfig,
   defineConfig({
     test: {
+      // The iPhone app's tests need its own packages and tools: "npm test" in mobile/ runs them (Sprint 72).
+      exclude: [...configDefaults.exclude, "mobile/**"],
       coverage: {
         provider: "v8",
         include: ["src/**/*.{ts,tsx}", "server/**/*.{ts,tsx}"],

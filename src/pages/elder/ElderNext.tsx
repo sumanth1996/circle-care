@@ -8,6 +8,7 @@ import { PillArt, IconTile, taskIcons, useSpeech, useToast } from "../../compone
 import { fmtTime } from "../../lib/time";
 import { voiceSupport, voiceMaybe, listenOnce, intentOf } from "../../lib/voice";
 import { AfterHospitalTag } from "../../components/nothingLeftBehind";
+import { markedWords } from "./nextWords"; // Sprint 72, CC-806: shared with the phone app
 import "./elder.css";
 
 /** CC-39 reminder card · CC-40 taken / skipped / refused (the elder's choice is respected) · CC-207 reminder count and snooze. */
@@ -32,7 +33,7 @@ export default function ElderNext() {
     if (n.kind !== "dose") return;
     // The day the dose was due, so a dose from last night settles its own reminders and alerts (CC-199).
     actions.recordDose(n.slot.med.id, n.slot.time, status, why, n.slot.date);
-    const msg = status === "taken" ? "Great — marked as taken" : status === "skipped" ? "OK — marked as skipped" : "Got it. Guardian will see your note";
+    const msg = markedWords[status];
     toast(msg);
     // CC-244: her home shows a large Undo for 10 minutes; say so when Read aloud is on.
     if (state.settings.readAloud) speak(`${msg}. If that was a mistake, tap Undo.`);
